@@ -27,19 +27,28 @@ done
 
 seychas=$(route -n get "$SERVER" 2>/dev/null | awk '/gateway:/{print $2}')
 
+# Маршрут запоминает адрес Мака на момент постановки. Сменился адрес карты при том же
+# шлюзе (новая аренда DHCP) — маршрут с виду верный, а connect() сразу падает
+# «Can't assign requested address» (23.11.2026). Поэтому сверяем и адрес: ставили при
+# каком — хранит файл SOST, сейчас какой — ipconfig.
+SOST=/var/run/marshrut-servera.sost
+adres=$( [ -n "${karta:-}" ] && ipconfig getifaddr "$karta" 2>/dev/null )
+bylo=$(cat "$SOST" 2>/dev/null)
+
 if [ "${1:-}" = "--proverka" ]; then
-  echo "шлюз сети: ${shlyuz:-нет} (${karta:-}), сейчас к серверу: ${seychas:-нет маршрута}"
-  [ -n "$shlyuz" ] && [ "$seychas" = "$shlyuz" ] && echo "маршрут верный" || echo "маршрут надо ставить"
+  echo "шлюз сети: ${shlyuz:-нет} (${karta:-}, адрес ${adres:-нет}), сейчас к серверу: ${seychas:-нет маршрута}, ставили при: ${bylo:-неизвестно}"
+  [ -n "$shlyuz" ] && [ "$seychas" = "$shlyuz" ] && [ "$bylo" = "$shlyuz $adres" ] && echo "маршрут верный" || echo "маршрут надо ставить"
   exit 0
 fi
 
 # Сети нет — ставить нечего; это не ошибка, служба зайдёт ещё раз.
 [ -n "$shlyuz" ] || exit 0
-[ "$seychas" = "$shlyuz" ] && exit 0
+[ "$seychas" = "$shlyuz" ] && [ "$bylo" = "$shlyuz $adres" ] && exit 0
 
 route -n delete -host "$SERVER" >/dev/null 2>&1
 if route -n add -host "$SERVER" "$shlyuz" >/dev/null 2>&1; then
-  log "поставлен: $SERVER через $shlyuz ($karta), было: ${seychas:-нет}"
+  echo "$shlyuz $adres" > "$SOST" 2>/dev/null || log "ОШИБКА: не записал $SOST"
+  log "поставлен: $SERVER через $shlyuz ($karta, адрес $adres), было: ${seychas:-нет} (${bylo:-неизвестно})"
 else
   log "ОШИБКА: не смог поставить $SERVER через $shlyuz ($karta), было: ${seychas:-нет}"
   exit 1
