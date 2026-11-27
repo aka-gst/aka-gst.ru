@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07070c">
+<title>Сергей Гостов — аркадный зал</title>
+<meta name="description" content="Сергей Гостов: делаю игры и учу машины в них играть">
+<link rel="preload" href="{{FONT_CYR}}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{CSS}}">
+<link rel="icon" href="{{MARK}}" type="image/svg+xml">
+</head>
+<!-- Собрано tools/sobrat-arkadu.mjs из design-preview/arkada/index.html — руками не править -->
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="aka-gst — главная"><img src="{{MARK}}" alt="" width="28" height="28">aka<span>-</span>gst</a>
+  <p class="phrase" aria-label="Фразы из рабочих заметок"><b>ИИ:</b> <span id="phrase-text">Проверено поломкой</span><i class="phrase-cursor" aria-hidden="true"></i></p>
+  <nav class="nav" aria-label="Разделы сайта">
+    <a href="/" aria-current="page">Работа</a>
+    <a href="/games.html">Игры</a>
+    <a href="/stories.html">Рассказы</a>
+  </nav>
+</header>
+
+<main class="stage" id="content" data-active="muha">
+  <div class="hero-text">
+    <h1>Сергей Гостов</h1>
+    <p>Делаю игры и учу машины в них играть</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Залы">
+    <button class="tab tab-muha" id="tab-muha" role="tab" aria-selected="true" aria-controls="zal-muha" data-tab="muha">Муха</button>
+    <button class="tab" id="tab-igry" role="tab" aria-selected="false" aria-controls="zal-igry" data-tab="igry">Игры <small>{{IGRY_N}}</small></button>
+    <button class="tab" id="tab-rabota" role="tab" aria-selected="false" aria-controls="zal-rabota" data-tab="rabota">Работа <small>{{RABOTA_N}}</small></button>
+    <button class="tab" id="tab-vrabote" role="tab" aria-selected="false" aria-controls="zal-vrabote" data-tab="vrabote">В работе <small>{{VRABOTE_N}}</small></button>
+  </div>
+
+  <div class="ctrl" aria-label="Листать зал">
+    <button class="ctrl-btn" type="button" data-step="-1" aria-label="Предыдущий автомат">‹</button>
+    <span class="ctrl-count" aria-live="polite">1 / {{IGRY_N}}</span>
+    <button class="ctrl-btn" type="button" data-step="1" aria-label="Следующий автомат">›</button>
+  </div>
+
+  {{HERO}}
+  {{IGRY}}
+  {{RABOTA}}
+  {{VRABOTE}}
+</main>
+
+<script src="{{PHRASES}}" defer></script>
+<script src="{{JS}}" defer></script>
+</body>
+</html>
