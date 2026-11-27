@@ -26,7 +26,9 @@
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   /* Телефон стоя. Высота автомата считается от высоты окна; --tx — запас на тематический верх */
   --gap: 14px;
-  --mq: 44px; --pn: 60px; --pl: 52px; --sm: 32px; --tx: 18px;
+  --mq: 44px; --pn: 60px; --pl: 52px; --sm: 32px;
+  --rise: 24px;   /* верх автомата выше ради силуэта (40 px), за счёт экрана */
+  --tx: calc(18px + var(--rise));
   --fix: calc(var(--mq) + var(--pn) + var(--pl) + var(--sm) + var(--tx) + 26px);
   --hall-h: calc(100svh - 246px);
   --cab-w: min(calc(100vw - 76px), calc((var(--hall-h) - var(--fix)) * 4 / 3 + 56px));
@@ -156,7 +158,15 @@ button { font: inherit; color: inherit; }
 .cab-status[data-state="error"] { color: var(--amber); }
 .cab.cab--form { width: min(calc(100vw - 32px), 520px); }
 
+/* Короткий телефон стоя (320×568, 375×667): верх без надбавки, табличка ниже — чтобы автомат не мельчал */
+@media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) {
+  :root { --rise: 0px; --pn: 52px; --pl: 40px; --sm: 26px; }
+  .cab-plaque { font-size: 11px; line-height: 1.2; }
+  .cab .cab-btn { min-width: 76px; padding: 0 10px; font-size: 12px; letter-spacing: .05em; }
+  .cab .cab-panel { gap: 6px; }
+}
 @media (max-width: 359px) {
+  .cab .cab-dots, .cab .cab-bat, .cab .cab-gear { display: none; }
   .brand-t { display: none; }
   .napisat { min-width: 84px; padding: 0 10px; }
 }
@@ -207,7 +217,7 @@ button { font: inherit; color: inherit; }
 /* ── Телефон лёжа: текст и вкладки слева, зал справа ── */
 @media (orientation: landscape) and (max-height: 599px) {
   :root {
-    --mq: 30px; --pn: 46px; --pl: 34px; --sm: 26px; --tx: 6px;
+    --mq: 30px; --pn: 46px; --pl: 34px; --sm: 26px; --rise: 0px; --tx: 6px;
     --side: 250px;
     --hall-h: calc(100svh - 72px);
     --cab-w: min(calc(100vw - var(--side) - 64px), calc((var(--hall-h) - var(--fix) + 6px) * 4 / 3 + 44px));

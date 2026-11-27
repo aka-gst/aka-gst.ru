@@ -159,10 +159,15 @@
 
 /* Компактный на широком и низкие окна: пульты мельче, чтобы кнопка не переносилась */
 @media (min-width: 1000px) and (min-height: 600px) {
-  .cab:not(.cab--hero) .cab-gun, .cab:not(.cab--hero) .cab-bat, .cab:not(.cab--hero) .cab-keys,
-  .cab:not(.cab--hero) .cab-runes, .cab:not(.cab--hero) .cab-radar, .cab:not(.cab--hero) .cab-balls,
-  .cab:not(.cab--hero) .cab-gems { transform: scale(.78); margin: 0 -5px; }
-  .cab:not(.cab--hero) .cab-bat { transform: scale(.78) rotate(-28deg); }
+  /* компактный автомат: те же детали, но меньше по размеру (а не масштабом — чтобы место освободилось) */
+  .cab:not(.cab--hero) .cab-gun { width: 28px; transform: scale(.8); transform-origin: left center; }
+  .cab:not(.cab--hero) .cab-bat { width: 30px; height: 7px; }
+  .cab:not(.cab--hero) .cab-keys { grid-template-columns: repeat(6, 7px); gap: 2px; }
+  .cab:not(.cab--hero) .cab-runes { gap: 3px; } .cab:not(.cab--hero) .cab-runes i { width: 15px; height: 15px; }
+  .cab:not(.cab--hero) .cab-radar { width: 30px; height: 30px; } .cab:not(.cab--hero) .cab-radar i { left: 17px; top: 7px; }
+  .cab:not(.cab--hero) .cab-balls { gap: 2px; } .cab:not(.cab--hero) .cab-balls i { width: 9px; height: 9px; }
+  .cab:not(.cab--hero) .cab-gems { gap: 3px; } .cab:not(.cab--hero) .cab-gems i { width: 12px; height: 12px; }
+  .cab:not(.cab--hero) .cab-hex i { width: 13px; height: 15px; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
   .cab-gun, .cab-keys, .cab-runes, .cab-radar, .cab-balls, .cab-gems { transform: scale(.8); }

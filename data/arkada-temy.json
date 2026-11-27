@@ -1,5 +1,5 @@
 {
-  "_о_файле": "Темы автоматов макета /preview/arkada/ (tools/sobrat-arkadu.mjs). id игры → тема, шаблон кабинета один. Поля: verh — форма верха (duga|dvoynaya — рамкой; klin|stupen|krysha|zubtsy|trapeciya|skos|strelka|pilyulya|shest|ugol|obratnaya|pila|vyrez|gory|bashni — контуром), korpus — силуэт (stoyachiy|shirokiy|gonochnyy|uzkiy), rospis — роспись боковин (soty|karty|polosy|zakat|kod|runy|bloki|sneg|linii|kamni), panel — пульт (muha|karty|rul|pistolet|klavishi|runy|radar|shariki|kamni), vyveska — стиль вывески (trubka|naklejka|kursiv|piksel|stencil), neon/neon2 — цвета, podvyveska — вторая строка двойной вывески (слова из описания игры), video/poster — гнездо петли: путь в репо (assets/…) или адрес на сайте от корня (/muha/…, проверен curl); пусто — петля и кадр по умолчанию",
+  "_о_файле": "Темы автоматов макета /preview/arkada/ (tools/sobrat-arkadu.mjs). id игры → тема, шаблон кабинета один. Поля: verh — форма верха (duga|dvoynaya — рамкой; klin|stupen|krysha|zubtsy|trapeciya|skos|strelka|pilyulya|shest|ugol|obratnaya|pila|vyrez|gory|bashni — контуром), korpus — силуэт (stoyachiy|shirokiy|gonochnyy|uzkiy|vysokiy|nizkiy), rospis — роспись боковин (soty|karty|polosy|zakat|kod|runy|bloki|sneg|linii|kamni), panel — пульт (muha|karty|rul|pistolet|klavishi|runy|radar|shariki|kamni), vyveska — стиль вывески (trubka|naklejka|kursiv|piksel|stencil), neon/neon2 — цвета, podvyveska — вторая строка двойной вывески (слова из описания игры), video/poster — гнездо петли: путь в репо (assets/…) или список путей (webm первым, mp4 запасным) или адрес на сайте от корня (/muha/…, проверен curl); пусто — петля и кадр по умолчанию. Петли оператора: assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg подхватываются и без записи здесь",
   "temy": {
     "muha": {
       "verh": "duga",
@@ -9,8 +9,11 @@
       "vyveska": "trubka",
       "neon": "#c6ff3d",
       "neon2": "#3cebff",
-      "video": "/muha/art/arena-boy.mp4",
-      "poster": "/muha/art/arena-kadr.jpg"
+      "video": [
+        "assets/clips/clip-arena-muh.webm",
+        "assets/clips/clip-arena-muh.mp4"
+      ],
+      "poster": "assets/shots/arena-muh.jpg"
     },
     "acid-uno": {
       "verh": "dvoynaya",
@@ -21,8 +24,11 @@
       "neon": "#c6ff3d",
       "neon2": "#ff2a8a",
       "podvyveska": "без доната",
-      "video": "",
-      "poster": ""
+      "video": [
+        "assets/clips/petlya-acid-uno.webm",
+        "assets/clips/petlya-acid-uno.mp4"
+      ],
+      "poster": "assets/shots/petlya-acid-uno.jpg"
     },
     "black-ice": {
       "verh": "klin",
@@ -39,7 +45,7 @@
       "video": "",
       "poster": "",
       "verh": "trapeciya",
-      "korpus": "stoyachiy",
+      "korpus": "vysokiy",
       "rospis": "zakat",
       "panel": "pistolet",
       "vyveska": "kursiv",
@@ -47,8 +53,11 @@
       "neon2": "#ffb020"
     },
     "qa-quest": {
-      "video": "",
-      "poster": "",
+      "video": [
+        "assets/clips/petlya-quequest.webm",
+        "assets/clips/petlya-quequest.mp4"
+      ],
+      "poster": "assets/shots/petlya-quequest.jpg",
       "verh": "skos",
       "korpus": "uzkiy",
       "rospis": "kod",
@@ -61,7 +70,7 @@
       "video": "",
       "poster": "",
       "verh": "strelka",
-      "korpus": "uzkiy",
+      "korpus": "vysokiy",
       "rospis": "runy",
       "panel": "runy",
       "vyveska": "trubka",
@@ -104,7 +113,7 @@
       "video": "",
       "poster": "",
       "verh": "shest",
-      "korpus": "shirokiy",
+      "korpus": "nizkiy",
       "rospis": "kamni",
       "panel": "kamni",
       "neon": "#ffb020",
@@ -115,14 +124,16 @@
       "poster": "",
       "verh": "stupen",
       "neon": "#ff2a8a",
-      "neon2": "#3cebff"
+      "neon2": "#3cebff",
+      "korpus": "uzkiy"
     },
     "sdvig-21": {
       "video": "",
       "poster": "",
       "verh": "ugol",
       "neon": "#ffb020",
-      "neon2": "#c6ff3d"
+      "neon2": "#c6ff3d",
+      "korpus": "nizkiy"
     },
     "echo-null": {
       "video": "",
@@ -130,27 +141,30 @@
       "verh": "obratnaya",
       "neon": "#3cebff",
       "neon2": "#b47cff",
-      "vyveska": "stencil"
+      "vyveska": "stencil",
+      "korpus": "vysokiy"
     },
     "afterflow-prism": {
       "video": "",
       "poster": "",
       "verh": "pila",
       "neon": "#b47cff",
-      "neon2": "#3cebff"
+      "neon2": "#3cebff",
+      "korpus": "gonochnyy"
     },
     "pythonio": {
       "video": "",
       "poster": "",
       "verh": "vyrez",
       "neon": "#c6ff3d",
-      "neon2": "#ffb020"
+      "neon2": "#ffb020",
+      "korpus": "uzkiy"
     },
     "pulse-arena": {
       "video": "",
       "poster": "",
       "verh": "bashni",
-      "korpus": "uzkiy",
+      "korpus": "vysokiy",
       "neon": "#ff2a8a",
       "neon2": "#ffb020"
     },
@@ -159,7 +173,22 @@
       "poster": "",
       "verh": "gory",
       "neon": "#ffb020",
-      "neon2": "#3cebff"
+      "neon2": "#3cebff",
+      "korpus": "nizkiy"
+    },
+    "maketchik": {
+      "video": [
+        "assets/clips/petlya-maketchik.webm",
+        "assets/clips/petlya-maketchik.mp4"
+      ],
+      "poster": "assets/shots/petlya-maketchik.jpg"
+    },
+    "voki-toki": {
+      "video": [
+        "assets/clips/petlya-voki-toki.webm",
+        "assets/clips/petlya-voki-toki.mp4"
+      ],
+      "poster": "assets/shots/petlya-voki-toki.jpg"
     }
   }
 }

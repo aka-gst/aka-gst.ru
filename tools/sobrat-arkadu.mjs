@@ -42,7 +42,7 @@ const PETLI = {
   'acid-uno': 'clip-acid.mp4', 'neon-lines': 'clip-lines.mp4', tetcolor: 'clip-tetcolor.mp4',
   'puzzle-quest': 'clip-puzzle-quest.mp4', 'odin-udar': 'clip-hotline-abakan.mp4',
   stealth: 'clip-stealth.mp4', technomagic: 'clip-technomagic.mp4',
-  'qa-quest': 'clip-quequest-manual-to-ai.webm', 'photo-meta-editor': 'clip-photodata.mp4',
+  'photo-meta-editor': 'clip-photodata.mp4',
   'psy-ai-admin': 'clip-psy-admin.mp4',
 };
 const NEON = {
@@ -60,25 +60,35 @@ const MARKIZA = { 'praktikum-testing': 'Практикум · тесты', 'ai-a
 const TEMY = readJSON('data/arkada-temy.json').temy;
 const DOPUSK = {
   verh: ['duga', 'dvoynaya', 'klin', 'stupen', 'krysha', 'zubtsy', 'trapeciya', 'skos', 'strelka', 'pilyulya', 'shest', 'ugol', 'obratnaya', 'pila', 'vyrez', 'gory', 'bashni'],
-  korpus: ['stoyachiy', 'shirokiy', 'gonochnyy', 'uzkiy'],
+  korpus: ['stoyachiy', 'shirokiy', 'gonochnyy', 'uzkiy', 'vysokiy', 'nizkiy'],
   rospis: ['soty', 'karty', 'polosy', 'zakat', 'kod', 'runy', 'bloki', 'sneg', 'linii', 'kamni'],
   panel: ['muha', 'karty', 'rul', 'pistolet', 'klavishi', 'runy', 'radar', 'shariki', 'kamni'],
   vyveska: ['trubka', 'naklejka', 'kursiv', 'piksel', 'stencil'],
 };
 for (const [id, t] of Object.entries(TEMY)) {
   for (const [k, vals] of Object.entries(DOPUSK)) if (t[k] && !vals.includes(t[k])) fail(`тема ${id}: ${k}=${t[k]} не из ${vals.join('|')}`);
-  for (const k of ['video', 'poster']) if (t[k] && !t[k].startsWith('/')) ver(t[k]); // путь в репо должен существовать
+  for (const k of ['video', 'poster']) for (const f of [t[k] || []].flat()) if (f && !f.startsWith('/')) ver(f); // путь в репо должен существовать
 }
 const tema = (id) => TEMY[id] || {};
 
+// Петля оператора по имени: assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg (новая — без правки данных)
+const IMYA = { 'qa-quest': 'quequest' };
+const est = (rel) => existsSync(path.join(root, rel));
+const petlyaOp = (id) => ['webm', 'mp4'].map((e) => `assets/clips/petlya-${IMYA[id] || id}.${e}`).filter(est);
+const posterOp = (id) => [`assets/shots/petlya-${IMYA[id] || id}.jpg`].find(est);
 const poster = (p) => {
   if (tema(p.id).poster) return tema(p.id).poster;
+  if (posterOp(p.id)) return posterOp(p.id);
   if (p.id === 'qa-quest') return 'assets/shots/quequest-automation.jpg';
   if (p.shots?.[0]?.file) return `assets/shots/${p.shots[0].file}`;
   if (p.preview) return `assets/${p.preview}`;
   return null;
 };
-const video = (p) => tema(p.id).video || (PETLI[p.id] ? `assets/clips/${PETLI[p.id]}` : null);
+const video = (p) => {
+  if (tema(p.id).video && tema(p.id).video.length) return tema(p.id).video;
+  if (petlyaOp(p.id).length) return petlyaOp(p.id);
+  return PETLI[p.id] ? `assets/clips/${PETLI[p.id]}` : null;
+};
 const glavnaya = (p) => {
   const l = p.links?.find((x) => ['play', 'demo', 'site', 'course', 'report'].includes(x.type)) || p.links?.[0];
   return l?.url || null;
@@ -146,7 +156,7 @@ const muhaArgs = {
   asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', tema: tema('muha'), neon: '#c6ff3d',
   // Табличка — первая фраза описания страницы /muha/ (og:description живого сайта, 28.11), побуквенно
   fraza: 'Неон Линии или Тетколор против мозга мухи-дрозофилы', poster: tema('muha').poster, video: tema('muha').video,
-  alt: 'Муха играет в Неон Линии', metka: 'играет муха',
+  alt: 'Арена мух: играет муха', metka: 'играет муха',
 };
 
 const html = readFileSync(path.join(src, 'index.html'), 'utf8');

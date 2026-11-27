@@ -22,7 +22,11 @@
   const play = (v) => {
     if (!motion()) { if (!v.poster && v.dataset.poster) v.poster = v.dataset.poster; return; }
     if (!loaded) { waiting.add(v); return; }
-    if (!v.src) v.src = v.dataset.src;
+    if (!v.dataset.ready) {
+      v.dataset.ready = '1';
+      const ss = v.querySelectorAll('source[data-src]');
+      if (ss.length) { ss.forEach((s) => { s.src = s.dataset.src; }); v.load(); } else v.src = v.dataset.src;
+    }
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
   };

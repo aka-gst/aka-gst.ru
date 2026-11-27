@@ -22,7 +22,10 @@ const ekran = ({ asset, title, poster, video, alt, eager, metka }) => {
   let inner;
   if (video) {
     const p = poster ? (eager ? ` poster="${asset(poster)}"` : ` data-poster="${asset(poster)}"`) : '';
-    inner = `<video class="cab-video" autoplay muted loop playsinline preload="none"${p} data-src="${asset(video)}" aria-label="${esc(alt || `Петля ${title}`)}"></video>`;
+    // Несколько файлов (webm первым) — <source>; адреса в data-src, их ставит arkada.js по видимости
+    const many = Array.isArray(video);
+    const srcs = many ? video.map((f) => `<source data-src="${asset(f)}" type="video/${f.endsWith('.webm') ? 'webm' : 'mp4'}">`).join('') : '';
+    inner = `<video class="cab-video" autoplay muted loop playsinline preload="none"${p} data-src="${many ? 'sources' : asset(video)}" aria-label="${esc(alt || `Петля ${title}`)}">${srcs}</video>`;
   } else if (poster) {
     inner = `<img class="cab-poster" src="${asset(poster)}" alt="${esc(alt || `Кадр ${title}`)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false">`;
   } else {

@@ -3,7 +3,11 @@
 /* Вывеска-наклейка — системный антиква-курсив (Georgia/Noto Serif): Literata italic из репо весит 135 КБ
    ради двух слов, а подрезать шрифт тут нечем. */
 
-/* ── Общее для тематических: боковины с росписью ── */
+/* ── Общее для тематических: ширина корпуса (--kw) и боковины с росписью ── */
+.cab[data-korpus] .cab-top { width: var(--kw, 100%); }
+.cab[data-korpus] .cab-plaque, .cab[data-korpus] .cab-more { width: calc(var(--kw, 100%) - 16px); }
+/* Пульт — во всю ширину автомата, даже у узкого корпуса: управление и «ИГРАТЬ» целиком */
+.cab[data-korpus] .cab-panel { width: 100cqi; margin-left: calc(50% - 50cqi); margin-right: 0; padding-inline: 16px; }
 .cab[data-korpus] { --bokw: 12px; --n2: var(--neon2, var(--magenta)); }
 .cab[data-korpus] .cab-body { position: relative; width: calc(100% - 2 * var(--bokw) - 4px); }
 .cab-bok {
@@ -15,11 +19,11 @@
 
 /* ── Верх ── */
 .cab[data-verh="duga"] .cab-marquee {
-  height: calc(var(--mq) + 14px); padding-top: 10px; position: relative;
+  height: calc(var(--mq) + 14px + var(--rise, 0px)); padding-top: calc(10px + var(--rise, 0px) / 2); position: relative;
   border-radius: 50% 50% 8px 8px / 100% 100% 8px 8px;
 }
 .cab[data-verh="dvoynaya"] .cab-marquee {
-  height: calc(var(--mq) + 18px); grid-template-rows: 1fr auto; padding-bottom: 5px;
+  height: calc(var(--mq) + 18px + var(--rise, 0px)); grid-template-rows: 1fr auto; padding-bottom: 5px;
   border-radius: 16px 16px 4px 4px; border-width: 3px;
   background: radial-gradient(80% 120% at 50% 0%, color-mix(in srgb, var(--n2) 22%, transparent), transparent 70%), #0c0c15;
 }
@@ -30,7 +34,7 @@
 }
 /* Верх контуром: форма — многоугольник в --shape; ::before — неоновая обводка, ::after — тёмное поле */
 .cab[data-verh]:not([data-verh="duga"]):not([data-verh="dvoynaya"]):not([data-verh="pilyulya"]) .cab-marquee {
-  height: calc(var(--mq) + 12px); position: relative; padding-top: var(--pt, 8px);
+  height: calc(var(--mq) + 12px + var(--rise, 0px)); position: relative; align-items: end; padding-bottom: 4px;
   border: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 7px var(--glow));
 }
 .cab[data-verh]:not([data-verh="duga"]):not([data-verh="dvoynaya"]):not([data-verh="pilyulya"]) .cab-marquee::before,
@@ -43,22 +47,22 @@
 }
 .cab[data-verh] .cab-marquee span { position: relative; z-index: 1; }
 .cab[data-verh] { --n2: var(--neon2, var(--magenta)); }
-.cab[data-verh="klin"] { --shape: polygon(0 36%, 100% 0, 100% 100%, 0 100%); --pt: 12px; }
-.cab[data-verh="stupen"] { --shape: polygon(0 34%, 22% 34%, 22% 0, 78% 0, 78% 34%, 100% 34%, 100% 100%, 0 100%); --pt: 6px; }
-.cab[data-verh="krysha"] { --shape: polygon(0 44%, 50% 0, 100% 44%, 100% 100%, 0 100%); --pt: 16px; }
-.cab[data-verh="zubtsy"] { --shape: polygon(0 0, 16% 0, 16% 24%, 33% 24%, 33% 0, 50% 0, 50% 24%, 67% 24%, 67% 0, 84% 0, 84% 24%, 100% 24%, 100% 100%, 0 100%); --pt: 10px; }
-.cab[data-verh="trapeciya"] { --shape: polygon(0 0, 100% 0, 91% 100%, 9% 100%); --pt: 0px; }
-.cab[data-verh="skos"] { --shape: polygon(12% 0, 88% 0, 100% 36%, 100% 100%, 0 100%, 0 36%); --pt: 4px; }
-.cab[data-verh="strelka"] { --shape: polygon(0 100%, 0 52%, 14% 26%, 50% 0, 86% 26%, 100% 52%, 100% 100%); --pt: 16px; }
-.cab[data-verh="shest"] { --shape: polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%); --pt: 0px; }
-.cab[data-verh="ugol"] { --shape: polygon(0 0, 80% 0, 100% 40%, 100% 100%, 0 100%); --pt: 4px; }
-.cab[data-verh="obratnaya"] { --shape: polygon(8% 0, 92% 0, 100% 100%, 0 100%); --pt: 0px; }
-.cab[data-verh="pila"] { --shape: polygon(0 32%, 20% 0, 20% 32%, 40% 0, 40% 32%, 60% 0, 60% 32%, 80% 0, 80% 32%, 100% 0, 100% 100%, 0 100%); --pt: 10px; }
-.cab[data-verh="vyrez"] { --shape: polygon(0 0, 38% 0, 50% 42%, 62% 0, 100% 0, 100% 100%, 0 100%); --pt: 10px; }
-.cab[data-verh="gory"] { --shape: polygon(0 46%, 18% 14%, 34% 38%, 54% 0, 74% 30%, 88% 12%, 100% 34%, 100% 100%, 0 100%); --pt: 12px; }
-.cab[data-verh="bashni"] { --shape: polygon(0 0, 20% 0, 20% 34%, 80% 34%, 80% 0, 100% 0, 100% 100%, 0 100%); --pt: 8px; }
+.cab[data-verh="klin"] { --shape: polygon(0 36%, 100% 0, 100% 100%, 0 100%); }
+.cab[data-verh="stupen"] { --shape: polygon(0 34%, 22% 34%, 22% 0, 78% 0, 78% 34%, 100% 34%, 100% 100%, 0 100%); }
+.cab[data-verh="krysha"] { --shape: polygon(0 44%, 50% 0, 100% 44%, 100% 100%, 0 100%); }
+.cab[data-verh="zubtsy"] { --shape: polygon(0 0, 16% 0, 16% 24%, 33% 24%, 33% 0, 50% 0, 50% 24%, 67% 24%, 67% 0, 84% 0, 84% 24%, 100% 24%, 100% 100%, 0 100%); }
+.cab[data-verh="trapeciya"] { --shape: polygon(0 0, 100% 0, 91% 100%, 9% 100%); }
+.cab[data-verh="skos"] { --shape: polygon(12% 0, 88% 0, 100% 36%, 100% 100%, 0 100%, 0 36%); }
+.cab[data-verh="strelka"] { --shape: polygon(0 100%, 0 52%, 14% 26%, 50% 0, 86% 26%, 100% 52%, 100% 100%); }
+.cab[data-verh="shest"] { --shape: polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%); }
+.cab[data-verh="ugol"] { --shape: polygon(0 0, 80% 0, 100% 40%, 100% 100%, 0 100%); }
+.cab[data-verh="obratnaya"] { --shape: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.cab[data-verh="pila"] { --shape: polygon(0 32%, 20% 0, 20% 32%, 40% 0, 40% 32%, 60% 0, 60% 32%, 80% 0, 80% 32%, 100% 0, 100% 100%, 0 100%); }
+.cab[data-verh="vyrez"] { --shape: polygon(0 0, 38% 0, 50% 42%, 62% 0, 100% 0, 100% 100%, 0 100%); }
+.cab[data-verh="gory"] { --shape: polygon(0 46%, 18% 14%, 34% 38%, 54% 0, 74% 30%, 88% 12%, 100% 34%, 100% 100%, 0 100%); }
+.cab[data-verh="bashni"] { --shape: polygon(0 0, 20% 0, 20% 34%, 80% 34%, 80% 0, 100% 0, 100% 100%, 0 100%); }
 /* таблетка (Неон Линии): рамкой, скругление во всю высоту */
-.cab[data-verh="pilyulya"] .cab-marquee { height: calc(var(--mq) + 6px); border-radius: 999px; border-width: 3px; }
+.cab[data-verh="pilyulya"] .cab-marquee { height: calc(var(--mq) + 6px + var(--rise, 0px)); border-radius: 999px; border-width: 3px; }
 
 /* ── Вывески ── */
 .cab[data-vyveska="piksel"] .cab-marquee span {
@@ -85,9 +89,9 @@
 
 /* ── Корпус ── */
 /* стоячий (как у файтингов): пульт выступает вперёд толстой полкой */
-.cab[data-korpus="stoyachiy"] { --bokw: 14px; }
+.cab[data-korpus="stoyachiy"] { --bokw: 14px; --kw: 86%; }
 .cab[data-korpus="stoyachiy"] .cab-panel {
-  margin-inline: calc(-1 * var(--bokw) - 22px); clip-path: polygon(7% 0, 93% 0, 100% 82%, 100% 100%, 0 100%, 0 82%);
+  padding-inline: 9%; clip-path: polygon(7% 0, 93% 0, 100% 82%, 100% 100%, 0 100%, 0 82%);
   background: linear-gradient(180deg, #2a2a44, #15151f 62%, #08080d 82%, var(--neon) 82%, #08080d 90%);
 }
 /* широкий (пабный): толстые скруглённые боковины, табличка наклонена */
@@ -97,10 +101,12 @@
 .cab[data-korpus="shirokiy"] .cab-screen { border-radius: 18px; }
 .cab[data-korpus="shirokiy"] .cab-plaque { transform: rotate(-1.2deg); border: 1px solid var(--n2); }
 /* узкий высокий (шутерный): вывеска и корпус уже автомата, тонкие боковины */
-.cab[data-korpus="uzkiy"] { --bokw: 7px; }
-.cab[data-korpus="uzkiy"] .cab-marquee { width: 88%; }
-.cab[data-korpus="uzkiy"] .cab-body { width: calc(88% - 2 * var(--bokw) - 4px); }
-.cab[data-korpus="uzkiy"] .cab-panel { margin-inline: -26px; }
+.cab[data-korpus="uzkiy"] { --bokw: 7px; --kw: 66%; }
+/* высокий: узкий корпус и высокий верх; низкий: широкий экран 16:9 — силуэт ниже и шире */
+.cab[data-korpus="vysokiy"] { --bokw: 9px; --kw: 76%; }
+.cab[data-korpus="vysokiy"] .cab-marquee { height: calc(var(--mq) + 12px + 2 * var(--rise, 0px)); }
+.cab[data-korpus="nizkiy"] { --bokw: 12px; --kw: 92%; }
+.cab[data-korpus="nizkiy"] .cab-screen, .cab[data-korpus="gonochnyy"] .cab-screen { aspect-ratio: 16 / 9; }
 /* гоночный (сидячий): руль на высоком пульте, низ шире корпуса — как сиденье */
 .cab[data-korpus="gonochnyy"] { --bokw: 10px; }
 .cab[data-korpus="gonochnyy"] .cab-panel { height: calc(var(--pn) + 10px); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); }
@@ -115,7 +121,8 @@
 }
 /* Компактный на широком: руль и рычаг мельче, чтобы кнопка не переносилась */
 @media (min-width: 1000px) and (min-height: 600px) {
-  .cab:not(.cab--hero) .cab-wheel { transform: scale(.75); margin: 0 -6px; }
-  .cab:not(.cab--hero) .cab-gear, .cab:not(.cab--hero) .cab-fan { transform: scale(.8); margin: 0 -4px; }
+  .cab:not(.cab--hero) .cab-wheel { transform: scale(.72); margin: 0 -8px; }
+  .cab:not(.cab--hero) .cab-gear { transform: scale(.8); margin: 0 -3px; }
+  .cab:not(.cab--hero) .cab-fan { transform: scale(.8); margin: 0 -7px; }
   .cab:not(.cab--hero) .cab-btn.is-off { min-width: 0; font-size: 11px; padding: 0 8px; }
 }

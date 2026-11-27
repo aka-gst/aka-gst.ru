@@ -1,5 +1,5 @@
 {
-  "_о_файле": "Зал «Работа» макета /preview/arkada/ (tools/sobrat-arkadu.mjs): порядок автоматов, кейсы вне projects.json, v_rabote — под раскрытием «ещё N в работе». Тексты побуквенно по слову владельца/координатора 28.11.2026; source — откуда число. Воки-Токи и Макетчик не выставлены до кадра",
+  "_о_файле": "Зал «Работа» макета /preview/arkada/ (tools/sobrat-arkadu.mjs): порядок автоматов, кейсы вне projects.json, v_rabote — под раскрытием «ещё N в работе». Тексты побуквенно по слову владельца/координатора 28.11.2026; source — откуда число. Воки-Токи и Макетчик вернулись 28.11 — у них петли оператора",
   "poryadok": [
     "orion-sait",
     "local-agent-gateway",
@@ -9,6 +9,8 @@
     "ashennote",
     "praktikum-testing",
     "ai-agent-service-lab",
+    "maketchik",
+    "voki-toki",
     "dharma-ai"
   ],
   "keysy": {

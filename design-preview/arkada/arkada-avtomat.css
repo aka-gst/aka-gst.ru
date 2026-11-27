@@ -140,7 +140,9 @@ a.cab-top:focus-visible .cab-btn { outline: 2px solid #fff; outline-offset: 2px;
   .cab:not(.cab--hero) .cab-screen { padding: 6px; }
   .cab:not(.cab--hero) .cab-marquee span { padding: 4px 8px; }
   .cab:not(.cab--hero) .cab-panel { margin-top: 6px; gap: 8px; padding: 0 16px; }
-  .cab:not(.cab--hero) .cab-btn { min-width: 92px; font-size: 13px; letter-spacing: .06em; }
+  .cab:not(.cab--hero) .cab-btn { min-width: 76px; padding: 0 10px; font-size: 12px; letter-spacing: .05em; }
+  .cab:not(.cab--hero) .cab-panel { gap: 6px; }
+  .cab:not(.cab--hero) .cab-stick { width: 28px; height: 28px; } .cab:not(.cab--hero) .cab-dots i { width: 11px; height: 11px; }
   .cab:not(.cab--hero) .cab-plaque { font-size: 11px; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
