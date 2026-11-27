@@ -386,5 +386,12 @@ for f in /assets/site.css /assets/read.css /assets/app.js /assets/read.js /site.
 done
 
 echo
+echo "== игры без вертикального скролла (свод п.7ф, 27.11): 1512×860 и 390×844"
+# Скролл видит только браузер, curl тут бессилен — поэтому отдельный node-измеритель.
+# Его отрицательный контроль: `node tools/bez-skrolla.mjs --kontrol` — главная обязана быть красной.
+if node "$HERE/tools/bez-skrolla.mjs" "$BASE"; then say_ok "игры помещаются в экран без скролла"
+else say_bad "игры со скроллом или проверка не запустилась — см. строки FAIL выше"; fi
+
+echo
 printf '%s пройдено, %s провалено\n' "$ok" "$bad"
 [ "$bad" -eq 0 ]

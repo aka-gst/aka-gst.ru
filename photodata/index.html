@@ -3,14 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: data:; connect-src 'self'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
     <title>ФотоДата — изменение даты фото и видео</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <style>
 :root{--bg:#070709;--p:#111116;--c:#18181e;--l:#30303a;--t:#f5f5f7;--m:#92929e;--g:#55f58b;--v:#9a63ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 5% 0,#102019,transparent 28%),radial-gradient(circle at 95% 5%,#21132f,transparent 30%),var(--bg);color:var(--t);font-family:Segoe UI,Arial;min-height:100vh}button,input,select{font:inherit}.app{max-width:1450px;margin:auto;padding:0 28px}header{height:72px;display:flex;align-items:center;border-bottom:1px solid var(--l);font:700 19px Georgia;gap:10px}.logo{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--v));color:#071009}.hero{padding:38px 0 28px;display:flex;justify-content:space-between;align-items:end;gap:20px}.hero h1{font:italic 400 clamp(34px,5vw,60px)/1.05 Georgia;margin:0;background:linear-gradient(90deg,var(--g),var(--v));background-clip:text;-webkit-background-clip:text;color:transparent}.add{border:1px solid #4a4a57;background:#17171c;color:white;padding:13px 18px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}.layout{height:670px;display:grid;grid-template-columns:240px 1fr;background:#0e0e12;border:1px solid var(--l);border-radius:16px;overflow:hidden}.side{padding:18px 12px;border-right:1px solid var(--l);overflow:auto}.sideTitle{padding:0 9px 12px;color:#71717d;font-size:10px;font-weight:800;letter-spacing:.12em}.folder{width:100%;display:flex;gap:8px;align-items:center;border:0;background:none;color:#b6b6c0;padding:10px;border-radius:8px;text-align:left;cursor:pointer}.folder.active{background:linear-gradient(90deg,#1a2b20,#21172d);color:white;box-shadow:inset 2px 0 var(--g)}.folder b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.folder i{font-style:normal;font-size:10px;color:#777785}.content{min-width:0;display:flex;flex-direction:column}.tools{height:70px;flex:none;padding:12px 20px;border-bottom:1px solid var(--l);display:flex;align-items:center;justify-content:space-between;gap:10px}.tools span{color:var(--m);font-size:11px}.controls{display:flex;gap:8px}.controls button,.controls select{border:1px solid #393945;background:#16161b;color:#ddd;padding:9px 11px;border-radius:8px;font-size:12px}.gallery{flex:1;min-height:0;overflow:auto;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px}.empty{grid-column:1/-1;height:100%;min-height:480px;border:1px dashed #3b3b47;border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--m);cursor:pointer}.empty h2{font:400 22px Georgia;color:white}.card{position:relative;border:1px solid #2d2d37;background:var(--c);border-radius:11px;overflow:hidden;cursor:pointer}.card.selected{border-color:var(--g);box-shadow:0 0 0 2px #55f58b45}.media{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#0b0b0e}.check{position:absolute;top:8px;left:8px;width:22px;height:22px;border:1px solid #ffffff70;background:#08080aaa;border-radius:6px;display:grid;place-items:center;color:transparent;z-index:2}.selected .check{background:linear-gradient(135deg,var(--g),var(--v));color:#071009;border:0}.full{position:absolute;right:8px;top:8px;width:28px;height:28px;border:1px solid #ffffff55;background:#08080acc;color:white;border-radius:7px;z-index:2}.meta{padding:10px}.meta b,.meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta b{font-size:11px}.meta span{margin-top:6px;color:var(--g);font-size:10px}.more{grid-column:1/-1;text-align:center;color:var(--m);padding:18px}.editor{position:sticky;bottom:10px;margin:18px 0 30px;background:#121217ef;border:1px solid #393945;border-radius:14px;padding:16px 19px;display:flex;justify-content:space-between;align-items:end;gap:15px;backdrop-filter:blur(15px)}.fields{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.field label{display:block;color:#80808c;font-size:9px;font-weight:800;letter-spacing:.1em;margin-bottom:6px}.field input{background:#09090c;border:1px solid #383844;color:white;color-scheme:dark;border-radius:8px;padding:10px}.field input[type=number]{width:75px}.primary{border:0;background:linear-gradient(100deg,var(--g),var(--v));color:#08090a;border-radius:8px;padding:11px 15px;font-weight:800}.primary:disabled{opacity:.35}.status{color:var(--m);font-size:11px;margin-bottom:7px;text-align:right}.viewer{display:none;position:fixed;inset:0;background:#050507ef;z-index:30;align-items:center;justify-content:center;padding:30px}.viewer.show{display:flex}.viewer img,.viewer video{max-width:94vw;max-height:88vh}.viewer button{position:absolute;right:20px;top:20px;border:1px solid #555;background:#17171d;color:white;width:40px;height:40px;border-radius:50%;font-size:22px}.notice{display:none;color:var(--g);font-size:12px;margin-top:8px}.notice.show{display:block}@media(max-width:750px){.app{padding:0 12px}.hero{align-items:start;flex-direction:column;padding-top:28px}.hero h1{font-size:39px}.layout{height:650px;grid-template-columns:1fr}.side{display:none}.tools{padding:10px}.gallery{padding:10px;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.meta{padding:8px}.editor{position:relative;bottom:auto;flex-direction:column;align-items:stretch}.status{text-align:left}.primary{width:100%}.add{width:100%}}
-.site-home{display:inline-flex;align-items:center;gap:7px;margin-left:14px;min-height:44px;padding:9px 13px;border:1px solid currentColor;border-radius:999px;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;color:inherit;opacity:.62;transition:opacity .15s ease}.site-home:hover,.site-home:focus-visible{opacity:1}.site-home:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-@media(max-width:750px){.add-actions{max-width:100%;box-sizing:border-box}.add-actions .add{min-width:0}}
 </style>
 <style>
 .content{height:100%;min-height:0;overflow:hidden}.gallery{height:0;min-height:0;flex:1 1 auto;overflow-y:scroll!important;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#654b8c #111116}.gallery::-webkit-scrollbar{width:10px}.gallery::-webkit-scrollbar-track{background:#111116}.gallery::-webkit-scrollbar-thumb{background:linear-gradient(#55f58b,#9a63ff);border-radius:10px;border:3px solid #111116}.side{height:100%;min-height:0;overflow-y:auto}
@@ -21,7 +19,7 @@
 <style>
 /* Lightweight visual layer: hierarchy, workflow steps and responsive polish. */
 :root{--bg:#0b0d0c;--p:#111512;--c:#171b18;--l:#2b312d;--t:#f3f5f3;--m:#969d98;--g:#6ee7a0;--v:#a8b5ad}
-body{background:radial-gradient(circle at 12% -10%,#173024 0,transparent 32%),var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif}.app{max-width:1560px}.app-header{height:56px;font:700 16px Inter,"Segoe UI",Arial,sans-serif}.brand{display:flex;align-items:center;gap:10px;color:var(--t);text-decoration:none}.logo{width:32px;height:32px;background:var(--g);border-radius:10px;font-family:Georgia,serif}.home-link span{color:var(--g);font-size:15px}.privacy-note{margin-left:auto;color:var(--m);font-size:11px;font-weight:500;display:flex;align-items:center;gap:8px}.privacy-note i{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px #6ee7a018}
+body{background:radial-gradient(circle at 12% -10%,#173024 0,transparent 32%),var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif}.app{max-width:1560px}.app-header{height:56px;font:700 16px Inter,"Segoe UI",Arial,sans-serif}.brand{display:flex;align-items:center;gap:10px;color:var(--t);text-decoration:none}.logo{width:32px;height:32px;background:var(--g);border-radius:10px;font-family:Georgia,serif}.home-link{display:flex;align-items:center;gap:7px;margin-left:18px;padding:7px 10px;border:1px solid var(--l);border-radius:9px;background:#151916;color:var(--t);font-size:11px;font-weight:700;text-decoration:none;transition:border-color .15s ease,background .15s ease}.home-link span{color:var(--g);font-size:15px}.home-link:hover{border-color:var(--g);background:#18231c}.privacy-note{margin-left:auto;color:var(--m);font-size:11px;font-weight:500;display:flex;align-items:center;gap:8px}.privacy-note i{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px #6ee7a018}
 .hero{padding:18px 0 14px;align-items:center}.eyebrow{margin:0 0 7px;color:var(--g);font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h1{max-width:980px;font:500 clamp(30px,3.2vw,44px)/1.05 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.045em;background:none;color:var(--t)}.hero-copy{margin:8px 0 0;color:var(--m);font-size:12px}.add{background:var(--g);border-color:var(--g);color:#07110b;box-shadow:0 8px 24px #6ee7a01c;transition:transform .15s ease,filter .15s ease}.add:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .steps{list-style:none;margin:0 0 12px;padding:0 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;color:#707872;font-size:11px}.steps li{display:flex;align-items:center;gap:8px;position:relative}.steps li:not(:last-child)::after{content:"";height:1px;background:var(--l);position:absolute;left:108px;right:10px}.steps b,.step-badge{width:24px;height:24px;border:1px solid var(--l);border-radius:50%;display:grid;place-items:center;font-size:10px}.steps .active{color:var(--t)}.steps .active b,.step-badge{background:#183324;border-color:#315b40;color:var(--g)}
 .capability-note{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:10px 13px;border:1px solid var(--l);border-radius:10px;background:#111512;color:var(--m);font-size:11px}.capability-note::before{content:"i";flex:none;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#1c3224;color:var(--g);font-weight:800}.capability-note strong{color:var(--t)}
@@ -38,13 +36,24 @@ body{background:radial-gradient(circle at 12% -10%,#173024 0,transparent 32%),va
 @media(max-width:750px){body{height:auto;overflow:auto}.app{height:auto;display:block;max-width:1380px}.app-header{height:64px}.logo{width:35px;height:35px}.home-link{margin-left:auto;padding:7px 9px}.privacy-note{margin-left:12px;font-size:0}.hero{padding-top:22px}.hero h1{font-size:34px;white-space:normal}.hero-copy{font-size:12px}.steps{padding:0;grid-template-columns:repeat(4,1fr)}.steps li{justify-content:center}.steps span{display:none}.capability-note{line-height:1.45}.layout{height:610px;max-height:none}.layout.is-empty{height:230px}.layout.is-empty .tools{display:none}.layout.is-empty .empty{height:100%;min-height:0;padding:18px}.layout.is-empty .empty h2{margin:0;font-size:22px}.layout.is-empty .empty p{margin:8px 0 0;font-size:13px}.tools{display:grid;grid-template-columns:1fr}.controls{justify-content:flex-start}.controls select{width:100%}.controls .select-all{flex:1}.editor{display:flex;position:relative;bottom:auto}.editor-heading{width:100%}.fields{width:100%}.save-group{width:100%}.status{text-align:left}.mobile-save-heading{align-items:stretch;flex-direction:column}.mobile-save-heading button{width:100%}.mobile-save-item{display:block}.mobile-save-item span{display:block;width:100%}}
 .add-actions{display:flex;gap:8px}.add-video{display:none}@media(max-width:750px){.add-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.add-video{display:block}.add-actions .add{width:100%}.gallery{touch-action:pan-y;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}.card{cursor:default}.card .media,.card .check{cursor:pointer}.check{padding:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.add,.card{transition:none}.mobile-save-queue.attention{animation:none}}
+/* 27.11: рабочая зона (файлы + дата) занимает основной экран; шапка, шаги и описания сжаты или убраны вниз. */
+@media(min-width:1101px){.hero{min-height:0;padding:4px 0 6px}.hero h1{font-size:22px}.hero-copy,.steps{display:none}.notice{margin-top:2px}.app-header{height:40px}.side{width:190px}.layout{grid-template-columns:190px 1fr}.tools{height:52px}.editor{margin:6px 0 6px;padding:8px 14px}.capability-note{order:9;min-height:0;margin:0 0 6px;padding:3px 10px;font-size:10px}.capability-note::before{width:14px;height:14px}}
+@media(max-width:750px){.app{display:flex;flex-direction:column}.app-header{height:48px}.logo{width:28px;height:28px}.hero{padding:8px 0 8px;gap:8px}.eyebrow,.hero-copy,.steps{display:none}.hero h1{font-size:20px;line-height:1.1}.add-actions .add{padding:9px 10px;font-size:14px}.notice{margin-top:4px}.capability-note{order:9;margin:12px 0 18px;font-size:10px}.layout{height:max(420px,calc(100dvh - 170px));min-height:0}.tools{min-height:0;padding:8px 10px;gap:6px;flex-wrap:wrap}.controls{width:100%;justify-content:flex-start;gap:6px}.controls button,.controls select{padding:7px 9px}.controls select{flex:1;min-width:0}.empty{min-height:200px}}
+/* 27.11 (2): плитки растут на десктопе, колонка папок прячется при одной папке. */
+@media(min-width:1101px){.gallery{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.layout:not(:has(#folders .folder:nth-child(3))){grid-template-columns:1fr}.layout:not(:has(#folders .folder:nth-child(3))) .side{display:none}}
+@media(max-width:750px){.editor{position:sticky;bottom:0;z-index:5;margin:0 -2px;padding:8px 10px;gap:6px;border-radius:12px 12px 0 0;box-shadow:0 -8px 20px #000a}.editor-heading{display:none}.fields{display:grid;grid-template-columns:minmax(0,1fr) 52px auto;gap:6px;align-items:end}.fields .field{min-width:0}.fields input{width:100%;min-width:0;padding:8px 6px;font-size:13px}.field label{display:block;font-size:9px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fields .secondary-action{padding:10px;white-space:nowrap;font-size:13px}.save-group{grid-template-columns:1fr 1fr;gap:6px}.save-group .status{font-size:10px;margin:0}.save-group .primary{padding:8px 6px;font-size:12px}.layout{height:max(300px,calc(100dvh - 300px))}}
+.primary:disabled{opacity:1;background:#181d1a;color:#5f6862;border:1px solid #2b312d;cursor:not-allowed}
+/* «На главную» — область касания не меньше 44 точек (п.29б) */
+.home-link{min-height:44px;box-sizing:border-box}
 </style>
+    <!-- счётчик только своего сайта (п.30, «Да, включай» Сергея 27.11): два события без данных файлов; CSP — только 'self' -->
+    <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
   </head>
   <body>
     <main class="app">
       <header class="app-header">
         <a class="brand" href="#" aria-label="ФотоДата — на главную"><span class="logo" aria-hidden="true">Ф</span><span>ФотоДата</span></a>
-        <a class="site-home" href="https://aka-gst.ru/" aria-label="Вернуться на главную aka-gst.ru">← На главную</a>
+        <a class="home-link" href="https://aka-gst.ru/" aria-label="Вернуться на главную aka-gst.ru"><span aria-hidden="true">⌂</span> На главную</a>
         <span class="privacy-note"><i></i> Обработка только на устройстве</span>
       </header>
       <section class="hero" aria-labelledby="page-title">
@@ -95,6 +104,174 @@ body{background:radial-gradient(circle at 12% -10%,#173024 0,transparent 32%),va
     <input id="videoPick" type="file" accept="video/*" multiple hidden>
     <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Просмотр файла"><button aria-label="Закрыть">×</button><div></div></div>
   <script>
+(function(){
+/*
+ * site-shell · СЧЁТЧИК (свод п.30) — общий модуль, правило 38а.
+ * =========================================================
+ * Просмотры считаются сами, и этого мало: игру не «прочитывают». Уйти можно
+ * с четырёх разных мест, и они значат разное: со старта — не заинтересовала;
+ * из первой попытки — не понял управление; после серии поражений — слишком
+ * сложно; после победы — прошёл. Отсюда четыре точки: start / defeat /
+ * victory / screen.
+ *
+ * Правила, которые здесь зашиты и которые игра не обязана помнить:
+ *  - счётчика может не быть (localhost, блокировщик, defer ещё не догрузил) —
+ *    все вызовы молча ничего не делают, уронить кадр они права не имеют;
+ *  - в события не уходит ничего про человека: ключи вроде name/nick/code/
+ *    link/url/email/phone и любые строки длиннее 64 знаков выбрасываются
+ *    до отправки (п.30: имя — то, что игрок написал про себя, код уровня
+ *    несёт чужую постройку целиком);
+ *  - проверочные прогоны помечаются префиксом `test:` ДО боевого хранилища
+ *    (п.30): ?test=1 в адресе, слово preview в пути или хосте, localhost,
+ *    немой запуск ?тихо / ?tiho / ?quiet (v1.1.0: наши прогоны на бою идут
+ *    с ?тихо и без этого ложились в боевые данные без метки).
+ *    Игра может добавить свой признак через { test: () => bool };
+ *  - событие «открыл игру» отсюда НЕ шлётся — его шлёт карточка на витрине,
+ *    дублировать значит посчитать заход дважды;
+ *  - website-id — у каждой игры свой, в её теге ‹script src="/pulse/script.js">;
+ *    модуль к нему не прикасается.
+ */
+const ЛИЧНОЕ = /^(name|nick|nickname|user|player|login|email|phone|tel|code|kod|link|url|href|ref|invite|token|key|id)$/i;
+const МАКС_СТРОКА = 64;
+
+/*
+ * Немой запуск по адресу — канон из навыка zvuk («Немой запуск по адресу: ?тихо»), не
+ * переписывать своими словами: расшифровка (браузер кодирует кириллицу), защита от битого
+ * процента, явные границы вместо \b (после кириллицы \b не срабатывает), якорь наравне с
+ * запросом. Чистая функция — чтобы проверялась без браузера (свод п.7г).
+ */
+function quietFrom(search = '', hash = '') {
+  const raw = String(search || '') + String(hash || '');
+  let text = raw;
+  try { text = decodeURIComponent(raw); } catch { /* битый процент — берём как есть */ }
+  return /(^|[?&#])(тихо|tiho|quiet)(=1|=true)?([&#]|$)/i.test(text);
+}
+function isQuiet(loc = globalThis.location) {
+  try { return !!loc && quietFrom(loc.search, loc.hash); } catch { return false; }
+}
+
+function isTestRun(loc = globalThis.location) {
+  try {
+    if (!loc) return false;
+    if (isQuiet(loc)) return true;
+    if (/[?&]test=1\b/.test(loc.search || '')) return true;
+    if (/preview/i.test((loc.pathname || '') + (loc.hostname || ''))) return true;
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(loc.hostname || '')) return true;
+  } catch { /* нет location — не страница */ }
+  return false;
+}
+
+/* Оставляет в данных только безопасное: числа, булевы, короткие строки без личных ключей. */
+function ochistit(data) {
+  const out = {};
+  if (!data || typeof data !== 'object') return out;
+  for (const [k, v] of Object.entries(data)) {
+    if (ЛИЧНОЕ.test(k)) continue;
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+    else if (typeof v === 'boolean') out[k] = v;
+    else if (typeof v === 'string' && v.length <= МАКС_СТРОКА) out[k] = v;
+  }
+  return out;
+}
+
+/*
+ * createPulse({ game, test, win }) → { track, start, defeat, victory, screen }
+ *  game — слаг игры, идёт префиксом события: «technomagic:defeat»;
+ *  test — свой признак проверочного прогона (необязательно);
+ *  win  — объект окна (для тестов; по умолчанию globalThis).
+ */
+function createPulse({ game, test, win = globalThis } = {}) {
+  if (!game || typeof game !== 'string') throw new Error('site-shell/pulse: нужен слаг игры');
+  const prefix = () => ((isTestRun(win.location) || (typeof test === 'function' && !!test())) ? 'test:' : '') + game + ':';
+  const track = (name, data) => {
+    try {
+      const meter = win.umami;
+      if (!meter || typeof meter.track !== 'function') return false;
+      meter.track(prefix() + name, ochistit(data));
+      return true;
+    } catch { return false; /* счётчик не имеет права мешать игре */ }
+  };
+  return {
+    track,
+    /* Начало попытки: с номером, чтобы видеть, сколько раз человек пробует. */
+    start: (attempt = 1, data) => track('start', { attempt, ...ochistit(data) }),
+    /* Поражение с числами игры: где и за сколько. */
+    defeat: (data) => track('defeat', data),
+    /* Победа с рангом и временем. */
+    victory: (data) => track('victory', data),
+    /* Ключевой экран: обучение, настройки, магазин — что открыли. */
+    screen: (name, data) => track('screen', { screen: String(name).slice(0, МАКС_СТРОКА), ...ochistit(data) }),
+  };
+}
+
+/*
+ * site-shell · КНОПКА «НА САЙТ» (свод п.29б) — общий модуль, правило 38а.
+ * =========================================================
+ * Требование Сергея 1.09.2026: кнопка есть всегда; при начатой партии
+ * спрашивает, и вопрос называет цену словами; область нажатия ≥ 44 точек.
+ * У проверки выхода ТРИ исхода, не два: без партии — уходим сразу; при
+ * начатой партии первое нажатие превращает кнопку в «ТОЧНО? ПРОГРЕСС
+ * ПРОПАДЁТ» и адрес НЕ меняется; второе нажатие уводит. Ловушка, которую
+ * это закрывает: если отмена стоит после вопроса, браузер уже ушёл по
+ * ссылке к моменту ответа (ТехноМагия, 1.09.2026).
+ *
+ * attachExit(button, { started, pulse, label, timeoutMs, win })
+ *  button    — <a href="/"> или <button>; href игра ставит сама (обычно «/»);
+ *  started   — () => bool: партия начата? Без неё кнопка уводит сразу;
+ *  pulse     — объект из createPulse (необязательно): шлёт exit {started};
+ *  label     — текст вопроса (по умолчанию «ТОЧНО? ПРОГРЕСС ПРОПАДЁТ»);
+ *  timeoutMs — через сколько вопрос снимается, если второго нажатия нет (4000);
+ *  go        — (href) => void: куда уводить (для тестов; по умолчанию location.assign).
+ * Возвращает { armed: () => bool, disarm: () => void, destroy: () => void }.
+ */
+const ВОПРОС = 'ТОЧНО? ПРОГРЕСС ПРОПАДЁТ';
+const МИН_КАСАНИЕ = 44;
+
+function attachExit(button, { started = () => false, pulse, label = ВОПРОС, timeoutMs = 4000, win = globalThis, go } = {}) {
+  if (!button || typeof button.addEventListener !== 'function') throw new Error('site-shell/vyhod: нужна кнопка');
+  const href = button.getAttribute?.('href') || button.dataset?.href || '/';
+  const uyti = go || ((h) => { try { win.location.assign(h); } catch { /* нет окна */ } });
+  const original = button.textContent;
+  let armed = false;
+  let timer = 0;
+  const disarm = () => {
+    armed = false;
+    button.textContent = original;
+    button.classList?.remove('armed');
+    if (timer) { clearTimeout(timer); timer = 0; }
+  };
+  const onClick = (e) => {
+    let s = false;
+    try { s = !!started(); } catch { s = false; }
+    if (!s || armed) {
+      pulse?.track?.('exit', { started: s ? 1 : 0, confirmed: armed ? 1 : 0 });
+      disarm();
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      uyti(href);
+      return;
+    }
+    // Первое касание при начатой партии: спрашиваем, адрес не меняем.
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    armed = true;
+    button.textContent = label;
+    button.classList?.add('armed');
+    timer = setTimeout(disarm, timeoutMs);
+  };
+  button.addEventListener('click', onClick);
+  // Пальцевая цель: модуль не может растянуть чужую кнопку, но может предупредить громко (п.7р).
+  try {
+    const r = button.getBoundingClientRect?.();
+    if (r && r.width && (r.width < МИН_КАСАНИЕ || r.height < МИН_КАСАНИЕ)) {
+      console.warn(`site-shell/vyhod: кнопка «НА САЙТ» ${Math.round(r.width)}×${Math.round(r.height)} — меньше ${МИН_КАСАНИЕ} точек (п.29б)`);
+    }
+  } catch { /* нет layout — тест */ }
+  return { armed: () => armed, disarm, destroy: () => { disarm(); button.removeEventListener('click', onClick); } };
+}
+
+window.SiteShell={createPulse,attachExit,isTestRun,isQuiet};
+})();
+</script>
+<script>
 const P=[],mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent),$=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),fmt=d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`,exif=d=>`${d.getFullYear()}:${pad(d.getMonth()+1)}:${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;let folder='*',limit=30;const date=$('#date');date.value=new Date().toISOString().slice(0,16);function accepted(f){return f.type.startsWith('image/')||f.type.startsWith('video/')||/\.(jpe?g|heic|heif|png|webp|mp4|mov|m4v)$/i.test(f.name)}function addFiles(files){const list=[...files].filter(accepted);$('#notice').className='notice show';$('#notice').textContent=list.length?`Получено файлов: ${list.length}`:'Не удалось получить файлы';for(const f of list)P.push({id:crypto.randomUUID(),file:f,name:f.name,folder:f.webkitRelativePath?.split('/').slice(0,-1).join(' / ')||'Медиатека',date:new Date(f.lastModified||Date.now()),selected:false,url:null,handle:null});folder='*';limit=mobile?30:60;render();return list.length}async function walk(dir,path=''){for await(const [name,h] of dir.entries()){if(h.kind==='directory')await walk(h,path?path+' / '+name:name);else if(accepted({name,type:''})){const f=await h.getFile();P.push({id:crypto.randomUUID(),file:f,name,folder:path||dir.name,date:new Date(f.lastModified||Date.now()),selected:false,url:null,handle:h})}}}async function choose(){if(mobile){$('#notice').className='notice show';$('#notice').textContent='Для нескольких фото отметьте их в системном окне и нажмите «Готово»';$('#mediaPick').click();return}if(window.isSecureContext&&window.showDirectoryPicker){try{const d=await showDirectoryPicker({mode:'readwrite'});P.splice(0).forEach(x=>x.url&&URL.revokeObjectURL(x.url));await walk(d);folder='*';render()}catch(e){if(e.name!=='AbortError'){$('#notice').textContent='Не удалось открыть системный выбор папки. Используйте обычный выбор папки.';$('#folderPick').click()}}}else $('#folderPick').click()}$('#add').textContent=mobile?'＋ Выбрать фото':'＋ Добавить папку';$('#add').onclick=choose;$('#addVideo').hidden=!mobile;$('#addVideo').onclick=()=>$('#videoPick').click();function receivePickedFiles(input,emptyMessage){const n=addFiles(input.files);input.value='';$('#notice').textContent=n?`Добавлено в приложение: ${n}`:emptyMessage}$('#mediaPick').onchange=e=>receivePickedFiles(e.target,'Фотографии не были переданы браузеру');$('#videoPick').onchange=e=>receivePickedFiles(e.target,'Видео не были переданы браузеру');$('#folderPick').onchange=e=>{const n=addFiles(e.target.files);e.target.value='';$('#notice').textContent=n?`Добавлена папка: ${n} файлов`:'В выбранной папке нет поддерживаемых фото или видео'};
 function view(){let a=folder==='*'?P:P.filter(x=>x.folder===folder),s=$('#sort').value;return a.slice().sort((x,y)=>s==='name'?x.name.localeCompare(y.name,'ru',{numeric:true}):s==='new'?y.date-x.date:x.date-y.date)}function renderFolders(){const m=new Map;P.forEach(x=>m.set(x.folder,(m.get(x.folder)||0)+1));$('#folders').innerHTML='';for(const [name,n] of [['Все файлы',P.length],...m]){const b=document.createElement('button');b.className='folder '+((name==='Все файлы'&&folder==='*')||name===folder?'active':'');b.innerHTML=`<b></b><i>${n}</i>`;b.querySelector('b').textContent=name;b.onclick=()=>{folder=name==='Все файлы'?'*':name;limit=60;render()};$('#folders').append(b)}}function render(){renderFolders();const layout=$('.layout');layout.classList.toggle('is-empty',!P.length);const a=view(),shown=a.slice(0,limit),ids=new Set(shown.map(x=>x.id));P.forEach(x=>{if(x.url&&!ids.has(x.id)){URL.revokeObjectURL(x.url);x.url=null}});$('#title').textContent=folder==='*'?'Все файлы':folder;$('#summary').textContent=`${a.length} файлов · выбрано ${P.filter(x=>x.selected).length}`;const g=$('#gallery');g.innerHTML='';if(!P.length){g.innerHTML='<div class="empty"><div><h2>Выберите фото и видео</h2><p>Можно выбрать сразу несколько файлов</p></div></div>';g.querySelector('.empty').onclick=choose;return}for(const p of shown){if(!p.url)p.url=URL.createObjectURL(p.file);const video=p.file.type.startsWith('video/')||/\.(mp4|mov|m4v)$/i.test(p.name),c=document.createElement('article');c.className='card '+(p.selected?'selected':'');c.innerHTML=`<button class="check" aria-label="Выбрать файл">✓</button>${video?'<video class="media" muted preload="metadata">':'<img class="media" loading="lazy">'}<button class="full">⛶</button><div class="meta"><b></b><span></span></div>`;const toggle=e=>{e.stopPropagation();p.selected=!p.selected;c.classList.toggle('selected');updateSelection()};c.querySelector('.media').src=p.url;c.querySelector('.media').onclick=toggle;c.querySelector('.check').onclick=toggle;c.querySelector('b').textContent=p.name;c.querySelector('span').textContent=fmt(p.date);c.querySelector('.full').onclick=e=>{e.stopPropagation();openFull(p,video)};g.append(c)}if(shown.length<a.length){const d=document.createElement('div');d.className='more';d.textContent=`Листайте ниже — осталось ${a.length-shown.length}`;g.append(d)}}function updateSelection(){const n=P.filter(x=>x.selected).length;$('#status').textContent=n?`Выбрано: ${n}`:'Ничего не выбрано';$('#apply').disabled=$('#save').disabled=!n;$('#summary').textContent=`${view().length} файлов · выбрано ${n}`}$('#sort').onchange=render;$('#all').onclick=()=>{view().forEach(x=>x.selected=true);render();updateSelection()};$('#none').onclick=()=>{P.forEach(x=>x.selected=false);render();updateSelection()};$('#gallery').onscroll=()=>{const g=$('#gallery');if(g.scrollTop+g.clientHeight>g.scrollHeight-350&&limit<view().length){const y=g.scrollTop;limit+=30;render();g.scrollTop=y}};$('#apply').onclick=()=>{const y=date.value.slice(0,4);if(y.length!==4||+y>9999)return alert('Введите четырёхзначный год');const d=new Date(date.value),step=+$('#step').value||0;P.filter(x=>x.selected).forEach((x,i)=>x.date=new Date(d.getTime()+i*step*60000));render();updateSelection()};function openFull(p,v){$('#viewer div').innerHTML=v?`<video src="${p.url}" controls autoplay>`:`<img src="${p.url}">`;$('#viewer').classList.add('show')}$('#viewer button').onclick=()=>{$('#viewer').classList.remove('show');$('#viewer div').innerHTML=''};
 function exifSeg(d){const q=new TextEncoder().encode(exif(d)+'\0'),t=new Uint8Array(88),v=new DataView(t.buffer);t.set([73,73,42,0]);v.setUint32(4,8,true);v.setUint16(8,2,true);for(const [o,tag,type,count,val]of[[10,306,2,20,68],[22,34665,4,1,38],[40,36867,2,20,68],[52,36868,2,20,68]]){v.setUint16(o,tag,true);v.setUint16(o+2,type,true);v.setUint32(o+4,count,true);v.setUint32(o+8,val,true)}v.setUint16(38,2,true);t.set(q,68);const p=new Uint8Array(94);p.set([69,120,105,102,0,0]);p.set(t,6);const out=new Uint8Array(98);out.set([255,225]);new DataView(out.buffer).setUint16(2,96);out.set(p,4);return out}function jpegDate(buf,d){const a=new Uint8Array(buf),parts=[a.slice(0,2)];let i=2;while(i+4<a.length&&a[i]===255){const m=a[i+1];if(m===218||m===217)break;const n=(a[i+2]<<8)+a[i+3],e=i+2+n,x=m===225&&a[i+4]===69&&a[i+5]===120&&a[i+6]===105&&a[i+7]===102;if(!x)parts.push(a.slice(i,e));i=e}parts.push(exifSeg(d),a.slice(i));return new Blob(parts,{type:'image/jpeg'})}async function convert(f){const u=URL.createObjectURL(f),im=new Image;await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(Error('Формат не поддерживается'));im.src=u});const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('Ошибка конвертации')),'image/jpeg',.94))}async function changed(p){if(p.file.type==='image/jpeg'||/\.jpe?g$/i.test(p.name))return jpegDate(await p.file.arrayBuffer(),p.date);if(p.file.type.startsWith('image/')){const j=await convert(p.file);return jpegDate(await j.arrayBuffer(),p.date)}throw Error('Изменение видео временно недоступно в мобильном режиме')}$('#save').onclick=async()=>{const a=P.filter(x=>x.selected);$('#save').disabled=true;try{for(const p of a){const b=await changed(p);if(p.handle){const w=await p.handle.createWritable();await w.write(b);await w.close()}else{const link=document.createElement('a');link.href=URL.createObjectURL(b);link.download=p.name.replace(/\.[^.]+$/,'')+'_new-date.jpg';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);await new Promise(r=>setTimeout(r,300))}}$('#notice').className='notice show';$('#notice').textContent=`Готово: ${a.length} файлов`}catch(e){$('#notice').className='notice show';$('#notice').textContent='Ошибка: '+e.message}updateSelection()};render();
@@ -897,6 +1074,27 @@ async function downloadSelectedCopies(){
 const mobileCopyHandler=updateOriginalsHandler;
 $('#download').onclick=()=>mobile?mobileCopyHandler.call($('#save')):downloadSelectedCopies();
 updateModeGuidance();
+</script>
+<script>
+// «НА САЙТ» (п.29б) через общий модуль site-shell@v1.1.0 (встраивается сборкой как window.SiteShell).
+// Счётчик (п.30, «Да, включай» Сергея 27.11): CSP пускает скрипт и отправку только на свой сайт ('self').
+// Два события — «открыт экран» и «дата записана» — без имён, количества и любых данных файлов (тест приватности сторожит).
+// События: «photodata:screen» — открыт рабочий экран; «photodata:data-zapisana» — дата реально записана
+// (скачаны новые файлы или обновлены оригиналы). Про файлы и человека в событие ничего не уходит.
+(function(){
+  const S=window.SiteShell;if(!S)return;
+  const pulse=S.createPulse({game:'photodata'});
+  pulse.screen('rabota');
+  const home=document.querySelector('.home-link');
+  // «партия» — загруженные файлы: уход их теряет, поэтому сперва вопрос
+  if(home)S.attachExit(home,{started:()=>P.length>0,pulse});
+  const notice=document.getElementById('notice');
+  if(notice)new MutationObserver(()=>{
+    if(!notice.classList.contains('save-result'))return;
+    const head=notice.querySelector('strong')?.textContent||'';
+    if(/^(Подготовлено|Оригиналы обновлены)/.test(head))pulse.track('data-zapisana');
+  }).observe(notice,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+})();
 </script>
   </body>
 </html>
