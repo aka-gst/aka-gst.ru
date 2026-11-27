@@ -13,7 +13,7 @@
   container-type: inline-size;
 }
 .cab[hidden] { display: none; }
-.cab--hero { width: var(--hero-w); --mq: 50px; --pn: 64px; --pl: 52px; --sm: 0px; }
+.cab--hero { width: var(--hero-w); --mq: 50px; --pn: 64px; --pl: 52px; --sm: 26px; }
 .cab-top {
   width: 100%; display: flex; flex-direction: column; align-items: center;
   color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
@@ -97,14 +97,15 @@ a.cab-top:focus-visible .cab-btn { outline: 2px solid #fff; outline-offset: 2px;
 .cab-btn.is-off { background: transparent; color: var(--dim); border: 1px dashed #3a3a52; box-shadow: none; letter-spacing: .04em; }
 
 .cab-plaque {
-  flex: none; width: calc(100% - 16px); height: var(--pl); margin: 0;
-  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px;
+  flex: none; width: calc(100% - 8px); min-height: var(--pl); margin: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 2px 8px;
   background: #0b0b13; border: 1px solid #23233a; border-top: 0;
   font: 500 12px/1.25 var(--mono); color: #c7c7d8; text-align: center;
   overflow: hidden;
 }
 .cab-marquee span.is-long { font-size: clamp(11px, 6.2cqi, 24px); letter-spacing: .03em; }
 .cab-plaque.is-small { font-size: 10.5px; line-height: 1.2; }
+.cab-plaque.is-tiny { font-size: 9.5px; line-height: 1.15; letter-spacing: -.01em; }
 /* фраза не влезла — таблички нет вовсе: ни рамки, ни места */
 .cab-plaque.is-empty { display: none; }
 .cab-metka {

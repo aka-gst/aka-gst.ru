@@ -1,0 +1,109 @@
+{
+  "_istochnik": "Выбор Сергея на странице sayt-slova-2026-11-28 (хаб /api/novyy/marks, mark finish), 28.11.2026. Тексты побуквенно, не править.",
+  "rol": {
+    "tekst": "AI-инженер уровня Lead / Head of AI и разработчик игр",
+    "klyuch": "sayt-slova:rol=3"
+  },
+  "tablichki": {
+    "muha": {
+      "tekst": "Муха — ты против мозга мухи",
+      "istochnik": "~/dev/_games/muha/README.md:1",
+      "klyuch": "sayt-slova:tablichka:muha=1"
+    },
+    "muha-arena": {
+      "tekst": "Сетевая 3D-арена воздушного боя: до 4 людей против 4 мух-пилотов",
+      "istochnik": "~/dev/_games/vintovye/Game/mmo/README.md:3",
+      "klyuch": "sayt-slova:tablichka:muha-arena=1"
+    },
+    "neon-lines": {
+      "tekst": "Выстраивай пять конфет в линию на поле 9×9",
+      "istochnik": "~/dev/_games/neon-lines/index.html:14",
+      "klyuch": "sayt-slova:tablichka:neon-lines=2"
+    },
+    "acid-uno": {
+      "tekst": "Упоротое уно без доната",
+      "istochnik": "data/projects.json:650",
+      "klyuch": "sayt-slova:tablichka:acid-uno=1"
+    },
+    "tetcolor": {
+      "tekst": "Складывай, пока поле не съело тебя",
+      "istochnik": "data/projects.json:707",
+      "klyuch": "sayt-slova:tablichka:tetcolor=1"
+    },
+    "qa-quest": {
+      "tekst": "Таскаешь ящики за бабки. Мож научишься прогать, чтоб tаskали за тебя?",
+      "istochnik": "data/fraza-quequest.txt:1",
+      "klyuch": "sayt-slova:tablichka:qa-quest=1"
+    },
+    "odin-udar": {
+      "tekst": "Заходишь в бар и убираешь всех, кто внутри",
+      "istochnik": "data/projects.json:1106",
+      "klyuch": "sayt-slova:tablichka:odin-udar=3"
+    },
+    "puzzle-quest": {
+      "tekst": "Три-в-ряд с боем как в Puzzle Quest, картой, сюжетом и героем",
+      "istochnik": "~/dev/_games/match-kvest/README.md:3",
+      "klyuch": "sayt-slova:tablichka:puzzle-quest=1"
+    },
+    "stealth": {
+      "tekst": "Холодная ночь в Сибири",
+      "istochnik": "data/projects.json:809",
+      "klyuch": "sayt-slova:tablichka:stealth=1"
+    },
+    "technomagic": {
+      "tekst": "Жги, топи, взрывай — и смотри, что осталось на полу",
+      "istochnik": "data/projects.json:859",
+      "klyuch": "sayt-slova:tablichka:technomagic=2"
+    },
+    "sdvig-21": {
+      "tekst": "Собирай строки и столбцы с суммой 21",
+      "istochnik": "design-preview/site/catalog-additions.json:71",
+      "klyuch": "sayt-slova:tablichka:sdvig-21=1"
+    },
+    "echo-null": {
+      "tekst": "Модульная русскоязычная idle / network / narrative-игра",
+      "istochnik": "~/dev/_games/_otbrakovano/echo-null/README.md:5",
+      "klyuch": "sayt-slova:tablichka:echo-null=2"
+    },
+    "beatdancer": {
+      "tekst": "Ритм-игра для веб-камеры",
+      "istochnik": "design-preview/site/catalog-additions.json:6",
+      "klyuch": "sayt-slova:tablichka:beatdancer=1"
+    },
+    "local-agent-gateway": {
+      "tekst": "Шлюз между программой и локальной LLM",
+      "istochnik": "data/site.json:129",
+      "klyuch": "sayt-slova:tablichka:local-agent-gateway=1"
+    },
+    "photo-meta-editor": {
+      "tekst": "Меняет дату съёмки сразу у пачки фотографий и видео",
+      "istochnik": "data/projects.json:518",
+      "klyuch": "sayt-slova:tablichka:photo-meta-editor=1"
+    },
+    "psy-ai-admin": {
+      "tekst": "Голосовой администратор на сайте центра «Орион-С»",
+      "istochnik": "data/projects.json:443",
+      "klyuch": "sayt-slova:tablichka:psy-ai-admin=1"
+    },
+    "ashennote": {
+      "tekst": "Она открывается один раз, потом записка сгорает",
+      "istochnik": "data/projects.json:1294",
+      "klyuch": "sayt-slova:tablichka:ashennote=2"
+    },
+    "praktikum-testing": {
+      "tekst": "Пошаговое руководство: как поднять нейросеть у себя на машине",
+      "istochnik": "data/projects.json:147",
+      "klyuch": "sayt-slova:tablichka:praktikum-testing=1"
+    },
+    "ai-agent-service-lab": {
+      "tekst": "Разбираю на живом примере, как устроен ИИ-агент",
+      "istochnik": "data/projects.json:213",
+      "klyuch": "sayt-slova:tablichka:ai-agent-service-lab=1"
+    },
+    "dharma-ai": {
+      "tekst": "Собрал магазин, которым управляют ИИ-агенты",
+      "istochnik": "data/projects.json:385",
+      "klyuch": "sayt-slova:tablichka:dharma-ai=1"
+    }
+  }
+}

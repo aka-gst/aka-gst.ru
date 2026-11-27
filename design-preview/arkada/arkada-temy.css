@@ -5,7 +5,9 @@
 
 /* ── Общее для тематических: ширина корпуса (--kw) и боковины с росписью ── */
 .cab[data-korpus] .cab-top { width: var(--kw, 100%); }
-.cab[data-korpus] .cab-plaque, .cab[data-korpus] .cab-more { width: calc(var(--kw, 100%) - 16px); }
+/* табличка — во всю ширину автомата (как пульт): слова Сергея целиком даже у узкого корпуса */
+.cab[data-korpus] .cab-plaque { width: calc(100% - 8px); }
+.cab[data-korpus] .cab-more { width: calc(var(--kw, 100%) - 16px); }
 /* Пульт — во всю ширину автомата, даже у узкого корпуса: управление и «ИГРАТЬ» целиком */
 .cab[data-korpus] .cab-panel { width: 100cqi; margin-left: calc(50% - 50cqi); margin-right: 0; padding-inline: 16px; }
 .cab[data-korpus] { --bokw: 12px; --n2: var(--neon2, var(--magenta)); }

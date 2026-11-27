@@ -68,15 +68,16 @@
   document.addEventListener('click', (e) => { if (glotat) { glotat = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
 
-  // ── Табличка: фраза целиком; не влезла — мельче; всё равно нет — таблички нет совсем (рамка не рисуется) ──
+  // ── Табличка: слова Сергея целиком, не прячем и не режем. Не влезла — кегль меньше (до 3 строк);
+  //    всё равно не влезла — табличка растёт по высоте и получает data-tesno (это видит проверка) ──
   const fit = () => document.querySelectorAll('.hall .cab-plaque').forEach((pl) => {
     if (!pl.offsetParent) return;
-    pl.classList.remove('is-small', 'is-empty');
-    const cs = getComputedStyle(pl);
-    const room = pl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const over = () => pl.firstElementChild.offsetHeight > room + 1 || pl.firstElementChild.scrollWidth > pl.clientWidth + 1;
+    pl.classList.remove('is-small', 'is-tiny'); delete pl.dataset.tesno;
+    const room = () => { const cs = getComputedStyle(pl); return parseFloat(cs.minHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+    const over = () => pl.firstElementChild.offsetHeight > room() + 1 || pl.firstElementChild.scrollWidth > pl.clientWidth + 1;
     if (over()) pl.classList.add('is-small');
-    if (over()) { pl.classList.remove('is-small'); pl.classList.add('is-empty'); }
+    if (over()) { pl.classList.remove('is-small'); pl.classList.add('is-tiny'); }
+    if (over()) pl.dataset.tesno = '1';
   });
 
   // ── Ряд: x — сдвиг влево, точки доводки — левые края видимых элементов ──

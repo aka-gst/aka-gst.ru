@@ -120,16 +120,17 @@ const rabota = RAB.poryadok.map(byId);
 if (rabota.some((p) => p.kind === 'game')) fail('в «Работе» оказалась игра');
 const rabotaVRabote = (RAB.v_rabote || []).map(byId);
 
-const frazaIgry = (p) => (p.id === 'qa-quest'
-  ? bezTochki(readFileSync(path.join(root, 'data', 'fraza-quequest.txt'), 'utf8')) // побуквенно, правило 35а
-  : pervaya(p.tagline));
+// Таблички — слова Сергея из data/arkada-slova.json (выбор 28.11, побуквенно); нет записи — нет таблички
+const SLOVA = readJSON('data/arkada-slova.json');
+const tablichka = (id) => SLOVA.tablichki[id]?.tekst || '';
+const frazaIgry = (p) => tablichka(p.id);
 const igraAvtomat = (p, i) => avtomat({
   asset, id: p.id, title: MARKIZA[p.id] || p.title, href: glavnaya(p), label: 'Играть', fraza: frazaIgry(p),
   poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt, tema: tema(p.id), neon: neon(p.id, i), i,
   metka: IGR.metki?.[p.id], more: podrobnee(stroki({ kicker: p.kicker, tagline: p.tagline })),
 });
 const vRaboteAvtomat = (p, i) => avtomat({
-  asset, id: p.id, title: p.title, fraza: pervaya(p.tagline), poster: poster(p), tema: tema(p.id),
+  asset, id: p.id, title: p.title, fraza: tablichka(p.id), poster: poster(p), tema: tema(p.id),
   neon: neon(p.id, i), i, pending: true, hidden: true,
 });
 const rabotaAvtomat = (p, i) => {
@@ -145,7 +146,7 @@ const rabotaAvtomat = (p, i) => {
   const extra = demo ? [`<p><a href="${esc(demo.url)}">${esc(demo.label || 'Демо')}</a></p>`] : [];
   return avtomat({
     asset, id: p.id, title: MARKIZA[p.id] || p.title.split(' · ')[0], href: glavnaya(p), label: 'Открыть',
-    fraza: pervaya(p.tagline), poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt,
+    fraza: tablichka(p.id), poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt,
     neon: neon(p.id, i), i, more: podrobnee(stroki(p, extra)),
   });
 };
@@ -154,8 +155,8 @@ const rabotaAvtomat = (p, i) => {
 // Герой на широком экране; на телефоне — первый автомат ряда игр (свайп с первого экрана).
 const muhaArgs = {
   asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', tema: tema('muha'), neon: '#c6ff3d',
-  // Табличка — первая фраза описания страницы /muha/ (og:description живого сайта, 28.11), побуквенно
-  fraza: 'Неон Линии или Тетколор против мозга мухи-дрозофилы', poster: tema('muha').poster, video: tema('muha').video,
+  // На экране арена мух — табличка арены; общая фраза Мухи — первой строкой в «подробнее» (слова Сергея 28.11)
+  fraza: tablichka('muha-arena'), more: podrobnee([`<p>${esc(tablichka('muha'))}</p>`]), poster: tema('muha').poster, video: tema('muha').video,
   alt: 'Арена мух: играет муха', metka: 'играет муха',
 };
 
@@ -176,6 +177,7 @@ const vstavki = {
     ...(rabotaVRabote.length ? [vRaboteTile(rabotaVRabote.length), ...rabotaVRabote.map((p, k) => vRaboteAvtomat(p, rabota.length + k))] : []),
   ]),
   NAPISAT: zal('napisat', [forma]),
+  ROL: esc(SLOVA.rol.tekst),
   SOCSETI: socseti(site.socials),
   CSS: v('arkada.css'), CSS_AVTOMAT: v('arkada-avtomat.css'), CSS_TEMY: v('arkada-temy.css'), CSS_DETALI: v('arkada-temy-detali.css'),
   JS: v('arkada.js'), JS_ZVUK: v('arkada-zvuk.js'),
