@@ -47,7 +47,7 @@ const PETLI = {
 };
 const NEON = {
   'neon-lines': '#3cebff', tetcolor: '#ff2a8a', beatdancer: '#ff2a8a', 'qa-quest': '#3cebff',
-  'puzzle-quest': '#ffb020', 'odin-udar': '#ff4d6d', 'sdvig-21': '#ffb020', 'echo-null': '#3cebff',
+  'puzzle-quest': '#ffb020', 'odin-udar': '#ff4d6d', 'sdvig-21': '#ffb020',
   stealth: '#7ad7ff', technomagic: '#b47cff', 'psy-ai-admin': '#ff7ad9', 'photo-meta-editor': '#ffb020',
   ashennote: '#ff6b3d', 'local-agent-gateway': '#3cebff', 'praktikum-testing': '#c6ff3d',
   'ai-agent-service-lab': '#b47cff', 'dharma-ai': '#ffb020', 'orion-sait': '#ff7ad9', 'dukh-pisatelya': '#b47cff',

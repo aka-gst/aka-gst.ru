@@ -60,11 +60,6 @@
       "istochnik": "design-preview/site/catalog-additions.json:71",
       "klyuch": "sayt-slova:tablichka:sdvig-21=1"
     },
-    "echo-null": {
-      "tekst": "Модульная русскоязычная idle / network / narrative-игра",
-      "istochnik": "~/dev/_games/_otbrakovano/echo-null/README.md:5",
-      "klyuch": "sayt-slova:tablichka:echo-null=2"
-    },
     "beatdancer": {
       "tekst": "Ритм-игра для веб-камеры",
       "istochnik": "design-preview/site/catalog-additions.json:6",
