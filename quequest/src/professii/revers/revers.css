@@ -1,0 +1,46 @@
+/* РЕВЕРС · the branch screen (ekran.js): over the game like the practicum screen, under the corner row. */
+.rv{position:absolute;inset:0;z-index:97;display:flex;flex-direction:column;padding-top:66px;background:linear-gradient(180deg,#090b0d,#050608);color:#eef1ed;font:16px/1.45 system-ui,sans-serif}
+.rv *{box-sizing:border-box}
+.rv button{font:inherit;min-height:48px;padding:0 16px;border:1px solid #ffffff2a;border-radius:10px;background:#11161a;color:#e8edeb;cursor:pointer;font-weight:800}
+.rv button:disabled{opacity:.45;cursor:default}
+.rv-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px clamp(16px,3vw,42px) 32px;max-width:1100px;width:100%;margin:0 auto}
+.rv-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:8px}
+.rv-head small{display:block;color:#ffc857;font:800 12px Menlo,Consolas,"DejaVu Sans Mono",monospace;letter-spacing:.1em}
+.rv-head h2{margin:2px 0;font-size:clamp(22px,3vw,34px);line-height:1.15}
+.rv-head p{margin:0;color:#9fb0ab;font:700 14px Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.rv-intro,.rv-task,.rv-file{margin:0 0 10px;color:#c8d1ce}
+.rv-task{color:#eef1ed;font-weight:700}
+.rv code{font:14px Menlo,Consolas,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:#ffe08a;overflow-wrap:anywhere}
+.rv-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.rv-steps button[aria-selected="true"]{border-color:#ffc857;background:#2a2410;color:#ffe08a}
+.rv-legend{margin:0 0 10px;color:#9fb0ab;font:13px Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.rv-legend i{display:inline-block;width:12px;height:12px;margin-right:4px;border:1px solid #ffffff40;background:var(--c);vertical-align:-1px}
+.rv-paint{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rv-paint button{min-width:48px;padding:0;background:var(--c);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.rv-paint button[aria-checked="true"]{outline:3px solid #ffc857;outline-offset:2px}
+.rv-row{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:0 0 10px}
+.rv-row button{min-height:48px;padding:0;background:var(--c,transparent);border-style:dashed;position:relative}
+.rv-row button[data-on="true"]{border-style:solid}
+.rv-row small{position:absolute;left:3px;top:2px;font:700 12px Menlo,Consolas,"DejaVu Sans Mono",monospace;color:#9fb0ab;text-shadow:0 0 2px #000}
+@media (max-width:759px){
+  .rv{padding-top:112px;font-size:15px}   /* the corner row wraps to two lines, as in the practicum screen */
+  .rv-scroll{padding:8px 16px 28px}
+  .rv-head{flex-direction:column;gap:8px}
+  .rv-row{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .rv-steps{grid-template-columns:1fr}
+}
+.rv-code{display:block;margin:0 0 10px}
+.rv-code span{display:block;margin-bottom:4px;color:#9fb0ab;font:700 13px Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.rv-code textarea{width:100%;min-height:170px;padding:10px;border:1px solid #ffffff2a;border-radius:8px;background:#07090b;color:#d7efe6;font:15px/1.45 Menlo,Consolas,Menlo,Consolas,"DejaVu Sans Mono",monospace;resize:vertical}
+.rv-pics{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}
+.rv-pics figure{margin:0}
+.rv-pics{flex-wrap:nowrap}
+.rv-est{margin:0 0 10px;color:#9fb0ab;font-size:14px}
+.rv-pics canvas{width:min(40vh,256px,42vw);height:min(40vh,256px,42vw);image-rendering:pixelated;border:1px solid #ffffff2a;border-radius:6px;background:#0b0f18}
+.rv-pics figcaption{color:#7fa6b4;font:700 12px Menlo,Consolas,"DejaVu Sans Mono",monospace;margin-top:4px}
+.rv-say{display:block;min-height:24px;margin:8px 0;padding:10px;border-left:3px solid #6a7e85;background:#0b1113}
+.rv-say:empty{display:none}
+.rv-say[data-ok="true"]{border-color:#8ff0a6;color:#c9f7d4}
+.rv-say[data-ok="false"]{border-color:#ff6b6b;color:#ffd0d0}
+.rv-foot{display:flex;gap:8px}
+.rv-foot button{border-color:#8ff0a688;color:#c9f7d4}

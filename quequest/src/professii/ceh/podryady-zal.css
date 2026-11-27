@@ -1,0 +1,55 @@
+/* ЦЕХ · подряды 1–6 (podryady-zal.js), over the factory dialog. Every text ≥ 12 px, every button ≥ 44 px. */
+#factoryContract .pd{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#factoryContract .pd[hidden]{display:none!important}
+/* The board scrolls as a whole: no block is squeezed shorter than its lines (a long verdict spilled over the task). */
+#factoryContract .pd>*,.pd-play>*{flex-shrink:0}
+.pd p{margin:0}
+.pd-top{position:sticky;top:0;z-index:1;background:#09121d;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pd-wallet{color:#ffdb8c;font-weight:700}
+.pd-say{display:block;min-height:20px;color:#ffdb8c;font-size:15px}
+.pd-board{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.pd-card{background:#12283b;border:1px solid #52708a;border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pd-card[data-sostoyanie="zakryt"]{border-color:#7fd68a}
+.pd-card[data-sostoyanie="ranshe"]{opacity:.8}
+.pd-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.pd-head em{color:#a9c4d9;font-family:monospace}.pd-head span{margin-left:auto;color:#d3e0ed;font-size:13px}
+.pd-mash{font-size:13px;color:#a9c4d9}
+.pd-ways-row{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.pd-ways-row i{font-style:normal;color:#a9c4d9}.pd-ways-row i[data-done="true"]{color:#7fd68a}
+.pd-state{font-weight:700;color:#ffdb8c}
+.pd [data-pd="buy"][data-mozhno="false"]{border-style:dashed;color:#d3e0ed}
+.pd-play{display:flex;flex-direction:column;gap:8px}
+.pd-task{font-weight:700}
+.pd-ways{display:flex;gap:6px;flex-wrap:wrap}.pd-ways button{flex:1}
+.pd-ways button[aria-selected="true"]{background:#2d6a8a!important;border-color:#ffcb6b!important}
+.pd-ways button:disabled{opacity:.55;cursor:not-allowed}
+.pd-crate{font-size:16px}.pd-cvet{display:inline-block;padding:2px 8px;border-radius:4px;background:#f8f4e9;color:#102030;font-weight:700}.pd-cvet.red{background:#ef6b62}
+.pd-push,.pd-foot{display:flex;gap:6px;flex-wrap:wrap}.pd-push button{flex:1 1 120px}
+.pd-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pd-rows li{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pd-rows select{flex:1 1 110px;min-width:0}
+.pd-else{display:flex;gap:6px;align-items:center}
+.pd-kod{display:flex;flex-direction:column;gap:6px}.pd-kod label{display:flex;flex-direction:column;gap:4px}
+.pd-kod textarea{display:block;width:100%;height:150px;font:16px/1.45 monospace;background:#07121b;color:#fff;border:1px solid #52708a;border-radius:4px;padding:6px}
+.pd-pered textarea{height:64px}
+.pd-legend{font-size:14px;color:#d3e0ed}.pd-legend code{color:#ffdb8c}
+.pd-hall{display:block;width:100%;aspect-ratio:16/9;max-height:40vh;object-fit:contain;image-rendering:pixelated;background:#11273a;border:1px solid #52708a;border-radius:6px}
+.pd-lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.pd-lane{background:#14273b;border:2px solid #52708a;border-radius:6px;padding:6px;min-height:64px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px}
+.pd-lane b{width:100%;font-size:13px;color:#d3e0ed}
+.pd-lane[data-lotok="lenta"]{border-style:dashed;border-color:#ffcb6b}
+.pd-yashik{font:bold 13px/1 system-ui;padding:6px 5px;border-radius:4px;background:#f8f4e9;color:#102030;border:2px solid #273446;animation:pd-ride .35s ease-out both}
+.pd-yashik.red{background:#ef6b62}.pd-yashik.stay{animation:none}
+.pd-yashik.bad{outline:3px solid #ff4d4d;outline-offset:1px}
+@keyframes pd-ride{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pd-yashik{animation:none}}
+@media(max-width:600px){#factoryContract .pd{gap:6px}.pd-say{font-size:13px}.pd-head span,.pd-mash,.pd-ways-row,.pd-legend{font-size:12px}.pd-kod textarea{height:120px}.pd-yashik,.pd-lane b{font-size:12px}}
+@media(max-height:500px){.pd-kod textarea{height:90px}.pd-pered textarea{height:48px}.pd-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* The shift (smena.js): the line's state at one glance — running green, standing red, done gold. */
+.pd-liniya{margin:6px 0;padding:10px 12px;border-radius:8px;font:800 15px/1.3 Menlo,Consolas,"DejaVu Sans Mono",monospace;letter-spacing:.02em}
+.pd-liniya[data-state="idyot"]{background:#0f2a1a;border:1px solid #3fbf6f;color:#a8f0c0}
+.pd-liniya[data-state="stoit"]{background:#3a0d0d;border:2px solid #ff4d4d;color:#ffd6d6;animation:pd-siren 1s steps(2) infinite}
+.pd-liniya[data-state="gotovo"]{background:#2a2410;border:1px solid #ffc857;color:#ffe08a}
+@keyframes pd-siren{50%{background:#5a1010}}
+@media (prefers-reduced-motion:reduce){.pd-liniya[data-state="stoit"]{animation:none}}
+/* The verdict: accepted green, refused red (Fable 27.11: the win wore the same yellow as a mistake). */
+.pd-say[data-ok="true"]{color:#b8f5c8;border-left:4px solid #3fbf6f;padding-left:8px}
+.pd-say[data-ok="false"]{color:#ffd0d0;border-left:4px solid #ff5a5a;padding-left:8px}
+.pd-yashik.neizv{background:#6b7280;color:#fff}   /* the scanner could not read the colour (smena.js) */

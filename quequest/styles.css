@@ -86,7 +86,7 @@ textarea:focus-visible {
 
 .game-brand__sigil span { color: var(--danger); }
 .game-brand__text { font-size: 14px; font-weight: 900; }
-.game-brand__text small { display: block; margin-top: 3px; color: var(--muted); font: 9px/1.2 ui-monospace, monospace; letter-spacing: .08em; }
+.game-brand__text small { display: block; margin-top: 3px; color: var(--muted); font: 12px/1.2 ui-monospace, monospace; letter-spacing: .08em; }
 
 .hud {
   position: absolute;
@@ -298,8 +298,8 @@ textarea:focus-visible {
 }
 .corner-tools .tool-button--reset { min-width: 64px; }
 @media (max-width: 759px) {
-  .corner-tools { right: 10px; gap: 4px; }
-  .corner-tools .tool-button { min-width: 0; padding: 0 8px; font-size: 8px; }
+  .corner-tools { right: 10px; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 20px); }   /* 27.11: five buttons on 390 ran off the left edge (НА САЙТ at x −99) */
+  .corner-tools .tool-button { min-width: 0; padding: 0 8px; font-size: 12px; }
   .corner-tools .explain-toggle { display: none; }
 }
 
@@ -543,6 +543,7 @@ textarea:focus-visible {
 .start-panel h2, .story-beat h2 { margin: 8px 0 18px; font-size: clamp(27px, 3.5vw, 46px); line-height: 1.04; color: #f7eedb; }
 .start-panel p, .story-beat p { font-size: 17px; line-height: 1.5; color: #c0ceda; }
 .start-panel small { display: block; margin-top: 16px; color: #a3bccb; line-height: 1.4; }
+.start-panel .start-panel__pitch { margin: 0 0 10px; font: 900 15px/1.25 ui-monospace, monospace; letter-spacing: .04em; color: #ffc857; }   /* 27.11: what the game teaches, first */
 .story-beat { z-index: 11; }
 /* 20.x (Сергей 22.10 «каэш мешает»): bottom-right like Doom's ammo, not between the fists */
 .wallet { position: absolute; z-index: 4; right: clamp(14px, 2.2vw, 32px); bottom: max(18px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto auto; align-items: center; gap: 3px 14px; border: 1px solid #64ffad55; background: #061710ee; border-radius: 12px; padding: 12px 20px; min-width: 250px; pointer-events: none; }
@@ -552,8 +553,8 @@ textarea:focus-visible {
 .income-toast { position: absolute; z-index: 8; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: min(360px, calc(100% - 28px)); padding: 16px; border-radius: 16px; background: #071b13ed; border: 1px solid #67ffa478; box-shadow: 0 0 60px #43ff9420; pointer-events: none; }
 .income-toast b { display: block; font: 900 clamp(38px, 6vw, 64px)/1 ui-monospace, monospace; color: #70ff9b; text-shadow: 0 0 22px #41ff8477; }
 .income-toast span { display: block; color: #d5ffe3; font-size: 15px; margin-top: 9px; }
-.corner-tools { z-index: 15; align-items: center; }
-.home-link { display: flex; align-items: center; justify-content: center; min-width: 70px; min-height: 44px; padding: 8px 10px; color: #dbe8ee; font: 800 11px ui-monospace, monospace; text-decoration: none; background: #0c1421e8; border: 1px solid #697c8d; border-radius: 5px; }
+.corner-tools { z-index: 150; align-items: center; }   /* 27.11: above the shift/world/desk scenes, or НА САЙТ and ЗВУК are unreachable all of Shift 1 */
+.home-link { display: flex; align-items: center; justify-content: center; min-width: 70px; min-height: 44px; padding: 8px 10px; color: #dbe8ee; font: 800 12px ui-monospace, monospace; text-decoration: none; background: #0c1421e8; border: 1px solid #697c8d; border-radius: 5px; }
 .journal-toggle { position: absolute; z-index: 6; top: 72px; right: 16px; min-height: 44px; border: 1px solid #64e9ff55; background: #07141eef; color: #9ce9ee; padding: 10px 14px; font: 11px ui-monospace, monospace; border-radius: 8px; }
 .skill-journal { z-index: 7; top: 124px; bottom: auto !important; }
 .system-readout { display: none; }
@@ -658,7 +659,7 @@ textarea:focus-visible {
   .other-mind-status, .other-mind-glyph { animation: none !important; }
   .python-chip { animation: none; }
 }
-.exit-dialog { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: #03070ee8; }
+.exit-dialog { position: fixed; inset: 0; z-index: 215; display: grid; place-items: center; padding: 20px; background: #03070ee8; }
 .exit-dialog__card { width: min(440px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 26px; background: #101923; border: 1px solid #65ddef; }
 .exit-dialog h2 { margin: 0 0 14px; font-size: 28px; }
 .exit-dialog p { font-size: 18px; line-height: 1.4; }
@@ -911,12 +912,12 @@ textarea:focus-visible {
 .start-mode[aria-pressed="true"] b { color:var(--sodium); }
 .skill-recorder { position:absolute; z-index:5; left:50%; bottom:max(92px,calc(82px + env(safe-area-inset-bottom))); width:min(440px,calc(100% - 28px)); transform:translateX(-50%); padding:11px 14px; border:1px solid #64e9ff4d; border-radius:12px; background:#07131cee; box-shadow:0 18px 50px #0007; pointer-events:none; }
 .skill-recorder>div:first-child { display:flex; justify-content:space-between; gap:10px; align-items:center; }
-.skill-recorder small { color:#8eabb9; font:8px/1.25 ui-monospace,monospace; letter-spacing:.08em; }
-.skill-recorder b { white-space:nowrap; color:var(--cyan); font:900 10px/1 ui-monospace,monospace; }
+.skill-recorder small { color:#8eabb9; font:12px/1.25 ui-monospace,monospace; letter-spacing:.08em; }
+.skill-recorder b { white-space:nowrap; color:var(--cyan); font:900 12px/1 ui-monospace,monospace; }
 .skill-recorder__cells { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:9px 0 7px; }
 .skill-recorder__cells i { height:6px; border:1px solid #ffffff24; border-radius:999px; background:#ffffff0a; }
 .skill-recorder__cells i[data-filled="true"] { border-color:#64e9ff80; background:var(--cyan); box-shadow:0 0 14px #64e9ff55; }
-.skill-recorder p { margin:0; color:#c7d7df; font:10px/1.35 ui-monospace,monospace; }
+.skill-recorder p { margin:0; color:#c7d7df; font:12px/1.35 ui-monospace,monospace; }
 .skill-recorder[data-complete="true"] { border-color:#ffc85770; box-shadow:0 18px 50px #0007,0 0 34px #ffc8571d; }
 .skill-recorder[data-complete="true"] b,.skill-recorder[data-complete="true"] p { color:var(--sodium); }
 .adaptive-coach { position:absolute; z-index:7; left:50%; bottom:max(165px,calc(150px + env(safe-area-inset-bottom))); width:min(420px,calc(100% - 28px)); transform:translateX(-50%); padding:12px 14px; border:1px dashed #ffc85770; border-radius:11px; background:#161206f2; box-shadow:0 18px 55px #0009; pointer-events:none; }
@@ -1525,3 +1526,11 @@ body:has(#fpWorld[data-screen="crt-green"]) .career-worlds[data-dive="true"] .co
 @keyframes arIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
 @media(max-width:760px){.fp-ar{left:12px;right:12px;width:auto;top:auto;bottom:calc(var(--bar) + 8px);transform:none;max-height:min(70%,calc(100% - 100px))}.fp-ar__brief{font-size:12px}.fp-world__ar{top:auto;bottom:calc(var(--bar) + 110px)}}
 @media(prefers-reduced-motion:reduce){.fp-ar{animation:none}}
+/* 27.11 night: the corner row (.corner-tools, z 150, 44 px tall from max(14px, safe-top)) stays on top; the world's HUD, ВЫЙТИ and AR button sit below it, not under it. */
+.fp-world{--below-corner:calc(max(14px,env(safe-area-inset-top)) + 54px)}
+/* After day 1 the row grows ПОЛИГОН · ДЫРА and wraps to two rows on a phone (44 + 4 + 44): СПАТЬ И НА РАБОТУ lay under ЗАНОВО (Fable 27.11). */
+@media(max-width:759px){html[data-day1-done] .fp-world,html.tester .fp-world{--below-corner:calc(max(14px,env(safe-area-inset-top)) + 102px)}}
+.fp-world__hud,.fp-world__leave{top:var(--below-corner)}
+.fp-world__ar{top:calc(var(--below-corner) + 48px)}
+@media(max-width:760px){.fp-world__ar{top:auto}}
+.touch .touch__look{top:max(18%,calc(var(--corner-clear,max(14px,env(safe-area-inset-top)) + 54px) + 48px))}   /* the look strip must not lie over the world's ВЫЙТИ (it ends 48 px below the corner row) */

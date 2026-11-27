@@ -1,0 +1,58 @@
+/* The practicum branch screen (ekran.js): over the game like the professions screen, under the corner row. */
+/* The corner row (НА САЙТ · ЗВУК …) stays on top: the page scrolls only below it, never under it. */
+.pv{position:absolute;inset:0;z-index:97;display:flex;flex-direction:column;padding-top:66px;background:linear-gradient(180deg,#090b0d,#050608);color:#eef1ed;font:16px/1.45 system-ui,sans-serif}
+.pv-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px clamp(16px,3vw,42px) 32px}
+.pv *{box-sizing:border-box}
+.pv button,.pv a{font:inherit}
+.pv-head{max-width:1200px;margin:0 auto 14px;display:flex;gap:16px;align-items:flex-start}
+.pv-head small{display:block;color:#ffc857;font:800 12px ui-monospace,monospace;letter-spacing:.1em}
+.pv-head h2{margin:2px 0;font-size:clamp(22px,3vw,36px);line-height:1.15}
+.pv-head p{margin:0;color:#9fb0ab;font:700 14px ui-monospace,monospace}
+.pv-back,.pv-fail button{flex:0 0 auto;min-height:48px;padding:0 16px;border:1px solid #ffffff2a;border-radius:10px;background:#11161a;color:#e8edeb;cursor:pointer;font-weight:800}
+.pv-body{max-width:1200px;margin:0 auto}
+.pv-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pv-list button{width:100%;min-height:64px;display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid #ffffff16;border-radius:12px;background:linear-gradient(135deg,#121619,#090b0d);color:#e8edeb;text-align:left;cursor:pointer}
+.pv-list button:hover,.pv-list button:focus-visible{border-color:#ffc85788}
+.pv-list b{flex:0 0 38px;height:38px;display:grid;place-items:center;border-radius:9px;background:#1d252a;font:900 16px ui-monospace,monospace}
+.pv-list button[data-done="true"] b{background:#1d3a26;color:#8ff0a6}
+.pv-list strong{display:block;font-size:16px;line-height:1.25}
+.pv-list em{display:block;margin-top:3px;font:700 13px ui-monospace,monospace;font-style:normal;color:#9fb0ab}
+.pv-list button[data-done="true"] em{color:#8ff0a6}
+.pv-card{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);gap:18px;align-items:start}
+.pv-card h3{margin:0 0 6px;font-size:clamp(20px,2.4vw,28px);line-height:1.2}
+.pv-sum{margin:0 0 10px;color:#c8d1ce}
+.pv-part{margin:0 0 14px}
+.pv-part h4{margin:0 0 6px;color:#8da1a8;font:800 12px ui-monospace,monospace;letter-spacing:.1em}
+.pv-part p{margin:0 0 6px}
+.pv-part ul{margin:0;padding-left:20px}
+.pv-part li{margin:0 0 4px}
+.pv figure{margin:0 0 10px}
+.pv figcaption{color:#7fa6b4;font:700 12px ui-monospace,monospace;margin-bottom:3px}
+.pv pre{margin:0;padding:10px 12px;border:1px solid #ffffff12;border-radius:8px;background:#07090b;color:#d7efe6;font:13px/1.45 Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.pv-side{position:sticky;top:0;padding:14px;border:1px solid #ffffff16;border-radius:12px;background:#0b0e10}
+.pv-cmd button{margin-top:8px;width:100%;min-height:48px;border:1px solid #64e9ff66;border-radius:10px;background:#0e252b;color:#bff8ff;font-weight:800;cursor:pointer}
+.pv-more{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 14px;border:1px solid #ffc85766;border-radius:10px;color:#ffc857;font-weight:800;text-decoration:none}
+.pv-how{color:#9fb0ab;font-size:14px}
+.pv-done{list-style:none;padding:0!important}
+.pv-done label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 8px;border-radius:8px;cursor:pointer}
+.pv-done label:hover{background:#ffffff08}
+.pv-done input{flex:0 0 22px;width:22px;height:22px;margin:0;accent-color:#8ff0a6}
+.pv-status{margin:6px 0 0;padding:10px;border-left:3px solid #6a7e85;background:#0b1113}
+.pv-status[data-ok="true"]{border-color:#6dae83;color:#bdf5cb}
+.pv-jump{display:none;grid-column:1/-1;position:sticky;top:0;z-index:2;width:100%;min-height:48px;padding:0 14px;border:1px solid #8ff0a6aa;border-radius:10px;background:#0f2216;color:#bdf5cb;font-weight:800;cursor:pointer;box-shadow:0 6px 14px #000a}
+.pv-jump b{margin-left:6px;font-family:ui-monospace,monospace}
+.pv-checks{scroll-margin-top:60px}
+.pv-fail{max-width:640px;padding:18px;border:1px solid #ff8a7a55;border-radius:12px;background:#140c0b}
+.pv-fail p{margin:0 0 12px}
+@media (max-width:759px),(max-height:700px){
+  .pv-jump{display:block}
+  .pv-side{position:static}
+}
+@media (max-width:759px){
+  .pv{padding-top:112px;font-size:15px}
+  .pv-scroll{padding:8px 16px 28px}
+  .pv-head{flex-direction:column;gap:8px}
+  .pv-list{grid-template-columns:1fr}
+  .pv-card{grid-template-columns:1fr}
+  .pv-side{position:static}
+}

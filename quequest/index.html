@@ -4,20 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#080b11">
-  <meta name="description" content="QueQuest — игра о человеке, который потерял все способности и собирает себя заново, создавая машины, ботов и собственный AI.">
-  <title>QueQuest — собери разум заново</title>
+  <meta name="description" content="QueQuest — Python с нуля через игру. Ты грузчик на складе: каждый день отдаёшь роборуке работу на шаг больше — кнопкой, строчкой с листка, своей строкой кода.">
+  <title>QueQuest — Python с нуля через игру</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="QueQuest — сначала таскаешь ящики, потом их таскает твой код">
   <meta property="og:image" content="brand/og-1200x630.png">
   <link rel="stylesheet" href="styles.css?v=20.1.0">
-  <link rel="stylesheet" href="src/game/v18.css?v=195">
-  <link rel="stylesheet" href="src/game/week.css?v=193">
-  <!-- Счётчик /pulse (правило 30): события уже шлёт src/analytics.js, не хватало самого тега. Заходы с ?test не считаются. -->
+  <link rel="stylesheet" href="src/ui/v18.css?v=195">
+  <link rel="stylesheet" href="src/ui/first-shift-bar.css?v=1">
+  <link rel="stylesheet" href="src/sklad/week.css?v=193">
+  <!-- Счётчик /pulse (правило 30): воронку главного пути шлёт src/core/voronka.js через src/core/sobytiya.js. Заходы с ?test не считаются. -->
   <script>
     if(!new URLSearchParams(location.search).has('test')){
       document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>');
     }
   </script>
+  <!-- ПОКАЗ is our service button, not the player's: only with ?tester. -->
+  <script>if (new URLSearchParams(location.search).has('tester')) document.documentElement.classList.add('tester');</script>
+  <style>html:not(.tester) [data-tester-only] { display: none !important; }</style>
+  <!-- 27.11 (Fable): ПОЛИГОН and ДЫРА belong to the game, but not before day 1 is over (core/igra/boot.js sets data-day1-done). -->
+  <style>html:not(.tester):not([data-day1-done]) [data-after-day1] { display: none !important; }</style>
   <!-- 20.0 · ?demo: the demo runs in its own storage (keys prefixed «qqdemo:»), so
        jumping to a level never touches a real player's save; demo progress survives reloads. -->
   <script>
@@ -44,16 +50,25 @@
   <main id="game" class="game" data-scene="warehouse" data-started="false">
     <canvas id="gameCanvas" width="1600" height="900" aria-label="Игровой мир QueQuest"></canvas>
     <section id="startPanel" class="start-panel" aria-labelledby="startTitle">
+      <p class="start-panel__pitch">PYTHON С НУЛЯ — ЧЕРЕЗ ИГРУ</p>
       <p class="ending__eyebrow">ДЕНЬ 1 · СКЛАД 07</p>
       <h2 id="startTitle">Не твой участок</h2>
       <p>Начальник уже ждёт у линии. Войди на склад и выясни, почему тебя сюда сняли.</p>
       <button id="startGame" class="run-code" type="button">НАЧАТЬ СМЕНУ →</button>
-      <button id="startDuelDemo" class="start-demo" type="button">⚔ ПОКАЗ: КАРТОЧКА И ДУЭЛЬ ЗАДАЧКАМИ</button>
-      <small>Это не тест на знания. Ошибаться можно сколько угодно: игра подскажет только если ты реально застрял.</small>
+      <button id="startDuelDemo" class="start-demo" type="button" data-tester-only>⚔ ПОКАЗ: КАРТОЧКА И ДУЭЛЬ ЗАДАЧКАМИ</button>
+      <small>Сначала таскаешь ящики руками, к пятому дню их таскает твой код. Это не тест на знания: ошибаться можно сколько угодно, игра подскажет, только если ты реально застрял.</small>
     </section>
 
     <section id="firstShift" class="first-shift" hidden aria-labelledby="firstShiftTitle">
       <canvas id="firstShiftCanvas" class="first-shift__canvas" tabindex="0" aria-label="Первая смена от первого лица"></canvas>
+      <div id="firstShiftBar" class="first-shift__bar" role="status" aria-label="Табло смены">
+        <div class="fsb-cell"><small>РУБЛИ</small><b id="fsbMoney">0</b></div>
+        <div class="fsb-cell"><small>ЯЩИКИ</small><b><span id="fsbCrates">0</span><em id="fsbGoal">/3</em></b></div>
+        <div class="fsb-cell"><small>РУКА 07</small><b id="fsbArm" data-dead="true">СТОИТ</b></div>
+        <canvas id="fsbFace" class="fsb-face" width="24" height="29" aria-hidden="true"></canvas>
+        <div class="fsb-cell"><small>НАЧАЛЬНИК</small><b id="fsbMood">СЛЕДИТ</b></div>
+        <div class="fsb-shift"><span>СМЕНА 1</span><span>СКЛАД 07</span><span id="fsbRate">20₽/ЯЩ</span></div>
+      </div>
       <div class="first-shift__hud">
         <div><small class="day-badge">ДЕНЬ 1 · СКЛАД 07</small><button class="game-clock" type="button" data-clock aria-label="Часы · 11:00">11:00</button><h2 id="firstShiftTitle">Не твой участок.</h2><p id="firstShiftStatus">Начальник ждёт перед линией.</p></div>
         <strong id="firstShiftPay">0 ₽</strong>
@@ -441,6 +456,9 @@
         <div id="careerVisual" class="career-visual"><canvas id="careerLive" class="career-preview" width="320" height="180" aria-label="Твоя схема в работе"></canvas></div><div id="careerControls" class="career-controls"></div><button id="careerRun" class="run-code" type="button">▶ ПРОЖИТЬ РЕШЕНИЕ</button><p id="careerResult" class="career-result" role="status">Собери решение и запусти мир.</p>
       </section>
     </section>
+
+    <!-- 27.11 · the screen of a profession branch (src/core/igra/vetki-host.js); hidden = the core has the stage. -->
+    <section id="vetkaEkran" class="vetka-ekran" hidden style="position:absolute;inset:0;z-index:97"></section>
 
     <section id="deepRing" class="ring" hidden aria-labelledby="ringTitle"></section>
 
@@ -916,11 +934,11 @@
     <p id="questLine" class="quest-line" hidden aria-live="polite"><b>◆</b> <span id="questLineText"></span></p>
 
     <div class="corner-tools">
-      <a id="homeLink" class="home-link" href="https://aka-gst.ru/" hidden>НА САЙТ</a>
+      <a id="homeLink" class="home-link" href="https://aka-gst.ru/">НА САЙТ</a>
       <button id="traceToggle" class="icon-button tool-button" type="button" hidden aria-label="Скрыть трассировку" aria-pressed="false" title="Трассировка выполнения">ТРАССА: ВКЛ</button>
       <button id="soundToggle" class="icon-button tool-button" type="button" aria-label="Выключить звук" aria-pressed="false" title="Звук игры">ЗВУК: ВКЛ</button>
-      <button id="openHackPolygon" class="icon-button tool-button" type="button" aria-label="Взломай меня: учебный полигон" title="Взломай меня — учебный полигон">⚑ ПОЛИГОН</button>
-      <button id="reportHole" class="icon-button tool-button" type="button" aria-label="Сообщить о дыре" title="Нашёл дыру у нас? Сообщи">⚠ ДЫРА</button>
+      <button id="openHackPolygon" class="icon-button tool-button" type="button" data-after-day1 aria-label="Взломай меня: учебный полигон" title="Взломай меня — учебный полигон">⚑ ПОЛИГОН</button>
+      <button id="reportHole" class="icon-button tool-button" type="button" data-after-day1 aria-label="Сообщить о дыре" title="Нашёл дыру у нас? Сообщи">⚠ ДЫРА</button>
       <button id="restartGame" class="icon-button tool-button tool-button--reset" type="button" aria-label="Начать игру заново" title="Начать заново: весь прогресс исчезнет">↺ ЗАНОВО</button>
     </div>
 
@@ -932,7 +950,7 @@
     <section id="questLog" class="qlog" hidden aria-labelledby="qlogTitle"></section>
     <div id="confirmDialog" class="confirm" hidden></div>
     <div id="touchPad" class="touch" hidden aria-hidden="true"></div>
-    <div id="rotateHint" class="rotate-hint" hidden><b>↻</b><p>Поверни телефон горизонтально — так склад виден целиком.</p><button type="button" id="rotateDismiss">ИГРАТЬ ВЕРТИКАЛЬНО</button></div>
+    <div id="rotateHint" class="rotate-hint" hidden><b>↻</b><p>Боком склад виден целиком.</p><button type="button" id="rotateDismiss">ИГРАТЬ ВЕРТИКАЛЬНО</button></div>
     <section id="exitDialog" class="exit-dialog" role="dialog" aria-modal="true" aria-labelledby="exitTitle" hidden>
       <div class="exit-dialog__card">
         <h2 id="exitTitle">Выйти из игры?</h2>
@@ -943,6 +961,6 @@
     </section>
   </main>
 
-  <script type="module" src="src/game/main.js?v=20.2.0"></script>
+  <script type="module" src="quequest.SCFH7BOP.js"></script>
 </body>
 </html>

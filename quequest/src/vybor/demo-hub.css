@@ -1,0 +1,123 @@
+/* 20.x · «Три профессии» v2 (Сергей 22.10: «красиво, а не техтаблицей; со скриншотами; разными вариантами»).
+   Width and type grow with the screen (SHIRINA-EKRANA.md): the page is min(2400px, 94vw) — 1760 gave 0.69 of a 2560 screen, the check wants ≥0.88, text ≥18px on 2560.
+   One card per profession: a real frame from the game, «что делаешь», «что будет», the levels.
+   data-variant: a «Афиша» (cards in a row) · b «Кино» (one per row, big frame) · c «Главная + три». */
+.demo-hub{position:fixed;inset:0;z-index:200;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;padding:clamp(14px,2vw,44px) 0 32px;
+  font-size:clamp(15px,calc(.45vw + 9px),21px);line-height:1.4;color:#f3ead8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(circle at 50% 120%,#ffc85733,transparent 55%),repeating-linear-gradient(90deg,#ffc8570c 0 1px,transparent 1px 48px),repeating-linear-gradient(0deg,#ffc8570c 0 1px,transparent 1px 48px),linear-gradient(180deg,#07070c,#12101a)}
+.demo-hub[hidden]{display:none!important}
+.demo-hub *{box-sizing:border-box}
+.demo-hub>*{width:min(2400px,94vw);margin-inline:auto}
+.demo-hub__head{margin-bottom:clamp(14px,1.4vw,28px)}
+.demo-hub__head small{display:block;color:#ffc857;letter-spacing:.14em;font:700 max(14px,.8em) ui-monospace,monospace}
+.demo-hub__head h1{margin:.1em 0 .25em;font:900 clamp(30px,3.6vw,72px)/1.05 ui-monospace,monospace;letter-spacing:.03em;color:#fff}
+.demo-hub__head h1 span{color:#ffc857}
+.demo-hub__head p{margin:0;max-width:90em;color:#d9cdb4;font-size:1.05em}
+.w-tap{color:#7dff9a}.w-knobs{color:#69d2ff}.w-code{color:#ffc857}
+em.w-tap{background:#7dff9a1f}em.w-knobs{background:#69d2ff1f}em.w-code{background:#ffc8571f}
+.demo-hub__cols{display:grid;gap:clamp(12px,1.2vw,26px)}
+.demo-hub__col{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid #ffc85744;border-radius:14px;background:#0d0b12e6;overflow:hidden;box-shadow:0 14px 40px #0008}
+.demo-hub__media{position:relative;margin:0;aspect-ratio:16/9;background:#000;overflow:hidden}
+.demo-hub__shot{display:block;width:100%;height:100%;object-fit:cover}
+.demo-hub__media figcaption{position:absolute;left:.6em;top:.5em;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:#ffc857;color:#1a1204;font:900 1.1em ui-monospace,monospace;box-shadow:0 2px 10px #000a}
+.demo-hub__body{display:flex;flex-direction:column;gap:.7em;padding:1em 1.1em 1.1em;flex:1 1 auto}
+.demo-hub__body header b{display:block;font:900 1.45em/1.1 ui-monospace,monospace;letter-spacing:.06em;color:#ffc857}
+.demo-hub__body header small{display:block;margin-top:.2em;color:#cfc3aa;font-size:max(14px,.9em)}
+.demo-hub__does,.demo-hub__next{margin:0;font-size:1em;color:#efe6d3}
+.demo-hub__does i,.demo-hub__next i{display:block;margin-bottom:.15em;font:800 max(14px,.72em) ui-monospace,monospace;font-style:normal;letter-spacing:.12em;color:#8fd8ff}
+.demo-hub__next i{color:#7dff9a}
+.demo-hub__col ol{margin:auto 0 0;padding:0;list-style:none;display:grid;gap:.45em}
+.demo-hub__lvl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7em;align-items:center;min-height:44px;padding:.55em .7em;border:1px solid #ffffff22;border-radius:9px;background:#17141f;color:#f3ead8;text-decoration:none;transition:border-color .15s,background .15s}
+.demo-hub__lvl:hover,.demo-hub__lvl:focus-visible{border-color:#ffc857;background:#231d10;outline:2px solid #ffc857;outline-offset:1px}
+.demo-hub__lvl kbd{display:grid;place-items:center;width:2em;height:2em;border-radius:8px;background:#ffc8571a;font:900 1.05em ui-monospace,monospace;color:#ffc857}
+.demo-hub__thumb{width:4.6em;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid #ffffff2a}
+.demo-hub__lvl b{display:block;color:#fff;font-size:1em}
+.demo-hub__lvl small{display:block;color:#cfc3aa;font-size:max(14px,.86em)}
+.demo-hub__lvl u{text-decoration:none;font:800 max(14px,.78em) ui-monospace,monospace;color:#ffc857;white-space:nowrap;opacity:.7}
+.demo-hub__lvl:hover u{opacity:1}
+.demo-hub__ways{display:flex;flex-wrap:wrap;gap:.35em;margin-top:.3em;font-style:normal}
+.demo-hub__ways em{font:900 max(14px,.78em) ui-monospace,monospace;font-style:normal;padding:0 .4em;border-radius:4px;letter-spacing:.06em}
+.demo-hub__lvl[data-won="true"] kbd{background:#3ee08f;color:#06130c}
+.demo-hub__lvl[data-won="true"] kbd::after{content:"✓";font-size:.7em;margin-left:1px}
+.demo-hub__lvl[data-won="true"] .demo-hub__thumb{outline:3px solid #3ee08f}
+.demo-hub__foot{margin-top:clamp(14px,1.4vw,28px)!important;color:#a99f8a;font-size:max(14px,.9em)}
+.demo-hub__foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #ffc85766;border-radius:6px;color:#ffc857;text-decoration:none}
+
+/* A «Афиша»: the four cards side by side (two on a laptop, one on a phone) */
+.demo-hub[data-variant="a"] .demo-hub__cols{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1500px){ .demo-hub[data-variant="a"] .demo-hub__cols{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* B «Кино»: one profession per row, a big frame and the story beside it, sides alternate */
+.demo-hub[data-variant="b"] .demo-hub__col{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.demo-hub[data-variant="b"] .demo-hub__media{aspect-ratio:auto;min-height:100%}
+.demo-hub[data-variant="b"] .demo-hub__col:nth-child(even) .demo-hub__media{order:2}
+.demo-hub[data-variant="b"] .demo-hub__body{padding:1.4em 1.6em;justify-content:center}
+.demo-hub[data-variant="b"] .demo-hub__body header b{font-size:1.9em}
+.demo-hub[data-variant="b"] .demo-hub__does,.demo-hub[data-variant="b"] .demo-hub__next{font-size:1.08em}
+.demo-hub[data-variant="b"] .demo-hub__col ol{margin-top:.4em}
+
+/* C «Главная + три»: the warehouse is the hero across the whole width, the other three under it */
+.demo-hub[data-variant="c"] .demo-hub__cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child .demo-hub__media{aspect-ratio:auto;min-height:100%}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child .demo-hub__body{padding:1.5em 1.7em;justify-content:center}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child header b{font-size:2.2em}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child .demo-hub__does{font-size:1.15em}
+.demo-hub[data-variant="c"] .demo-hub__col:not(:first-child) .demo-hub__lvl small{display:none}
+@media (max-width:1100px){ .demo-hub[data-variant="c"] .demo-hub__cols{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* phone: one column for every variant, the frame on top */
+@media (max-width:760px){
+  .demo-hub{padding:12px 0 24px}
+  .demo-hub>*{width:calc(100vw - 24px)}
+  .demo-hub__head p{font-size:15px}
+  .demo-hub[data-variant] .demo-hub__cols{grid-template-columns:minmax(0,1fr)}
+  .demo-hub[data-variant] .demo-hub__col,.demo-hub[data-variant] .demo-hub__col:first-child{display:flex;flex-direction:column}
+  .demo-hub[data-variant] .demo-hub__media,.demo-hub[data-variant] .demo-hub__col:first-child .demo-hub__media{aspect-ratio:16/9;min-height:0;order:0}
+  .demo-hub[data-variant] .demo-hub__body,.demo-hub[data-variant] .demo-hub__col:first-child .demo-hub__body{padding:12px 14px}
+  .demo-hub[data-variant] .demo-hub__body header b,.demo-hub[data-variant] .demo-hub__col:first-child header b{font-size:20px}
+  .demo-hub__lvl small{display:none}
+  .demo-hub__lvl u{display:none}
+  .demo-hub__lvl{grid-template-columns:auto minmax(0,1fr)}
+}
+.demo-back{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:210;min-height:44px;min-width:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #ffc857;border-radius:6px;background:#1a1408e6;color:#ffc857;font:900 14px ui-monospace,monospace;letter-spacing:.08em;text-decoration:none}
+.demo-back[hidden]{display:none}
+/* inside a dive (Pythonio, FPS-RE, BLACK ICE) the right edge is the game's own panel — «≡ ДЕМО» goes to the dive bar's free middle */
+body:has(#pythonioDive:not([hidden])) .demo-back,body:has(#hackPolygon:not([hidden])) .demo-back,body:has(#careerWorlds:not([hidden])) .demo-back,body:has(#fpsreDive:not([hidden])) .demo-back,body:has(#blackiceDive:not([hidden])) .demo-back{top:8px;right:auto;left:50%;transform:translateX(-50%)}
+/* phone, inside the polygon: the top is its title — «≡ ДЕМО» goes to the free bottom-right corner */
+@media (max-width:760px){ body:has(#hackPolygon:not([hidden])) .demo-back{top:8px;left:auto;right:62px;transform:none;padding:0 10px} }
+/* 20.0 · «✓ ПРОЙДЕНО»: a strip under the top bar, never over a level's own buttons */
+.demo-win{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:220;display:flex;align-items:center;gap:12px;width:min(860px,calc(100vw - 32px));box-sizing:border-box;padding:8px 8px 8px 16px;border:1px solid #3ee08f;border-radius:8px;background:#06130ce8;color:#e8fff2;font:600 15px system-ui,sans-serif;box-shadow:0 6px 24px #0008}
+.demo-win[hidden]{display:none}
+.demo-win>b{font:900 15px ui-monospace,monospace;color:#3ee08f;letter-spacing:.06em;white-space:nowrap}
+.demo-win>span{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.demo-win small{font-size:14px;font-weight:500;color:#b9e8cf}
+.demo-win__go{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:0;border-radius:6px;background:#ffc857;color:#1a1204;font:800 14px system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.demo-win__x{min-width:44px;min-height:44px;border:0;background:transparent;color:#b9e8cf;font-size:22px;cursor:pointer}
+@media (max-width:760px){
+  .demo-win{top:56px;width:calc(100vw - 16px);flex-wrap:wrap;gap:6px 8px;padding:8px}
+  .demo-win>span{flex:1 1 calc(100% - 140px)}
+  .demo-win__go{flex:1 1 auto;white-space:normal;text-align:left;padding:6px 12px}
+  /* the dive bar on a phone has «↑ ВЫНЫРНУТЬ» on the left: «≡ ДЕМО» takes the right corner */
+  body:has(#pythonioDive:not([hidden])) .demo-back,body:has(#careerWorlds:not([hidden])) .demo-back,body:has(#fpsreDive:not([hidden])) .demo-back,body:has(#blackiceDive:not([hidden])) .demo-back{left:auto;right:8px;transform:none}
+  /* the polygon has its own × in that corner: «≡ ДЕМО» sits just left of it (rule above the media blocks) */
+}
+/* 20.x (Сергей 22.10 03:34, Мак 1512×860: «не влезает в экран даже один блок»; SHIRINA-EKRANA.md «по высоте»):
+   every card fits the window (≤ innerHeight − 24) and the title + the hero card fit the first screen.
+   The frame's width follows the window's HEIGHT, the title is capped by height too. */
+.demo-hub__head h1{font-size:min(clamp(30px,3.6vw,72px),6.5vh)}
+.demo-hub__head{margin-bottom:min(clamp(14px,1.4vw,28px),2vh)}
+.demo-hub{padding-top:min(clamp(14px,2vw,44px),3vh)}
+.demo-hub__head p{font-size:.95em}
+.demo-hub__media{max-height:58vh}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child{grid-template-columns:min(60%,calc(50vh * 16 / 9)) minmax(0,1fr);align-items:center}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child .demo-hub__media{aspect-ratio:16/9;width:100%;min-height:0;height:auto;align-self:center}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child .demo-hub__body{padding:min(1.5em,2.4vh) 1.6em}
+.demo-hub[data-variant="c"] .demo-hub__col:first-child header b{font-size:min(2.2em,5vh)}
+.demo-hub[data-variant="c"] .demo-hub__col:not(:first-child) .demo-hub__media{max-height:28vh}
+.demo-hub__body{gap:min(.7em,1.2vh)}
+.demo-hub__col ol{gap:min(.45em,.8vh)}
+.demo-hub__lvl{padding:min(.55em,.9vh) .7em}
+.demo-hub[data-variant="c"] .demo-hub__col:not(:first-child) .demo-hub__media{max-height:24vh}
+.demo-hub[data-variant="c"] .demo-hub__col:not(:first-child) header small{display:none} /* repeats «что делаешь» */
+@media (min-width:761px) and (max-height:760px){ .demo-hub[data-variant="c"] .demo-hub__col:first-child .demo-hub__lvl small{display:none} }
