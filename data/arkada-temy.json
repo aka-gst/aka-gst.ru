@@ -1,5 +1,5 @@
 {
-  "_о_файле": "Темы автоматов макета /preview/arkada/ (tools/sobrat-arkadu.mjs). id игры → тема, шаблон кабинета один. Поля: verh — форма верха (duga|dvoynaya — рамкой; klin|stupen|krysha|zubtsy|trapeciya|skos|strelka|pilyulya|shest|ugol|obratnaya|pila|vyrez|gory|bashni — контуром), korpus — силуэт (stoyachiy|shirokiy|gonochnyy|uzkiy|vysokiy|nizkiy), rospis — роспись боковин (soty|karty|polosy|zakat|kod|runy|bloki|sneg|linii|kamni), panel — пульт (muha|karty|rul|pistolet|klavishi|runy|radar|shariki|kamni), vyveska — стиль вывески (trubka|naklejka|kursiv|piksel|stencil), neon/neon2 — цвета, podvyveska — вторая строка двойной вывески (слова из описания игры), video/poster — гнездо петли: путь в репо (assets/…) или список путей (webm первым, mp4 запасным) или адрес на сайте от корня (/muha/…, проверен curl); пусто — петля и кадр по умолчанию. Петли оператора: assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg подхватываются и без записи здесь",
+  "_о_файле": "Темы автоматов макета /preview/arkada/ (tools/sobrat-arkadu.mjs). id игры → тема, шаблон кабинета один. Поля: verh — форма верха (duga|dvoynaya — рамкой; klin|stupen|krysha|zubtsy|trapeciya|skos|strelka|pilyulya|shest|ugol|obratnaya|pila|vyrez|gory|bashni|perelom|volna|zikkurat|kleshnya — контуром), korpus — силуэт (stoyachiy|shirokiy|gonochnyy|uzkiy|vysokiy|nizkiy), rospis — роспись боковин (soty|karty|polosy|zakat|kod|runy|bloki|sneg|linii|kamni|kost|sloi|stihii|reshetka), panel — пульт (muha|karty|rul|pistolet|klavishi|runy|radar|shariki|kamni|ruka-noga|cherv|stihii|kran), vyveska — стиль вывески (trubka|naklejka|kursiv|piksel|stencil), neon/neon2 — цвета, podvyveska — вторая строка двойной вывески (слова из описания игры), video/poster — гнездо петли: путь в репо (assets/…) или список путей (webm первым, mp4 запасным) или адрес на сайте от корня (/muha/…, проверен curl); пусто — петля и кадр по умолчанию. Петли оператора: assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg подхватываются и без записи здесь",
   "temy": {
     "muha": {
       "verh": "duga",
@@ -189,6 +189,50 @@
         "assets/clips/petlya-voki-toki.mp4"
       ],
       "poster": "assets/shots/petlya-voki-toki.jpg"
+    },
+    "perelom": {
+      "verh": "perelom",
+      "korpus": "stoyachiy",
+      "rospis": "kost",
+      "panel": "ruka-noga",
+      "vyveska": "stencil",
+      "neon": "#ff2d55",
+      "neon2": "#f2f2ee",
+      "video": "",
+      "poster": ""
+    },
+    "worm": {
+      "verh": "volna",
+      "korpus": "nizkiy",
+      "rospis": "sloi",
+      "panel": "cherv",
+      "vyveska": "kursiv",
+      "neon": "#55f58b",
+      "neon2": "#ffb020",
+      "video": "",
+      "poster": ""
+    },
+    "knb": {
+      "verh": "zikkurat",
+      "korpus": "uzkiy",
+      "rospis": "stihii",
+      "panel": "stihii",
+      "vyveska": "piksel",
+      "neon": "#ff7a3d",
+      "neon2": "#3c9bff",
+      "video": "",
+      "poster": ""
+    },
+    "neon-claw": {
+      "verh": "kleshnya",
+      "korpus": "vysokiy",
+      "rospis": "reshetka",
+      "panel": "kran",
+      "vyveska": "trubka",
+      "neon": "#d36bff",
+      "neon2": "#ffb020",
+      "video": "",
+      "poster": ""
     }
   }
 }

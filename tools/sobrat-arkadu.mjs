@@ -54,15 +54,15 @@ const NEON = {
 };
 const ZAPASNYE = ['#3cebff', '#ff2a8a', '#c6ff3d', '#ffb020', '#b47cff', '#3dffb0'];
 const neon = (id, i) => NEON[id] || ZAPASNYE[i % ZAPASNYE.length];
-const MARKIZA = { 'praktikum-testing': 'Практикум · тесты', 'ai-agent-service-lab': 'Практикум · LLM', 'local-agent-gateway': 'Agent Gateway', 'puzzle-quest': 'Матч Квест' };
+const MARKIZA = { worm: 'Наотмашь', 'praktikum-testing': 'Практикум · тесты', 'ai-agent-service-lab': 'Практикум · LLM', 'local-agent-gateway': 'Agent Gateway', 'puzzle-quest': 'Матч Квест' };
 
 // ── Темы ──
 const TEMY = readJSON('data/arkada-temy.json').temy;
 const DOPUSK = {
-  verh: ['duga', 'dvoynaya', 'klin', 'stupen', 'krysha', 'zubtsy', 'trapeciya', 'skos', 'strelka', 'pilyulya', 'shest', 'ugol', 'obratnaya', 'pila', 'vyrez', 'gory', 'bashni'],
+  verh: ['duga', 'dvoynaya', 'klin', 'stupen', 'krysha', 'zubtsy', 'trapeciya', 'skos', 'strelka', 'pilyulya', 'shest', 'ugol', 'obratnaya', 'pila', 'vyrez', 'gory', 'bashni', 'perelom', 'volna', 'zikkurat', 'kleshnya'],
   korpus: ['stoyachiy', 'shirokiy', 'gonochnyy', 'uzkiy', 'vysokiy', 'nizkiy'],
-  rospis: ['soty', 'karty', 'polosy', 'zakat', 'kod', 'runy', 'bloki', 'sneg', 'linii', 'kamni'],
-  panel: ['muha', 'karty', 'rul', 'pistolet', 'klavishi', 'runy', 'radar', 'shariki', 'kamni'],
+  rospis: ['soty', 'karty', 'polosy', 'zakat', 'kod', 'runy', 'bloki', 'sneg', 'linii', 'kamni', 'kost', 'sloi', 'stihii', 'reshetka'],
+  panel: ['muha', 'karty', 'rul', 'pistolet', 'klavishi', 'runy', 'radar', 'shariki', 'kamni', 'ruka-noga', 'cherv', 'stihii', 'kran'],
   vyveska: ['trubka', 'naklejka', 'kursiv', 'piksel', 'stencil'],
 };
 for (const [id, t] of Object.entries(TEMY)) {

@@ -13,6 +13,10 @@ const PULT = {
   radar: '<span class="cab-radar" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span>',
   shariki: '<span class="cab-balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
   kamni: '<span class="cab-gems" aria-hidden="true"><i></i><i></i><i></i></span>',
+  'ruka-noga': '<span class="cab-fist" aria-hidden="true"><i></i></span><span class="cab-boot" aria-hidden="true"></span>',
+  cherv: '<span class="cab-worm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
+  stihii: '<span class="cab-elem" aria-hidden="true"><i></i><i></i><i></i></span>',
+  kran: '<span class="cab-crane" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i></span>',
 };
 const PULT_OBYCHNYY = '<span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span>';
 

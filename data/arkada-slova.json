@@ -104,6 +104,26 @@
       "tekst": "Собрал магазин, которым управляют ИИ-агенты",
       "istochnik": "data/projects.json:385",
       "klyuch": "sayt-slova:tablichka:dharma-ai=1"
+    },
+    "perelom": {
+      "tekst": "Браузерный файтинг в реальном времени",
+      "istochnik": "~/dev/_games/perelom/README.md:3",
+      "klyuch": "koordinator-4.2 (не выбор Сергея)"
+    },
+    "worm": {
+      "tekst": "Слева ворота, за ними твой замок",
+      "istochnik": "https://aka-gst.ru/naotmash/ — подзаголовок <p class=\"lead\"> на экране игры",
+      "klyuch": "koordinator-4.2 (не выбор Сергея)"
+    },
+    "knb": {
+      "tekst": "Огонь, Вода, Ветер",
+      "istochnik": "https://aka-gst.ru/stihii/ — <title> «Битва Стихий — Огонь, Вода, Ветер», часть после тире",
+      "klyuch": "koordinator-4.2 (не выбор Сергея)"
+    },
+    "neon-claw": {
+      "tekst": "Неоновый платформер про кибер-ниндзя",
+      "istochnik": "~/dev/_games/neon-claw/README.md:3 — до двоеточия",
+      "klyuch": "koordinator-4.2 (не выбор Сергея)"
     }
   }
 }
