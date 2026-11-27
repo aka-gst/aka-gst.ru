@@ -40,6 +40,8 @@
     }, { threshold: [0, 0.5] });
     document.querySelectorAll('video[data-src]').forEach((v) => io.observe(v));
   }
+  // Экран Мухи: картинка-подложка видна сразу, ролик проявляется, когда пошли кадры
+  document.querySelectorAll('video[data-podlozhka]').forEach((v) => v.addEventListener('playing', () => v.classList.add('is-on')));
 
   // ── «Подробнее»: раскрывается вниз под табличкой; места нет — поверх экрана, пульт виден ──
   const closeMore = (except) => document.querySelectorAll('details.cab-more[open]').forEach((d) => { if (d !== except) d.open = false; });
@@ -57,10 +59,16 @@
     box.style.top = `${m.getBoundingClientRect().bottom - cb.top}px`;
     box.style.bottom = `${cb.bottom - panel.getBoundingClientRect().top + 4}px`;
   }));
-  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('details.cab-more')) closeMore(); });
+  // Тап мимо открытого «подробнее» только закрывает его: следующий щелчок (ссылка автомата под пальцем) гасится
+  let glotat = false;
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('details.cab-more') || !document.querySelector('details.cab-more[open]')) return;
+    closeMore(); glotat = true; setTimeout(() => { glotat = false; }, 700);
+  }, true);
+  document.addEventListener('click', (e) => { if (glotat) { glotat = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
 
-  // ── Табличка: фраза целиком; не влезла — мельче; всё равно нет — табличка без текста (остаётся название) ──
+  // ── Табличка: фраза целиком; не влезла — мельче; всё равно нет — таблички нет совсем (рамка не рисуется) ──
   const fit = () => document.querySelectorAll('.hall .cab-plaque').forEach((pl) => {
     if (!pl.offsetParent) return;
     pl.classList.remove('is-small', 'is-empty');
@@ -110,7 +118,8 @@
     const vis = g.cabs.map((c, k) => [k, c.offsetLeft - s.x, c.offsetWidth])
       .filter(([, l, w]) => l >= -2 && l + w <= g.viewW + 2).map(([k]) => k);
     const a = vis.length ? vis[0] + 1 : 1; const b = vis.length ? vis[vis.length - 1] + 1 : 1;
-    count.textContent = a === b ? `${a} из ${g.cabs.length}` : `${a}–${b} из ${g.cabs.length}`;
+    // В кадре одна плитка «ещё N в работе» — автомата нет, счётчик так и говорит
+    count.textContent = !vis.length ? 'в работе' : a === b ? `${a} из ${g.cabs.length}` : `${a}–${b} из ${g.cabs.length}`;
     prevBtn.disabled = s.x <= 1;
     nextBtn.disabled = s.x >= g.max - 1;
   };
@@ -124,6 +133,7 @@
       if (Math.abs(target - s.x) < 0.5) s.x = target;
       render(hall);
       if (s.x !== target) s.raf = requestAnimationFrame(tick);
+      else obhod(geom(hall).cabs.find((c) => c.offsetLeft - s.x >= -2));
     };
     s.raf = requestAnimationFrame(tick);
   };
@@ -227,6 +237,31 @@
     });
   });
 
+  // ── Обход светом по рамке вывески (один раз, ~2 с): наведённый автомат и тот, к которому подъехал ряд ──
+  const obhod = (cab) => {
+    if (!cab || reduce.matches) return;
+    cab.classList.remove('is-obhod'); void cab.offsetWidth; cab.classList.add('is-obhod');
+  };
+  document.addEventListener('animationend', (e) => { if (e.animationName === 'obhod') e.target.closest('.cab').classList.remove('is-obhod'); });
+  document.querySelectorAll('.cab').forEach((c) => c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') obhod(c); }));
+  // ── Каскад появления: автоматы ряда входят по одному (0,09 с), один раз на зал, не дольше секунды ──
+  const pokazany = new Set();
+  const kaskad = (hall) => {
+    if (!hall || pokazany.has(hall) || reduce.matches) return;
+    pokazany.add(hall);
+    const vid = [...hall.querySelectorAll('.cab, .cab-tile')].filter((c) => c.offsetParent).slice(0, 11);
+    vid.forEach((c, k) => { c.style.setProperty('--i', String(k)); c.classList.add('is-vhod'); });
+    setTimeout(() => vid.forEach((c) => c.classList.remove('is-vhod')), 1400);
+  };
+  // ── Капсула активной вкладки переезжает (0,28 с) ──
+  const kapsula = stage.querySelector('.tabs-kapsula');
+  const kapsulu = () => {
+    if (!kapsula) return;
+    const t = tabs.find((x) => x.getAttribute('aria-selected') === 'true' && x.offsetParent);
+    kapsula.style.opacity = t ? '1' : '0';
+    if (t) { kapsula.style.width = `${t.offsetWidth}px`; kapsula.style.height = `${t.offsetHeight}px`; kapsula.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop}px)`; }
+  };
+
   // ── Вкладки и «Написать» ──
   const select = (id) => {
     stage.dataset.active = id;
@@ -237,6 +272,9 @@
     raskladka(hall);
     fit();
     if (hall) render(hall);
+    kapsulu();
+    kaskad(hall);
+    if (wide.matches && !pokazany.has(document.getElementById('zal-muha'))) { kaskad(document.getElementById('zal-muha')); obhod(document.querySelector('#zal-muha .cab')); }
   };
   tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab)));
   if (napisatBtn) napisatBtn.addEventListener('click', () => {
@@ -270,7 +308,7 @@
     s.x = points[nearest(points, s.x)] || 0;
     render(hall);
   };
-  addEventListener('resize', resnap);
+  addEventListener('resize', () => { resnap(); kapsulu(); });
   wide.addEventListener('change', resnap);
   select(stage.dataset.active);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(resnap);

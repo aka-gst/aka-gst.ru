@@ -1,13 +1,18 @@
 // Звук автоматов: тихий щелчок при наведении и жетон при запуске игры. Синтез WebAudio кодом, без файлов.
-// AudioContext создаётся только после первого касания/клика/клавиши человека; выключатель в шапке
-// глушит общий уровень (gain = 0) и запоминается в браузере.
+// По умолчанию звук ВЫКЛЮЧЕН: включается только кнопкой-динамиком в шапке (выбор запоминается).
+// AudioContext создаётся только после жеста человека и только при включённом звуке; выкл — gain = 0.
 (() => {
   const btn = document.querySelector('[data-zvuk]');
-  let on = true;
-  try { on = localStorage.getItem('arkada-zvuk') !== 'off'; } catch (e) { /* без хранилища — вкл */ }
+  let on = false;
+  try { on = localStorage.getItem('arkada-zvuk') === 'on'; } catch (e) { /* без хранилища — выкл */ }
   let ctx = null; let master = null; let armed = false;
   const UROVEN = 0.5;
-  const show = () => { if (btn) btn.setAttribute('aria-pressed', String(on)); };
+  const show = () => {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? 'Звук вкл' : 'Звук выкл');
+    btn.title = on ? 'Звук вкл' : 'Звук выкл';
+  };
   const audio = () => {
     if (!armed || !on) return null;
     if (!ctx) {
@@ -42,14 +47,10 @@
     const b = e.target.closest('a.cab-top, .tab, .ctrl-btn, .napisat');
     if (b && !b.contains(e.relatedTarget)) tick();
   });
-  // Запуск: жетон звучит, и через 160 мс уходим в игру (только свой адрес, без новых вкладок)
+  // Запуск: жетон звучит вместе с переходом — переход его не ждёт
   document.addEventListener('click', (e) => {
-    const a = e.target.closest('a.cab-top');
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
-    if (!audio()) return;
+    if (e.defaultPrevented || !e.target.closest('a.cab-top')) return;
     coin();
-    e.preventDefault();
-    setTimeout(() => { location.href = a.href; }, 160);
   });
   if (btn) {
     show();

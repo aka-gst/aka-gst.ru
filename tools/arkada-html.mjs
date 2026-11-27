@@ -25,7 +25,9 @@ const ekran = ({ asset, title, poster, video, alt, eager, metka }) => {
     // Несколько файлов (webm первым) — <source>; адреса в data-src, их ставит arkada.js по видимости
     const many = Array.isArray(video);
     const srcs = many ? video.map((f) => `<source data-src="${asset(f)}" type="video/${f.endsWith('.webm') ? 'webm' : 'mp4'}">`).join('') : '';
-    inner = `<video class="cab-video" autoplay muted loop playsinline preload="none"${p} data-src="${many ? 'sources' : asset(video)}" aria-label="${esc(alt || `Петля ${title}`)}">${srcs}</video>`;
+    // Первый экран (Муха): под роликом картинка-подложка — экран не чёрный до старта ролика (Safari рисует постер поздно)
+    const podl = eager && poster ? `<img class="cab-poster" src="${asset(poster)}" alt="" fetchpriority="high" decoding="async" draggable="false">` : '';
+    inner = `${podl}<video class="cab-video" autoplay muted loop playsinline preload="none"${p}${podl ? ' data-podlozhka' : ''} data-src="${many ? 'sources' : asset(video)}" aria-label="${esc(alt || `Петля ${title}`)}">${srcs}</video>`;
   } else if (poster) {
     inner = `<img class="cab-poster" src="${asset(poster)}" alt="${esc(alt || `Кадр ${title}`)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false">`;
   } else {
@@ -49,7 +51,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, video, a
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
   const top = `
-    <div class="cab-marquee"><span${String(title).length > 13 ? ' class="is-long"' : ''}>${esc(title)}</span>${sub}</div>
+    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span${String(title).length > 13 ? ' class="is-long"' : ''}>${esc(title)}</span>${sub}</div>
     <div class="cab-body">${bok}
       ${ekran({ asset, title, poster, video: pending ? null : video, alt, eager, metka })}
       <div class="cab-panel">${PULT[tema.panel] || PULT_OBYCHNYY}${btn}</div>
@@ -60,7 +62,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, video, a
   const cls = ['cab', extraClass, pending ? 'is-pending' : ''].filter(Boolean).join(' ');
   return `
 <article class="${cls}"${attrs} style="${style}" data-id="${esc(id)}"${hidden ? ' hidden' : ''}>${wrap}
-  <p class="cab-plaque"><span>${esc(fraza)}</span></p>
+  ${fraza ? `<p class="cab-plaque"><span>${esc(fraza)}</span></p>` : ''}
   ${more}
 </article>`;
 };

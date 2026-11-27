@@ -98,7 +98,15 @@ button { font: inherit; color: inherit; }
   border: 1px solid var(--line); border-radius: 10px; background: #0d0d16;
   font-weight: 700; font-size: 14px; color: var(--dim); cursor: pointer;
 }
-.tab[aria-selected="true"] { color: var(--bg); background: var(--acid); border-color: var(--acid); }
+.tab[aria-selected="true"] { color: var(--bg); border-color: transparent; background: transparent; }
+/* Капсула активной вкладки — отдельный слой, переезжает за 0,28 с */
+.tabs { position: relative; }
+.tab { position: relative; z-index: 1; transition: color .28s; }
+.tabs-kapsula {
+  position: absolute; left: 0; top: 0; z-index: 0; border-radius: 10px; background: var(--acid); opacity: 0;
+  transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1), opacity .2s;
+}
+@media (prefers-reduced-motion: reduce) { .tabs-kapsula, .tab { transition: none; } }
 
 .ctrl { grid-area: ctrl; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .ctrl-btn {
@@ -107,7 +115,7 @@ button { font: inherit; color: inherit; }
 }
 .ctrl-btn:disabled { opacity: .3; cursor: default; }
 .ctrl-count { min-width: 92px; text-align: center; font: 600 13px var(--mono); color: var(--dim); }
-.stage[data-active="napisat"] .ctrl { visibility: hidden; }
+.stage[data-active="napisat"] .ctrl { visibility: hidden; pointer-events: none; }
 
 /* ── Залы: виден только активный ── */
 .hall { grid-area: hall; display: none; min-height: 0; overflow: clip; margin: -8px -16px; padding: 8px 16px; }
