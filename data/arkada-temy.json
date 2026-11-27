@@ -1,0 +1,39 @@
+{
+  "_о_файле": "Темы автоматов макета /preview/arkada/ (tools/sobrat-arkadu.mjs). id игры → тема. Пилот на трёх: Муха, ACID UNO, Black Ice. Поля: verh — форма верха (duga|stupen|klin|dvoynaya), korpus — силуэт (stoyachiy|shirokiy|gonochnyy), rospis — боковая роспись (soty|karty|polosy), panel — пульт (muha|karty|rul), vyveska — стиль вывески (trubka|naklejka|kursiv), neon/neon2 — цвета, podvyveska — вторая строка двойной вывески (слова из описания игры), video/poster — гнездо для новой петли (путь от корня сайта, mp4/webm и jpg); пусто — берётся петля и кадр по умолчанию",
+  "temy": {
+    "muha": {
+      "verh": "duga",
+      "korpus": "stoyachiy",
+      "rospis": "soty",
+      "panel": "muha",
+      "vyveska": "trubka",
+      "neon": "#c6ff3d",
+      "neon2": "#3cebff",
+      "video": "assets/clips/clip-lines.mp4",
+      "poster": "assets/shots/muha-lines-kadr.jpg"
+    },
+    "acid-uno": {
+      "verh": "dvoynaya",
+      "korpus": "shirokiy",
+      "rospis": "karty",
+      "panel": "karty",
+      "vyveska": "naklejka",
+      "neon": "#c6ff3d",
+      "neon2": "#ff2a8a",
+      "podvyveska": "без доната",
+      "video": "",
+      "poster": ""
+    },
+    "black-ice": {
+      "verh": "klin",
+      "korpus": "gonochnyy",
+      "rospis": "polosy",
+      "panel": "rul",
+      "vyveska": "kursiv",
+      "neon": "#3cebff",
+      "neon2": "#ff2a8a",
+      "video": "",
+      "poster": ""
+    }
+  }
+}

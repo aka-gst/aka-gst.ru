@@ -1,119 +1,259 @@
-// «Аркадный зал»: вкладки залов, листание автоматов (кнопки и жест, через transform:
-// прилипающая и плавная прокрутка на сайте запрещены), петли только в зоне видимости, фраза в шапке.
+// «Аркадный зал»: вкладки залов, листание автоматов своим кодом (колесо и тачпад, перетаскивание
+// с инерцией и доводкой, клавиши ←/→; прилипающая и плавная прокрутка на сайте запрещены),
+// петли только в зоне видимости, «подробнее» вниз, «ещё N в работе», форма «Написать».
+// Звук автоматов — arkada-zvuk.js.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 1000px) and (min-height: 600px)');
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
   const stage = document.querySelector('.stage');
   if (!stage) return;
   const tabs = [...stage.querySelectorAll('[data-tab]')];
+  const napisatBtn = stage.querySelector('[data-napisat]');
   const count = stage.querySelector('.ctrl-count');
-  const [prev, next] = stage.querySelectorAll('.ctrl-btn');
-  const pos = {}; // номер первого видимого автомата в каждом зале
+  const [prevBtn, nextBtn] = stage.querySelectorAll('.ctrl-btn');
 
-  // ── Петли: src ставится только когда экран автомата виден; ушёл — пауза ──
-  const videos = [...document.querySelectorAll('video[data-src]')];
+  // ── Петли: постер и src ставятся, когда экран автомата виден; ушёл — пауза ──
+  // Постер нужен, только если петля не пойдёт (меньше движения, экономия трафика): иначе первый
+  // кадр ролика приходит сам, а постер — лишние килобайты. Петли стартуют после загрузки страницы.
+  const motion = () => !reduce.matches && !saveData;
+  let loaded = document.readyState === 'complete';
+  const waiting = new Set();
   const play = (v) => {
-    if (reduce.matches) return;
+    if (!motion()) { if (!v.poster && v.dataset.poster) v.poster = v.dataset.poster; return; }
+    if (!loaded) { waiting.add(v); return; }
     if (!v.src) v.src = v.dataset.src;
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
   };
-  videos.forEach((v) => v.addEventListener('playing', () => v.classList.add('is-on')));
+  addEventListener('load', () => setTimeout(() => { loaded = true; waiting.forEach((v) => { if (v.dataset.on) play(v); }); waiting.clear(); }, 300));
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
-        if (e.isIntersecting && e.intersectionRatio >= 0.5) play(e.target);
-        else e.target.pause();
+        if (e.isIntersecting && e.intersectionRatio >= 0.5) { e.target.dataset.on = '1'; play(e.target); }
+        else { delete e.target.dataset.on; e.target.pause(); }
       }
     }, { threshold: [0, 0.5] });
-    videos.forEach((v) => io.observe(v));
+    document.querySelectorAll('video[data-src]').forEach((v) => io.observe(v));
   }
 
-  // ── Залы ──
-  const hallOf = (id) => document.getElementById(`zal-${id}`);
-  const shownHall = () => {
-    const a = stage.dataset.active;
-    return hallOf(a === 'muha' && wide.matches ? 'igry' : a);
+  // ── «Подробнее»: раскрывается вниз под табличкой; места нет — поверх экрана, пульт виден ──
+  const closeMore = (except) => document.querySelectorAll('details.cab-more[open]').forEach((d) => { if (d !== except) d.open = false; });
+  document.querySelectorAll('details.cab-more').forEach((d) => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    closeMore(d);
+    const box = d.querySelector('.cab-more-in');
+    const cab = d.closest('.cab');
+    const hall = d.closest('.hall');
+    box.style.top = ''; box.style.bottom = ''; box.style.maxHeight = '';
+    const below = hall.getBoundingClientRect().bottom - cab.getBoundingClientRect().bottom - 12;
+    if (below >= 120) { box.style.maxHeight = `${below}px`; return; }
+    const m = cab.querySelector('.cab-marquee'); const panel = cab.querySelector('.cab-panel');
+    const cb = cab.getBoundingClientRect();
+    box.style.top = `${m.getBoundingClientRect().bottom - cb.top}px`;
+    box.style.bottom = `${cb.bottom - panel.getBoundingClientRect().top + 4}px`;
+  }));
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('details.cab-more')) closeMore(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
+
+  // ── Табличка: фраза целиком; не влезла — мельче; всё равно нет — табличка без текста (остаётся название) ──
+  const fit = () => document.querySelectorAll('.hall .cab-plaque').forEach((pl) => {
+    if (!pl.offsetParent) return;
+    pl.classList.remove('is-small', 'is-empty');
+    const cs = getComputedStyle(pl);
+    const room = pl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const over = () => pl.firstElementChild.offsetHeight > room + 1 || pl.firstElementChild.scrollWidth > pl.clientWidth + 1;
+    if (over()) pl.classList.add('is-small');
+    if (over()) { pl.classList.remove('is-small'); pl.classList.add('is-empty'); }
+  });
+
+  // ── Ряд: x — сдвиг влево, точки доводки — левые края видимых элементов ──
+  const halls = new Map();
+  const shownHall = () => document.getElementById(`zal-${stage.dataset.active}`);
+  const st = (hall) => {
+    if (!halls.has(hall)) halls.set(hall, { x: 0, raf: 0, track: hall.firstElementChild });
+    return halls.get(hall);
   };
-  const layout = (hall) => {
-    if (!hall || hall.id === 'zal-muha') return;
-    const track = hall.firstElementChild;
-    const cabs = [...track.children];
+  const geom = (hall) => {
+    const s = st(hall);
     const cs = getComputedStyle(hall);
     const viewW = hall.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const fullW = track.scrollWidth;
-    let fit = 0;
-    for (const c of cabs) if (c.offsetLeft + c.offsetWidth <= viewW + 1) fit += 1;
-    const max = Math.max(0, cabs.length - Math.max(1, fit));
-    const i = Math.min(Math.max(pos[hall.id] || 0, 0), max);
-    pos[hall.id] = i;
-    const x = Math.min(cabs[i] ? cabs[i].offsetLeft : 0, Math.max(0, fullW - viewW));
-    track.style.setProperty('--x', `${-x}px`);
-    count.textContent = `${i + 1} / ${cabs.length}`;
-    prev.disabled = i === 0;
-    next.disabled = i >= max;
+    const items = [...s.track.children].filter((c) => c.offsetParent);
+    const cabs = items.filter((c) => c.classList.contains('cab'));
+    const max = Math.max(0, s.track.scrollWidth - viewW);
+    const points = [...new Set(items.map((c) => Math.min(c.offsetLeft, max)))].sort((a, b) => a - b);
+    return { cabs, max, points, viewW };
   };
-  const select = (id) => {
-    stage.dataset.active = id;
-    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === id));
-    layout(shownHall());
+  const nearest = (points, x) => points.reduce((b, p, i) => (Math.abs(p - x) < Math.abs(points[b] - x) ? i : b), 0);
+  const render = (hall) => {
+    const s = st(hall);
+    s.track.style.setProperty('--x', `${-s.x}px`);
+    if (hall !== shownHall() || hall.id === 'zal-napisat') return;
+    const g = geom(hall);
+    const vis = g.cabs.map((c, k) => [k, c.offsetLeft - s.x, c.offsetWidth])
+      .filter(([, l, w]) => l >= -2 && l + w <= g.viewW + 2).map(([k]) => k);
+    const a = vis.length ? vis[0] + 1 : 1; const b = vis.length ? vis[vis.length - 1] + 1 : 1;
+    count.textContent = a === b ? `${a} из ${g.cabs.length}` : `${a}–${b} из ${g.cabs.length}`;
+    prevBtn.disabled = s.x <= 1;
+    nextBtn.disabled = s.x >= g.max - 1;
   };
-  tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab)));
-  // Стрелки на вкладках — как у обычного tablist
-  stage.querySelector('.tabs').addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const vis = tabs.filter((t) => t.offsetParent);
-    const k = vis.indexOf(document.activeElement);
-    if (k < 0) return;
-    const t = vis[(k + (e.key === 'ArrowRight' ? 1 : -1) + vis.length) % vis.length];
-    t.focus();
-    select(t.dataset.tab);
-  });
+  const animateTo = (hall, target) => {
+    const s = st(hall);
+    cancelAnimationFrame(s.raf);
+    closeMore();
+    if (reduce.matches) { s.x = target; render(hall); return; }
+    const tick = () => {
+      s.x += (target - s.x) * 0.2;
+      if (Math.abs(target - s.x) < 0.5) s.x = target;
+      render(hall);
+      if (s.x !== target) s.raf = requestAnimationFrame(tick);
+    };
+    s.raf = requestAnimationFrame(tick);
+  };
+  // Доводка: к ближайшей точке; если жест сдвинул ряд заметно, а ближайшая — та же, шаг в сторону жеста
+  const settle = (hall, from, projected) => {
+    const s = st(hall);
+    const { points } = geom(hall);
+    const start = nearest(points, from);
+    let i = nearest(points, projected === undefined ? s.x : projected);
+    const moved = s.x - from;
+    if (i === start && Math.abs(moved) > 40) i = start + Math.sign(moved);
+    i = Math.max(0, Math.min(points.length - 1, i));
+    animateTo(hall, points[i]);
+  };
   const step = (d) => {
     const hall = shownHall();
-    if (!hall) return;
-    pos[hall.id] = (pos[hall.id] || 0) + d;
-    layout(hall);
+    if (!hall || hall.id === 'zal-napisat') return;
+    const s = st(hall);
+    const { points } = geom(hall);
+    animateTo(hall, points[Math.max(0, Math.min(points.length - 1, nearest(points, s.x) + d))]);
   };
-  prev.addEventListener('click', () => step(-1));
-  next.addEventListener('click', () => step(1));
+  const rubber = (x, max) => (x < 0 ? x / 3 : x > max ? max + (x - max) / 3 : x);
 
-  // Жест: горизонтальный свайп по залу листает на один автомат
-  document.querySelectorAll('[data-hall]').forEach((hall) => {
-    if (hall.id === 'zal-muha') return;
-    const track = hall.firstElementChild;
-    let x0 = null; let y0 = 0; let base = 0; let dx = 0;
+  document.querySelectorAll('#zal-igry, #zal-rabota').forEach((hall) => {
+    const s = st(hall);
+    const track = s.track;
+    // Колесо и тачпад: горизонтальный жест двумя пальцами (deltaX) и обычное колесо (deltaY) листают ряд,
+    // страница не едет. Инерцию тачпада даёт система (поток событий после отрыва); пауза 140 мс — доводка.
+    let wheelFrom = null; let wheelTimer = 0;
+    hall.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.target.closest('.cab-more-in')) return; // щипок — масштаб; текст «подробнее» листается сам
+      let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (e.deltaMode === 1) d *= 40;
+      e.preventDefault();
+      cancelAnimationFrame(s.raf);
+      if (wheelFrom === null) { wheelFrom = s.x; closeMore(); }
+      s.x = Math.max(-80, Math.min(geom(hall).max + 80, s.x + d));
+      render(hall);
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => { settle(hall, wheelFrom); wheelFrom = null; }, 140);
+    }, { passive: false });
+
+    // Палец и мышь: перетаскивание с инерцией; щелчок после перетаскивания гасится (ИГРАТЬ не нажмётся)
+    let drag = null; let swallow = false;
     track.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
-      x0 = e.clientX; y0 = e.clientY; dx = 0;
-      base = parseFloat(track.style.getPropertyValue('--x')) || 0;
+      if (e.button !== 0 || e.target.closest('input, textarea, select, summary, .cab-more-in, .vrabote-btn')) return;
+      swallow = false;
+      cancelAnimationFrame(s.raf);
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, from: s.x, on: false, t: performance.now(), lx: s.x, v: 0 };
     });
     track.addEventListener('pointermove', (e) => {
-      if (x0 === null) return;
-      dx = e.clientX - x0;
-      if (Math.abs(e.clientY - y0) > Math.abs(dx)) return;
-      track.classList.add('is-drag');
-      track.style.setProperty('--x', `${base + dx}px`);
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x0;
+      if (!drag.on) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - drag.y0)) return;
+        drag.on = true;
+        try { track.setPointerCapture(e.pointerId); } catch (err) { /* синтетический указатель — без захвата */ }
+        track.classList.add('is-drag');
+        closeMore();
+      }
+      s.x = rubber(drag.from - dx, geom(hall).max);
+      const now = performance.now();
+      drag.v = 0.8 * ((s.x - drag.lx) / Math.max(1, now - drag.t)) + 0.2 * drag.v;
+      drag.t = now; drag.lx = s.x;
+      render(hall);
     });
-    const end = () => {
-      if (x0 === null) return;
-      x0 = null;
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null;
+      if (!d.on) return;
       track.classList.remove('is-drag');
-      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
-      else layout(hall);
+      swallow = true;
+      settle(hall, d.from, s.x + d.v * 220);
     };
     track.addEventListener('pointerup', end);
     track.addEventListener('pointercancel', end);
-    // Фокус клавиатурой на дальнем автомате — подвинуть зал к нему
+    track.addEventListener('click', (e) => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } }, true);
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+    // Фокус клавиатурой на дальнем автомате — подвинуть ряд к нему
     track.addEventListener('focusin', (e) => {
-      const cab = e.target.closest('.cab');
-      const i = [...track.children].indexOf(cab);
-      if (i >= 0) { pos[hall.id] = i; layout(hall); }
+      const el = e.target.closest('.cab, .cab-tile');
+      if (!el) return;
+      const g = geom(hall);
+      const left = el.offsetLeft - s.x;
+      if (left < 0 || left + el.offsetWidth > g.viewW) animateTo(hall, Math.min(el.offsetLeft, g.max));
+    });
+    // «ещё N в работе»: показать скрытые автоматы и подъехать к первому
+    const tileBtn = track.querySelector('[data-vrabote]');
+    if (tileBtn) tileBtn.dataset.label = tileBtn.firstChild.textContent.trim();
+    if (tileBtn) tileBtn.addEventListener('click', () => {
+      const open = tileBtn.getAttribute('aria-expanded') !== 'true';
+      tileBtn.setAttribute('aria-expanded', String(open));
+      tileBtn.firstChild.textContent = open ? 'свернуть ' : `${tileBtn.dataset.label} `;
+      track.querySelectorAll('.cab.is-pending').forEach((c) => { c.hidden = !open; });
+      fit();
+      const first = track.querySelector('.cab.is-pending');
+      const g = geom(hall);
+      if (open && first) animateTo(hall, Math.min(first.offsetLeft, g.max));
+      else animateTo(hall, Math.min(s.x, g.max));
     });
   });
-  addEventListener('resize', () => layout(shownHall()));
-  wide.addEventListener('change', () => layout(shownHall()));
-  layout(shownHall());
+
+  // ── Вкладки и «Написать» ──
+  const select = (id) => {
+    stage.dataset.active = id;
+    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === id));
+    if (napisatBtn) napisatBtn.setAttribute('aria-pressed', String(id === 'napisat'));
+    closeMore();
+    fit();
+    const hall = shownHall();
+    if (hall) render(hall);
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab)));
+  if (napisatBtn) napisatBtn.addEventListener('click', () => {
+    select(stage.dataset.active === 'napisat' ? 'igry' : 'napisat');
+    if (stage.dataset.active === 'napisat') { const f = document.querySelector('#zal-napisat input[name="name"]'); if (f) f.focus(); }
+  });
+  prevBtn.addEventListener('click', () => step(-1));
+  nextBtn.addEventListener('click', () => step(1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (e.target.closest('input, textarea, select')) return;
+    const d = e.key === 'ArrowRight' ? 1 : -1;
+    if (e.target.closest('.tabs')) {
+      const k = tabs.indexOf(e.target);
+      if (k < 0) return;
+      const t = tabs[(k + d + tabs.length) % tabs.length];
+      t.focus();
+      select(t.dataset.tab);
+      return;
+    }
+    e.preventDefault();
+    step(d);
+  });
+  const resnap = () => {
+    fit();
+    const hall = shownHall();
+    if (!hall) return;
+    const s = st(hall);
+    const { points } = geom(hall);
+    s.x = points[nearest(points, s.x)] || 0;
+    render(hall);
+  };
+  addEventListener('resize', resnap);
+  wide.addEventListener('change', resnap);
+  select(stage.dataset.active);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resnap);
 
   // ── Форма «Написать»: проверка полей, POST JSON, ответ словами; одну форму дважды не отправить ──
   const form = document.querySelector('[data-contact-form]');
@@ -135,39 +275,8 @@
         if (r.ok) { form.reset(); say('Отправлено, отвечу по указанному способу', 'ok'); }
         else if (r.status === 429) say('С этого устройства уже много сообщений, попробуй позже', 'error');
         else say('Не получилось отправить', 'error');
-      } catch { say('Не получилось отправить', 'error'); }
+      } catch (err) { say('Не получилось отправить', 'error'); }
       finally { submit.disabled = false; }
     });
   }
-
-  // ── Фраза в шапке: набирается по букве, держится, стирается (как на живой главной) ──
-  const node = document.getElementById('phrase-text');
-  const list = Array.isArray(window.sitePhrases) ? window.sitePhrases : [];
-  if (!node || !list.length) return;
-  const bar = node.parentElement;
-  const BUKVA = 45; const STERKA = 22; const DERZHIM = 22000; const PUSTO = 900; const ZNAK = ' (с)';
-  let idx = Math.floor(Math.random() * list.length);
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const type = async (s, from, to, ms) => {
-    bar.dataset.typing = '1';
-    for (let k = from; k !== to; k += from < to ? 1 : -1) {
-      node.textContent = s.slice(0, k + (from < to ? 1 : -1)) || '​';
-      await wait(ms);
-    }
-    delete bar.dataset.typing;
-  };
-  (async () => {
-    for (;;) {
-      const s = list[idx] + ZNAK;
-      if (reduce.matches) { node.textContent = s; await wait(DERZHIM); } else {
-        await type(s, 0, s.length, BUKVA);
-        await wait(DERZHIM);
-        await type(s, s.length, 0, STERKA);
-        await wait(PUSTO);
-      }
-      let k = idx;
-      while (list.length > 1 && k === idx) k = Math.floor(Math.random() * list.length);
-      idx = k;
-    }
-  })();
 })();

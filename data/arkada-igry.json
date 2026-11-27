@@ -1,0 +1,26 @@
+{
+  "_о_файле": "Зал «Игры» макета /preview/arkada/: порядок (сперва с петлёй и идущие на телефоне), metki — пометка-факт на экране, v_rabote — игры под раскрытием «ещё N в работе» (с пометкой)",
+  "poryadok": [
+    "acid-uno",
+    "neon-lines",
+    "tetcolor",
+    "qa-quest",
+    "odin-udar",
+    "puzzle-quest",
+    "stealth",
+    "technomagic",
+    "sdvig-21",
+    "echo-null",
+    "beatdancer"
+  ],
+  "metki": {
+    "beatdancer": "нужна камера"
+  },
+  "v_rabote": [
+    "black-ice",
+    "afterflow-prism",
+    "pythonio",
+    "pulse-arena",
+    "glubina"
+  ]
+}

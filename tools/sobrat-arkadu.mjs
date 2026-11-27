@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // Макет главной «Аркадный зал» (/preview/arkada/) — собирается из данных, руками не править.
-// Источник шаблона и темы: design-preview/arkada/{index.html,arkada.css,arkada.js}.
-// Данные: data/projects.json + design-preview/site/catalog-additions.json, порядок и отбор —
-// design-preview/site/content-policy.mjs (тот же, что у живых games.html и главной).
-// Выход: preview/arkada/{index.html,arkada.css,arkada.js}. Пути к ассетам — от корня сайта.
+// Шаблон и стили: design-preview/arkada/. Разметка автоматов: tools/arkada-html.mjs.
+// Данные: data/projects.json + design-preview/site/catalog-additions.json (проекты),
+// data/arkada-igry.json и data/arkada-rabota.json (порядок залов, кейсы), data/arkada-temy.json (темы),
+// data/site.json (соцсети). Выход: preview/arkada/. Пути к ассетам — от корня сайта, с ?v= по содержимому.
 // Запуск: node tools/sobrat-arkadu.mjs
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { selectProjects } from '../design-preview/site/content-policy.mjs';
+import { esc, podrobnee, avtomat, vRaboteTile, forma, zal, socseti } from './arkada-html.mjs';
+import { безМата } from './bez-mata.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'design-preview', 'arkada');
@@ -23,196 +24,169 @@ const projects = [
 ];
 const byId = (id) => projects.find((p) => p.id === id) || fail(`нет проекта ${id}`);
 
-// Метка версии по содержимому: ассеты отдаются с кэшем на год (как в build-content.mjs).
-// Нет файла — падаем: битая ссылка на витрине хуже упавшей сборки (правило 7р).
+// Метка версии по содержимому (ассеты отдаются с кэшем на год). Нет файла — сборка падает.
 const ver = (rel) => {
   const file = path.join(root, rel);
   if (!existsSync(file)) fail(`нет файла ${rel}`);
   return createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
 };
 const asset = (rel) => `/${rel}?v=${ver(rel)}`;
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const bezTochki = (s) => String(s ?? '').trim().replace(/(?<![.…])\.$/, '');
-// Табличка автомата — одна фраза: первое предложение описания, без точки в конце.
-// Длинное первое предложение режем по двоеточию или тире — на табличке одна короткая фраза.
-const odnaFraza = (s) => {
-  const f = bezTochki(String(s ?? '').split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«])/)[0]);
-  if (f.length <= 64) return f;
-  const k = f.search(/:\s| — /);
-  return k >= 22 ? f.slice(0, k) : f;
-};
+// Табличка — первое предложение описания целиком, без точки в конце. Не режем: если не влезет
+// в табличку, arkada.js сперва уменьшит шрифт, потом уберёт табличку (останется название).
+const pervaya = (s) => bezTochki(String(s ?? '').split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«])/)[0]);
 
-// Петли: 15 роликов в assets/clips, сопоставлены с id вручную (имена файлов ≠ id).
+// Петли: ролики в assets/clips, сопоставлены с id вручную (имена файлов ≠ id).
 const PETLI = {
   'acid-uno': 'clip-acid.mp4', 'neon-lines': 'clip-lines.mp4', tetcolor: 'clip-tetcolor.mp4',
   'puzzle-quest': 'clip-puzzle-quest.mp4', 'odin-udar': 'clip-hotline-abakan.mp4',
   stealth: 'clip-stealth.mp4', technomagic: 'clip-technomagic.mp4',
   'qa-quest': 'clip-quequest-manual-to-ai.webm', 'photo-meta-editor': 'clip-photodata.mp4',
-  'psy-ai-admin': 'clip-psy-admin.mp4', worm: 'clip-worm.mp4', 'coin-flip': 'clip-coin.mp4',
-  knb: 'clip-stihii.mp4', 'neon-claw': 'clip-neon-claw.mp4',
+  'psy-ai-admin': 'clip-psy-admin.mp4',
 };
-// Неон автомата: четыре основных цвета разбора и производные.
 const NEON = {
-  muha: '#c6ff3d', 'acid-uno': '#c6ff3d', 'neon-lines': '#3cebff', tetcolor: '#ff2a8a',
-  beatdancer: '#ff2a8a', 'qa-quest': '#3cebff', 'puzzle-quest': '#ffb020', 'odin-udar': '#ff4d6d',
-  'sdvig-21': '#ffb020', 'echo-null': '#3cebff', stealth: '#7ad7ff', technomagic: '#b47cff',
-  'psy-ai-admin': '#ff7ad9', 'photo-meta-editor': '#ffb020', ashennote: '#ff6b3d',
-  'local-agent-gateway': '#3cebff', 'praktikum-testing': '#c6ff3d', 'ai-agent-service-lab': '#b47cff',
-  'voki-toki': '#3dffb0', maketchik: '#ffd23d', 'dharma-ai': '#ffb020',
+  'neon-lines': '#3cebff', tetcolor: '#ff2a8a', beatdancer: '#ff2a8a', 'qa-quest': '#3cebff',
+  'puzzle-quest': '#ffb020', 'odin-udar': '#ff4d6d', 'sdvig-21': '#ffb020', 'echo-null': '#3cebff',
+  stealth: '#7ad7ff', technomagic: '#b47cff', 'psy-ai-admin': '#ff7ad9', 'photo-meta-editor': '#ffb020',
+  ashennote: '#ff6b3d', 'local-agent-gateway': '#3cebff', 'praktikum-testing': '#c6ff3d',
+  'ai-agent-service-lab': '#b47cff', 'dharma-ai': '#ffb020', 'orion-sait': '#ff7ad9', 'dukh-pisatelya': '#b47cff',
 };
-// Маркиза короче названия, где оно длиннее вывески.
-const MARKIZA = { 'praktikum-testing': 'Практикум · тесты', 'ai-agent-service-lab': 'Практикум · LLM', 'local-agent-gateway': 'Agent Gateway' };
 const ZAPASNYE = ['#3cebff', '#ff2a8a', '#c6ff3d', '#ffb020', '#b47cff', '#3dffb0'];
 const neon = (id, i) => NEON[id] || ZAPASNYE[i % ZAPASNYE.length];
+const MARKIZA = { 'praktikum-testing': 'Практикум · тесты', 'ai-agent-service-lab': 'Практикум · LLM', 'local-agent-gateway': 'Agent Gateway', 'puzzle-quest': 'Матч Квест' };
 
-// Кадр-постер: shots[0] из данных (assets/shots/) или preview из дополнений (assets/).
+// ── Темы ──
+const TEMY = readJSON('data/arkada-temy.json').temy;
+const DOPUSK = { verh: ['duga', 'stupen', 'klin', 'dvoynaya'], korpus: ['stoyachiy', 'shirokiy', 'gonochnyy'],
+  rospis: ['soty', 'karty', 'polosy'], panel: ['muha', 'karty', 'rul'], vyveska: ['trubka', 'naklejka', 'kursiv'] };
+for (const [id, t] of Object.entries(TEMY)) {
+  for (const [k, vals] of Object.entries(DOPUSK)) if (t[k] && !vals.includes(t[k])) fail(`тема ${id}: ${k}=${t[k]} не из ${vals.join('|')}`);
+  for (const k of ['video', 'poster']) if (t[k]) ver(t[k]); // гнездо петли: путь должен существовать
+}
+const tema = (id) => TEMY[id] || {};
+
 const poster = (p) => {
+  if (tema(p.id).poster) return tema(p.id).poster;
   if (p.id === 'qa-quest') return 'assets/shots/quequest-automation.jpg';
   if (p.shots?.[0]?.file) return `assets/shots/${p.shots[0].file}`;
   if (p.preview) return `assets/${p.preview}`;
   return null;
 };
+const video = (p) => tema(p.id).video || (PETLI[p.id] ? `assets/clips/${PETLI[p.id]}` : null);
 const glavnaya = (p) => {
   const l = p.links?.find((x) => ['play', 'demo', 'site', 'course', 'report'].includes(x.type)) || p.links?.[0];
   return l?.url || null;
 };
-const vneshnyaya = (href) => /^https?:/.test(href);
-
-const ekran = ({ title, poster: pst, petlya, alt, eager }) => {
-  const img = pst
-    ? `<img class="cab-poster" src="${asset(pst)}" alt="${esc(alt || `Кадр ${title}`)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
-    : `<span class="cab-blank" aria-hidden="true">${esc(title)}</span>`;
-  const vid = petlya
-    ? `<video class="cab-video" muted playsinline loop preload="none" data-src="${asset(`assets/clips/${petlya}`)}" aria-hidden="true"></video>`
-    : '';
-  return `<div class="cab-screen"><div class="cab-glass">${img}${vid}</div></div>`;
-};
-
-const panel = ({ href, label, title, pending }) => {
-  const stick = '<span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span>';
-  const btn = pending
-    ? '<span class="cab-btn is-off">В работе</span>'
-    : `<a class="cab-btn" href="${esc(href)}"${vneshnyaya(href) ? ' target="_blank" rel="noopener"' : ''} aria-label="${esc(label)}: ${esc(title)}">${esc(label)}</a>`;
-  return `<div class="cab-panel">${stick}${btn}</div>`;
-};
-
-const podrobnee = (p, extra = '') => {
+const stroki = (p, extra = []) => {
   const rows = [];
   if (p.kicker) rows.push(`<p class="cab-kicker">${esc(bezTochki(p.kicker))}</p>`);
   const full = bezTochki(p.tagline);
-  if (full && full !== odnaFraza(p.tagline)) rows.push(`<p>${esc(full)}</p>`);
+  if (full && full !== pervaya(p.tagline)) rows.push(`<p>${esc(full)}</p>`);
   if (p.summary) rows.push(`<p>${esc(bezTochki(p.summary))}</p>`);
   if (p.role) rows.push(`<p><b>Роль</b> ${esc(bezTochki(p.role))}</p>`);
   if (p.stack?.length) rows.push(`<p><b>Стек</b> ${p.stack.map(esc).join(' · ')}</p>`);
-  if (extra) rows.push(extra);
-  if (!rows.length) return '';
-  return `<details class="cab-more"><summary>подробнее</summary><div class="cab-more-in">${rows.join('')}</div></details>`;
+  return [...rows, ...extra];
 };
 
-// Один автомат. size: '' | 'hero'. kind: 'game' | 'work' | 'pending'.
-const avtomat = ({ id, title, href, label, fraza, p = {}, pst, petlya, kind, size = '', i = 0, more = '', alt }) => {
-  const pending = kind === 'pending';
-  return `
-<article class="cab${size ? ` cab--${size}` : ''}${pending ? ' is-pending' : ''}" style="--neon:${neon(id, i)}" data-id="${esc(id)}">
-  <div class="cab-marquee"><span>${esc(title)}</span></div>
-  <div class="cab-body">
-    ${ekran({ title, poster: pst, petlya: pending ? null : petlya, alt, eager: size === 'hero' })}
-    ${panel({ href, label, title, pending })}
-  </div>
-  <p class="cab-plaque"><span>${esc(fraza)}</span></p>
-  ${size === 'hero' ? '' : more}
-  <div class="cab-door" aria-hidden="true"><i></i><i></i></div>
-</article>`;
-};
-
-// ── Отбор: тот же порядок, что на живых страницах ─────────────────────
-const igryVse = selectProjects(projects, 'games');
-const igry = igryVse.filter((p) => !p.pending);
-const vRabote = [byId('ai-router'), ...igryVse.filter((p) => p.pending)];
-// «Работа»: kind != game, кроме QueQuest (он уже в зале игр). ANIGMA/Dharma — в конце, обычным автоматом.
-const RABOTA = ['psy-ai-admin', 'photo-meta-editor', 'ashennote', 'local-agent-gateway',
-  'praktikum-testing', 'ai-agent-service-lab', 'voki-toki', 'maketchik', 'dharma-ai'];
-const rabota = RABOTA.map(byId);
+// ── Залы ──
+const IGR = readJSON('data/arkada-igry.json');
+const RAB = readJSON('data/arkada-rabota.json');
+for (const [id, k] of Object.entries(RAB.keysy)) {
+  if (!k.vyveska || !k.fraza) fail(`кейс ${id}: нужны vyveska и fraza`);
+  if (k.poster) ver(k.poster);
+  projects.push({ id, kind: 'keys', keys: k });
+}
+const gotovye = projects.filter((p) => p.tracks?.includes('play') || p.id === 'beatdancer');
+const igry = IGR.poryadok.map(byId);
+for (const p of igry) if (p.pending) fail(`игра ${p.id} помечена «в работе», а стоит в порядке готовых`);
+const igryVRabote = IGR.v_rabote.map(byId);
+const rabota = RAB.poryadok.map(byId);
 if (rabota.some((p) => p.kind === 'game')) fail('в «Работе» оказалась игра');
+const rabotaVRabote = (RAB.v_rabote || []).map(byId);
 
-const fraza = (p) => (p.id === 'qa-quest'
-  ? bezTochki(readFileSync(path.join(root, 'data', 'fraza-quequest.txt'), 'utf8')) // посимвольно, правило 35а
-  : odnaFraza(p.tagline));
-
+const frazaIgry = (p) => (p.id === 'qa-quest'
+  ? bezTochki(readFileSync(path.join(root, 'data', 'fraza-quequest.txt'), 'utf8')) // побуквенно, правило 35а
+  : pervaya(p.tagline));
 const igraAvtomat = (p, i) => avtomat({
-  id: p.id, title: p.id === 'puzzle-quest' ? 'Матч Квест' : p.title, href: glavnaya(p),
-  label: 'Играть', fraza: fraza(p), p, pst: poster(p), petlya: PETLI[p.id], kind: 'game', i,
-  alt: p.shots?.[0]?.alt, more: podrobnee({ kicker: p.kicker, tagline: p.tagline }),
+  asset, id: p.id, title: MARKIZA[p.id] || p.title, href: glavnaya(p), label: 'Играть', fraza: frazaIgry(p),
+  poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt, tema: tema(p.id), neon: neon(p.id, i), i,
+  metka: IGR.metki?.[p.id], more: podrobnee(stroki({ kicker: p.kicker, tagline: p.tagline })),
+});
+const vRaboteAvtomat = (p, i) => avtomat({
+  asset, id: p.id, title: p.title, fraza: pervaya(p.tagline), poster: poster(p), tema: tema(p.id),
+  neon: neon(p.id, i), i, pending: true, hidden: true,
 });
 const rabotaAvtomat = (p, i) => {
+  if (p.keys) { // кейс из arkada-rabota.json: тексты побуквенно
+    const k = p.keys;
+    return avtomat({
+      asset, id: p.id, title: k.vyveska, href: k.knopka?.url, label: k.knopka?.label || '', fraza: k.fraza,
+      poster: k.poster, alt: `Кадр: ${k.vyveska}`, neon: neon(p.id, i), i, pending: !k.knopka, offLabel: k.plashka,
+      more: podrobnee((k.podrobnee || []).map((t) => `<p>${esc(t)}</p>`)),
+    });
+  }
   const demo = p.links?.find((l) => l.type === 'demo' && l.url !== glavnaya(p));
-  const extra = demo ? `<p><a href="${esc(demo.url)}">${esc(demo.label || 'Демо')}</a></p>` : '';
+  const extra = demo ? [`<p><a href="${esc(demo.url)}">${esc(demo.label || 'Демо')}</a></p>`] : [];
   return avtomat({
-    id: p.id, title: MARKIZA[p.id] || p.title.split(' · ')[0], href: glavnaya(p), label: 'Открыть', fraza: odnaFraza(p.tagline),
-    p, pst: poster(p), petlya: PETLI[p.id], kind: 'work', i, alt: p.shots?.[0]?.alt, more: podrobnee(p, extra),
+    asset, id: p.id, title: MARKIZA[p.id] || p.title.split(' · ')[0], href: glavnaya(p), label: 'Открыть',
+    fraza: pervaya(p.tagline), poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt,
+    neon: neon(p.id, i), i, more: podrobnee(stroki(p, extra)),
   });
 };
-const vRaboteAvtomat = (p, i) => avtomat({
-  id: p.id, title: p.title, href: null, label: '', fraza: odnaFraza(p.tagline), p, pst: poster(p),
-  kind: 'pending', i,
-});
 
-// Муха — главный автомат. Своего ролика у /muha/ нет (проверено curl 27.11): петля Неон Линий,
-// постер — кадр интерфейса Мухи (assets/muha-flybox.jpg).
-const muha = avtomat({
-  id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', size: 'hero',
-  fraza: 'ИИ-муха учится играть в Неон Линии против тебя', pst: 'assets/muha-flybox.jpg',
-  petlya: 'clip-lines.mp4', kind: 'game', alt: 'Муха играет в Неон Линии: поле, счёт и ход обучения',
-});
+// Муха: своего ролика у /muha/ нет — петля Неон Линий, постер — её первый кадр (тема muha).
+// Герой на широком экране; на телефоне — первый автомат ряда игр (свайп с первого экрана).
+const muhaArgs = {
+  asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', tema: tema('muha'), neon: '#c6ff3d',
+  fraza: 'ИИ-муха учится играть в Неон Линии против тебя', poster: tema('muha').poster, video: tema('muha').video,
+  alt: 'Муха играет в Неон Линии', metka: 'играет муха',
+};
 
-// Зал — горизонтальный ряд автоматов; залы переключаются вкладками (страница без длинной ленты).
-// Какой зал виден — решает data-active у .stage (CSS), вкладки переключает arkada.js.
-// Последний экран зала «Работа» — автомат «Написать»: форма связи. Отправку перехватывает arkada.js
-// (fetch POST JSON на /api/contact/submit, как assets/app.js), данных в адресе нет.
-const forma = `
-<article class="cab cab--form" style="--neon:#ff2a8a" data-id="napisat">
-  <div class="cab-marquee"><span>Написать</span></div>
-  <form class="cab-form" action="/api/contact/submit" method="post" data-contact-form novalidate>
-    <label>Имя<input name="name" maxlength="80" autocomplete="name" required></label>
-    <label>Как ответить<input name="reply" maxlength="120" placeholder="Telegram, e-mail или другой способ" required></label>
-    <label>Текст<textarea name="message" maxlength="2000" rows="4" required></textarea></label>
-    <input class="cab-trap" name="company" tabindex="-1" aria-hidden="true" autocomplete="off">
-    <button class="cab-btn" type="submit">Отправить</button>
-    <p class="cab-consent">Отправляя, вы соглашаетесь, что я увижу имя и контакт, чтобы ответить</p>
-    <p class="cab-status" data-contact-status role="status" aria-live="polite"></p>
-  </form>
-</article>`;
-const zal = (id, items) => `<div class="hall" id="zal-${id}" role="tabpanel" aria-labelledby="tab-${id}" data-hall><div class="hall-track">${items.join('')}\n</div></div>`;
 const html = readFileSync(path.join(src, 'index.html'), 'utf8');
+const site = readJSON('data/site.json');
+const files = ['arkada.css', 'arkada-avtomat.css', 'arkada-temy.css', 'arkada.js', 'arkada-zvuk.js'];
+const v = (f) => `/preview/arkada/${f}?v=${ver(`design-preview/arkada/${f}`)}`;
 const vstavki = {
-  HERO: zal('muha', [muha]),
-  IGRY: zal('igry', igry.map(igraAvtomat)),
-  RABOTA: zal('rabota', [...rabota.map(rabotaAvtomat), forma]),
-  VRABOTE: zal('vrabote', vRabote.map(vRaboteAvtomat)),
-  IGRY_N: String(igry.length),
-  RABOTA_N: String(rabota.length + 1),
-  VRABOTE_N: String(vRabote.length),
-  CSS: `/preview/arkada/arkada.css?v=${ver('design-preview/arkada/arkada.css')}`,
-  JS: `/preview/arkada/arkada.js?v=${ver('design-preview/arkada/arkada.js')}`,
-  PHRASES: asset('phrases.js'),
+  HERO: zal('muha', [avtomat({ ...muhaArgs, eager: true, extraClass: 'cab--hero' })]),
+  IGRY: zal('igry', [
+    avtomat({ ...muhaArgs, eager: true, extraClass: 'cab--muha-row' }),
+    ...igry.map(igraAvtomat),
+    vRaboteTile(igryVRabote.length),
+    ...igryVRabote.map((p, k) => vRaboteAvtomat(p, igry.length + k)),
+  ]),
+  RABOTA: zal('rabota', [
+    ...rabota.map(rabotaAvtomat),
+    ...(rabotaVRabote.length ? [vRaboteTile(rabotaVRabote.length), ...rabotaVRabote.map((p, k) => vRaboteAvtomat(p, rabota.length + k))] : []),
+  ]),
+  NAPISAT: zal('napisat', [forma]),
+  SOCSETI: socseti(site.socials),
+  CSS: v('arkada.css'), CSS_AVTOMAT: v('arkada-avtomat.css'), CSS_TEMY: v('arkada-temy.css'),
+  JS: v('arkada.js'), JS_ZVUK: v('arkada-zvuk.js'),
   MARK: asset('assets/mark-games.svg'),
   FONT_CYR: asset('fonts/Manrope-normal-cyrillic.woff2'),
 };
 let page = html;
-for (const [k, v] of Object.entries(vstavki)) {
+for (const [k, val] of Object.entries(vstavki)) {
   const mark = `{{${k}}}`;
   if (!page.includes(mark)) fail(`в шаблоне нет ${mark}`);
-  page = page.split(mark).join(v);
+  page = page.split(mark).join(val);
 }
 const ostalis = page.match(/\{\{[A-Z_]+\}\}/g);
 if (ostalis) fail(`незаполненные места: ${ostalis.join(', ')}`);
 
 mkdirSync(out, { recursive: true });
 writeFileSync(path.join(out, 'index.html'), page);
-for (const f of ['arkada.css', 'arkada.js']) copyFileSync(path.join(src, f), path.join(out, f));
-const bezPetli = [...igry, ...rabota].filter((p) => !PETLI[p.id]).map((p) => p.id);
-const bezPostera = [...igry, ...rabota, ...vRabote].filter((p) => !poster(p)).map((p) => p.id);
-console.log(`arkada: ${igry.length} игр, ${rabota.length} в «Работе», ${vRabote.length} на полке «В работе»`);
-console.log(`  без петли: ${bezPetli.join(', ') || '—'}`);
-console.log(`  без постера: ${bezPostera.join(', ') || '—'}`);
-console.log(`  петли не на витрине: ${Object.entries(PETLI).filter(([id]) => ![...igry, ...rabota].some((p) => p.id === id)).map(([, f]) => f).join(', ')}`);
+for (const f of files) copyFileSync(path.join(src, f), path.join(out, f));
+
+// Фразы владельца на витрине — без мата (фильтр при сборке; коллекция не меняется).
+// На макете фраз нет (убраны с первого экрана), сборка лишь проверяет фильтр на коллекции.
+const fs = readFileSync(path.join(root, 'phrases.js'), 'utf8');
+const frazy = JSON.parse(fs.slice(fs.indexOf('['), fs.lastIndexOf(']') + 1));
+const { чистые, отсеяны } = безМата(frazy);
+
+const vse = [...igry, ...rabota];
+console.log(`arkada: ${igry.length} игр (+${igryVRabote.length} в работе), ${rabota.length} в «Работе» (+${rabotaVRabote.length} в работе), темы: ${Object.keys(TEMY).join(', ')}`);
+console.log(`  без петли: ${vse.filter((p) => !video(p) && !p.keys).map((p) => p.id).join(', ') || '—'}`);
+console.log(`  без постера: ${vse.filter((p) => !(p.keys ? p.keys.poster : poster(p))).map((p) => p.id).join(', ') || '—'}`);
+console.log(`  вне зала (не в порядке): ${gotovye.filter((p) => !p.pending && p.kind === 'game' && !IGR.poryadok.includes(p.id)).map((p) => p.id).join(', ') || '—'}`);
+console.log(`  фразы: ${frazy.length}, без мата ${чистые.length}, отсеяно ${отсеяны.length}`);

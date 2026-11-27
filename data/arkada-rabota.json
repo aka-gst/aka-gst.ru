@@ -1,0 +1,39 @@
+{
+  "_о_файле": "Зал «Работа» макета /preview/arkada/ (tools/sobrat-arkadu.mjs): порядок автоматов, кейсы вне projects.json, v_rabote — под раскрытием «ещё N в работе». Тексты побуквенно по слову владельца/координатора 28.11.2026; source — откуда число. Воки-Токи и Макетчик не выставлены до кадра",
+  "poryadok": [
+    "orion-sait",
+    "local-agent-gateway",
+    "psy-ai-admin",
+    "photo-meta-editor",
+    "dukh-pisatelya",
+    "ashennote",
+    "praktikum-testing",
+    "ai-agent-service-lab",
+    "dharma-ai"
+  ],
+  "keysy": {
+    "orion-sait": {
+      "vyveska": "ОРИОН",
+      "fraza": "кризис: 15 из 16 с моделью против 3 из 16 у шаблонов",
+      "poster": "assets/shots/orion-sait.webp",
+      "knopka": {
+        "label": "Демо",
+        "url": "/orion3/"
+      },
+      "podrobnee": [
+        "сайт + запись + помощник, который не сочиняет",
+        "Акварельный сайт психологического центра: админка с предпросмотром, запись без звонка, помощник Лапка. Правка страницы — 4 клика",
+        "замер 28.11.2026, локальная модель qwen3.5:4b, набор вслепую; маршрут 18 из 24 против 13; ложных тревог 4 из 16"
+      ],
+      "source": "~/dev/_games/_obshchee/pomoshchnik/eval/zamer-2026-11-28-qwen3.5-4b.json"
+    },
+    "dukh-pisatelya": {
+      "vyveska": "ДУХ ПИСАТЕЛЯ",
+      "fraza": "локальный помощник у платящего клиента, работает без облака",
+      "plashka": "у клиента"
+    }
+  },
+  "v_rabote": [
+    "ai-router"
+  ]
+}
