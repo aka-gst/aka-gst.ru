@@ -628,7 +628,7 @@
         {
           "type": "site",
           "label": "Открыть звонки",
-          "url": "https://meet.aka-gst.ru/"
+          "url": "/meet/"
         },
         {
           "type": "repo",
