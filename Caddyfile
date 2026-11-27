@@ -520,6 +520,23 @@ aka-gst.ru, www.aka-gst.ru {
     }
   }
 
+  # Арена мух (Винтовые) внутри проекта Муха — 27.11.2026, кнопка Сергея «Всё три».
+  # Контейнер muha-arena (сборка /srv/muha-arena, веса мух в томе muha-arena-data).
+  # Путь не срезаем: сервер сам срезает BASE=/muha/arena; вебсокеты reverse_proxy пропускает сам.
+  handle /muha/arena* {
+    reverse_proxy muha-arena:8795
+  }
+
+  # Орион-3 — показ для Юлии (23.11.2026, кнопка Сергея): контейнер orion3 (node:24-alpine + ffmpeg),
+  # сборка /srv/orion3, демо-база /srv/orion3-data, стирается ночью. В боевую psy-admin не пишет.
+  redir /orion3 /orion3/ 308
+  handle_path /orion3/* {
+    reverse_proxy orion3:4397 {
+      header_up Host {host}
+      header_up X-Forwarded-Proto {scheme}
+    }
+  }
+
   # English case study of the same engine, for pitching YSI — own container,
   # own SQLite volume, same reverse-proxy pattern as psy-admin/booking above.
   redir /orion-case-en /orion-case-en/ 308
