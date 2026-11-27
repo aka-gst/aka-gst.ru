@@ -84,6 +84,19 @@
     const points = [...new Set(items.map((c) => Math.min(c.offsetLeft, max)))].sort((a, b) => a - b);
     return { cabs, max, points, viewW };
   };
+  // Два ряда (Мак 1512×860): раскладываем по страницам 4×2 построчно — Орион, шлюз, … слева направо
+  const dvaRyada = matchMedia('(min-width: 1000px) and (min-height: 800px)');
+  const raskladka = (hall) => {
+    if (!hall || hall.id === 'zal-napisat') return;
+    const items = [...hall.firstElementChild.children];
+    let k = 0;
+    for (const el of items) {
+      if (!dvaRyada.matches || el.hidden || getComputedStyle(el).display === 'none') { el.style.gridRow = ''; el.style.gridColumn = ''; continue; }
+      const page = Math.floor(k / 8); const r = Math.floor((k % 8) / 4); const c = page * 4 + (k % 4);
+      el.style.gridRow = String(r + 1); el.style.gridColumn = String(c + 1);
+      k += 1;
+    }
+  };
   const nearest = (points, x) => points.reduce((b, p, i) => (Math.abs(p - x) < Math.abs(points[b] - x) ? i : b), 0);
   const render = (hall) => {
     const s = st(hall);
@@ -201,6 +214,7 @@
       tileBtn.setAttribute('aria-expanded', String(open));
       tileBtn.firstChild.textContent = open ? 'свернуть ' : `${tileBtn.dataset.label} `;
       track.querySelectorAll('.cab.is-pending').forEach((c) => { c.hidden = !open; });
+      raskladka(hall);
       fit();
       const first = track.querySelector('.cab.is-pending');
       const g = geom(hall);
@@ -215,8 +229,9 @@
     for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === id));
     if (napisatBtn) napisatBtn.setAttribute('aria-pressed', String(id === 'napisat'));
     closeMore();
-    fit();
     const hall = shownHall();
+    raskladka(hall);
+    fit();
     if (hall) render(hall);
   };
   tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab)));
@@ -242,8 +257,9 @@
     step(d);
   });
   const resnap = () => {
-    fit();
     const hall = shownHall();
+    raskladka(hall);
+    fit();
     if (!hall) return;
     const s = st(hall);
     const { points } = geom(hall);

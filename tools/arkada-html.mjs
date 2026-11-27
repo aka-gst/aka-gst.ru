@@ -7,6 +7,12 @@ const PULT = {
   muha: '<span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-hex" aria-hidden="true"><i></i><i></i><i></i></span>',
   karty: '<span class="cab-fan" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
   rul: '<span class="cab-wheel" aria-hidden="true"><i></i></span><span class="cab-gear" aria-hidden="true"><i></i></span>',
+  pistolet: '<span class="cab-gun" aria-hidden="true"><i></i></span><span class="cab-bat" aria-hidden="true"></span>',
+  klavishi: `<span class="cab-keys" aria-hidden="true">${'<i></i>'.repeat(12)}</span>`,
+  runy: '<span class="cab-runes" aria-hidden="true"><i></i><i></i><i></i></span>',
+  radar: '<span class="cab-radar" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span>',
+  shariki: '<span class="cab-balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
+  kamni: '<span class="cab-gems" aria-hidden="true"><i></i><i></i><i></i></span>',
 };
 const PULT_OBYCHNYY = '<span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span>';
 

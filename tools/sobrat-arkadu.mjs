@@ -30,7 +30,8 @@ const ver = (rel) => {
   if (!existsSync(file)) fail(`нет файла ${rel}`);
   return createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
 };
-const asset = (rel) => `/${rel}?v=${ver(rel)}`;
+// Путь с «/» — файл на сайте вне репо (например, /muha/art/…, проверен curl): ставим как есть.
+const asset = (rel) => (rel.startsWith('/') ? rel : `/${rel}?v=${ver(rel)}`);
 const bezTochki = (s) => String(s ?? '').trim().replace(/(?<![.…])\.$/, '');
 // Табличка — первое предложение описания целиком, без точки в конце. Не режем: если не влезет
 // в табличку, arkada.js сперва уменьшит шрифт, потом уберёт табличку (останется название).
@@ -57,11 +58,16 @@ const MARKIZA = { 'praktikum-testing': 'Практикум · тесты', 'ai-a
 
 // ── Темы ──
 const TEMY = readJSON('data/arkada-temy.json').temy;
-const DOPUSK = { verh: ['duga', 'stupen', 'klin', 'dvoynaya'], korpus: ['stoyachiy', 'shirokiy', 'gonochnyy'],
-  rospis: ['soty', 'karty', 'polosy'], panel: ['muha', 'karty', 'rul'], vyveska: ['trubka', 'naklejka', 'kursiv'] };
+const DOPUSK = {
+  verh: ['duga', 'dvoynaya', 'klin', 'stupen', 'krysha', 'zubtsy', 'trapeciya', 'skos', 'strelka', 'pilyulya', 'shest', 'ugol', 'obratnaya', 'pila', 'vyrez', 'gory', 'bashni'],
+  korpus: ['stoyachiy', 'shirokiy', 'gonochnyy', 'uzkiy'],
+  rospis: ['soty', 'karty', 'polosy', 'zakat', 'kod', 'runy', 'bloki', 'sneg', 'linii', 'kamni'],
+  panel: ['muha', 'karty', 'rul', 'pistolet', 'klavishi', 'runy', 'radar', 'shariki', 'kamni'],
+  vyveska: ['trubka', 'naklejka', 'kursiv', 'piksel', 'stencil'],
+};
 for (const [id, t] of Object.entries(TEMY)) {
   for (const [k, vals] of Object.entries(DOPUSK)) if (t[k] && !vals.includes(t[k])) fail(`тема ${id}: ${k}=${t[k]} не из ${vals.join('|')}`);
-  for (const k of ['video', 'poster']) if (t[k]) ver(t[k]); // гнездо петли: путь должен существовать
+  for (const k of ['video', 'poster']) if (t[k] && !t[k].startsWith('/')) ver(t[k]); // путь в репо должен существовать
 }
 const tema = (id) => TEMY[id] || {};
 
@@ -134,17 +140,18 @@ const rabotaAvtomat = (p, i) => {
   });
 };
 
-// Муха: своего ролика у /muha/ нет — петля Неон Линий, постер — её первый кадр (тема muha).
+// Муха: ролик арены с мухами с живого сайта (/muha/art/arena-boy.mp4, тема muha); переснимет оператор — заменим.
 // Герой на широком экране; на телефоне — первый автомат ряда игр (свайп с первого экрана).
 const muhaArgs = {
   asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', tema: tema('muha'), neon: '#c6ff3d',
-  fraza: 'ИИ-муха учится играть в Неон Линии против тебя', poster: tema('muha').poster, video: tema('muha').video,
+  // Табличка — первая фраза описания страницы /muha/ (og:description живого сайта, 28.11), побуквенно
+  fraza: 'Неон Линии или Тетколор против мозга мухи-дрозофилы', poster: tema('muha').poster, video: tema('muha').video,
   alt: 'Муха играет в Неон Линии', metka: 'играет муха',
 };
 
 const html = readFileSync(path.join(src, 'index.html'), 'utf8');
 const site = readJSON('data/site.json');
-const files = ['arkada.css', 'arkada-avtomat.css', 'arkada-temy.css', 'arkada.js', 'arkada-zvuk.js'];
+const files = ['arkada.css', 'arkada-avtomat.css', 'arkada-temy.css', 'arkada-temy-detali.css', 'arkada.js', 'arkada-zvuk.js'];
 const v = (f) => `/preview/arkada/${f}?v=${ver(`design-preview/arkada/${f}`)}`;
 const vstavki = {
   HERO: zal('muha', [avtomat({ ...muhaArgs, eager: true, extraClass: 'cab--hero' })]),
@@ -160,7 +167,7 @@ const vstavki = {
   ]),
   NAPISAT: zal('napisat', [forma]),
   SOCSETI: socseti(site.socials),
-  CSS: v('arkada.css'), CSS_AVTOMAT: v('arkada-avtomat.css'), CSS_TEMY: v('arkada-temy.css'),
+  CSS: v('arkada.css'), CSS_AVTOMAT: v('arkada-avtomat.css'), CSS_TEMY: v('arkada-temy.css'), CSS_DETALI: v('arkada-temy-detali.css'),
   JS: v('arkada.js'), JS_ZVUK: v('arkada-zvuk.js'),
   MARK: asset('assets/mark-games.svg'),
   FONT_CYR: asset('fonts/Manrope-normal-cyrillic.woff2'),
