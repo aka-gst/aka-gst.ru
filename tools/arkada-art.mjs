@@ -2,6 +2,7 @@
 // Арт автомата для макета /preview/arkada/: PNG от Глаз (896×1152, прозрачная дыра экрана + json с ekran_ugly)
 // → assets/avtomaty/av-<имя>-<ширина>.avif|webp, маска дыры av-<имя>-maska.png и запись в data/arkada-art.json.
 // Запуск: node tools/arkada-art.mjs <id-игры> <путь к AV-….png> [--vyv <y центра вывески в px исходника>] [--ugly '[[x,y],…]'] [--ramka x,y,w,h]
+//   [--vyveska-ugly '[[x,y]×4]'] — зона вывески, если её нет в json оператора
 //   без --vyv вывеска — посередине между верхом корпуса и верхом экрана (шапка корпуса); --vyv-nad N — на N px выше
 //   верхней точки силуэта (формы без шапки). Проверять глазами.
 //   углы по умолчанию — ekran_ugly из json рядом с png; --ugly перекрывает (например, со страницы пилота).
@@ -157,10 +158,21 @@ rmSync(tmp, { recursive: true });
 const file = path.join(root, 'data', 'arkada-art.json');
 const data = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 data.avtomaty = data.avtomaty || {};
+// Разметка корпуса из json оператора (пиксели исходника), если есть: vyveska_ugly — зона вывески (4 угла),
+// panel_ugly — панель управления, knopki_art — центры нарисованных джойстиков и кнопок (для бликов),
+// knopka_mesto {c, rx, ry} — эллипс под большую кнопку «ИГРАТЬ» на передней стенке. Нет в json — можно
+// задать вывеску флагом --vyveska-ugly (тогда пометка vyveska_ugly_ruchnye).
+const vyvUgly = opt('vyveska-ugly') ? JSON.parse(opt('vyveska-ugly')) : meta.vyveska_ugly;
+if (vyvUgly && vyvUgly.length !== 4) fail('vyveska_ugly — нужно 4 угла');
+const sdv = ([x, y]) => [x - cx, y - cy];
 data.avtomaty[id] = {
   istochnik: path.basename(png), fayl: `assets/avtomaty/${name}`, shiriny: SHIRINY, razmer: [cw, ch],
-  ugly: ugly0.map(([x, y]) => [x - cx, y - cy]), vyv: vyv0 - cy, rastyazhka: rast,
+  ugly: ugly0.map(sdv), vyv: vyv0 - cy, rastyazhka: rast,
   maska: `assets/avtomaty/${name}-maska.png`, obrez: [cx, cy],
+  ...(vyvUgly ? { vyveska_ugly: vyvUgly.map(sdv), ...(opt('vyveska-ugly') ? { vyveska_ugly_ruchnye: true } : {}) } : {}),
+  ...(meta.panel_ugly ? { panel_ugly: meta.panel_ugly.map(sdv) } : {}),
+  ...(meta.knopki_art ? { knopki_art: meta.knopki_art.map(sdv) } : {}),
+  ...(meta.knopka_mesto ? { knopka_mesto: { c: sdv(meta.knopka_mesto.c), rx: meta.knopka_mesto.rx, ry: meta.knopka_mesto.ry } } : {}),
 };
 writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 console.log(`${id}: ${name} ${cw}×${ch} (обрез от ${cx},${cy}), дыра ${dyra} px, растяжка ${rast}, вывеска y=${vyv0}${vyvAvto ? ' (авто)' : ''}, ширины ${SHIRINY.join('/')}`);

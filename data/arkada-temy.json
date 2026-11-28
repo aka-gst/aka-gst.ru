@@ -1,5 +1,5 @@
 {
-  "_о_файле": "Макет /preview/arkada/ (tools/sobrat-arkadu.mjs): neon — цвет неоновой вывески и кнопки автомата по id (muha, acid-uno, tetcolor — как на пилоте арта 28.11, который видел Сергей); нет цвета — запасной по кругу. petli — гнездо петли не по имени: video — путь в репо или список (первый — что браузер возьмёт раньше; у Мухи лёгкая H.264 Fable первой: webm VP9 в headless падал), poster — кадр. Петли оператора assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg подхватываются без записи здесь. Арт автоматов — data/arkada-art.json",
+  "_о_файле": "Макет /preview/arkada/ (tools/sobrat-arkadu.mjs): neon — цвет неоновой вывески и кнопки автомата по id (muha, acid-uno, tetcolor — как на пилоте арта 28.11, который видел Сергей); нет цвета — запасной по кругу. petli — гнездо петли не по имени: video — путь в репо или список (первый — что браузер возьмёт раньше; у Мухи лёгкая H.264 Fable первой: webm VP9 в headless падал), poster — кадр. Петли оператора assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg подхватываются без записи здесь. Арт автоматов — data/arkada-art.json. vyveska_stil — характер вывески у автоматов с зоной вывески (beg — бегущая строка, mertsanie — мерцание включения, puls — пульс свечения); нет записи — puls",
   "neon": {
     "neon-lines": "#3cebff",
     "tetcolor": "#4de8ff",
@@ -40,5 +40,10 @@
       ],
       "poster": "assets/shots/arena-muh.jpg"
     }
+  },
+  "vyveska_stil": {
+    "muha": "beg",
+    "acid-uno": "mertsanie",
+    "voidwing": "puls"
   }
 }

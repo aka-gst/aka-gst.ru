@@ -45,7 +45,7 @@
   document.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
     const b = e.target.closest('a.cab-top, .tab, .ctrl-btn, .napisat');
-    if (b && !b.contains(e.relatedTarget)) tick();
+    if (b && !b.contains(e.relatedTarget)) { if (b.matches('a.cab-top')) coin(); else tick(); } // наведение на автомат — жетон
   });
   // Запуск: жетон звучит вместе с переходом — переход его не ждёт
   document.addEventListener('click', (e) => {

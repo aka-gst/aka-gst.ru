@@ -17,7 +17,6 @@
 .hall[data-panorama] .cab-plaque, .hall[data-panorama] .cab > .cab-more { display: none; }
 /* Пол: отражается только арт (корпус и его свет), без кнопки и вывески — они кодом поверх и в отражение не идут */
 .hall[data-panorama] .cab-art picture { display: block; -webkit-box-reflect: below 4px linear-gradient(transparent 80%, rgba(0, 0, 0, .3)); }
-.hall[data-panorama] .cab-tile { height: calc(var(--pano-w) / var(--art-ar, .625)); }
 .hall[data-panorama] .cab-kadr { aspect-ratio: var(--art-ar, .625); }
 /* Подпись под стеной: табличка фронтального автомата и «подробнее» */
 .pano-cap {
@@ -36,13 +35,6 @@
 @media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 15px; min-height: 0; } .pano-cap { height: 82px; } }
 @media (max-width: 999px) and (orientation: portrait) { .pano-plaque { font-size: 18px; } }
 @media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 15px; } .pano-cap { height: 92px; } }
-/* «ещё N в работе» в стене: веер мини-кадров игр в работе над подписью, без пустой рамки */
-.hall[data-panorama] .vrabote-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border: 0; background: none; }
-.vr-veer { order: -1; position: relative; width: 78%; aspect-ratio: 16 / 13; }
-.vr-veer img {
-  position: absolute; left: 10%; top: 12%; width: 80%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px;
-  box-shadow: 0 10px 30px -8px #000, 0 0 0 1px rgba(255, 255, 255, .14); filter: grayscale(.35) brightness(.8);
-  transform: rotate(calc((var(--k) - (var(--n) - 1) / 2) * 9deg)) translateY(calc((var(--k) - (var(--n) - 1) / 2) * 6%));
-  transform-origin: 50% 120%;
-}
-.vrabote-btn[aria-expanded="true"] .vr-veer { opacity: .4; }
+/* «ещё N в работе» — маленькая ссылка в левом нижнем углу стены (не место автомата) */
+.hall[data-panorama] .pano-vrabote { position: absolute; left: var(--pad); bottom: 10px; z-index: 7; width: auto; height: auto; }
+.pano-vrabote .vrabote-btn { min-height: 44px; padding: 0 14px; white-space: nowrap; border: 1px solid var(--hair); border-radius: 999px; font-size: 16px; }

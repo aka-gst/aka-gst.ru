@@ -16,6 +16,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const count = stage.querySelector('.ctrl-count');
   const [prevBtn, nextBtn] = stage.querySelectorAll('.ctrl-btn');
+  const plitka = ring.querySelector('.cab-tile');
+  if (plitka) { plitka.classList.add('pano-vrabote'); hall.append(plitka); }
   const cap = document.createElement('div');
   cap.className = 'pano-cap';
   cap.setAttribute('aria-live', 'polite');
@@ -190,19 +192,20 @@
     const c = e.target.closest('.hall-track > *');
     if (c && items.includes(c) && rel(items.indexOf(c))) go(cur + rel(items.indexOf(c)));
   });
-  // «ещё N в работе»: раскрыть автоматы в работе прямо в стену
-  const tileBtn = ring.querySelector('[data-vrabote]');
+  // «ещё N в работе» — не место автомата в стене, а маленькая ссылка под стеной (слово владельца):
+  // раскрывает автоматы в работе в конец дуги и поворачивает к первому из них
+  const tileBtn = hall.querySelector('[data-vrabote]');
   if (tileBtn) {
     const label = tileBtn.firstChild.textContent.trim();
     tileBtn.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
-      if (rel(items.indexOf(tileBtn.closest('.cab-tile')))) { go(cur + rel(items.indexOf(tileBtn.closest('.cab-tile')))); return; }
       const open = tileBtn.getAttribute('aria-expanded') !== 'true';
       tileBtn.setAttribute('aria-expanded', String(open));
       tileBtn.firstChild.textContent = open ? 'свернуть ' : `${label} `;
       ring.querySelectorAll('.cab.is-pending').forEach((c) => { c.hidden = !open; });
-      const k = items.indexOf(tileBtn.closest('.cab-tile'));
-      geo(); go(open ? k + 1 : k);
+      geo();
+      const k = items.findIndex((c) => c.classList.contains('is-pending'));
+      go(open && k >= 0 ? k : 0);
     }, true);
   }
   addEventListener('resize', () => { geo(); settle(); });

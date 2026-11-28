@@ -131,3 +131,74 @@ a.cab-top:active .cab-kadr .cab-btn { transform: translateY(3px); box-shadow: 0 
   .is-vhod { animation: none; }
   .cab-btn { transition: none; }
 }
+
+/* ── Пилот (Муха, ACID UNO, VOIDWING): вывеска в корпусе, стекло экрана, физическая кнопка, живое наведение ── */
+/* Вывеска: слой 600×120 натянут на 4 угла зоны вывески арта (arkada-ekran.js), неоновый шрифт со свечением */
+.cab-vyv-zona {
+  position: absolute; left: 0; top: 0; z-index: 3; width: 600px; height: 120px; max-width: none; transform-origin: 0 0;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none;
+}
+.cab-art .cab-vyv-zona:not([style]) { visibility: hidden; }
+.cab-vyv-tekst {
+  display: flex; white-space: nowrap; font: 900 88px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .06em;
+  color: #fff; text-shadow: 0 0 4px #fff, 0 0 14px var(--neon), 0 0 34px var(--neon), 0 0 64px var(--neon); transition: filter .25s;
+}
+.cab-vyv-tekst i { font-style: normal; padding-right: 1.6em; }
+/* характер: бегущая строка (две копии — без шва) */
+.vyv--beg { justify-content: flex-start; }
+.vyv--beg .cab-vyv-tekst { animation: vyv-beg 7s linear infinite; }
+@keyframes vyv-beg { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* характер: мерцание включения — один раз при показе и при наведении, дальше горит ровно */
+.vyv--mertsanie .cab-vyv-tekst { animation: vyv-mig 1.4s steps(1, end) .3s 1 both; }
+a.cab-top:hover .vyv--mertsanie .cab-vyv-tekst { animation: vyv-mig .8s steps(1, end) 1; }
+@keyframes vyv-mig { 0% { opacity: .1; } 12% { opacity: 1; } 20% { opacity: .25; } 34% { opacity: 1; } 44% { opacity: .5; } 52%, 100% { opacity: 1; } }
+/* характер: пульс свечения — дышит ореол, сами буквы ровные */
+.vyv--puls .cab-vyv-tekst { animation: vyv-puls 3.2s ease-in-out infinite alternate; }
+@keyframes vyv-puls { from { text-shadow: 0 0 4px #fff, 0 0 10px var(--neon), 0 0 22px var(--neon); } to { text-shadow: 0 0 4px #fff, 0 0 18px var(--neon), 0 0 48px var(--neon), 0 0 90px var(--neon); } }
+a.cab-top:hover .cab-vyv-tekst { filter: brightness(1.3); }
+
+/* Стекло экрана: блик и скан-линии поверх петли, без затемнения */
+.cab-art .cab-ekran::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background:
+    linear-gradient(118deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .05) 26%, transparent 40%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px);
+}
+.cab-nat { transition: filter .25s; }
+a.cab-top:hover .cab-nat { filter: brightness(1.14) saturate(1.15); }
+a.cab-top:hover .cab-ramka { filter: drop-shadow(0 0 16px var(--glow)); }
+
+/* «ИГРАТЬ» — большая физическая кнопка на передней стенке (эллипс knopka_mesto): объём, тень, подсветка
+   в цвет игры, при нажатии проваливается. Чуть шире нарисованного места — чтобы буквы читались; не ниже 44 px */
+.cab-art .cab-btn.cab-knopka {
+  bottom: auto; width: calc(var(--kw) * 1.3); min-width: 80px; height: auto; min-height: 50px; /* после наклона rotateX видимая высота ≥44 */ aspect-ratio: 2.6 / 1; padding: 0;
+  transform: translate(-50%, -50%) perspective(300px) rotateX(28deg); border-radius: 50%; letter-spacing: .05em;
+  background: radial-gradient(ellipse at 50% 28%, rgba(255, 255, 255, .8) 0, var(--neon) 36%, color-mix(in srgb, var(--neon) 50%, #000) 100%);
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--neon) 34%, #000), 0 14px 22px rgba(0, 0, 0, .7), 0 0 28px var(--glow);
+  font: 900 clamp(13px, 4.8cqi, 24px)/1 var(--font-uzkiy); color: #07070a; text-transform: uppercase;
+  transition: transform 70ms linear, box-shadow 70ms linear, filter .2s;
+}
+a.cab-top:hover .cab-btn.cab-knopka { filter: brightness(1.12); box-shadow: 0 8px 0 color-mix(in srgb, var(--neon) 34%, #000), 0 14px 22px rgba(0, 0, 0, .7), 0 0 48px var(--neon); }
+a.cab-top:active .cab-btn.cab-knopka {
+  transform: translate(-50%, calc(-50% + 7px)) perspective(300px) rotateX(28deg);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--neon) 34%, #000), 0 3px 8px rgba(0, 0, 0, .6), 0 0 32px var(--glow);
+}
+/* «Живая» панель: при наведении нарисованные кнопки вспыхивают по очереди, джойстик покачивается бликом */
+.cab-blik {
+  position: absolute; z-index: 3; width: 3.4%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  pointer-events: none; opacity: 0; background: radial-gradient(circle, rgba(255, 255, 255, .95) 0, var(--neon) 40%, transparent 72%);
+  mix-blend-mode: screen; transition: opacity .2s;
+}
+.cab-blik.is-dzhoy { width: 5%; }
+a.cab-top:hover .cab-blik { animation: blik 1.6s ease-in-out calc(var(--n) * .12s) infinite; }
+a.cab-top:hover .cab-blik.is-dzhoy { animation: dzhoy 1.2s ease-in-out infinite; opacity: .85; }
+@keyframes blik { 0%, 100% { opacity: 0; } 30% { opacity: .9; } 60% { opacity: .15; } }
+@keyframes dzhoy { 0%, 100% { transform: translate(-50%, -50%); } 25% { transform: translate(-70%, -55%); } 75% { transform: translate(-30%, -55%); } }
+/* Наведение: автомат чуть выезжает к зрителю */
+.cab-art { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+a.cab-top:hover .cab-art { transform: translateY(-1.5%) scale(1.02); }
+@media (prefers-reduced-motion: reduce) {
+  .vyv--beg .cab-vyv-tekst, .vyv--mertsanie .cab-vyv-tekst, .vyv--puls .cab-vyv-tekst, a.cab-top:hover .cab-blik { animation: none; }
+  .cab-art, a.cab-top:hover .cab-art { transition: none; transform: none; }
+  .cab-art .cab-btn.cab-knopka, .cab-nat, .cab-vyv-tekst { transition: none; }
+  a.cab-top:active .cab-btn.cab-knopka { transform: translate(-50%, -50%) perspective(300px) rotateX(28deg); }
+}

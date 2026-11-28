@@ -29,13 +29,12 @@ export const podrobnee = (rows) => (rows.length
 // Автомат. Вся картинка (арт или рамка) — одна ссылка на игру; без ссылки — плашка вместо кнопки.
 // art — запись из data/arkada-art.json: арт поверх, петля под ним в дыре экрана (маска + натяжка по углам),
 // вывеска и кнопка — кодом. Без арта — запасной вид: петля в тёмной рамке, вывеска неоном.
-export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMini, video, alt, art, neon,
+export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMini, video, alt, art, neon, stil = 'puls',
   i = 0, more = '', pending = false, offLabel = 'В работе', metka = '', eager = false, extraClass = '', hidden = false }) => {
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
   const vyv = (style = '') => `<span class="cab-vyv${String(title).length > 11 ? ' is-long' : ''}"${style}>${esc(title)}</span>`;
-  // Пометка-факт: у арта — в углу экрана, у рамки — в углу кадра
-  // пометка — в левом верхнем углу экрана, внутри (над экраном у v1 — шапка с вывеской)
+  // Пометка-факт: у арта — в левом верхнем углу экрана (внутри; над экраном у v1 — шапка с вывеской), у рамки — в углу кадра
   const mesto = art ? ` style="left:${((art.ugly[0][0] / art.razmer[0]) * 100 + 3).toFixed(1)}%;top:${((art.ugly[0][1] / art.razmer[1]) * 100 + 2).toFixed(1)}%"` : '';
   const tag = metka ? `<b class="cab-metka"${mesto}>${esc(metka)}</b>` : '';
   const v = pending ? null : video;
@@ -49,12 +48,28 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     // Кнопка не закрывает экран: экран низко (U, стол, Г) — кнопка над ним, иначе — у низа корпуса
     const ys = art.ugly.map((q) => q[1]);
     const knopka = Math.max(...ys) / h > 0.8 ? ` style="top:${((Math.min(...ys) / h) * 100).toFixed(2)}%;bottom:auto;transform:translate(-50%,calc(-100% - 10px))"` : '';
-    const btnArt = btn.replace('<span class="cab-btn', `<span${knopka} class="cab-btn`);
+    let btnArt = btn.replace('<span class="cab-btn', `<span${knopka} class="cab-btn`);
+    // «ИГРАТЬ» — большая физическая кнопка на передней стенке под панелью (knopka_mesto из json оператора,
+    // как START на настоящих автоматах); нарисованные кнопки и джойстик (knopki_art) оживают при наведении
+    const pct = ([x, y]) => `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%`;
+    if (art.knopka_mesto && link) {
+      const { c, rx } = art.knopka_mesto;
+      // на мелком автомате кнопка (не меньше 44 px) не должна заезжать на экран: верх — не выше низа экрана
+      const niz = Math.max(...art.ugly.map((q) => q[1]));
+      btnArt = `<span class="cab-btn cab-knopka" style="left:${((c[0] / w) * 100).toFixed(2)}%;top:max(${((c[1] / h) * 100).toFixed(2)}%, calc(${((niz / h) * 100).toFixed(2)}% + 27px));--kw:${((2 * rx / w) * 100).toFixed(2)}%"><span>${esc(label)}</span></span>`;
+    }
+    if (art.knopki_art) {
+      btnArt += art.knopki_art.map((q, n) => `<span class="cab-blik${n === 0 ? ' is-dzhoy' : ''}" style="${pct(q)};--n:${n}" aria-hidden="true"></span>`).join('');
+    }
+    // Пилот: название — в зоне вывески арта по её 4 углам (натягивает arkada-ekran.js), свой характер у игры
+    const vyvHtml = art.vyveska_ugly
+      ? `<span class="cab-vyv-zona vyv--${stil}" data-ugly-vyv="${esc(JSON.stringify(art.vyveska_ugly))}" aria-hidden="true"><span class="cab-vyv-tekst">${stil === 'beg' ? `<i>${esc(title)}</i><i>${esc(title)}</i>` : esc(title)}</span></span>`
+      : vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.min(9, Math.max(4, [...String(title)].length))}"`);
     top = `
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
       <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: 'cab-nat' })}</div>
       <picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img class="cab-ramka" src="${asset(`${art.fayl}-${art.shiriny[art.shiriny.length - 1]}.webp`)}" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" ${load} decoding="async" draggable="false"></picture>
-      ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.min(9, Math.max(4, [...String(title)].length))}"`)}${tag}${btnArt}
+      ${vyvHtml}${tag}${btnArt}
     </div>`;
   } else {
     top = `
@@ -75,12 +90,10 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
 };
 
 // Строка-раскрытие в конце зала: «ещё N в работе»; автоматы за ней скрыты до нажатия.
-// Плитка — веер мини-кадров игр в работе (не пустая рамка); текст — первым узлом кнопки (его меняют arkada.js и панорама).
-export const vRaboteTile = (n, asset, kadry = []) => {
-  const veer = kadry.length ? `<span class="vr-veer" aria-hidden="true">${kadry.map((k, i) => `<img src="${asset(k)}" alt="" loading="lazy" decoding="async" draggable="false" style="--k:${i};--n:${kadry.length}">`).join('')}</span>` : '';
-  return `
-<div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё ${n} в работе <b aria-hidden="true">›</b>${veer}</button></div>`;
-};
+// «ещё N в работе» — кнопка; в панораме — маленькая ссылка под стеной, в плоской ленте — плитка в конце ряда.
+// Текст — первым узлом кнопки (его меняют arkada.js и панорама).
+export const vRaboteTile = (n) => `
+<div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё ${n} в работе <b aria-hidden="true">›</b></button></div>`;
 
 // «Написать» — форма связи (светлая панель по «Оглавлению» Fable); открывается кнопкой «Написать» в шапке.
 // Отправку перехватывает arkada.js: fetch POST JSON на /api/contact/submit, данных в адресе нет.

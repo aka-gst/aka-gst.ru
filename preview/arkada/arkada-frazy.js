@@ -1,5 +1,5 @@
 // «Аркадный зал»: бегущая строка фраз «ИИ: …» под шапкой — как на живой главной (design-preview/site/site.js):
-// фраза набирается по букве (45 мс), висит 22 с, стирается справа налево, пауза — и следующая, случайная.
+// фраза набирается по букве (45 мс), висит 3,5 с, стирается, пауза — следующая: смена ~каждые 6 с (слово владельца).
 // «(с)» — вместе с фразой (шутка Сергея). Фразы — window.arkadaFrazy (собирает tools/sobrat-arkadu.mjs из
 // phrases.js, без мата — tools/bez-mata.mjs), побуквенно. Длинная обрезается многоточием, целиком — в подсказке.
 // «Меньше движения» — фраза стоит целиком, без набора; скрытая вкладка — цикл стоит.
@@ -9,7 +9,7 @@
   if (!uzel || !frazy.length) return;
   const polosa = uzel.closest('.frazy');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const BUKVA = 45; const STIRKA = 22; const DERZHIM = 22000; const PUSTO = 900; const ZNACHOK = ' (с)';
+  const BUKVA = 45; const STIRKA = 22; const DERZHIM = 3500; const PUSTO = 900; const ZNACHOK = ' (с)';
   let k = Math.floor(Math.random() * frazy.length);
   let zhivo = !document.hidden; let tik = 0; let zhdat = 0; let krug = 0;
   const sleduyushchaya = () => { if (frazy.length < 2) return k; let n = k; while (n === k) n = Math.floor(Math.random() * frazy.length); return n; };
