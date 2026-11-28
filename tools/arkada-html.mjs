@@ -59,13 +59,13 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
       const lazy = eager ? '' : ' loading="lazy"';
       const box = `left:${((bx / w) * 100).toFixed(2)}%;top:${((by / h) * 100).toFixed(2)}%;width:${((bs / w) * 100).toFixed(2)}%`;
       btnArt = `<span class="cab-knopka-sloi" style="${box}" data-c="${esc(JSON.stringify([kn.c, kn.r]))}" aria-hidden="true"><img class="kn-obych" src="${asset(kn.sloi)}" alt=""${lazy} decoding="async" draggable="false"><img class="kn-nazhato" src="${asset(kn.nazhato)}" alt="" loading="lazy" decoding="async" draggable="false"></span>`;
-      const zona = (u, cls, tekst) => {
+      const zona = (u, cls, tekst, krug = '') => {
         const zw = Math.round(120 * Math.hypot(u[1][0] - u[0][0], u[1][1] - u[0][1]) / Math.hypot(u[3][0] - u[0][0], u[3][1] - u[0][1]));
-        return `<span class="cab-vyv-zona ${cls}" data-ugly-vyv="${esc(JSON.stringify(u))}" style="width:${zw}px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(tekst)}</span></span>`;
+        return `<span class="cab-vyv-zona ${cls}" data-ugly-vyv="${esc(JSON.stringify(u))}"${krug ? ` data-krug="${krug}"` : ''} style="width:${zw}px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(tekst)}</span></span>`;
       };
       // «ИГРАТЬ» — прямо на колпачке, как PLAY на настоящей кнопке: прямоугольник, вписанный в круг (1,86 r × 0,72 r)
       const [[kx, ky], kr] = [kn.c, kn.r];
-      btnArt += zona([[kx - 0.93 * kr, ky - 0.36 * kr], [kx + 0.93 * kr, ky - 0.36 * kr], [kx + 0.93 * kr, ky + 0.36 * kr], [kx - 0.93 * kr, ky + 0.36 * kr]], 'kn-kolpachok', label);
+      btnArt += zona([[kx - 0.93 * kr, ky - 0.36 * kr], [kx + 0.93 * kr, ky - 0.36 * kr], [kx + 0.93 * kr, ky + 0.36 * kr], [kx - 0.93 * kr, ky + 0.36 * kr]], 'kn-kolpachok', label, '1.86,0.72');
       // табличка под кнопкой — шильдик с названием игры
       if (kn.tablichka_ugly) btnArt += zona(kn.tablichka_ugly, 'kn-nadpis', title);
 

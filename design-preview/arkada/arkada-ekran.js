@@ -24,15 +24,26 @@
     art.querySelectorAll('.cab-vyv-zona[data-ugly-vyv]').forEach((zona) => {
       const zw = zona.offsetWidth;
       zona.style.transform = m(JSON.parse(zona.dataset.uglyVyv).map(([x, y]) => [x * k, y * k]), zw, 120);
-      // название не шире вывески (и у бегущей — в фазе «стоит» целиком): кегль вниз до влезания
       zona.style.setProperty('--zw', `${zw}px`);
-      const t = zona.querySelector('.cab-vyv-tekst');
-      if (t && !t.dataset.vlez) {
-        t.dataset.vlez = '1'; let f = parseFloat(getComputedStyle(t).fontSize) || 88;
-        const dolya = zona.classList.contains('kn-kolpachok') ? 0.98 : 0.9;
-        while (f > 30 && t.scrollWidth > zw * dolya) { f -= 4; t.style.fontSize = `${f}px`; }
-      }
+      vlezt(zona, zw);
     });
+  };
+  // Кегль надписи — по реальной ширине глифов (span без сжатия), заново при каждом расчёте и после загрузки
+  // шрифтов (раньше подгонялось один раз до загрузки: узкий запасной шрифт влезал, настоящий — нет, и слой
+  // с overflow:hidden срезал буквы). Вывеска — до 90% ширины зоны. Колпачок (data-krug = доли радиуса,
+  // которые занимает зона по ширине и высоте): углы текста — внутри 0,76 r (лицо колпачка без кольца ≈ 0,85 r, поле 10%).
+  const vlezt = (zona, zw) => {
+    const t = zona.querySelector('.cab-vyv-tekst'); if (!t || !zw) return;
+    if (!t.dataset.f0) t.dataset.f0 = parseFloat(getComputedStyle(t).fontSize) || 88;
+    let f = Number(t.dataset.f0); t.style.fontSize = `${f}px`;
+    const krug = zona.dataset.krug && zona.dataset.krug.split(',').map(Number);
+    const vlez = () => {
+      const tw = t.scrollWidth; const th = t.offsetHeight;
+      if (!krug) return tw <= zw * 0.9;
+      const a = (tw / 2 / zw) * krug[0]; const b = (th / 2 / 120) * krug[1];
+      return Math.hypot(a, b) <= 0.76 && th <= 120; // r у оператора — с хромовым кольцом; лицо колпачка ≈ 0,85 r, поле 10%
+    };
+    while (f > 12 && !vlez()) { f -= 2; t.style.fontSize = `${f}px`; }
   };
   const arts = document.querySelectorAll('.cab-art[data-ugly]');
   // Нажатие кнопки «ИГРАТЬ»: в круге колпачка (c, r из разметки) — показать слой «нажато» до отпускания
@@ -47,6 +58,7 @@
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => art.addEventListener(t, otpustit));
     addEventListener('pagehide', otpustit);
   });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => arts.forEach(postavit));
   if ('ResizeObserver' in window) {
     const ro = new ResizeObserver((entries) => entries.forEach((e) => postavit(e.target)));
     arts.forEach((a) => ro.observe(a));

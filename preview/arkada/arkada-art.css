@@ -140,7 +140,7 @@ a.cab-top:active .cab-kadr .cab-btn { transform: translateY(3px); box-shadow: 0 
 }
 .cab-art .cab-vyv-zona:not([style]) { visibility: hidden; }
 .cab-vyv-tekst {
-  display: flex; white-space: nowrap; font: 900 88px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .06em;
+  display: flex; flex: none; white-space: nowrap; font: 900 88px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .06em;
   color: #fff; text-shadow: 0 0 4px #fff, 0 0 14px var(--neon), 0 0 34px var(--neon), 0 0 64px var(--neon); transition: filter .25s;
 }
 /* характер: бегущая строка — въезжает справа (0,6 с), стоит целиком 3,8 с, уезжает влево (0,6 с):
