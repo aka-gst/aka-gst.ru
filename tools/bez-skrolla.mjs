@@ -33,6 +33,13 @@ for (const p of data.projects) {
   const u = (p.links || []).find((l) => l.type === 'site' || l.url?.startsWith('/'))?.url || '';
   if (u.startsWith('/')) adresa.add(u);
 }
+// Игры, добавленные на витрину отдельным списком (VOIDWING, «Ночная смена», Kinetic и др., 28.11):
+// всё готовое (не pending) со своей ссылкой на сайте.
+for (const p of JSON.parse(readFileSync(here + 'design-preview/site/catalog-additions.json', 'utf8'))) {
+  if (p.pending) continue;
+  const u = (p.links || []).find((l) => l.url?.startsWith('/'))?.url || '';
+  if (u.startsWith('/')) adresa.add(u);
+}
 if (KONTROL) adresa.add('/');
 
 const RAZMERY = [[1512, 860], [390, 844]];
