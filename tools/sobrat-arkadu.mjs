@@ -8,6 +8,7 @@
 // Запуск: node tools/sobrat-arkadu.mjs
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { esc, podrobnee, avtomat, vRaboteTile, forma, zal, socseti } from './arkada-html.mjs';
@@ -62,6 +63,10 @@ for (const [id, a] of Object.entries(ART)) {
   for (const s of a.shiriny) for (const e of ['avif', 'webp']) ver(`${a.fayl}-${s}.${e}`);
   ver(a.maska);
 }
+// Пропорция рамки арта — одна на весь набор: стена ставит автоматы одной ширины на один пол
+const AR_ART = Object.values(ART).map((a) => a.razmer[0] / a.razmer[1]);
+if (AR_ART.length && Math.max(...AR_ART) - Math.min(...AR_ART) > 0.01) fail(`у арта разные пропорции рамки: ${AR_ART.map((r) => r.toFixed(3)).join(', ')} — перегнать с общей --ramka`);
+const artAr = AR_ART.length ? (AR_ART.reduce((x, y) => x + y, 0) / AR_ART.length).toFixed(4) : '0.625';
 // Петля оператора по имени: assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg (новая — без правки данных)
 const IMYA = { 'qa-quest': 'quequest' };
 const est = (rel) => existsSync(path.join(root, rel));
@@ -79,6 +84,17 @@ const video = (p) => {
   if (gnezdo(p.id).video?.length) return gnezdo(p.id).video;
   if (petlyaOp(p.id).length) return petlyaOp(p.id);
   return PETLI[p.id] ? `assets/clips/${PETLI[p.id]}` : null;
+};
+// Уменьшенный постер (360 px, ~8 КБ) — соседям фронтального автомата сразу, до петли. Нет — делаем ffmpeg.
+const mini = (rel) => {
+  if (!rel || rel.startsWith('/')) return null;
+  const m = `assets/shots/mini/${path.basename(rel).replace(/\.\w+$/, '')}-360.jpg`;
+  if (!est(m)) {
+    mkdirSync(path.join(root, 'assets/shots/mini'), { recursive: true });
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(root, rel), '-vf', 'scale=360:-2', '-q:v', '7', '-frames:v', '1', path.join(root, m)]);
+    console.log(`  мини-постер: ${m}`);
+  }
+  return m;
 };
 const glavnaya = (p) => {
   const l = p.links?.find((x) => ['play', 'demo', 'site', 'course', 'report'].includes(x.type)) || p.links?.[0];
@@ -117,7 +133,7 @@ const tablichka = (id) => SLOVA.tablichki[id]?.tekst || '';
 const frazaIgry = (p) => tablichka(p.id);
 const igraAvtomat = (p, i) => avtomat({
   asset, id: p.id, title: MARKIZA[p.id] || p.title, href: glavnaya(p), label: 'Играть', fraza: frazaIgry(p),
-  poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt, art: ART[p.id], neon: neon(p.id, i), i,
+  poster: poster(p), posterMini: video(p) ? mini(poster(p)) : null, video: video(p), alt: p.shots?.[0]?.alt, art: ART[p.id], neon: neon(p.id, i), i,
   metka: IGR.metki?.[p.id], more: podrobnee(stroki({ kicker: p.kicker, tagline: p.tagline })),
 });
 const vRaboteAvtomat = (p, i) => avtomat({
@@ -129,8 +145,9 @@ const TH = (id) => [`assets/shots/th/${id}.webp`].find(est) || null;
 const rabotaKeys = (p, i, vRabote = false) => {
   if (p.keys) {
     const k = p.keys;
+    // Плашка без кнопки (например, «у клиента») — с пояснением; пояснение — подпись интерфейса, не слова владельца
     return { id: p.id, title: k.vyveska, tag: k.fraza, href: k.knopka?.url, label: k.knopka?.label || '', plashka: k.plashka,
-      poster: k.poster, th: TH(p.id) || k.poster, neon: neon(p.id, i), more: podrobnee((k.podrobnee || []).map((t) => `<p>${esc(t)}</p>`)) };
+      poyasn: k.knopka ? '' : 'Закрытый проект: работает у заказчика, показать снаружи нельзя', poster: k.poster, th: TH(p.id) || k.poster, neon: neon(p.id, i), more: podrobnee((k.podrobnee || []).map((t) => `<p>${esc(t)}</p>`)) };
   }
   const demo = p.links?.find((l) => l.type === 'demo' && l.url !== glavnaya(p));
   const extra = demo ? [`<p><a href="${esc(demo.url)}">${esc(demo.label || 'Демо')}</a></p>`] : [];
@@ -138,12 +155,17 @@ const rabotaKeys = (p, i, vRabote = false) => {
     plashka: 'в работе', poster: poster(p), video: vRabote ? null : video(p), th: TH(p.id) || poster(p), neon: neon(p.id, i), more: podrobnee(stroki(p, extra)) };
 };
 
+// В зал — только кейсы с кадром и фразой (кейс из arkada-rabota.json — по своей фразе); остальные ждут готовности
+const rabotaVse = [...rabota.map((p, i) => rabotaKeys(p, i)), ...rabotaVRabote.map((p, k) => rabotaKeys(p, rabota.length + k, true))];
+const rabotaVZale = rabotaVse.filter((k, i) => k.tag && (k.poster || [...rabota, ...rabotaVRabote][i].keys));
+const rabotaZhdut = rabotaVse.filter((k) => !rabotaVZale.includes(k)).map((k) => `${k.id} (${k.poster ? '' : 'нет кадра '}${k.tag ? '' : 'нет фразы'})`.replace(' )', ')'));
+
 // Муха: арт автомата и петля арены с мухами (гнездо muha в data/arkada-temy.json).
 // Первый автомат дуги панорамы, стоит фронтально на первом экране.
 const muhaArgs = {
   asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', art: ART.muha, neon: neon('muha', 0),
   // На экране арена мух — табличка арены; общая фраза Мухи — первой строкой в «подробнее» (слова Сергея 28.11)
-  fraza: tablichka('muha-arena'), more: podrobnee([`<p>${esc(tablichka('muha'))}</p>`]), poster: gnezdo('muha').poster, video: gnezdo('muha').video,
+  fraza: tablichka('muha-arena'), more: podrobnee([`<p>${esc(tablichka('muha'))}</p>`]), poster: gnezdo('muha').poster, posterMini: mini(gnezdo('muha').poster), video: gnezdo('muha').video,
   alt: 'Арена мух: играет муха', metka: 'играет муха',
 };
 
@@ -165,7 +187,7 @@ const rasskazy = STORIES['сборники'].flatMap((c) => c.stories.map((s) =>
 
 const html = readFileSync(path.join(src, 'index.html'), 'utf8');
 const site = readJSON('data/site.json');
-const files = ['arkada.css', 'arkada-art.css', 'arkada-panorama.css', 'arkada-razdely.css', 'arkada.js', 'arkada-ekran.js', 'arkada-panorama.js', 'arkada-trejler.js', 'arkada-oglavlenie.js', 'arkada-zvuk.js'];
+const files = ['arkada-shrifty.css', 'arkada.css', 'arkada-art.css', 'arkada-panorama.css', 'arkada-razdely.css', 'arkada.js', 'arkada-ekran.js', 'arkada-panorama.js', 'arkada-trejler.js', 'arkada-oglavlenie.js', 'arkada-zvuk.js'];
 const v = (f) => `/preview/arkada/${f}?v=${ver(`design-preview/arkada/${f}`)}`;
 const vstavki = {
   IGRY: zal('igry', [
@@ -173,8 +195,8 @@ const vstavki = {
     ...igry.map(igraAvtomat),
     vRaboteTile(igryVRabote.length),
     ...igryVRabote.map((p, k) => vRaboteAvtomat(p, igry.length + k)),
-  ], ' data-panorama'), // панорама с первого кадра: дальние автоматы не грузят арт до arkada-panorama.js
-  RABOTA: trejler(asset, [...rabota.map((p, i) => rabotaKeys(p, i)), ...rabotaVRabote.map((p, k) => rabotaKeys(p, rabota.length + k, true))]),
+  ], ` data-panorama style="--art-ar:${artAr}"`), // панорама с первого кадра: дальние автоматы не грузят арт до arkada-panorama.js
+  RABOTA: trejler(asset, rabotaVZale),
   RASSKAZY: oglavlenie(asset, rasskazy, '/stories.html'),
   NAPISAT: zal('napisat', [forma(site.socials)]),
   ROL: esc(SLOVA.rol.tekst),
@@ -183,8 +205,7 @@ const vstavki = {
   JS_PANO: v('arkada-panorama.js'), JS_TREJLER: v('arkada-trejler.js'), JS_OGLAV: v('arkada-oglavlenie.js'),
   JS: v('arkada.js'), JS_EKRAN: v('arkada-ekran.js'), JS_ZVUK: v('arkada-zvuk.js'),
   MARK: asset('assets/mark-games.svg'),
-  // Тот же адрес, что в @font-face arkada.css (без ?v=), иначе шрифт качается дважды
-  FONT_CYR: (ver('fonts/Manrope-normal-cyrillic.woff2'), '/fonts/Manrope-normal-cyrillic.woff2'),
+  CSS_SHRIFTY: v('arkada-shrifty.css'),
 };
 let page = html;
 for (const [k, val] of Object.entries(vstavki)) {
@@ -207,6 +228,7 @@ const { чистые, отсеяны } = безМата(frazy);
 
 const vse = [...igry, ...rabota];
 console.log(`arkada: ${igry.length} игр (+${igryVRabote.length} в работе), ${rabota.length} в «Работе» (+${rabotaVRabote.length} в работе), с артом: ${Object.keys(ART).join(', ')}`);
+console.log(`  «Работа» ждут готовности: ${rabotaZhdut.join(', ') || '—'}`);
 console.log(`  без петли: ${vse.filter((p) => !video(p) && !p.keys).map((p) => p.id).join(', ') || '—'}`);
 console.log(`  без постера: ${vse.filter((p) => !(p.keys ? p.keys.poster : poster(p))).map((p) => p.id).join(', ') || '—'}`);
 console.log(`  вне зала (не в порядке): ${gotovye.filter((p) => !p.pending && p.kind === 'game' && !IGR.poryadok.includes(p.id)).map((p) => p.id).join(', ') || '—'}`);

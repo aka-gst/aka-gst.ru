@@ -333,6 +333,43 @@
         106,
         51
       ]
+    },
+    "neon-lines": {
+      "istochnik": "AV-neon-lines-5.png",
+      "fayl": "assets/avtomaty/av-neon-lines-5",
+      "shiriny": [
+        332,
+        663
+      ],
+      "razmer": [
+        663,
+        1061
+      ],
+      "ugly": [
+        [
+          169,
+          171
+        ],
+        [
+          461,
+          149
+        ],
+        [
+          429,
+          470
+        ],
+        [
+          180,
+          440
+        ]
+      ],
+      "vyv": 79,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-neon-lines-5-maska.png",
+      "obrez": [
+        100,
+        45
+      ]
     }
   }
 }

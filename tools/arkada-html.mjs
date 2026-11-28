@@ -6,14 +6,16 @@ const vneshnyaya = (href) => /^https?:/.test(href || '');
 // Экран: петля (video autoplay muted loop playsinline preload=none; src и poster ставит arkada.js,
 // когда автомат виден; при «меньше движения» и экономии трафика — только постер), без петли — кадр.
 // cls="cab-nat" — слой натягивается на 4 угла дыры экрана арта (arkada-ekran.js), иначе — заполняет рамку.
-const ekran = ({ asset, title, poster, video, alt, eager, cls }) => {
+const ekran = ({ asset, title, poster, posterMini, video, alt, eager, cls }) => {
   if (video) {
-    const p = poster ? (eager ? ` poster="${asset(poster)}"` : ` data-poster="${asset(poster)}"`) : '';
+    // первый экран (Муха): постер и подложка — уменьшенные, полный — при «меньше движения» (data-poster)
+    const p = (poster ? (eager ? ` poster="${asset(posterMini || poster)}" data-poster="${asset(poster)}"` : ` data-poster="${asset(poster)}"`) : '')
+      + (posterMini && !eager ? ` data-poster-mini="${asset(posterMini)}"` : ''); // уменьшенный — соседям в панораме сразу
     // Несколько файлов (webm первым) — <source>; адреса в data-src, их ставит arkada.js по видимости
     const many = Array.isArray(video);
     const srcs = many ? video.map((f) => `<source data-src="${asset(f)}" type="video/${f.endsWith('.webm') ? 'webm' : 'mp4'}">`).join('') : '';
     // Первый экран (Муха): под роликом картинка-подложка — экран не чёрный до старта ролика (Safari рисует постер поздно)
-    const podl = eager && poster ? `<img class="cab-poster ${cls}" src="${asset(poster)}" alt="" fetchpriority="high" decoding="async" draggable="false">` : '';
+    const podl = eager && poster ? `<img class="cab-poster ${cls}" src="${asset(posterMini || poster)}" alt="" fetchpriority="high" decoding="async" draggable="false">` : '';
     return `${podl}<video class="cab-video ${cls}" autoplay muted loop playsinline preload="none"${p}${podl ? ' data-podlozhka' : ''} data-src="${many ? 'sources' : asset(video)}" aria-label="${esc(alt || `Петля ${title}`)}">${srcs}</video>`;
   }
   if (poster) return `<img class="cab-poster ${cls}" src="${asset(poster)}" alt="${esc(alt || `Кадр ${title}`)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false">`;
@@ -27,7 +29,7 @@ export const podrobnee = (rows) => (rows.length
 // Автомат. Вся картинка (арт или рамка) — одна ссылка на игру; без ссылки — плашка вместо кнопки.
 // art — запись из data/arkada-art.json: арт поверх, петля под ним в дыре экрана (маска + натяжка по углам),
 // вывеска и кнопка — кодом. Без арта — запасной вид: петля в тёмной рамке, вывеска неоном.
-export const avtomat = ({ asset, id, title, href, label, fraza, poster, video, alt, art, neon,
+export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMini, video, alt, art, neon,
   i = 0, more = '', pending = false, offLabel = 'В работе', metka = '', eager = false, extraClass = '', hidden = false }) => {
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
@@ -45,14 +47,14 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, video, a
     const maska = asset(art.maska);
     top = `
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
-      <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, video: v, alt, eager, cls: 'cab-nat' })}</div>
+      <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: 'cab-nat' })}</div>
       <picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img class="cab-ramka" src="${asset(`${art.fayl}-${art.shiriny[art.shiriny.length - 1]}.webp`)}" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" ${load} decoding="async" draggable="false"></picture>
       ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.max(4, [...String(title)].length)}"`)}${tag}${btn}
     </div>`;
   } else {
     top = `
     <div class="cab-kadr">${vyv()}
-      <div class="cab-ekran">${ekran({ asset, title, poster, video: v, alt, eager, cls: '' })}${tag}</div>
+      <div class="cab-ekran">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: '' })}${tag}</div>
       ${btn}
     </div>`;
   }

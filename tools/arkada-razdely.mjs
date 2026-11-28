@@ -14,20 +14,20 @@ const petlya = (asset, video, alt) => {
 };
 
 // Трейлер: кейс во весь зал (кадр + петля под затемнением), титр слева внизу, лента кадров снизу.
-// k: { id, title, tag, href, label, plashka, poster, video, th, more, neon }
+// k: { id, title, tag, href, label, plashka, poyasn, poster, video, th, more, neon }
 export const trejler = (asset, items) => {
   const N = items.length;
   const plasty = items.map((k, i) => `
-    <figure class="tr-plast" data-i="${i}">${k.poster ? `<img class="tr-kadr" data-src="${asset(k.poster)}" alt="${esc(`Кадр: ${k.title}`)}" decoding="async" draggable="false">` : `<span class="tr-pusto">${esc(k.title)}</span>`}${petlya(asset, k.video, `Петля: ${k.title}`)}</figure>`).join('');
+    <figure class="tr-plast" data-i="${i}" style="--c:${k.neon}">${k.poster ? `<img class="tr-kadr" data-src="${asset(k.poster)}" alt="${esc(`Кадр: ${k.title}`)}" decoding="async" draggable="false">` : '<span class="tr-pusto" aria-hidden="true"></span>'}${petlya(asset, k.video, `Петля: ${k.title}`)}</figure>`).join('');
   const titry = items.map((k, i) => `
     <article class="tr-keys" data-i="${i}" style="--c:${k.neon}"${i ? ' hidden' : ''}>
       <p class="tr-cnt"><em>${dva(i + 1)}</em><i></i>${dva(N)}</p>
       <h2 class="tr-t">${esc(k.title)}</h2>
       ${k.tag ? `<p class="tr-tag">${esc(k.tag)}</p>` : ''}
-      <div class="tr-cta">${k.href ? `<a class="tr-go" ${ssylka(k.href)}>${esc(k.label)}</a>` : `<span class="tr-off">${esc(k.plashka || 'В работе')}</span>`}${k.more}</div>
+      <div class="tr-cta">${k.href ? `<a class="tr-go" ${ssylka(k.href)}>${esc(k.label)}</a>` : `<span class="tr-off">${esc(k.plashka || 'В работе')}</span>`}${k.more}${k.poyasn ? `<p class="tr-poyasn">${esc(k.poyasn)}</p>` : ''}</div>
     </article>`).join('');
   const lenta = items.map((k, i) => `
-    <button class="tr-th" type="button" data-i="${i}" aria-label="${esc(k.title)}"${i ? '' : ' aria-current="true"'}><span class="tr-im">${k.th ? `<img src="${asset(k.th)}" alt="" loading="lazy" decoding="async" draggable="false">` : ''}</span><span class="tr-nm"><i>${dva(i + 1)}</i>${esc(k.title)}</span></button>`).join('');
+    <button class="tr-th" type="button" data-i="${i}" aria-label="${esc(k.title)}"${i ? '' : ' aria-current="true"'}>${k.th ? `<span class="tr-im"><img src="${asset(k.th)}" alt="" loading="lazy" decoding="async" draggable="false"></span>` : `<span class="tr-im is-pusto" style="--c:${k.neon}">${esc(k.title)}</span>`}<span class="tr-nm"><i>${dva(i + 1)}</i>${esc(k.title)}</span></button>`).join('');
   return `<div class="hall tr" id="zal-rabota" role="tabpanel" aria-labelledby="tab-rabota" data-hall>
   <div class="tr-scena">${plasty}
     <div class="tr-ten" aria-hidden="true"></div>
@@ -39,7 +39,7 @@ export const trejler = (asset, items) => {
 </div>`;
 };
 
-// Оглавление: журнальный список слева (номер, название, «Читать»), полоса справа: обложка с большим номером,
+// Оглавление: журнальный список слева (номер, название, «Читать»), полоса справа: обложка,
 // название, первая строка рассказа (если в data она целая), сборник и год, кнопка. На телефоне список — по 4 строки.
 // s: { slug, title, href, lead, desc, cv, th }
 export const oglavlenie = (asset, items, vse) => {
@@ -55,10 +55,15 @@ export const oglavlenie = (asset, items, vse) => {
       </article>`).join('');
   return `<div class="hall og" id="zal-rasskazy" role="tabpanel" aria-labelledby="tab-rasskazy" data-hall>
   <nav class="og-spisok" aria-label="Рассказы">${rows}
-    <a class="og-vse" href="${esc(vse)}">все рассказы и сборники →</a>
+    <div class="og-niz">
+      <button class="ctrl-btn" type="button" data-og="-1" aria-label="Предыдущие рассказы">‹</button>
+      <span class="og-str" aria-live="polite"></span>
+      <button class="ctrl-btn" type="button" data-og="1" aria-label="Следующие рассказы">›</button>
+      <a class="og-vse" href="${esc(vse)}">все рассказы →</a>
+    </div>
   </nav>
   <section class="og-plast">
-    <div class="og-ramka">${oblozhki}<span class="og-num" aria-hidden="true"><span>01</span></span></div>
+    <div class="og-ramka">${oblozhki}</div>
     <div class="og-tekst">${stati}
     </div>
   </section>

@@ -273,7 +273,8 @@
     kapsulu();
     kaskad(hall);
   };
-  tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab)));
+  // Щелчок мышью или пальцем по вкладке снимает с неё фокус: стрелки ←/→ дальше листают зал, а не вкладки
+  tabs.forEach((t) => t.addEventListener('click', (e) => { select(t.dataset.tab); if (e.detail) t.blur(); }));
   if (napisatBtn) napisatBtn.addEventListener('click', () => {
     select(stage.dataset.active === 'napisat' ? 'igry' : 'napisat');
     if (stage.dataset.active === 'napisat') { const f = document.querySelector('#zal-napisat input[name="name"]'); if (f) f.focus(); }

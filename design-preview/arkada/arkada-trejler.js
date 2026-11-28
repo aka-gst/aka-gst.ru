@@ -13,6 +13,15 @@
   const N = plasty.length;
   let cur = -1; let opened = false;
 
+  // Лента своей строкой: кадр кончается над ней (высота — в --lenta-h)
+  const razmer = () => { if (lenta.offsetHeight) hall.style.setProperty('--lenta-h', `${lenta.offsetHeight + 10}px`); };
+  // Название — в одну строку в ширину колонки титра: длинное (Unbounded широкий) — мельче
+  const vlezt = (t) => {
+    const h = t.querySelector('.tr-t'); if (!h || !h.clientWidth) return;
+    h.style.fontSize = '';
+    let s = parseFloat(getComputedStyle(h).fontSize);
+    while (s > 18 && h.scrollWidth > h.clientWidth + 1) { s -= 2; h.style.fontSize = `${s}px`; }
+  };
   const zagruzit = (k) => {
     const img = plasty[k] && plasty[k].querySelector('img[data-src]');
     if (img && !img.src) img.src = img.dataset.src;
@@ -33,7 +42,8 @@
     });
     if (!first && !reduce.matches) { void plasty[k].offsetWidth; plasty[k].classList.add('is-in'); }
     setTimeout(() => { if (cur === k) plasty.forEach((p, i) => { if (i !== k) p.classList.remove('is-on'); }); }, first ? 0 : 900);
-    titry.forEach((t, i) => { t.hidden = i !== k; t.classList.remove('is-in'); });
+    titry.forEach((t, i) => { t.hidden = i !== k; t.classList.remove('is-in', 'is-more'); });
+    razmer(); vlezt(titry[k]);
     if (!first && !reduce.matches) { void titry[k].offsetWidth; titry[k].classList.add('is-in'); }
     thumbs.forEach((t, i) => t.setAttribute('aria-current', String(i === k)));
     // лента: показанный кадр в поле зрения (без плавной прокрутки)
@@ -48,7 +58,11 @@
   thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)));
   hall.addEventListener('pano-shag', (e) => show(cur + e.detail));
   // Показ зала: первый раз — первый кейс, потом — петля показанного (уход из зала гасит петли в arkada.js)
-  hall.addEventListener('pano-pokaz', () => { if (!opened) { opened = true; show(0, true); } else petli(cur); });
+  hall.addEventListener('pano-pokaz', () => { razmer(); if (!opened) { opened = true; show(0, true); } else { vlezt(titry[cur]); petli(cur); } });
+  addEventListener('resize', () => { if (hall.offsetParent && cur >= 0) { razmer(); vlezt(titry[cur]); } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (hall.offsetParent && cur >= 0) vlezt(titry[cur]); });
+  // «подробнее» раскрыто — титр гаснет (CSS .is-more)
+  hall.addEventListener('toggle', (e) => { const t = e.target.closest('.tr-keys'); if (t) t.classList.toggle('is-more', e.target.open); }, true);
   let wl = 0;
   hall.addEventListener('wheel', (e) => {
     if (e.ctrlKey || e.target.closest('.cab-more-in, .tr-lenta')) return;

@@ -21,11 +21,12 @@
 .hall[data-panorama] .cab-plaque, .hall[data-panorama] .cab > .cab-more { display: none; }
 /* Пол: отражается только арт (корпус и его свет), без кнопки и вывески — они кодом поверх и в отражение не идут */
 .hall[data-panorama] .cab-art picture { display: block; -webkit-box-reflect: below 4px linear-gradient(transparent 80%, rgba(0, 0, 0, .3)); }
-.hall[data-panorama] .cab-tile { height: calc(var(--pano-w) * 8 / 5); }
-.hall[data-panorama] .cab-kadr { aspect-ratio: 5 / 8; }
+.hall[data-panorama] .cab-tile { height: calc(var(--pano-w) / var(--art-ar, .625)); }
+.hall[data-panorama] .cab-kadr { aspect-ratio: var(--art-ar, .625); }
 /* Подпись под стеной: табличка фронтального автомата и «подробнее» */
 .pano-cap {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  height: 92px; overflow: visible; justify-content: flex-end;
   padding: 14px 16px 2px; pointer-events: none; --neon: var(--pano-c);
   background: linear-gradient(180deg, transparent, rgba(7, 7, 12, .88) 38%);
 }
@@ -34,7 +35,7 @@
   margin: 0; max-width: 34em; min-height: 2.5em; display: grid; place-items: center; text-align: center; text-wrap: balance;
   font: 500 15px/1.25 var(--mono); color: #e4e4ee;
 }
-.pano-cap .cab-more { position: relative; width: auto; }
+.pano-cap .cab-more { position: relative; width: auto; height: 44px; }
 .pano-cap .cab-more-in { top: auto; bottom: calc(100% + 6px); left: 50%; right: auto; width: min(92vw, 460px); transform: translateX(-50%); max-height: 50vh; }
-@media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 12px; min-height: 0; } }
-@media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 12px; } }
+@media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 12px; min-height: 0; } .pano-cap { height: 78px; } }
+@media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 12px; } .pano-cap { height: 80px; } }

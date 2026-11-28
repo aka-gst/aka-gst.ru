@@ -23,7 +23,7 @@ a.cab-top:hover .cab-btn { filter: brightness(1.15); }
 a.cab-top:hover .cab-vyv { text-shadow: 0 0 3px #fff, 0 0 10px var(--neon), 0 0 24px var(--neon), 0 0 44px var(--neon); }
 
 /* ── Арт: картинка 5:8, экран под ней ── */
-.cab-art { position: relative; width: 100%; aspect-ratio: 5 / 8; }
+.cab-art { position: relative; width: 100%; aspect-ratio: var(--art-ar, .625); } /* пропорция рамки арта — общая на набор (data/arkada-art.json) */
 .cab-art picture, .cab-ramka { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cab-ramka { z-index: 2; display: block; pointer-events: none; }
 /* Экран до старта петли — тёмный с отсветом неона (петли ряда стартуют с первым движением) */
@@ -37,7 +37,7 @@ a.cab-top:hover .cab-vyv { text-shadow: 0 0 3px #fff, 0 0 10px var(--neon), 0 0 
 .cab-video[data-podlozhka]:not(.is-on) { opacity: 0; }
 .cab-art .cab-vyv {
   position: absolute; z-index: 3; left: 18%; right: 18%; transform: translateY(-50%);
-  font-size: clamp(9px, min(7cqi, calc(48cqi / var(--len, 6))), 30px); /* длинное имя мельче — влезает в шапку корпуса */
+  font-size: clamp(10px, min(9cqi, calc(62cqi / var(--len, 6))), 36px); font-weight: 900; /* узкий шрифт; длинное имя мельче — влезает в шапку корпуса */
 }
 .cab-art .cab-btn { position: absolute; z-index: 3; left: 50%; bottom: 7%; transform: translateX(-50%); }
 .cab-art .cab-metka { z-index: 3; font-size: clamp(8px, 3.4cqi, 11px); padding: 1px 6px; }
@@ -62,7 +62,7 @@ a.cab-top:hover .cab-vyv { text-shadow: 0 0 3px #fff, 0 0 10px var(--neon), 0 0 
 .cab-kadr .cab-poster, .cab-kadr .cab-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cab-kadr .cab-btn { align-self: center; }
 /* В зале «Игры» рамка ростом с автомат — ряд стоит ровно */
-#zal-igry .cab-kadr { aspect-ratio: 5 / 8; justify-content: center; gap: 8%; }
+#zal-igry .cab-kadr { aspect-ratio: var(--art-ar, .625); justify-content: center; gap: 8%; }
 .cab-blank {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; text-align: center;
   background: radial-gradient(70% 70% at 50% 50%, var(--soft), transparent 75%), #05050a;
@@ -76,7 +76,7 @@ a.cab-top:hover .cab-vyv { text-shadow: 0 0 3px #fff, 0 0 10px var(--neon), 0 0 
   min-height: 44px; min-width: 112px; padding: 0 14px;
   display: grid; place-items: center; border-radius: 10px; white-space: nowrap;
   background: var(--neon); color: var(--bg); text-decoration: none;
-  font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .1em;
+  font-weight: 900; font-size: 18px; text-transform: uppercase; letter-spacing: .06em;
   box-shadow: 0 0 16px var(--glow), inset 0 -3px 0 rgba(0, 0, 0, .25);
   transition: transform 50ms linear, box-shadow 50ms linear;
 }
@@ -99,7 +99,7 @@ a.cab-top:active .cab-kadr .cab-btn { transform: translateY(3px); box-shadow: 0 
 }
 .cab-more { flex: none; width: 100%; height: var(--sm); }
 .cab-more summary {
-  height: var(--sm); display: grid; place-items: center; list-style: none; cursor: pointer;
+  height: var(--sm); min-height: 44px; display: grid; place-items: center; list-style: none; cursor: pointer;
   font: 600 12px var(--mono); color: var(--dim); text-decoration: underline dotted; text-underline-offset: 3px;
 }
 .cab-more summary::-webkit-details-marker { display: none; }
@@ -107,8 +107,9 @@ a.cab-top:active .cab-kadr .cab-btn { transform: translateY(3px); box-shadow: 0 
 .cab-more-in {
   position: absolute; z-index: 4; left: 0; right: 0; top: calc(100% + 4px);
   overflow: auto; padding: 14px 16px; border: 1px solid var(--glow); border-radius: 6px;
-  background: rgba(7, 7, 12, .97); font-size: 13px; color: #d4d4e2;
+  background: #0b0b0a; font-size: 14px; color: #e4e0d6; z-index: 8; /* непрозрачный: титр под ним не просвечивает */
 }
+.cab-more-in a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
 .cab-more-in p { margin: 0 0 8px; }
 .cab-more-in b { color: var(--neon); font-weight: 700; margin-right: 4px; }
 .cab-more-in .cab-kicker { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }

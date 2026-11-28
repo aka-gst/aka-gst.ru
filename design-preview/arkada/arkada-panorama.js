@@ -29,14 +29,16 @@
   const geo = () => {
     items = [...ring.children].filter((c) => !c.hidden);
     N = items.length;
-    wrap = false; // дуга с началом (Муха) и концом («ещё N в работе»), не кольцо
+    wrap = N >= 13; // кольцо, как в «Панораме» Fable: «ещё N в работе» — сосед Мухи слева
     const hH = hall.clientHeight; const vw = innerWidth;
     if (!hH) return;
-    const capH = cap.offsetHeight + 8;
+    const capH = cap.offsetHeight + 8; // высота подписи задана в CSS — шрифты стену не двигают
     const artH = (hH - capH) / 1.1; // ниже автомата — отражение на полу
-    W = Math.min(artH * 5 / 8, vw < 700 ? vw - 76 : 440);
+    // пропорция рамки арта — общая на набор (--art-ar ставит сборщик): все корпуса стоят на одном полу
+    const AR = parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625;
+    W = Math.min(artH * AR, vw < 700 ? vw - 76 : 440);
     hall.style.setProperty('--pano-w', `${W}px`);
-    hall.style.setProperty('--pano-top', `${Math.max(0, (hH - capH - (W * 8 / 5) * 1.1) / 2)}px`);
+    hall.style.setProperty('--pano-top', `${Math.max(0, (hH - capH - (W / AR) * 1.1) / 2)}px`);
     const slots = Math.max(N, 13);
     step = 360 / slots;
     R = (W / 2 / Math.tan(Math.PI / slots)) * 1.12;
@@ -52,7 +54,10 @@
       const a = wrap ? Math.abs(mod(i * step - ang + 180, 360) - 180) : Math.abs(i * step - ang);
       const far = a > 62;
       if (c.classList.contains('pano-skryt') !== far) c.classList.toggle('pano-skryt', far);
-      if (!far) c.style.setProperty('--tem', Math.min(0.72, (a / step) * 0.5).toFixed(3));
+      if (far) return;
+      c.style.setProperty('--tem', Math.min(0.72, (a / step) * 0.5).toFixed(3));
+      // видимым соседям — уменьшенный постер сразу, чтобы экран не был чёрным до петли
+      c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
   };
   const tick = () => {
@@ -96,10 +101,13 @@
   };
 
   // Палец и мышь: тянуть стену; после перетаскивания щелчок гасится
-  let drag = null; let swallow = false;
+  let drag = null; let swallow = false; let nazhat = { t: 0, d: 0 };
   hall.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('summary, .cab-more-in, .pano-cap')) return;
     drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: ang, on: false }; swallow = false;
+    // какой автомат был под пальцем и был ли он фронтальным — решается здесь, до фокуса и клика
+    const c = e.target.closest('.hall-track > *');
+    nazhat = { t: performance.now(), d: c ? rel(items.indexOf(c)) : 0 };
   });
   hall.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -127,7 +135,9 @@
     if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); return; }
     const c = e.target.closest('.hall-track > *');
     if (!c || e.target.closest('.vrabote-btn')) return;
-    const d = rel(items.indexOf(c));
+    // боковой (по состоянию на нажатие) — только поворот к нему; фронтальный — переход
+    const d = performance.now() - nazhat.t < 1500 ? nazhat.d : rel(items.indexOf(c));
+    nazhat = { t: 0, d: 0 };
     if (d) { e.preventDefault(); e.stopPropagation(); go(cur + d); }
   }, true);
   hall.addEventListener('dragstart', (e) => e.preventDefault());
@@ -148,6 +158,7 @@
   hall.addEventListener('pano-shag', (e) => go(cur + e.detail));
   hall.addEventListener('pano-pokaz', () => { geo(); settle(); });
   hall.addEventListener('focusin', (e) => {
+    if (performance.now() - nazhat.t < 1500) return; // фокус от нажатия — поворот решит клик
     const c = e.target.closest('.hall-track > *');
     if (c && items.includes(c) && rel(items.indexOf(c))) go(cur + rel(items.indexOf(c)));
   });
