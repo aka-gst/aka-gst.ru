@@ -86,12 +86,12 @@ const video = (p) => {
   return PETLI[p.id] ? `assets/clips/${PETLI[p.id]}` : null;
 };
 // Уменьшенный постер (360 px, ~8 КБ) — соседям фронтального автомата сразу, до петли. Нет — делаем ffmpeg.
-const mini = (rel) => {
+const mini = (rel, w = 360) => {
   if (!rel || rel.startsWith('/')) return null;
-  const m = `assets/shots/mini/${path.basename(rel).replace(/\.\w+$/, '')}-360.jpg`;
+  const m = `assets/shots/mini/${path.basename(rel).replace(/\.\w+$/, '')}-${w}.jpg`;
   if (!est(m)) {
     mkdirSync(path.join(root, 'assets/shots/mini'), { recursive: true });
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(root, rel), '-vf', 'scale=360:-2', '-q:v', '7', '-frames:v', '1', path.join(root, m)]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(root, rel), '-vf', `scale=${w}:-2`, '-q:v', w < 300 ? '8' : '7', '-frames:v', '1', path.join(root, m)]);
     console.log(`  мини-постер: ${m}`);
   }
   return m;
@@ -193,7 +193,7 @@ const vstavki = {
   IGRY: zal('igry', [
     avtomat({ ...muhaArgs, eager: true }),
     ...igry.map(igraAvtomat),
-    vRaboteTile(igryVRabote.length),
+    vRaboteTile(igryVRabote.length, asset, igryVRabote.map((p) => mini(poster(p), 200)).filter(Boolean)), // веер 200 px, ~5 КБ кадр
     ...igryVRabote.map((p, k) => vRaboteAvtomat(p, igry.length + k)),
   ], ` data-panorama style="--art-ar:${artAr}"`), // панорама с первого кадра: дальние автоматы не грузят арт до arkada-panorama.js
   RABOTA: trejler(asset, rabotaVZale),

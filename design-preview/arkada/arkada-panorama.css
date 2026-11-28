@@ -39,3 +39,13 @@
 .pano-cap .cab-more-in { top: auto; bottom: calc(100% + 6px); left: 50%; right: auto; width: min(92vw, 460px); transform: translateX(-50%); max-height: 50vh; }
 @media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 12px; min-height: 0; } .pano-cap { height: 78px; } }
 @media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 12px; } .pano-cap { height: 80px; } }
+/* «ещё N в работе» в стене: веер мини-кадров игр в работе над подписью, без пустой рамки */
+.hall[data-panorama] .vrabote-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border: 0; background: none; }
+.vr-veer { order: -1; position: relative; width: 78%; aspect-ratio: 16 / 13; }
+.vr-veer img {
+  position: absolute; left: 10%; top: 12%; width: 80%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px;
+  box-shadow: 0 10px 30px -8px #000, 0 0 0 1px rgba(255, 255, 255, .14); filter: grayscale(.35) brightness(.8);
+  transform: rotate(calc((var(--k) - (var(--n) - 1) / 2) * 9deg)) translateY(calc((var(--k) - (var(--n) - 1) / 2) * 6%));
+  transform-origin: 50% 120%;
+}
+.vrabote-btn[aria-expanded="true"] .vr-veer { opacity: .4; }

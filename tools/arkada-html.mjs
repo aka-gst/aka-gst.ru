@@ -70,8 +70,12 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
 };
 
 // Строка-раскрытие в конце зала: «ещё N в работе»; автоматы за ней скрыты до нажатия.
-export const vRaboteTile = (n) => `
-<div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё ${n} в работе <b aria-hidden="true">›</b></button></div>`;
+// Плитка — веер мини-кадров игр в работе (не пустая рамка); текст — первым узлом кнопки (его меняют arkada.js и панорама).
+export const vRaboteTile = (n, asset, kadry = []) => {
+  const veer = kadry.length ? `<span class="vr-veer" aria-hidden="true">${kadry.map((k, i) => `<img src="${asset(k)}" alt="" loading="lazy" decoding="async" draggable="false" style="--k:${i};--n:${kadry.length}">`).join('')}</span>` : '';
+  return `
+<div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё ${n} в работе <b aria-hidden="true">›</b>${veer}</button></div>`;
+};
 
 // «Написать» — форма связи (светлая панель по «Оглавлению» Fable); открывается кнопкой «Написать» в шапке.
 // Отправку перехватывает arkada.js: fetch POST JSON на /api/contact/submit, данных в адресе нет.
