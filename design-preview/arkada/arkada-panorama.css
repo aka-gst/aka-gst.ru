@@ -49,3 +49,5 @@
   transform-origin: 50% 120%;
 }
 .vrabote-btn[aria-expanded="true"] .vr-veer { opacity: .4; }
+/* Муха — герой: крупнее в --geroj раз (сборщик считает по площади экранов), растёт вверх от пола */
+.hall[data-panorama] .cab--geroj { transform-origin: 50% 100%; }

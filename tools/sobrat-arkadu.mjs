@@ -160,6 +160,11 @@ const rabotaVse = [...rabota.map((p, i) => rabotaKeys(p, i)), ...rabotaVRabote.m
 const rabotaVZale = rabotaVse.filter((k, i) => k.tag && (k.poster || [...rabota, ...rabotaVRabote][i].keys));
 const rabotaZhdut = rabotaVse.filter((k) => !rabotaVZale.includes(k)).map((k) => `${k.id} (${k.poster ? '' : 'нет кадра '}${k.tag ? '' : 'нет фразы'})`.replace(' )', ')'));
 
+// Муха — главный автомат: масштаб героя, чтобы площадь её экрана была не меньше самых крупных экранов зала
+// (ACID UNO, VOIDWING; у арта общий масштаб, экран Мухи маленький). Низ корпуса — на общем полу.
+const ploshchad = (u) => Math.abs(u.reduce((s, [x, y], i) => { const [x2, y2] = u[(i + 1) % 4]; return s + x * y2 - x2 * y; }, 0)) / 2;
+const GEROJ = ART.muha ? Math.max(1, Math.sqrt(Math.max(...['acid-uno', 'voidwing'].filter((id) => ART[id]).map((id) => ploshchad(ART[id].ugly))) / ploshchad(ART.muha.ugly)) * 1.02).toFixed(3) : 0;
+
 // Муха: арт автомата и петля арены с мухами (гнездо muha в data/arkada-temy.json).
 // Первый автомат дуги панорамы, стоит фронтально на первом экране.
 const muhaArgs = {
@@ -191,7 +196,7 @@ const files = ['arkada-shrifty.css', 'arkada.css', 'arkada-art.css', 'arkada-pan
 const v = (f) => `/preview/arkada/${f}?v=${ver(`design-preview/arkada/${f}`)}`;
 const vstavki = {
   IGRY: zal('igry', [
-    avtomat({ ...muhaArgs, eager: true }),
+    avtomat({ ...muhaArgs, eager: true, extraClass: 'cab--geroj', geroj: GEROJ }),
     ...igry.map(igraAvtomat),
     vRaboteTile(igryVRabote.length, asset, igryVRabote.map((p) => mini(poster(p), 200)).filter(Boolean)), // веер 200 px, ~5 КБ кадр
     ...igryVRabote.map((p, k) => vRaboteAvtomat(p, igry.length + k)),

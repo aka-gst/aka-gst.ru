@@ -30,7 +30,7 @@ export const podrobnee = (rows) => (rows.length
 // art — запись из data/arkada-art.json: арт поверх, петля под ним в дыре экрана (маска + натяжка по углам),
 // вывеска и кнопка — кодом. Без арта — запасной вид: петля в тёмной рамке, вывеска неоном.
 export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMini, video, alt, art, neon,
-  i = 0, more = '', pending = false, offLabel = 'В работе', metka = '', eager = false, extraClass = '', hidden = false }) => {
+  i = 0, more = '', pending = false, offLabel = 'В работе', metka = '', eager = false, extraClass = '', hidden = false, geroj = 0 }) => {
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
   const vyv = (style = '') => `<span class="cab-vyv${String(title).length > 11 ? ' is-long' : ''}"${style}>${esc(title)}</span>`;
@@ -68,7 +68,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     : `<div class="cab-top">${top}</div>`;
   const cls = ['cab', art ? 'cab--art' : 'cab--ramka', extraClass, pending ? 'is-pending' : ''].filter(Boolean).join(' ');
   return `
-<article class="${cls}" style="--neon:${neon};--d:${(i % 5) * 0.17}s" data-id="${esc(id)}"${hidden ? ' hidden' : ''}>${wrap}
+<article class="${cls}" style="--neon:${neon};--d:${(i % 5) * 0.17}s${geroj ? `;--geroj:${geroj}` : ''}" data-id="${esc(id)}"${hidden ? ' hidden' : ''}>${wrap}
   ${fraza ? `<p class="cab-plaque"><span>${esc(fraza)}</span></p>` : ''}
   ${more}
 </article>`;

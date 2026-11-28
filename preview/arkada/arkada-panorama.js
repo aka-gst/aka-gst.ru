@@ -33,16 +33,26 @@
     const hH = hall.clientHeight; const vw = innerWidth;
     if (!hH) return;
     const capH = cap.offsetHeight + 8; // высота подписи задана в CSS — шрифты стену не двигают
-    const artH = (hH - capH) / 1.1; // ниже автомата — отражение на полу
     // пропорция рамки арта — общая на набор (--art-ar ставит сборщик): все корпуса стоят на одном полу
     const AR = parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625;
-    W = Math.min(artH * AR, vw < 700 ? vw - 76 : 440);
+    // Герой (Муха) крупнее в k раз от пола: его верх (вывеска) — доля f высоты рамки; влезть должен он
+    const g = ring.querySelector('.cab--geroj');
+    const k = g ? parseFloat(getComputedStyle(g).getPropertyValue('--geroj')) || 1 : 1;
+    const vyv = g && g.querySelector('.cab-vyv');
+    const f = vyv ? 1 - (parseFloat(vyv.style.top) / 100 - 0.05) : 1;
+    const mesto = hH - capH; const pol = 0.08; // под полом — отражение
+    const H0 = Math.min(mesto / (1 + pol), mesto / (k * f + pol));
+    W = Math.min(H0 * AR, vw < 700 ? (vw - 24) / k : 440);
+    const Hc = W / AR;
     hall.style.setProperty('--pano-w', `${W}px`);
-    hall.style.setProperty('--pano-top', `${Math.max(0, (hH - capH - (W / AR) * 1.1) / 2)}px`);
+    // пол — у подписи (с запасом на отражение); все карточки стоят на нём, герой растёт вверх от пола
+    const vys = Hc * Math.max(1, k * f); const svob = Math.max(0, mesto - vys - Hc * pol);
+    hall.style.setProperty('--pano-top', `${svob / 2 + vys - Hc}px`);
     const slots = Math.max(N, 13);
     step = 360 / slots;
     R = (W / 2 / Math.tan(Math.PI / slots)) * 1.12;
-    items.forEach((c, i) => { c.style.transform = `rotateY(${-i * step}deg) translateZ(${-R}px)`; });
+    // герой масштабируется самой карточкой (от пола): масштаб вложенного слоя в 3D обрезается рамкой карточки
+    items.forEach((c, i) => { c.style.transform = `rotateY(${-i * step}deg) translateZ(${-R}px)${c === g ? ` scale(${k})` : ''}`; });
     hall.style.perspective = `${vw < 700 ? 820 : 1500}px`;
     ang = target = cur * step;
     draw();
