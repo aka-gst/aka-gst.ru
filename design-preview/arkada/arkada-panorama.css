@@ -38,7 +38,7 @@
 @media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 15px; } .pano-cap { height: 92px; } }
 /* «ещё N в работе» — маленькая ссылка в левом нижнем углу стены (не место автомата) */
 .hall[data-panorama] .pano-vrabote { position: absolute; left: calc(var(--pad) + 54px); bottom: 6px; z-index: 7; width: auto; height: auto; }
-.pano-vrabote .vrabote-btn { min-height: 44px; padding: 0 14px; white-space: nowrap; border: 1px solid var(--hair); border-radius: 999px; font-size: 16px; }
+.pano-vrabote .vrabote-btn { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; padding: 0 14px; white-space: nowrap; border: 1px solid var(--hair); border-radius: 999px; font-size: 16px; }
 /* Телефон стоя: «ещё N в работе» — своей строкой под подписью, на табличку не наезжает */
 @media (max-width: 699px) and (orientation: portrait) {
   .pano-cap { height: 150px; padding-bottom: 50px; }
