@@ -17,7 +17,11 @@ for a in "$@"; do case "$a" in --go) GO=yes ;; --perezapisat) PERE=yes ;; esac; 
 cd "$(dirname "$0")/.."
 DEST="bonita:/opt/zakriva/caddy/site/"
 IZM=$(mktemp); NOV=$(mktemp)
-rsync -rcn -i --files-from="$SPISOK" . "$DEST" | awk '/^<f\+\+\+\+\+\+\+/ {print $2 > "'"$NOV"'"; next} /^<f/ {print $2 > "'"$IZM"'"}'
+SUHO=$(mktemp)
+# Сухой прогон отдельно от разбора: rsync, который не смог (нет файла, сеть), обязан остановить выкладку,
+# а не дать «новых 0, перезапишется 0» (28.11: так и было — конвейер глотал код ошибки).
+rsync -rcn -i --files-from="$SPISOK" . "$DEST" > "$SUHO" || { echo "СТОП: сухой прогон rsync упал — список или сеть" >&2; rm -f "$SUHO"; exit 1; }
+awk '/^<f\+\+\+\+\+\+\+/ {print $2 > "'"$NOV"'"; next} /^<f/ {print $2 > "'"$IZM"'"}' "$SUHO"; rm -f "$SUHO"
 echo "новых: $(wc -l < "$NOV" | tr -d ' ')   перезапишется: $(wc -l < "$IZM" | tr -d ' ')"
 [ -s "$IZM" ] && sed 's/^/  перезапишется: /' "$IZM"
 [ "$GO" = yes ] || { echo "сухой прогон"; rm -f "$IZM" "$NOV"; exit 0; }
