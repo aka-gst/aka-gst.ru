@@ -1,5 +1,5 @@
 /* Зал «Игры» — панорама (arkada-panorama.js): автоматы дугой вокруг зрителя, отражение на полу,
-   подпись фронтального автомата под стеной. Боковые притушены слоем (--tem), не фильтром — дешевле. */
+   подпись фронтального автомата под стеной. Экраны не притушены: петли видны яркими у всех (слово владельца). */
 .hall[data-panorama] { position: relative; overflow: hidden; perspective-origin: 50% 40%; touch-action: none;
   background: radial-gradient(60% 46% at 50% 44%, color-mix(in srgb, var(--pano-c, #c6ff3d) 14%, transparent), transparent 72%); }
 .hall[data-panorama] .hall-track {
@@ -14,10 +14,6 @@
 .hall[data-panorama] .hall-track > .pano-skryt { display: none; }
 /* До первого расчёта стены видны только первые три (Муха и соседи справа): дальние не тянут арт */
 .hall[data-panorama]:not([data-gotovo]) .hall-track > :nth-child(n+4) { display: none; }
-.hall[data-panorama] .cab::after {
-  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #050506; opacity: var(--tem, 0);
-}
-.hall[data-panorama] .cab.is-front::after { opacity: 0; }
 .hall[data-panorama] .cab-plaque, .hall[data-panorama] .cab > .cab-more { display: none; }
 /* Пол: отражается только арт (корпус и его свет), без кнопки и вывески — они кодом поверх и в отражение не идут */
 .hall[data-panorama] .cab-art picture { display: block; -webkit-box-reflect: below 4px linear-gradient(transparent 80%, rgba(0, 0, 0, .3)); }
@@ -26,19 +22,20 @@
 /* Подпись под стеной: табличка фронтального автомата и «подробнее» */
 .pano-cap {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  height: 92px; overflow: visible; justify-content: flex-end;
+  height: 112px; overflow: visible; justify-content: flex-end;
   padding: 14px 16px 2px; pointer-events: none; --neon: var(--pano-c);
   background: linear-gradient(180deg, transparent, rgba(7, 7, 12, .88) 38%);
 }
 .pano-cap > * { pointer-events: auto; }
 .pano-plaque {
   margin: 0; max-width: 34em; min-height: 2.5em; display: grid; place-items: center; text-align: center; text-wrap: balance;
-  font: 500 15px/1.25 var(--mono); color: #e4e4ee;
+  font: italic 400 21px/1.25 var(--font-tekst); color: var(--ink);
 }
 .pano-cap .cab-more { position: relative; width: auto; height: 44px; }
 .pano-cap .cab-more-in { top: auto; bottom: calc(100% + 6px); left: 50%; right: auto; width: min(92vw, 460px); transform: translateX(-50%); max-height: 50vh; }
-@media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 12px; min-height: 0; } .pano-cap { height: 78px; } }
-@media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 12px; } .pano-cap { height: 80px; } }
+@media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 15px; min-height: 0; } .pano-cap { height: 82px; } }
+@media (max-width: 999px) and (orientation: portrait) { .pano-plaque { font-size: 18px; } }
+@media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 15px; } .pano-cap { height: 92px; } }
 /* «ещё N в работе» в стене: веер мини-кадров игр в работе над подписью, без пустой рамки */
 .hall[data-panorama] .vrabote-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border: 0; background: none; }
 .vr-veer { order: -1; position: relative; width: 78%; aspect-ratio: 16 / 13; }
@@ -49,5 +46,3 @@
   transform-origin: 50% 120%;
 }
 .vrabote-btn[aria-expanded="true"] .vr-veer { opacity: .4; }
-/* Муха — герой: крупнее в --geroj раз (сборщик считает по площади экранов), растёт вверх от пола */
-.hall[data-panorama] .cab--geroj { transform-origin: 50% 100%; }

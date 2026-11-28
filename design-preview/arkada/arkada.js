@@ -12,30 +12,30 @@
   const count = stage.querySelector('.ctrl-count');
   const [prevBtn, nextBtn] = stage.querySelectorAll('.ctrl-btn');
 
-  // ── Петли: постер и src ставятся, когда экран автомата виден; ушёл — пауза ──
-  // Постер нужен, только если петля не пойдёт (меньше движения, экономия трафика): иначе первый
-  // кадр ролика приходит сам, а постер — лишние килобайты. Петля Мухи (первый экран) стартует после
-  // загрузки страницы, петли ряда — после первого движения человека (мышь, колесо, палец, клавиша):
-  // иначе первый экран широкого окна тянет 4 ролика (~1,1 МБ) вместо одного.
+  // ── Петли: играют все видимые экраны (слово владельца: «где анимации»). До загрузки страницы — только
+  // первый экран Мухи (её подложка видна сразу); после load петли ставятся в очередь по порядку
+  // события (стена шлёт от центра к краям) и грузятся по одной: следующая — когда предыдущая готова
+  // играть или через 1,5 с. «Меньше движения» и экономия трафика — только постер.
   const motion = () => !reduce.matches && !saveData;
   let loaded = document.readyState === 'complete';
-  let ozhil = false;
   const waiting = new Set();
+  let ochered = Promise.resolve();
+  const zapustit = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
   const play = (v) => {
     if (!motion()) { if (!v.poster && v.dataset.poster) v.poster = v.dataset.poster; return; }
-    if (!loaded || (!ozhil && !v.hasAttribute('data-podlozhka'))) { waiting.add(v); return; }
-    if (!v.dataset.ready) {
-      v.dataset.ready = '1';
+    if (!loaded) { waiting.add(v); return; }
+    if (v.dataset.ready) { zapustit(v); return; }
+    v.dataset.ready = '1';
+    ochered = ochered.then(() => new Promise((gotovo) => {
+      if (!v.dataset.on) { delete v.dataset.ready; gotovo(); return; } // ушёл из вида, пока ждал — не грузим
       const ss = v.querySelectorAll('source[data-src]');
-      if (ss.length) { ss.forEach((s) => { s.src = s.dataset.src; }); v.load(); } else v.src = v.dataset.src;
-    }
-    const p = v.play();
-    if (p && p.catch) p.catch(() => {});
+      if (ss.length) { ss.forEach((x) => { x.src = x.dataset.src; }); v.load(); } else v.src = v.dataset.src;
+      v.addEventListener('canplay', gotovo, { once: true });
+      setTimeout(gotovo, 1500);
+      zapustit(v);
+    }));
   };
-  const dogonyat = () => { const vse = [...waiting]; waiting.clear(); vse.forEach((v) => { if (v.dataset.on) play(v); }); };
-  addEventListener('load', () => setTimeout(() => { loaded = true; dogonyat(); }, 300));
-  const ozhit = () => { if (ozhil) return; ozhil = true; dogonyat(); };
-  ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, ozhit, { passive: true, once: true }));
+  addEventListener('load', () => setTimeout(() => { loaded = true; const vse = [...waiting]; waiting.clear(); vse.forEach((v) => { if (v.dataset.on) play(v); }); }, 300));
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {

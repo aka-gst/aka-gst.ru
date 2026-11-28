@@ -1,6 +1,6 @@
 // «Аркадный зал», зал «Игры» — панорама (по «Панораме» Fable): автоматы стоят дугой вокруг зрителя,
 // стена вращается пальцем, мышью, колесом и тачпадом (deltaX и deltaY), стрелками и кнопками ‹ ›.
-// Петли играют только у фронтального автомата и двух соседей (событие arkada-petli → arkada.js).
+// Петли играют у всех видимых автоматов (событие arkada-petli → arkada.js грузит их по очереди от центра).
 // Табличка и «подробнее» фронтального автомата — в подписи под стеной. Клик по боковому — поворот к нему,
 // по фронтальному — в игру. Подключается раньше arkada.js: ставит data-panorama, и arkada.js отдаёт зал ей.
 (() => {
@@ -26,6 +26,29 @@
   const mod = (a, n) => ((a % n) + n) % n;
   const rel = (k) => { let d = k - mod(cur, N); if (wrap) { if (d > N / 2) d -= N; if (d < -N / 2) d += N; } return d; };
 
+  const raskladka = (w, top) => {
+    W = w;
+    hall.style.setProperty('--pano-w', `${W}px`);
+    hall.style.setProperty('--pano-top', `${top}px`);
+    const slots = Math.max(N, 13);
+    step = 360 / slots;
+    R = (W / 2 / Math.tan(Math.PI / slots)) * 1.12;
+    items.forEach((c, i) => { c.style.transform = `rotateY(${-i * step}deg) translateZ(${-R}px)`; });
+    ang = target = cur * step;
+    draw();
+  };
+  // Видимые автоматы на кадре: соседи в дуге ближе к зрителю и крупнее фронтального — меряем их проекции
+  const ohvat = () => {
+    let verh = Infinity; let niz = -Infinity;
+    items.forEach((c) => {
+      if (c.classList.contains('pano-skryt')) return;
+      const art = c.querySelector('.cab-art, .cab-kadr, .vrabote-btn'); const vy = c.querySelector('.cab-vyv');
+      if (!art) return;
+      const r = art.getBoundingClientRect(); if (!r.width) return;
+      verh = Math.min(verh, vy ? vy.getBoundingClientRect().top : r.top); niz = Math.max(niz, r.bottom);
+    });
+    return { verh, niz };
+  };
   const geo = () => {
     items = [...ring.children].filter((c) => !c.hidden);
     N = items.length;
@@ -35,28 +58,22 @@
     const capH = cap.offsetHeight + 8; // высота подписи задана в CSS — шрифты стену не двигают
     // пропорция рамки арта — общая на набор (--art-ar ставит сборщик): все корпуса стоят на одном полу
     const AR = parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625;
-    // Герой (Муха) крупнее в k раз от пола: его верх (вывеска) — доля f высоты рамки; влезть должен он
-    const g = ring.querySelector('.cab--geroj');
-    const k = g ? parseFloat(getComputedStyle(g).getPropertyValue('--geroj')) || 1 : 1;
-    const vyv = g && g.querySelector('.cab-vyv');
-    const f = vyv ? 1 - (parseFloat(vyv.style.top) / 100 - 0.05) : 1;
     const mesto = hH - capH; const pol = 0.08; // под полом — отражение
-    const H0 = Math.min(mesto / (1 + pol), mesto / (k * f + pol));
-    W = Math.min(H0 * AR, vw < 700 ? (vw - 24) / k : 440);
-    const Hc = W / AR;
-    hall.style.setProperty('--pano-w', `${W}px`);
-    // пол — у подписи (с запасом на отражение); все карточки стоят на нём, герой растёт вверх от пола
-    const vys = Hc * Math.max(1, k * f); const svob = Math.max(0, mesto - vys - Hc * pol);
-    hall.style.setProperty('--pano-top', `${svob / 2 + vys - Hc}px`);
-    const slots = Math.max(N, 13);
-    step = 360 / slots;
-    R = (W / 2 / Math.tan(Math.PI / slots)) * 1.12;
-    // герой масштабируется самой карточкой (от пола): масштаб вложенного слоя в 3D обрезается рамкой карточки
-    items.forEach((c, i) => { c.style.transform = `rotateY(${-i * step}deg) translateZ(${-R}px)${c === g ? ` scale(${k})` : ''}`; });
     hall.style.perspective = `${vw < 700 ? 820 : 1500}px`;
-    ang = target = cur * step;
-    draw();
-    hall.dataset.gotovo = '';
+    let w = Math.min((mesto / (1 + pol)) * AR, vw < 700 ? vw - 76 : 440);
+    raskladka(w, Math.max(0, (mesto - (w / AR) * (1 + pol)) / 2));
+    hall.dataset.gotovo = ''; // дальние скрыты pano-skryt — теперь можно показывать ближних слева
+    // Вывески и корпуса всех видимых (ближние соседи в дуге крупнее) — между шапкой и подписью:
+    // не влезло по высоте — стена мельче; затем охват ставится посередине этого места
+    const h0 = hall.getBoundingClientRect().top;
+    for (let k = 0; k < 3; k++) {
+      const o = ohvat(); if (!Number.isFinite(o.verh)) break;
+      const nado = o.niz - o.verh; const est = mesto - 8;
+      if (nado > est + 1) { w *= est / nado; raskladka(w, parseFloat(hall.style.getPropertyValue('--pano-top')) || 0); continue; }
+      const top = parseFloat(hall.style.getPropertyValue('--pano-top')) || 0;
+      raskladka(w, top + (h0 + 4 + (est - nado) / 2 - o.verh));
+      break;
+    }
   };
   const draw = () => {
     ring.style.transform = `translateZ(${R}px) rotateY(${ang}deg)`;
@@ -65,7 +82,6 @@
       const far = a > 62;
       if (c.classList.contains('pano-skryt') !== far) c.classList.toggle('pano-skryt', far);
       if (far) return;
-      c.style.setProperty('--tem', Math.min(0.72, (a / step) * 0.5).toFixed(3));
       // видимым соседям — уменьшенный постер сразу, чтобы экран не был чёрным до петли
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
@@ -86,11 +102,13 @@
     if (more) { const m = more.cloneNode(true); m.removeAttribute('open'); cap.append(m); }
     cap.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon'));
   };
+  // Петли играют у всех видимых автоматов; порядок — от фронтального к краям (так их и грузит очередь)
   const petli = () => {
     const on = []; const off = [];
-    items.forEach((c, i) => {
-      const near = Math.abs(rel(i)) <= 1;
-      c.querySelectorAll('video').forEach((v) => (near ? on : off).push(v));
+    items.map((c, i) => [c, Math.abs(rel(i))]).sort((x, y) => x[1] - y[1]).forEach(([c]) => {
+      const r = c.getBoundingClientRect(); // в дуге, но за краем окна (телефон) — не грузим
+      const vid = !c.classList.contains('pano-skryt') && r.width > 0 && r.right > 8 && r.left < innerWidth - 8;
+      c.querySelectorAll('video').forEach((v) => (vid ? on : off).push(v));
     });
     dispatchEvent(new CustomEvent('arkada-petli', { detail: { on, off } }));
   };

@@ -30,13 +30,13 @@ export const podrobnee = (rows) => (rows.length
 // art — запись из data/arkada-art.json: арт поверх, петля под ним в дыре экрана (маска + натяжка по углам),
 // вывеска и кнопка — кодом. Без арта — запасной вид: петля в тёмной рамке, вывеска неоном.
 export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMini, video, alt, art, neon,
-  i = 0, more = '', pending = false, offLabel = 'В работе', metka = '', eager = false, extraClass = '', hidden = false, geroj = 0 }) => {
+  i = 0, more = '', pending = false, offLabel = 'В работе', metka = '', eager = false, extraClass = '', hidden = false }) => {
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
   const vyv = (style = '') => `<span class="cab-vyv${String(title).length > 11 ? ' is-long' : ''}"${style}>${esc(title)}</span>`;
-  // Пометка-факт: у арта — над экраном, у рамки — в углу кадра
-  // экраны у v2 бывают маленькие — пометка стоит над левым верхним углом экрана, не на нём
-  const mesto = art ? ` style="left:${((art.ugly[0][0] / art.razmer[0]) * 100).toFixed(1)}%;top:${((Math.min(...art.ugly.map((q) => q[1])) / art.razmer[1]) * 100).toFixed(1)}%;transform:translateY(calc(-100% - 4px))"` : '';
+  // Пометка-факт: у арта — в углу экрана, у рамки — в углу кадра
+  // пометка — в левом верхнем углу экрана, внутри (над экраном у v1 — шапка с вывеской)
+  const mesto = art ? ` style="left:${((art.ugly[0][0] / art.razmer[0]) * 100 + 3).toFixed(1)}%;top:${((art.ugly[0][1] / art.razmer[1]) * 100 + 2).toFixed(1)}%"` : '';
   const tag = metka ? `<b class="cab-metka"${mesto}>${esc(metka)}</b>` : '';
   const v = pending ? null : video;
   let top;
@@ -54,7 +54,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
       <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: 'cab-nat' })}</div>
       <picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img class="cab-ramka" src="${asset(`${art.fayl}-${art.shiriny[art.shiriny.length - 1]}.webp`)}" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" ${load} decoding="async" draggable="false"></picture>
-      ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.max(4, [...String(title)].length)}"`)}${tag}${btnArt}
+      ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.min(9, Math.max(4, [...String(title)].length))}"`)}${tag}${btnArt}
     </div>`;
   } else {
     top = `
@@ -68,7 +68,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     : `<div class="cab-top">${top}</div>`;
   const cls = ['cab', art ? 'cab--art' : 'cab--ramka', extraClass, pending ? 'is-pending' : ''].filter(Boolean).join(' ');
   return `
-<article class="${cls}" style="--neon:${neon};--d:${(i % 5) * 0.17}s${geroj ? `;--geroj:${geroj}` : ''}" data-id="${esc(id)}"${hidden ? ' hidden' : ''}>${wrap}
+<article class="${cls}" style="--neon:${neon};--d:${(i % 5) * 0.17}s" data-id="${esc(id)}"${hidden ? ' hidden' : ''}>${wrap}
   ${fraza ? `<p class="cab-plaque"><span>${esc(fraza)}</span></p>` : ''}
   ${more}
 </article>`;
@@ -84,10 +84,10 @@ export const vRaboteTile = (n, asset, kadry = []) => {
 
 // «Написать» — форма связи (светлая панель по «Оглавлению» Fable); открывается кнопкой «Написать» в шапке.
 // Отправку перехватывает arkada.js: fetch POST JSON на /api/contact/submit, данных в адресе нет.
-// Подписи интерфейса — свои; Telegram и GitHub — из data/site.json.
+// Подписи интерфейса — свои; Telegram, GitHub и X — из data/site.json.
 export const forma = (socials) => {
-  const ssylki = ['telegram', 'github'].map((id) => socials.find((x) => x.id === id && x.enabled))
-    .filter(Boolean).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('');
+  const ssylki = ['telegram', 'github', 'x'].map((id) => socials.find((x) => x.id === id && x.enabled))
+    .filter(Boolean).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.id === 'x' ? 'Twitter / X' : s.label)}</a>`).join('');
   return `
 <article class="cab--form" data-id="napisat">
   <h2>Написать</h2>
@@ -107,11 +107,13 @@ export const forma = (socials) => {
 export const zal = (id, items, attrs = '') => `<div class="hall" id="zal-${id}" role="tabpanel" aria-labelledby="tab-${id}" data-hall${attrs}><div class="hall-track">${items.join('')}\n</div></div>`;
 
 const IKONKI = {
+  x: '<path d="M18.9 2H22l-6.8 7.8L23 22h-6.1l-4.8-7.5L5.5 22H2.3l8.3-9.5L1 2h6.2l4.4 6.9L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/>',
   telegram: '<path d="m21.7 3.3-3.4 17c-.3 1.2-.9 1.5-1.9.9l-5.2-3.9-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.3L17.8 5.5c.4-.4-.1-.6-.6-.3L5.2 12.8.1 11.2c-1.1-.3-1.1-1.1.2-1.6L20.5 1.8c.9-.3 1.7.2 1.2 1.5Z"/>',
   github: '<path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.87c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.58 9.58 0 0 1 12 6.81c.85 0 1.71.12 2.51.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.58 4.94.36.31.68.92.68 1.85v2.76c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/>',
 };
-export const socseti = (socials) => ['telegram', 'github'].map((id) => {
+export const socseti = (socials) => ['telegram', 'github', 'x'].map((id) => {
   const s = socials.find((x) => x.id === id && x.enabled);
   if (!s) throw new Error(`[arkada] нет соцсети ${id} в data/site.json`);
-  return `<a class="ikon" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKONKI[id]}</svg></a>`;
+  const label = id === 'x' ? 'Twitter / X' : s.label;
+  return `<a class="ikon ikon--${id}" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKONKI[id]}</svg></a>`;
 }).join('');
