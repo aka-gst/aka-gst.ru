@@ -129,6 +129,11 @@
       "tekst": "Три вызова за ночь",
       "istochnik": "nochnaya-smena Smena/index.html, вступление",
       "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "kinetic": {
+      "tekst": "Начни заезд. Держи баланс, используй рельеф и обгоняй AI",
+      "istochnik": "kinetic/index.html (текст игры)",
+      "klyuch": "koordinator (не выбор Сергея)"
     }
   }
 }

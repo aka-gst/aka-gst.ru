@@ -2514,6 +2514,164 @@
           ]
         ]
       }
+    },
+    "kinetic": {
+      "istochnik": "AV-kinetic-58.png",
+      "fayl": "assets/avtomaty/av-kinetic-58",
+      "shiriny": [
+        332,
+        664
+      ],
+      "razmer": [
+        664,
+        1063
+      ],
+      "ugly": [
+        [
+          133,
+          190
+        ],
+        [
+          511,
+          187
+        ],
+        [
+          480,
+          526
+        ],
+        [
+          139,
+          515
+        ]
+      ],
+      "vyv": 98,
+      "rastyazhka": 1,
+      "maska": "assets/avtomaty/av-kinetic-58-maska.png",
+      "obrez": [
+        107,
+        47
+      ],
+      "vyveska_ugly": [
+        [
+          138,
+          73
+        ],
+        [
+          493,
+          33
+        ],
+        [
+          493,
+          143
+        ],
+        [
+          138,
+          158
+        ]
+      ],
+      "panel_ugly": [
+        [
+          53,
+          558
+        ],
+        [
+          488,
+          565
+        ],
+        [
+          393,
+          625
+        ],
+        [
+          43,
+          613
+        ]
+      ],
+      "knopki_art": [
+        [
+          155,
+          563
+        ],
+        [
+          198,
+          585
+        ],
+        [
+          218,
+          585
+        ],
+        [
+          238,
+          585
+        ],
+        [
+          198,
+          598
+        ],
+        [
+          223,
+          598
+        ],
+        [
+          283,
+          586
+        ],
+        [
+          308,
+          586
+        ],
+        [
+          333,
+          586
+        ],
+        [
+          358,
+          586
+        ],
+        [
+          313,
+          598
+        ]
+      ],
+      "knopka": {
+        "box": [
+          137,
+          587,
+          172
+        ],
+        "c": [
+          223,
+          673
+        ],
+        "r": 66,
+        "cvet": [
+          254,
+          134,
+          21
+        ],
+        "yarkost": 0.382,
+        "sloi": "assets/avtomaty/av-kinetic-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-kinetic-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-kinetic-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            171,
+            739
+          ],
+          [
+            291,
+            739
+          ],
+          [
+            291,
+            771
+          ],
+          [
+            171,
+            771
+          ]
+        ]
+      }
     }
   }
 }

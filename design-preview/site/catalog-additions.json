@@ -115,5 +115,19 @@
     "url": "/nochnaya-smena/"
    }
   ]
+ },
+ {
+  "id": "kinetic",
+  "title": "KINETIC RIDERS",
+  "kicker": "Игра · мотоцикл",
+  "tagline": "Начни заезд. Держи баланс, используй рельеф и обгоняй AI",
+  "preview": "petlya-kinetic.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/kinetic/"
+   }
+  ]
  }
 ]

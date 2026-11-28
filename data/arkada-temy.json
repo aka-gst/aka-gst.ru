@@ -31,7 +31,8 @@
     "knb": "#ff7a3d",
     "neon-claw": "#d36bff",
     "voidwing": "#5ad1ff",
-    "nochnaya-smena": "#ff3b5c"
+    "nochnaya-smena": "#ff3b5c",
+    "kinetic": "#ff8a1f"
   },
   "petli": {
     "muha": {
@@ -59,7 +60,8 @@
     "qa-quest": "puls",
     "neon-lines": "puls",
     "puzzle-quest": "puls",
-    "nochnaya-smena": "mertsanie"
+    "nochnaya-smena": "mertsanie",
+    "kinetic": "beg"
   },
   "knopka_napis": "kolpachok"
 }
