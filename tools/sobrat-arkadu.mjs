@@ -133,7 +133,7 @@ const tablichka = (id) => SLOVA.tablichki[id]?.tekst || '';
 const frazaIgry = (p) => tablichka(p.id);
 const igraAvtomat = (p, i) => avtomat({
   asset, id: p.id, title: MARKIZA[p.id] || p.title, href: glavnaya(p), label: 'Играть', fraza: frazaIgry(p),
-  poster: poster(p), posterMini: video(p) ? mini(poster(p)) : null, video: video(p), alt: p.shots?.[0]?.alt, art: ART[p.id], neon: neon(p.id, i), i, stil: TEMY.vyveska_stil?.[p.id],
+  poster: poster(p), posterMini: video(p) ? mini(poster(p)) : null, video: video(p), alt: p.shots?.[0]?.alt, art: ART[p.id], neon: neon(p.id, i), i, stil: TEMY.vyveska_stil?.[p.id], napis: TEMY.knopka_napis,
   metka: IGR.metki?.[p.id], more: podrobnee(stroki({ kicker: p.kicker, tagline: p.tagline })),
 });
 const vRaboteAvtomat = (p, i) => avtomat({
@@ -163,7 +163,7 @@ const rabotaZhdut = rabotaVse.filter((k) => !rabotaVZale.includes(k)).map((k) =>
 // Муха: арт автомата и петля арены с мухами (гнездо muha в data/arkada-temy.json).
 // Первый автомат дуги панорамы, стоит фронтально на первом экране.
 const muhaArgs = {
-  asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', art: ART.muha, neon: neon('muha', 0), stil: TEMY.vyveska_stil?.muha,
+  asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', art: ART.muha, neon: neon('muha', 0), stil: TEMY.vyveska_stil?.muha, napis: TEMY.knopka_napis,
   // На экране арена мух — табличка арены; общая фраза Мухи — первой строкой в «подробнее» (слова Сергея 28.11)
   fraza: tablichka('muha-arena'), more: podrobnee([`<p>${esc(tablichka('muha'))}</p>`]), poster: gnezdo('muha').poster, posterMini: mini(gnezdo('muha').poster), video: gnezdo('muha').video,
   alt: 'Арена мух: играет муха', metka: 'играет муха',

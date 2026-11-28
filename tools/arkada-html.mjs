@@ -29,7 +29,7 @@ export const podrobnee = (rows) => (rows.length
 // Автомат. Вся картинка (арт или рамка) — одна ссылка на игру; без ссылки — плашка вместо кнопки.
 // art — запись из data/arkada-art.json: арт поверх, петля под ним в дыре экрана (маска + натяжка по углам),
 // вывеска и кнопка — кодом. Без арта — запасной вид: петля в тёмной рамке, вывеска неоном.
-export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMini, video, alt, art, neon, stil = 'puls',
+export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMini, video, alt, art, neon, stil = 'puls', napis = 'znachok',
   i = 0, more = '', pending = false, offLabel = 'В работе', metka = '', eager = false, extraClass = '', hidden = false }) => {
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
@@ -63,11 +63,17 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
         const zw = Math.round(120 * Math.hypot(u[1][0] - u[0][0], u[1][1] - u[0][1]) / Math.hypot(u[3][0] - u[0][0], u[3][1] - u[0][1]));
         return `<span class="cab-vyv-zona ${cls}" data-ugly-vyv="${esc(JSON.stringify(u))}"${krug ? ` data-krug="${krug}"` : ''} style="width:${zw}px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(tekst)}</span></span>`;
       };
-      // «ИГРАТЬ» — прямо на колпачке, как PLAY на настоящей кнопке: прямоугольник, вписанный в круг (1,86 r × 0,72 r)
       const [[kx, ky], kr] = [kn.c, kn.r];
-      btnArt += zona([[kx - 0.93 * kr, ky - 0.36 * kr], [kx + 0.93 * kr, ky - 0.36 * kr], [kx + 0.93 * kr, ky + 0.36 * kr], [kx - 0.93 * kr, ky + 0.36 * kr]], 'kn-kolpachok', label, '1.86,0.72');
-      // табличка под кнопкой — шильдик с названием игры
-      if (kn.tablichka_ugly) btnArt += zona(kn.tablichka_ugly, 'kn-nadpis', title);
+      const kv = (pw, ph) => [[kx - pw * kr, ky - ph * kr], [kx + pw * kr, ky - ph * kr], [kx + pw * kr, ky + ph * kr], [kx - pw * kr, ky + ph * kr]];
+      if (napis === 'kolpachok') {
+        // «ИГРАТЬ» на колпачке (прямоугольник 1,86 r × 0,72 r, вписанный в круг), на шильдике — название игры
+        btnArt += zona(kv(0.93, 0.36), 'kn-kolpachok', label, '1.86,0.72');
+        if (kn.tablichka_ugly) btnArt += zona(kn.tablichka_ugly, 'kn-nadpis', title);
+      } else {
+        // буквы на колпачке мельче 12 px — на колпачке значок ▶ (квадрат 1,2 r, вписан в лицо), «ИГРАТЬ» — на шильдике
+        btnArt += zona(kv(0.6, 0.6), 'kn-kolpachok kn-znachok', '', '1.2,1.2').replace('<span class="cab-vyv-tekst"></span>', '<span class="cab-vyv-tekst"><svg viewBox="0 0 100 110" width="100" height="110"><path d="M8 4 L96 55 L8 106 Z"/></svg></span>');
+        if (kn.tablichka_ugly) btnArt += zona(kn.tablichka_ugly, 'kn-nadpis is-igrat', label);
+      }
 
     }
     if (art.knopki_art) {

@@ -28,6 +28,12 @@
   const mod = (a, n) => ((a % n) + n) % n;
   const rel = (k) => { let d = k - mod(cur, N); if (wrap) { if (d > N / 2) d -= N; if (d < -N / 2) d += N; } return d; };
 
+  // Фронтальный автомат на широком (≥1100 px) — крупнее в GEROJ раз от пола: экран с игрой главное
+  const GEROJ = 1.3; const shirokiy = matchMedia('(min-width: 1100px)');
+  const postavitKartochki = () => {
+    const f = mod(cur, N || 1);
+    items.forEach((c, i) => { c.style.transform = `rotateY(${-i * step}deg) translateZ(${-R}px)${shirokiy.matches && i === f ? ` scale(${GEROJ})` : ''}`; });
+  };
   const raskladka = (w, top) => {
     W = w;
     hall.style.setProperty('--pano-w', `${W}px`);
@@ -35,7 +41,7 @@
     const slots = Math.max(N, 13);
     step = 360 / slots;
     R = (W / 2 / Math.tan(Math.PI / slots)) * 1.12;
-    items.forEach((c, i) => { c.style.transform = `rotateY(${-i * step}deg) translateZ(${-R}px)`; });
+    postavitKartochki();
     ang = target = cur * step;
     draw();
   };
@@ -52,6 +58,7 @@
     return { verh, niz };
   };
   const geo = () => {
+    hall.classList.add('is-raschet'); // без анимации масштаба: мерим конечное положение
     items = [...ring.children].filter((c) => !c.hidden);
     N = items.length;
     wrap = N >= 13; // кольцо, как в «Панораме» Fable: «ещё N в работе» — сосед Мухи слева
@@ -76,6 +83,7 @@
       raskladka(w, top + (h0 + 4 + (est - nado) / 2 - o.verh));
       break;
     }
+    void hall.offsetWidth; hall.classList.remove('is-raschet');
   };
   const draw = () => {
     ring.style.transform = `translateZ(${R}px) rotateY(${ang}deg)`;
@@ -119,6 +127,7 @@
     const idx = mod(cur, N); const c = items[idx];
     if (!c) return;
     items.forEach((x, j) => x.classList.toggle('is-front', j === idx));
+    postavitKartochki();
     if (live !== idx) { live = idx; podpis(c); }
     hall.style.setProperty('--pano-c', getComputedStyle(c).getPropertyValue('--neon'));
     count.textContent = `${idx + 1} из ${N}`; // скрыт CSS при дуге, читается экранным диктором

@@ -32,6 +32,7 @@
   // шрифтов (раньше подгонялось один раз до загрузки: узкий запасной шрифт влезал, настоящий — нет, и слой
   // с overflow:hidden срезал буквы). Вывеска — до 90% ширины зоны. Колпачок (data-krug = доли радиуса,
   // которые занимает зона по ширине и высоте): углы текста — внутри 0,76 r (лицо колпачка без кольца ≈ 0,85 r, поле 10%).
+  const izm = document.createElement('canvas').getContext('2d');
   const vlezt = (zona, zw) => {
     const t = zona.querySelector('.cab-vyv-tekst'); if (!t || !zw) return;
     if (!t.dataset.f0) t.dataset.f0 = parseFloat(getComputedStyle(t).fontSize) || 88;
@@ -39,7 +40,12 @@
     const krug = zona.dataset.krug && zona.dataset.krug.split(',').map(Number);
     const vlez = () => {
       const tw = t.scrollWidth; const th = t.offsetHeight;
-      if (!krug) return tw <= zw * 0.9;
+      if (!krug) {
+        // высота — по самим глифам (canvas measureText): поле 10% сверху и снизу таблички/вывески
+        const cs = getComputedStyle(t); izm.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const mt = izm.measureText(t.textContent || '');
+        return tw <= zw * 0.9 && (mt.actualBoundingBoxAscent + mt.actualBoundingBoxDescent) <= 120 * 0.8;
+      }
       const a = (tw / 2 / zw) * krug[0]; const b = (th / 2 / 120) * krug[1];
       return Math.hypot(a, b) <= 0.76 && th <= 120; // r у оператора — с хромовым кольцом; лицо колпачка ≈ 0,85 r, поле 10%
     };

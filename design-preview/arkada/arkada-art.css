@@ -184,6 +184,10 @@ a.cab-top:hover .cab-knopka-sloi { filter: drop-shadow(0 0 6px var(--neon)) drop
   text-shadow: 0 -2px 0 rgba(255, 255, 255, .6), 0 4px 6px rgba(0, 0, 0, .55); animation: none; }
 .cab-art.is-nazh .kn-kolpachok .cab-vyv-tekst { transform: translateY(8px); }
 a.cab-top:hover .kn-kolpachok .cab-vyv-tekst { filter: none; }
+/* значок ▶ на колпачке: светлый с тиснением, уходит вниз при нажатии */
+.kn-znachok .cab-vyv-tekst svg { display: block; fill: rgba(255, 255, 255, .95); filter: drop-shadow(0 -2px 0 rgba(255, 255, 255, .55)) drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); }
+/* «ИГРАТЬ» на шильдике — во всю табличку */
+.kn-nadpis.is-igrat .cab-vyv-tekst { letter-spacing: .06em; font-size: 140px; line-height: .72; } /* строка = высоте заглавных: глифы по центру таблички */
 /* шильдик под кнопкой — название игры мелкой гравировкой: тёмные буквы с бликом снизу */
 .kn-nadpis .cab-vyv-tekst { font: 900 92px/1 var(--font-uzkiy); letter-spacing: .14em; color: #1d1e22; text-shadow: 0 2px 0 rgba(255, 255, 255, .55), 0 -1px 0 rgba(0, 0, 0, .35); animation: none; }
 a.cab-top:hover .kn-nadpis .cab-vyv-tekst { filter: none; }

@@ -9,6 +9,7 @@
 .hall[data-panorama].is-drag .hall-track { cursor: grabbing; }
 .hall[data-panorama] .hall-track > * {
   position: absolute; left: calc(var(--pano-w) / -2); top: 0; width: var(--pano-w); max-height: none;
+  transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.2, .8, .2, 1); /* фронтальный растёт от пола */
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 .hall[data-panorama] .hall-track > .pano-skryt { display: none; }
@@ -44,3 +45,5 @@
   .hall[data-panorama] .pano-vrabote { left: 50%; transform: translateX(-50%); bottom: 4px; }
 }
 @media (max-width: 699px) and (orientation: portrait) and (max-height: 700px) { .pano-cap { height: 136px; } }
+@media (prefers-reduced-motion: reduce) { .hall[data-panorama] .hall-track > * { transition: none; } }
+.hall[data-panorama].is-raschet .hall-track > * { transition: none; }

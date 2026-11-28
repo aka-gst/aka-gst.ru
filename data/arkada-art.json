@@ -109,34 +109,34 @@
       ],
       "knopka": {
         "box": [
-          145,
-          516,
-          140
+          129,
+          529,
+          172
         ],
         "c": [
           215,
-          586
+          615
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-muha2-12-knopka.webp",
         "nazhato": "assets/avtomaty/av-muha2-12-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-muha2-12-knopka-maska.png",
         "tablichka_ugly": [
           [
-            127,
-            644
+            131,
+            686
           ],
           [
-            302,
-            644
+            299,
+            686
           ],
           [
-            302,
-            672
+            299,
+            715
           ],
           [
-            127,
-            672
+            131,
+            715
           ]
         ]
       },
@@ -266,34 +266,34 @@
       ],
       "knopka": {
         "box": [
-          164,
-          532,
-          140
+          148,
+          528,
+          172
         ],
         "c": [
           234,
-          602
+          614
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-acid-uno-7-knopka.webp",
         "nazhato": "assets/avtomaty/av-acid-uno-7-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-acid-uno-7-knopka-maska.png",
         "tablichka_ugly": [
           [
-            174,
-            662
+            160,
+            688
           ],
           [
-            317,
-            662
+            320,
+            688
           ],
           [
-            317,
-            693
+            320,
+            715
           ],
           [
-            174,
-            693
+            160,
+            715
           ]
         ]
       },
@@ -415,34 +415,34 @@
       ],
       "knopka": {
         "box": [
-          186,
-          536,
-          140
+          170,
+          532,
+          172
         ],
         "c": [
           256,
-          606
+          618
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-tetcolor-7-knopka.webp",
         "nazhato": "assets/avtomaty/av-tetcolor-7-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-tetcolor-7-knopka-maska.png",
         "tablichka_ugly": [
           [
-            174,
-            664
+            183,
+            688
           ],
           [
-            340,
-            664
+            342,
+            688
           ],
           [
-            340,
-            691
+            342,
+            719
           ],
           [
-            174,
-            691
+            183,
+            719
           ]
         ]
       },
@@ -552,34 +552,34 @@
       ],
       "knopka": {
         "box": [
-          301,
-          472,
-          140
+          285,
+          468,
+          172
         ],
         "c": [
           371,
-          542
+          554
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-qa-quest-61-knopka.webp",
         "nazhato": "assets/avtomaty/av-qa-quest-61-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-qa-quest-61-knopka-maska.png",
         "tablichka_ugly": [
           [
             293,
-            595
+            625
           ],
           [
-            457,
-            595
+            431,
+            625
           ],
           [
-            457,
-            630
+            431,
+            655
           ],
           [
             293,
-            630
+            655
           ]
         ]
       },
@@ -681,34 +681,34 @@
       ],
       "knopka": {
         "box": [
-          145,
-          511,
-          140
+          129,
+          507,
+          172
         ],
         "c": [
           215,
-          581
+          593
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-stealth-29-knopka.webp",
         "nazhato": "assets/avtomaty/av-stealth-29-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-stealth-29-knopka-maska.png",
         "tablichka_ugly": [
           [
-            130,
-            640
+            128,
+            661
           ],
           [
-            299,
-            640
+            300,
+            661
           ],
           [
-            299,
-            668
+            300,
+            692
           ],
           [
-            130,
-            668
+            128,
+            692
           ]
         ]
       },
@@ -814,34 +814,34 @@
       ],
       "knopka": {
         "box": [
-          183,
-          544,
-          140
+          167,
+          540,
+          172
         ],
         "c": [
           253,
-          614
+          626
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-technomagic-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-technomagic-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-technomagic-5-knopka-maska.png",
         "tablichka_ugly": [
           [
-            153,
-            671
+            170,
+            697
           ],
           [
-            338,
-            671
+            340,
+            697
           ],
           [
-            338,
-            703
+            340,
+            726
           ],
           [
-            153,
-            703
+            170,
+            726
           ]
         ]
       },
@@ -943,34 +943,34 @@
       ],
       "knopka": {
         "box": [
-          162,
-          523,
-          140
+          146,
+          519,
+          172
         ],
         "c": [
           232,
-          593
+          605
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-beatdancer-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-beatdancer-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-beatdancer-5-knopka-maska.png",
         "tablichka_ugly": [
           [
-            144,
-            651
+            147,
+            675
           ],
           [
-            317,
-            651
+            316,
+            675
           ],
           [
-            317,
-            677
+            316,
+            705
           ],
           [
-            144,
-            677
+            147,
+            705
           ]
         ]
       },
@@ -1092,34 +1092,34 @@
       ],
       "knopka": {
         "box": [
-          316,
-          511,
-          140
+          300,
+          507,
+          172
         ],
         "c": [
           386,
-          581
+          593
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-perelom-61-knopka.webp",
         "nazhato": "assets/avtomaty/av-perelom-61-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-perelom-61-knopka-maska.png",
         "tablichka_ugly": [
           [
             304,
-            640
+            660
           ],
           [
-            465,
-            640
+            467,
+            660
           ],
           [
-            465,
-            669
+            467,
+            692
           ],
           [
             304,
-            669
+            692
           ]
         ]
       },
@@ -1225,34 +1225,34 @@
       ],
       "knopka": {
         "box": [
-          149,
-          521,
-          140
+          133,
+          517,
+          172
         ],
         "c": [
           219,
-          591
+          603
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-neon-claw-29-knopka.webp",
         "nazhato": "assets/avtomaty/av-neon-claw-29-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-neon-claw-29-knopka-maska.png",
         "tablichka_ugly": [
           [
-            137,
-            649
+            138,
+            673
           ],
           [
-            303,
-            649
+            302,
+            673
           ],
           [
-            303,
-            674
+            302,
+            702
           ],
           [
-            137,
-            674
+            138,
+            702
           ]
         ]
       },
@@ -1366,34 +1366,34 @@
       ],
       "knopka": {
         "box": [
-          175,
-          532,
-          140
+          159,
+          528,
+          172
         ],
         "c": [
           245,
-          602
+          614
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-neon-lines-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-neon-lines-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-neon-lines-5-knopka-maska.png",
         "tablichka_ugly": [
           [
-            162,
-            658
+            161,
+            685
           ],
           [
-            327,
-            658
+            333,
+            685
           ],
           [
-            327,
-            686
+            333,
+            713
           ],
           [
-            162,
-            686
+            161,
+            713
           ]
         ]
       },
@@ -1515,34 +1515,34 @@
       ],
       "knopka": {
         "box": [
-          159,
-          504,
-          140
+          143,
+          510,
+          172
         ],
         "c": [
           229,
-          574
+          596
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-odin-udar-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-odin-udar-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-odin-udar-5-knopka-maska.png",
         "tablichka_ugly": [
           [
-            162,
-            635
+            146,
+            665
           ],
           [
-            289,
-            635
+            317,
+            665
           ],
           [
-            289,
-            666
+            317,
+            696
           ],
           [
-            162,
-            666
+            146,
+            696
           ]
         ]
       },
@@ -1672,34 +1672,34 @@
       ],
       "knopka": {
         "box": [
-          159,
-          528,
-          140
+          143,
+          524,
+          172
         ],
         "c": [
           229,
-          598
+          610
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-puzzle-quest-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-puzzle-quest-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-puzzle-quest-5-knopka-maska.png",
         "tablichka_ugly": [
           [
-            145,
-            655
+            144,
+            679
           ],
           [
-            315,
-            655
+            313,
+            679
           ],
           [
-            315,
-            681
+            313,
+            710
           ],
           [
-            145,
-            681
+            144,
+            710
           ]
         ]
       },
@@ -1825,34 +1825,34 @@
       ],
       "knopka": {
         "box": [
-          124,
-          517,
-          140
+          108,
+          513,
+          172
         ],
         "c": [
           194,
-          587
+          599
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-sdvig-21-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-sdvig-21-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-sdvig-21-5-knopka-maska.png",
         "tablichka_ugly": [
           [
-            125,
-            645
+            112,
+            676
           ],
           [
-            270,
-            645
+            277,
+            676
           ],
           [
-            270,
-            677
+            277,
+            700
           ],
           [
-            125,
-            677
+            112,
+            700
           ]
         ]
       },
@@ -1946,34 +1946,34 @@
       ],
       "knopka": {
         "box": [
-          239,
-          473,
-          140
+          223,
+          469,
+          172
         ],
         "c": [
           309,
-          543
+          555
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-worm-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-worm-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-worm-5-knopka-maska.png",
         "tablichka_ugly": [
           [
-            240,
-            601
+            234,
+            624
           ],
           [
-            377,
-            601
+            382,
+            624
           ],
           [
-            377,
-            631
+            382,
+            658
           ],
           [
-            240,
-            631
+            234,
+            658
           ]
         ]
       },
@@ -2075,34 +2075,34 @@
       ],
       "knopka": {
         "box": [
-          155,
-          532,
-          140
+          139,
+          528,
+          172
         ],
         "c": [
           225,
-          602
+          614
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-knb-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-knb-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-knb-5-knopka-maska.png",
         "tablichka_ugly": [
           [
-            139,
-            667
+            142,
+            683
           ],
           [
-            314,
-            667
+            309,
+            683
           ],
           [
-            314,
-            691
+            309,
+            710
           ],
           [
-            139,
-            691
+            142,
+            710
           ]
         ]
       },
@@ -2224,34 +2224,34 @@
       ],
       "knopka": {
         "box": [
-          206,
-          589,
-          140
+          190,
+          585,
+          172
         ],
         "c": [
           276,
-          659
+          671
         ],
-        "r": 54,
+        "r": 66,
         "sloi": "assets/avtomaty/av-voidwing-58-knopka.webp",
         "nazhato": "assets/avtomaty/av-voidwing-58-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-voidwing-58-knopka-maska.png",
         "tablichka_ugly": [
           [
-            212,
-            717
+            198,
+            740
           ],
           [
-            333,
-            717
+            360,
+            740
           ],
           [
-            333,
-            748
+            360,
+            771
           ],
           [
-            212,
-            748
+            198,
+            771
           ]
         ]
       },
