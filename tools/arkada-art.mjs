@@ -172,7 +172,7 @@ data.avtomaty[id] = {
   ...(vyvUgly ? { vyveska_ugly: vyvUgly.map(sdv), ...(opt('vyveska-ugly') ? { vyveska_ugly_ruchnye: true } : {}) } : {}),
   ...(meta.panel_ugly ? { panel_ugly: meta.panel_ugly.map(sdv) } : {}),
   ...(meta.knopki_art ? { knopki_art: meta.knopki_art.map(sdv) } : {}),
-  ...(meta.knopka_mesto ? { knopka_mesto: { c: sdv(meta.knopka_mesto.c), rx: meta.knopka_mesto.rx, ry: meta.knopka_mesto.ry } } : {}),
+  ...(meta.knopka_mesto ? { knopka_mesto: { c: sdv(meta.knopka_mesto.c), rx: meta.knopka_mesto.rx, ry: meta.knopka_mesto.ry, gde: meta.knopka_mesto.gde || 'perednyaya_stenka' } } : {}),
 };
 writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 console.log(`${id}: ${name} ${cw}×${ch} (обрез от ${cx},${cy}), дыра ${dyra} px, растяжка ${rast}, вывеска y=${vyv0}${vyvAvto ? ' (авто)' : ''}, ширины ${SHIRINY.join('/')}`);

@@ -43,7 +43,20 @@
   },
   "vyveska_stil": {
     "muha": "beg",
+    "worm": "beg",
+    "neon-claw": "beg",
+    "odin-udar": "beg",
+    "sdvig-21": "beg",
     "acid-uno": "mertsanie",
-    "voidwing": "puls"
+    "tetcolor": "mertsanie",
+    "perelom": "mertsanie",
+    "knb": "mertsanie",
+    "beatdancer": "mertsanie",
+    "voidwing": "puls",
+    "technomagic": "puls",
+    "stealth": "puls",
+    "qa-quest": "puls",
+    "neon-lines": "puls",
+    "puzzle-quest": "puls"
   }
 }

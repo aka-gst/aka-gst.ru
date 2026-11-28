@@ -101,15 +101,18 @@
     cap.replaceChildren();
     const p = document.createElement('p'); p.className = 'pano-plaque'; p.textContent = pl ? pl.textContent.trim() : '';
     cap.append(p);
+    // своя подпись интерфейса: кнопки на автомате пока нет — подсказка, что ссылка весь автомат
+    if (c.querySelector('a.cab-top')) { const h = document.createElement('span'); h.className = 'pano-hint'; h.textContent = 'нажми на автомат — игра откроется'; cap.append(h); }
     if (more) { const m = more.cloneNode(true); m.removeAttribute('open'); cap.append(m); }
     cap.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon'));
   };
   // Петли играют у всех видимых автоматов; порядок — от фронтального к краям (так их и грузит очередь)
   const petli = () => {
     const on = []; const off = [];
-    items.map((c, i) => [c, Math.abs(rel(i))]).sort((x, y) => x[1] - y[1]).forEach(([c]) => {
+    items.map((c, i) => [c, i]).sort((x, y) => Math.abs(rel(x[1])) - Math.abs(rel(y[1]))).forEach(([c, i]) => {
       const r = c.getBoundingClientRect(); // в дуге, но за краем окна (телефон) — не грузим
-      const vid = !c.classList.contains('pano-skryt') && r.width > 0 && r.right > 8 && r.left < innerWidth - 8;
+      // играют фронтальный и два соседа; крайние видимые — постер (вес первого экрана)
+      const vid = Math.abs(rel(i)) <= 1 && !c.classList.contains('pano-skryt') && r.width > 0 && r.right > 8 && r.left < innerWidth - 8;
       c.querySelectorAll('video').forEach((v) => (vid ? on : off).push(v));
     });
     dispatchEvent(new CustomEvent('arkada-petli', { detail: { on, off } }));

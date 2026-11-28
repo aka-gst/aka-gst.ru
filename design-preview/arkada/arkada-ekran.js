@@ -22,7 +22,16 @@
     const m = (qq, W, H) => `matrix3d(${gomografiya(qq, W, H).map((n) => +n.toFixed(6)).join(',')})`;
     art.querySelectorAll('.cab-nat').forEach((el) => { el.style.transform = m(q, 896, 560); }); // слой 16:10, как петли
     const zona = art.querySelector('.cab-vyv-zona[data-ugly-vyv]');
-    if (zona) zona.style.transform = m(JSON.parse(zona.dataset.uglyVyv).map(([x, y]) => [x * k, y * k]), 600, 120);
+    if (zona) {
+      const zw = zona.offsetWidth;
+      zona.style.transform = m(JSON.parse(zona.dataset.uglyVyv).map(([x, y]) => [x * k, y * k]), zw, 120);
+      // название не шире вывески (бегущая строка — без подгонки): кегль вниз до влезания
+      const t = zona.querySelector('.cab-vyv-tekst');
+      if (t && !zona.classList.contains('vyv--beg') && !t.dataset.vlez) {
+        t.dataset.vlez = '1'; let f = 88;
+        while (f > 30 && t.scrollWidth > zw * 0.9) { f -= 4; t.style.fontSize = `${f}px`; }
+      }
+    }
   };
   const arts = document.querySelectorAll('.cab-art[data-ugly]');
   if ('ResizeObserver' in window) {

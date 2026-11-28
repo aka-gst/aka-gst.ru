@@ -49,21 +49,26 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     const ys = art.ugly.map((q) => q[1]);
     const knopka = Math.max(...ys) / h > 0.8 ? ` style="top:${((Math.min(...ys) / h) * 100).toFixed(2)}%;bottom:auto;transform:translate(-50%,calc(-100% - 10px))"` : '';
     let btnArt = btn.replace('<span class="cab-btn', `<span${knopka} class="cab-btn`);
-    // «ИГРАТЬ» — большая физическая кнопка на передней стенке под панелью (knopka_mesto из json оператора,
-    // как START на настоящих автоматах); нарисованные кнопки и джойстик (knopki_art) оживают при наведении
-    const pct = ([x, y]) => `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%`;
-    if (art.knopka_mesto && link) {
-      const { c, rx } = art.knopka_mesto;
-      // на мелком автомате кнопка (не меньше 44 px) не должна заезжать на экран: верх — не выше низа экрана
-      const niz = Math.max(...art.ugly.map((q) => q[1]));
-      btnArt = `<span class="cab-btn cab-knopka" style="left:${((c[0] / w) * 100).toFixed(2)}%;top:max(${((c[1] / h) * 100).toFixed(2)}%, calc(${((niz / h) * 100).toFixed(2)}% + 27px));--kw:${((2 * rx / w) * 100).toFixed(2)}%"><span>${esc(label)}</span></span>`;
+    const pct = ([x, y]) => `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%`; // блики нарисованных кнопок
+    // Кнопка «ИГРАТЬ» — только частью арта (слова владельца: CSS-кнопка «налепленная»). Место под слои оператора:
+    // art.knopka = { sloi: 'assets/avtomaty/…-knopka.webp' (колпачок+кольцо, обычное), nazhato: '…-nazhato.webp',
+    //   maska: '…-knopka-maska.png' (альфа кнопки — по ней свечение), tablichka_ugly: [[x,y]×4] (пустая табличка
+    //   под надпись) } — формат уточнит оператор. Пока слоёв нет — видимой кнопки нет, ссылка — весь автомат.
+    btnArt = '';
+    if (art.knopka?.sloi && link) {
+      const kn = art.knopka;
+      btnArt = `<span class="cab-knopka-sloi" aria-hidden="true"><img class="kn-obych" src="${asset(kn.sloi)}" alt="" decoding="async" draggable="false">${kn.nazhato ? `<img class="kn-nazhato" src="${asset(kn.nazhato)}" alt="" loading="lazy" decoding="async" draggable="false">` : ''}${kn.maska ? `<span class="kn-svet" style="-webkit-mask-image:url(${asset(kn.maska)});mask-image:url(${asset(kn.maska)})"></span>` : ''}</span>`
+        + (kn.tablichka_ugly ? `<span class="cab-vyv-zona kn-nadpis" data-ugly-vyv="${esc(JSON.stringify(kn.tablichka_ugly))}" style="width:360px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(label)}</span></span>` : '');
     }
     if (art.knopki_art) {
       btnArt += art.knopki_art.map((q, n) => `<span class="cab-blik${n === 0 ? ' is-dzhoy' : ''}" style="${pct(q)};--n:${n}" aria-hidden="true"></span>`).join('');
     }
-    // Пилот: название — в зоне вывески арта по её 4 углам (натягивает arkada-ekran.js), свой характер у игры
+    // Название — в зоне вывески арта по её 4 углам (натягивает arkada-ekran.js), свой характер у игры.
+    // Слой высотой 120 px, ширина — по пропорции зоны (узкая вывеска не растягивается): длина верха / высота слева
+    const vu = art.vyveska_ugly;
+    const vyvW = vu ? Math.round(120 * Math.hypot(vu[1][0] - vu[0][0], vu[1][1] - vu[0][1]) / Math.hypot(vu[3][0] - vu[0][0], vu[3][1] - vu[0][1])) : 600;
     const vyvHtml = art.vyveska_ugly
-      ? `<span class="cab-vyv-zona vyv--${stil}" data-ugly-vyv="${esc(JSON.stringify(art.vyveska_ugly))}" aria-hidden="true"><span class="cab-vyv-tekst">${stil === 'beg' ? `<i>${esc(title)}</i><i>${esc(title)}</i>` : esc(title)}</span></span>`
+      ? `<span class="cab-vyv-zona vyv--${stil}" data-ugly-vyv="${esc(JSON.stringify(art.vyveska_ugly))}" style="width:${vyvW}px" aria-hidden="true"><span class="cab-vyv-tekst">${stil === 'beg' ? `<i>${esc(title)}</i><i>${esc(title)}</i>` : esc(title)}</span></span>`
       : vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.min(9, Math.max(4, [...String(title)].length))}"`);
     top = `
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
