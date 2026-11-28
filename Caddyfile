@@ -520,6 +520,27 @@ aka-gst.ru, www.aka-gst.ru {
     }
   }
 
+  # «Ночная смена» — первый показ 28.11.2026 (кнопка Сергея). Игра лежит в /nochnaya-smena/Smena/,
+  # короткий адрес ведёт туда. Карта Kaiju/spb.pmtiles отдаётся file_server с Range (206).
+  redir /nochnaya-smena /nochnaya-smena/Smena/ 302
+  redir /nochnaya-smena/ /nochnaya-smena/Smena/ 302
+
+  # Творч — закрыто, по приглашению (28.11.2026, кнопка Сергея). Контейнер tvorch (zakriva-net, база в томе tvorch_data).
+  # Префикс не срезается: сервер сам знает /tvorch и отвечает 404 на всё вне его. Вход — через akkaunty изнутри сети.
+  handle /tvorch* {
+    request_body {
+      max_size 260MB
+    }
+    reverse_proxy tvorch:8787
+  }
+
+  # akkaunty — общий вход «аккаунт aka-gst» для игр и Творча (28.11.2026, кнопка Сергея).
+  # Контейнер akkaunty (zakriva-net, база в томе akkaunty-data). Префикс срезается: сервис видит /auth/..., /health.
+  # Старый общий вход (/api/auth/*, /api/progress/* → accounts) не трогается.
+  handle_path /akkaunty/* {
+    reverse_proxy akkaunty:8473
+  }
+
   # Арена мух (Винтовые) внутри проекта Муха — 27.11.2026, кнопка Сергея «Всё три».
   # Контейнер muha-arena (сборка /srv/muha-arena, веса мух в томе muha-arena-data).
   # Путь не срезаем: сервер сам срезает BASE=/muha/arena; вебсокеты reverse_proxy пропускает сам.
