@@ -370,6 +370,191 @@
         100,
         45
       ]
+    },
+    "odin-udar": {
+      "istochnik": "AV-odin-udar-5.png",
+      "fayl": "assets/avtomaty/av-odin-udar-5",
+      "shiriny": [
+        335,
+        669
+      ],
+      "razmer": [
+        669,
+        1071
+      ],
+      "ugly": [
+        [
+          155,
+          144
+        ],
+        [
+          460,
+          151
+        ],
+        [
+          464,
+          471
+        ],
+        [
+          176,
+          458
+        ]
+      ],
+      "vyv": 76,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-odin-udar-5-maska.png",
+      "obrez": [
+        101,
+        43
+      ]
+    },
+    "puzzle-quest": {
+      "istochnik": "AV-puzzle-quest-5.png",
+      "fayl": "assets/avtomaty/av-puzzle-quest-5",
+      "shiriny": [
+        335,
+        669
+      ],
+      "razmer": [
+        669,
+        1071
+      ],
+      "ugly": [
+        [
+          155,
+          161
+        ],
+        [
+          463,
+          152
+        ],
+        [
+          454,
+          477
+        ],
+        [
+          176,
+          457
+        ]
+      ],
+      "vyv": 80,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-puzzle-quest-5-maska.png",
+      "obrez": [
+        101,
+        44
+      ]
+    },
+    "sdvig-21": {
+      "istochnik": "AV-sdvig-21-5.png",
+      "fayl": "assets/avtomaty/av-sdvig-21-5",
+      "shiriny": [
+        329,
+        658
+      ],
+      "razmer": [
+        658,
+        1053
+      ],
+      "ugly": [
+        [
+          159,
+          162
+        ],
+        [
+          470,
+          159
+        ],
+        [
+          464,
+          481
+        ],
+        [
+          160,
+          464
+        ]
+      ],
+      "vyv": 84,
+      "rastyazhka": 1,
+      "maska": "assets/avtomaty/av-sdvig-21-5-maska.png",
+      "obrez": [
+        96,
+        45
+      ]
+    },
+    "worm": {
+      "istochnik": "AV-worm-5.png",
+      "fayl": "assets/avtomaty/av-worm-5",
+      "shiriny": [
+        332,
+        663
+      ],
+      "razmer": [
+        663,
+        1060
+      ],
+      "ugly": [
+        [
+          155,
+          171
+        ],
+        [
+          466,
+          187
+        ],
+        [
+          440,
+          476
+        ],
+        [
+          169,
+          473
+        ]
+      ],
+      "vyv": 90,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-worm-5-maska.png",
+      "obrez": [
+        101,
+        43
+      ]
+    },
+    "knb": {
+      "istochnik": "AV-knb-5.png",
+      "fayl": "assets/avtomaty/av-knb-5",
+      "shiriny": [
+        326,
+        652
+      ],
+      "razmer": [
+        652,
+        1043
+      ],
+      "ugly": [
+        [
+          151,
+          152
+        ],
+        [
+          441,
+          150
+        ],
+        [
+          425,
+          465
+        ],
+        [
+          173,
+          445
+        ]
+      ],
+      "vyv": 79,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-knb-5-maska.png",
+      "obrez": [
+        105,
+        55
+      ]
     }
   }
 }
