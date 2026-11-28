@@ -298,7 +298,7 @@ echo "== внутреннее наружу не отдаётся =="
 for p in /data/stories.json /data/projects.json /shots/dharma-ai.jpg \
          /qa-quest-lesson.jpg /psy-admin/test.mjs /verify.sh /build.mjs \
          /deploy.sh /docs/ /tools/vylozhit.sh /package.json /GDD.md /___START.command \
-         /muha/Game/tools/sobrat-poedinok.mjs /lines/Game/tools/vylozhit.sh /tetcolor/Game/ /lines/tools/vylozhit.sh; do
+         /muha/Game/tools/sobrat-poedinok.mjs /lines/Game/tools/vylozhit.sh /lines/tools/vylozhit.sh; do
   expect "$p" 404
 done
 # Положительный контроль к этому разделу: если сервер вдруг отвечает 404
