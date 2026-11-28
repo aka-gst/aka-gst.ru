@@ -2,7 +2,8 @@
 // Макет главной «Аркадный зал» (/preview/arkada/) — собирается из данных, руками не править.
 // Шаблон и стили: design-preview/arkada/. Разметка автоматов: tools/arkada-html.mjs.
 // Данные: data/projects.json + design-preview/site/catalog-additions.json (проекты),
-// data/arkada-igry.json и data/arkada-rabota.json (порядок залов, кейсы), data/arkada-temy.json (темы),
+// data/arkada-igry.json и data/arkada-rabota.json (порядок залов, кейсы), data/arkada-temy.json (неон, петля Мухи),
+// data/arkada-art.json (арт автоматов: tools/arkada-art.mjs),
 // data/site.json (соцсети). Выход: preview/arkada/. Пути к ассетам — от корня сайта, с ?v= по содержимому.
 // Запуск: node tools/sobrat-arkadu.mjs
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
@@ -45,39 +46,28 @@ const PETLI = {
   'photo-meta-editor': 'clip-photodata.mp4',
   'psy-ai-admin': 'clip-psy-admin.mp4',
 };
-const NEON = {
-  'neon-lines': '#3cebff', tetcolor: '#ff2a8a', beatdancer: '#ff2a8a', 'qa-quest': '#3cebff',
-  'puzzle-quest': '#ffb020', 'odin-udar': '#ff4d6d', 'sdvig-21': '#ffb020',
-  stealth: '#7ad7ff', technomagic: '#b47cff', 'psy-ai-admin': '#ff7ad9', 'photo-meta-editor': '#ffb020',
-  ashennote: '#ff6b3d', 'local-agent-gateway': '#3cebff', 'praktikum-testing': '#c6ff3d',
-  'ai-agent-service-lab': '#b47cff', 'dharma-ai': '#ffb020', 'orion-sait': '#ff7ad9', 'dukh-pisatelya': '#b47cff',
-};
 const ZAPASNYE = ['#3cebff', '#ff2a8a', '#c6ff3d', '#ffb020', '#b47cff', '#3dffb0'];
-const neon = (id, i) => NEON[id] || ZAPASNYE[i % ZAPASNYE.length];
 const MARKIZA = { worm: 'Наотмашь', 'praktikum-testing': 'Практикум · тесты', 'ai-agent-service-lab': 'Практикум · LLM', 'local-agent-gateway': 'Agent Gateway', 'puzzle-quest': 'Матч Квест' };
 
-// ── Темы ──
-const TEMY = readJSON('data/arkada-temy.json').temy;
-const DOPUSK = {
-  verh: ['duga', 'dvoynaya', 'klin', 'stupen', 'krysha', 'zubtsy', 'trapeciya', 'skos', 'strelka', 'pilyulya', 'shest', 'ugol', 'obratnaya', 'pila', 'vyrez', 'gory', 'bashni', 'perelom', 'volna', 'zikkurat', 'kleshnya'],
-  korpus: ['stoyachiy', 'shirokiy', 'gonochnyy', 'uzkiy', 'vysokiy', 'nizkiy'],
-  rospis: ['soty', 'karty', 'polosy', 'zakat', 'kod', 'runy', 'bloki', 'sneg', 'linii', 'kamni', 'kost', 'sloi', 'stihii', 'reshetka'],
-  panel: ['muha', 'karty', 'rul', 'pistolet', 'klavishi', 'runy', 'radar', 'shariki', 'kamni', 'ruka-noga', 'cherv', 'stihii', 'kran'],
-  vyveska: ['trubka', 'naklejka', 'kursiv', 'piksel', 'stencil'],
-};
-for (const [id, t] of Object.entries(TEMY)) {
-  for (const [k, vals] of Object.entries(DOPUSK)) if (t[k] && !vals.includes(t[k])) fail(`тема ${id}: ${k}=${t[k]} не из ${vals.join('|')}`);
-  for (const k of ['video', 'poster']) for (const f of [t[k] || []].flat()) if (f && !f.startsWith('/')) ver(f); // путь в репо должен существовать
+// ── Неон и арт ──
+const TEMY = readJSON('data/arkada-temy.json');
+const neon = (id, i) => TEMY.neon[id] || ZAPASNYE[i % ZAPASNYE.length];
+const gnezdo = (id) => TEMY.petli[id] || {};
+for (const g of Object.values(TEMY.petli)) for (const f of [g.video || [], g.poster || []].flat()) ver(f); // путь в репо должен существовать
+// Арт автомата: есть запись — автомат с артом, нет — запасной вид (петля в тёмной рамке)
+const ART = readJSON('data/arkada-art.json').avtomaty;
+for (const [id, a] of Object.entries(ART)) {
+  if (a.ugly?.length !== 4 || !a.razmer || !Number.isFinite(a.vyv) || !a.shiriny?.length) fail(`арт ${id}: нет углов, размера, вывески или ширин`);
+  for (const s of a.shiriny) for (const e of ['avif', 'webp']) ver(`${a.fayl}-${s}.${e}`);
+  ver(a.maska);
 }
-const tema = (id) => TEMY[id] || {};
-
 // Петля оператора по имени: assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg (новая — без правки данных)
 const IMYA = { 'qa-quest': 'quequest' };
 const est = (rel) => existsSync(path.join(root, rel));
 const petlyaOp = (id) => ['webm', 'mp4'].map((e) => `assets/clips/petlya-${IMYA[id] || id}.${e}`).filter(est);
 const posterOp = (id) => [`assets/shots/petlya-${IMYA[id] || id}.jpg`].find(est);
 const poster = (p) => {
-  if (tema(p.id).poster) return tema(p.id).poster;
+  if (gnezdo(p.id).poster) return gnezdo(p.id).poster;
   if (posterOp(p.id)) return posterOp(p.id);
   if (p.id === 'qa-quest') return 'assets/shots/quequest-automation.jpg';
   if (p.shots?.[0]?.file) return `assets/shots/${p.shots[0].file}`;
@@ -85,7 +75,7 @@ const poster = (p) => {
   return null;
 };
 const video = (p) => {
-  if (tema(p.id).video && tema(p.id).video.length) return tema(p.id).video;
+  if (gnezdo(p.id).video?.length) return gnezdo(p.id).video;
   if (petlyaOp(p.id).length) return petlyaOp(p.id);
   return PETLI[p.id] ? `assets/clips/${PETLI[p.id]}` : null;
 };
@@ -126,18 +116,18 @@ const tablichka = (id) => SLOVA.tablichki[id]?.tekst || '';
 const frazaIgry = (p) => tablichka(p.id);
 const igraAvtomat = (p, i) => avtomat({
   asset, id: p.id, title: MARKIZA[p.id] || p.title, href: glavnaya(p), label: 'Играть', fraza: frazaIgry(p),
-  poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt, tema: tema(p.id), neon: neon(p.id, i), i,
+  poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt, art: ART[p.id], neon: neon(p.id, i), i,
   metka: IGR.metki?.[p.id], more: podrobnee(stroki({ kicker: p.kicker, tagline: p.tagline })),
 });
 const vRaboteAvtomat = (p, i) => avtomat({
-  asset, id: p.id, title: p.title, fraza: tablichka(p.id), poster: poster(p), tema: tema(p.id),
+  asset, id: p.id, title: p.title, fraza: tablichka(p.id), poster: poster(p), art: ART[p.id],
   neon: neon(p.id, i), i, pending: true, hidden: true,
 });
 const rabotaAvtomat = (p, i) => {
   if (p.keys) { // кейс из arkada-rabota.json: тексты побуквенно
     const k = p.keys;
     return avtomat({
-      asset, id: p.id, title: k.vyveska, href: k.knopka?.url, label: k.knopka?.label || '', fraza: k.fraza,
+      nomer: i + 1, asset, id: p.id, title: k.vyveska, href: k.knopka?.url, label: k.knopka?.label || '', fraza: k.fraza,
       poster: k.poster, alt: `Кадр: ${k.vyveska}`, neon: neon(p.id, i), i, pending: !k.knopka, offLabel: k.plashka,
       more: podrobnee((k.podrobnee || []).map((t) => `<p>${esc(t)}</p>`)),
     });
@@ -145,24 +135,41 @@ const rabotaAvtomat = (p, i) => {
   const demo = p.links?.find((l) => l.type === 'demo' && l.url !== glavnaya(p));
   const extra = demo ? [`<p><a href="${esc(demo.url)}">${esc(demo.label || 'Демо')}</a></p>`] : [];
   return avtomat({
-    asset, id: p.id, title: MARKIZA[p.id] || p.title.split(' · ')[0], href: glavnaya(p), label: 'Открыть',
+    nomer: i + 1, asset, id: p.id, title: MARKIZA[p.id] || p.title.split(' · ')[0], href: glavnaya(p), label: 'Открыть',
     fraza: tablichka(p.id), poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt,
     neon: neon(p.id, i), i, more: podrobnee(stroki(p, extra)),
   });
 };
 
-// Муха: ролик арены с мухами с живого сайта (/muha/art/arena-boy.mp4, тема muha); переснимет оператор — заменим.
+// Муха: арт автомата и петля арены с мухами (гнездо muha в data/arkada-temy.json).
 // Герой на широком экране; на телефоне — первый автомат ряда игр (свайп с первого экрана).
 const muhaArgs = {
-  asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', tema: tema('muha'), neon: '#c6ff3d',
+  asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', art: ART.muha, neon: neon('muha', 0),
   // На экране арена мух — табличка арены; общая фраза Мухи — первой строкой в «подробнее» (слова Сергея 28.11)
-  fraza: tablichka('muha-arena'), more: podrobnee([`<p>${esc(tablichka('muha'))}</p>`]), poster: tema('muha').poster, video: tema('muha').video,
+  fraza: tablichka('muha-arena'), more: podrobnee([`<p>${esc(tablichka('muha'))}</p>`]), poster: gnezdo('muha').poster, video: gnezdo('muha').video,
   alt: 'Арена мух: играет муха', metka: 'играет муха',
 };
 
+// ── Рассказы: data/stories.json (названия побуквенно), обложка — уменьшенная assets/covers/th/<обложка>-th.webp,
+// без своей — обложка сборника. Табличка — факт: сборник, год, слова. Ссылка — страница рассказа /rasskazy/<slug>/
+const STORIES = readJSON('data/stories.json');
+const KNIGA = { solyanochka: 'book-solyanochka', 'tri-iznutri': 'book-tri-iznutri', 'a-potom': 'book-a-potom' };
+const slova = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'слово' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'слова' : 'слов'}`;
+const rasskazy = STORIES['сборники'].flatMap((c) => c.stories.map((s) => {
+  const obl = s.cover ? s.cover.replace(/\.\w+$/, '') : KNIGA[c.id] || (c.cover || '').replace(/\.\w+$/, '');
+  const th = `assets/covers/th/${obl}-th.webp`;
+  if (!existsSync(path.join(root, `rasskazy/${s.slug}/index.html`))) fail(`нет страницы рассказа ${s.slug}`);
+  return { s, c, th: est(th) ? th : null };
+}));
+const rasskazKartochka = ({ s, c, th }, i) => avtomat({
+  asset, id: s.slug, title: s.title, href: `/rasskazy/${s.slug}/`, label: 'Читать', poster: th, alt: `Обложка: ${s.title}`,
+  fraza: `«${c.title}», ${c.year} · ${slova(s.words)}`, neon: ZAPASNYE[i % ZAPASNYE.length], i, nomer: i + 1,
+});
+const vseRasskazy = `\n<div class="cab-tile"><a class="vrabote-btn" href="/stories.html">все рассказы и сборники <b aria-hidden="true">›</b></a></div>`;
+
 const html = readFileSync(path.join(src, 'index.html'), 'utf8');
 const site = readJSON('data/site.json');
-const files = ['arkada.css', 'arkada-avtomat.css', 'arkada-temy.css', 'arkada-temy-detali.css', 'arkada.js', 'arkada-zvuk.js'];
+const files = ['arkada.css', 'arkada-art.css', 'arkada-panorama.css', 'arkada.js', 'arkada-ekran.js', 'arkada-panorama.js', 'arkada-zvuk.js'];
 const v = (f) => `/preview/arkada/${f}?v=${ver(`design-preview/arkada/${f}`)}`;
 const vstavki = {
   HERO: zal('muha', [avtomat({ ...muhaArgs, eager: true, extraClass: 'cab--hero' })]),
@@ -176,13 +183,15 @@ const vstavki = {
     ...rabota.map(rabotaAvtomat),
     ...(rabotaVRabote.length ? [vRaboteTile(rabotaVRabote.length), ...rabotaVRabote.map((p, k) => vRaboteAvtomat(p, rabota.length + k))] : []),
   ]),
+  RASSKAZY: zal('rasskazy', [...rasskazy.map(rasskazKartochka), vseRasskazy]),
   NAPISAT: zal('napisat', [forma]),
   ROL: esc(SLOVA.rol.tekst),
   SOCSETI: socseti(site.socials),
-  CSS: v('arkada.css'), CSS_AVTOMAT: v('arkada-avtomat.css'), CSS_TEMY: v('arkada-temy.css'), CSS_DETALI: v('arkada-temy-detali.css'),
-  JS: v('arkada.js'), JS_ZVUK: v('arkada-zvuk.js'),
+  CSS: v('arkada.css'), CSS_ART: v('arkada-art.css'), CSS_PANO: v('arkada-panorama.css'), JS_PANO: v('arkada-panorama.js'),
+  JS: v('arkada.js'), JS_EKRAN: v('arkada-ekran.js'), JS_ZVUK: v('arkada-zvuk.js'),
   MARK: asset('assets/mark-games.svg'),
-  FONT_CYR: asset('fonts/Manrope-normal-cyrillic.woff2'),
+  // Тот же адрес, что в @font-face arkada.css (без ?v=), иначе шрифт качается дважды
+  FONT_CYR: (ver('fonts/Manrope-normal-cyrillic.woff2'), '/fonts/Manrope-normal-cyrillic.woff2'),
 };
 let page = html;
 for (const [k, val] of Object.entries(vstavki)) {
@@ -204,7 +213,7 @@ const frazy = JSON.parse(fs.slice(fs.indexOf('['), fs.lastIndexOf(']') + 1));
 const { чистые, отсеяны } = безМата(frazy);
 
 const vse = [...igry, ...rabota];
-console.log(`arkada: ${igry.length} игр (+${igryVRabote.length} в работе), ${rabota.length} в «Работе» (+${rabotaVRabote.length} в работе), темы: ${Object.keys(TEMY).join(', ')}`);
+console.log(`arkada: ${igry.length} игр (+${igryVRabote.length} в работе), ${rabota.length} в «Работе» (+${rabotaVRabote.length} в работе), с артом: ${Object.keys(ART).join(', ')}`);
 console.log(`  без петли: ${vse.filter((p) => !video(p) && !p.keys).map((p) => p.id).join(', ') || '—'}`);
 console.log(`  без постера: ${vse.filter((p) => !(p.keys ? p.keys.poster : poster(p))).map((p) => p.id).join(', ') || '—'}`);
 console.log(`  вне зала (не в порядке): ${gotovye.filter((p) => !p.pending && p.kind === 'game' && !IGR.poryadok.includes(p.id)).map((p) => p.id).join(', ') || '—'}`);

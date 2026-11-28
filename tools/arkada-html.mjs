@@ -1,71 +1,67 @@
 // Разметка автоматов макета /preview/arkada/ (вызывает tools/sobrat-arkadu.mjs).
-// Один шаблон кабинета; тема (data/arkada-temy.json) приходит data-атрибутами и цветами.
+// Автомат с артом (data/arkada-art.json) или запасной вид — петля в тёмной рамке; цвет неона — data/arkada-temy.json.
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const vneshnyaya = (href) => /^https?:/.test(href || '');
 
-const PULT = {
-  muha: '<span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-hex" aria-hidden="true"><i></i><i></i><i></i></span>',
-  karty: '<span class="cab-fan" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
-  rul: '<span class="cab-wheel" aria-hidden="true"><i></i></span><span class="cab-gear" aria-hidden="true"><i></i></span>',
-  pistolet: '<span class="cab-gun" aria-hidden="true"><i></i></span><span class="cab-bat" aria-hidden="true"></span>',
-  klavishi: `<span class="cab-keys" aria-hidden="true">${'<i></i>'.repeat(12)}</span>`,
-  runy: '<span class="cab-runes" aria-hidden="true"><i></i><i></i><i></i></span>',
-  radar: '<span class="cab-radar" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span>',
-  shariki: '<span class="cab-balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
-  kamni: '<span class="cab-gems" aria-hidden="true"><i></i><i></i><i></i></span>',
-  'ruka-noga': '<span class="cab-fist" aria-hidden="true"><i></i></span><span class="cab-boot" aria-hidden="true"></span>',
-  cherv: '<span class="cab-worm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
-  stihii: '<span class="cab-elem" aria-hidden="true"><i></i><i></i><i></i></span>',
-  kran: '<span class="cab-crane" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i></span>',
-};
-const PULT_OBYCHNYY = '<span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span>';
-
-// Экран. Петля: video autoplay muted loop playsinline preload=none; src и poster ставит arkada.js,
-// когда автомат виден (при «меньше движения» и экономии трафика — только постер). Без петли — картинка.
-const ekran = ({ asset, title, poster, video, alt, eager, metka }) => {
-  let inner;
+// Экран: петля (video autoplay muted loop playsinline preload=none; src и poster ставит arkada.js,
+// когда автомат виден; при «меньше движения» и экономии трафика — только постер), без петли — кадр.
+// cls="cab-nat" — слой натягивается на 4 угла дыры экрана арта (arkada-ekran.js), иначе — заполняет рамку.
+const ekran = ({ asset, title, poster, video, alt, eager, cls }) => {
   if (video) {
     const p = poster ? (eager ? ` poster="${asset(poster)}"` : ` data-poster="${asset(poster)}"`) : '';
     // Несколько файлов (webm первым) — <source>; адреса в data-src, их ставит arkada.js по видимости
     const many = Array.isArray(video);
     const srcs = many ? video.map((f) => `<source data-src="${asset(f)}" type="video/${f.endsWith('.webm') ? 'webm' : 'mp4'}">`).join('') : '';
     // Первый экран (Муха): под роликом картинка-подложка — экран не чёрный до старта ролика (Safari рисует постер поздно)
-    const podl = eager && poster ? `<img class="cab-poster" src="${asset(poster)}" alt="" fetchpriority="high" decoding="async" draggable="false">` : '';
-    inner = `${podl}<video class="cab-video" autoplay muted loop playsinline preload="none"${p}${podl ? ' data-podlozhka' : ''} data-src="${many ? 'sources' : asset(video)}" aria-label="${esc(alt || `Петля ${title}`)}">${srcs}</video>`;
-  } else if (poster) {
-    inner = `<img class="cab-poster" src="${asset(poster)}" alt="${esc(alt || `Кадр ${title}`)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false">`;
-  } else {
-    inner = `<span class="cab-blank" aria-hidden="true">${esc(title)}</span>`;
+    const podl = eager && poster ? `<img class="cab-poster ${cls}" src="${asset(poster)}" alt="" fetchpriority="high" decoding="async" draggable="false">` : '';
+    return `${podl}<video class="cab-video ${cls}" autoplay muted loop playsinline preload="none"${p}${podl ? ' data-podlozhka' : ''} data-src="${many ? 'sources' : asset(video)}" aria-label="${esc(alt || `Петля ${title}`)}">${srcs}</video>`;
   }
-  const tag = metka ? `<b class="cab-metka">${esc(metka)}</b>` : '';
-  return `<div class="cab-screen"><div class="cab-glass">${inner}${tag}</div></div>`;
+  if (poster) return `<img class="cab-poster ${cls}" src="${asset(poster)}" alt="${esc(alt || `Кадр ${title}`)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false">`;
+  return `<span class="cab-blank" aria-hidden="true">${esc(title)}</span>`;
 };
 
 export const podrobnee = (rows) => (rows.length
   ? `<details class="cab-more"><summary>подробнее</summary><div class="cab-more-in">${rows.join('')}</div></details>`
   : '');
 
-// Автомат. Маркиза, экран и пульт — одна ссылка («тап — играешь»); без ссылки — табличка вместо кнопки.
-export const avtomat = ({ asset, id, title, href, label, fraza, poster, video, alt, tema = {}, neon,
+// Автомат. Вся картинка (арт или рамка) — одна ссылка на игру; без ссылки — плашка вместо кнопки.
+// art — запись из data/arkada-art.json: арт поверх, петля под ним в дыре экрана (маска + натяжка по углам),
+// вывеска и кнопка — кодом. Без арта — запасной вид: петля в тёмной рамке, вывеска неоном.
+export const avtomat = ({ asset, id, title, href, label, fraza, poster, video, alt, art, neon,
   i = 0, more = '', pending = false, offLabel = 'В работе', metka = '', eager = false, extraClass = '', hidden = false }) => {
-  const attrs = ['verh', 'korpus', 'rospis', 'panel', 'vyveska'].filter((k) => tema[k]).map((k) => ` data-${k}="${tema[k]}"`).join('');
-  const style = `--neon:${tema.neon || neon}${tema.neon2 ? `;--neon2:${tema.neon2}` : ''};--d:${(i % 5) * 0.17}s`;
-  const bok = tema.rospis ? '<i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>' : '';
-  const sub = tema.podvyveska ? `<em>${esc(tema.podvyveska)}</em>` : '';
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
-  const top = `
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span${String(title).length > 13 ? ' class="is-long"' : ''}>${esc(title)}</span>${sub}</div>
-    <div class="cab-body">${bok}
-      ${ekran({ asset, title, poster, video: pending ? null : video, alt, eager, metka })}
-      <div class="cab-panel">${PULT[tema.panel] || PULT_OBYCHNYY}${btn}</div>
+  const vyv = (style = '') => `<span class="cab-vyv${String(title).length > 11 ? ' is-long' : ''}"${style}>${esc(title)}</span>`;
+  // Пометка-факт: у арта — в левом верхнем углу экрана, у рамки — в углу кадра
+  const mesto = art ? ` style="left:${((art.ugly[0][0] / art.razmer[0]) * 100 + 3).toFixed(1)}%;top:${((art.ugly[0][1] / art.razmer[1]) * 100 + 2).toFixed(1)}%"` : '';
+  const tag = metka ? `<b class="cab-metka"${mesto}>${esc(metka)}</b>` : '';
+  const v = pending ? null : video;
+  let top;
+  if (art) {
+    const [w, h] = art.razmer;
+    const set = (ext) => art.shiriny.map((s) => `${asset(`${art.fayl}-${s}.${ext}`)} ${s}w`).join(', ');
+    const sizes = extraClass.includes('cab--hero') ? '(min-width: 1000px) 40vw, 85vw' : '(min-width: 1000px) 300px, 85vw';
+    const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
+    const maska = asset(art.maska);
+    top = `
+    <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
+      <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, video: v, alt, eager, cls: 'cab-nat' })}</div>
+      <picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img class="cab-ramka" src="${asset(`${art.fayl}-${art.shiriny[art.shiriny.length - 1]}.webp`)}" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" ${load} decoding="async" draggable="false"></picture>
+      ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%"`)}${tag}${btn}
     </div>`;
+  } else {
+    top = `
+    <div class="cab-kadr">${vyv()}
+      <div class="cab-ekran">${ekran({ asset, title, poster, video: v, alt, eager, cls: '' })}${tag}</div>
+      ${btn}
+    </div>`;
+  }
   const wrap = link
     ? `<a class="cab-top" href="${esc(href)}"${vneshnyaya(href) ? ' target="_blank" rel="noopener"' : ''} aria-label="${esc(label)}: ${esc(title)}">${top}</a>`
     : `<div class="cab-top">${top}</div>`;
-  const cls = ['cab', extraClass, pending ? 'is-pending' : ''].filter(Boolean).join(' ');
+  const cls = ['cab', art ? 'cab--art' : 'cab--ramka', extraClass, pending ? 'is-pending' : ''].filter(Boolean).join(' ');
   return `
-<article class="${cls}"${attrs} style="${style}" data-id="${esc(id)}"${hidden ? ' hidden' : ''}>${wrap}
+<article class="${cls}" style="--neon:${neon};--d:${(i % 5) * 0.17}s" data-id="${esc(id)}"${hidden ? ' hidden' : ''}>${wrap}
   ${fraza ? `<p class="cab-plaque"><span>${esc(fraza)}</span></p>` : ''}
   ${more}
 </article>`;
@@ -79,7 +75,7 @@ export const vRaboteTile = (n) => `
 // Отправку перехватывает arkada.js: fetch POST JSON на /api/contact/submit, данных в адресе нет.
 export const forma = `
 <article class="cab cab--form" style="--neon:#ff2a8a" data-id="napisat">
-  <div class="cab-marquee"><span>Написать</span></div>
+  <span class="cab-vyv">Написать</span>
   <form class="cab-form" action="/api/contact/submit" method="post" data-contact-form novalidate>
     <label class="f-name">Имя<input name="name" maxlength="80" autocomplete="name" required></label>
     <label class="f-reply">Как ответить<input name="reply" maxlength="120" placeholder="Telegram или почта" required></label>

@@ -1,229 +1,43 @@
 {
-  "_о_файле": "Темы автоматов макета /preview/arkada/ (tools/sobrat-arkadu.mjs). id игры → тема, шаблон кабинета один. Поля: verh — форма верха (duga|dvoynaya — рамкой; klin|stupen|krysha|zubtsy|trapeciya|skos|strelka|pilyulya|shest|ugol|obratnaya|pila|vyrez|gory|bashni|perelom|volna|zikkurat|kleshnya — контуром), korpus — силуэт (stoyachiy|shirokiy|gonochnyy|uzkiy|vysokiy|nizkiy), rospis — роспись боковин (soty|karty|polosy|zakat|kod|runy|bloki|sneg|linii|kamni|kost|sloi|stihii|reshetka), panel — пульт (muha|karty|rul|pistolet|klavishi|runy|radar|shariki|kamni|ruka-noga|cherv|stihii|kran), vyveska — стиль вывески (trubka|naklejka|kursiv|piksel|stencil), neon/neon2 — цвета, podvyveska — вторая строка двойной вывески (слова из описания игры), video/poster — гнездо петли: путь в репо (assets/…) или список путей (webm первым, mp4 запасным) или адрес на сайте от корня (/muha/…, проверен curl); пусто — петля и кадр по умолчанию. Петли оператора: assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg подхватываются и без записи здесь",
-  "temy": {
+  "_о_файле": "Макет /preview/arkada/ (tools/sobrat-arkadu.mjs): neon — цвет неоновой вывески и кнопки автомата по id (muha, acid-uno, tetcolor — как на пилоте арта 28.11, который видел Сергей); нет цвета — запасной по кругу. petli — гнездо петли не по имени: video — путь в репо или список (первый — что браузер возьмёт раньше; у Мухи лёгкая H.264 Fable первой: webm VP9 в headless падал), poster — кадр. Петли оператора assets/clips/petlya-<id>.webm|.mp4 и assets/shots/petlya-<id>.jpg подхватываются без записи здесь. Арт автоматов — data/arkada-art.json",
+  "neon": {
+    "neon-lines": "#3cebff",
+    "tetcolor": "#4de8ff",
+    "beatdancer": "#ff2a8a",
+    "qa-quest": "#3cebff",
+    "puzzle-quest": "#ffb020",
+    "odin-udar": "#ff4d6d",
+    "sdvig-21": "#ffb020",
+    "stealth": "#7ad7ff",
+    "technomagic": "#b47cff",
+    "psy-ai-admin": "#ff7ad9",
+    "photo-meta-editor": "#ffb020",
+    "ashennote": "#ff6b3d",
+    "local-agent-gateway": "#3cebff",
+    "praktikum-testing": "#c6ff3d",
+    "ai-agent-service-lab": "#b47cff",
+    "dharma-ai": "#ffb020",
+    "orion-sait": "#ff7ad9",
+    "dukh-pisatelya": "#b47cff",
+    "muha": "#5df2a5",
+    "acid-uno": "#c6ff3d",
+    "black-ice": "#3cebff",
+    "afterflow-prism": "#b47cff",
+    "pythonio": "#c6ff3d",
+    "pulse-arena": "#ff2a8a",
+    "glubina": "#ffb020",
+    "perelom": "#ff2d55",
+    "worm": "#55f58b",
+    "knb": "#ff7a3d",
+    "neon-claw": "#d36bff"
+  },
+  "petli": {
     "muha": {
-      "verh": "duga",
-      "korpus": "stoyachiy",
-      "rospis": "soty",
-      "panel": "muha",
-      "vyveska": "trubka",
-      "neon": "#c6ff3d",
-      "neon2": "#3cebff",
       "video": [
-        "assets/clips/clip-arena-muh.webm",
-        "assets/clips/clip-arena-muh.mp4"
+        "assets/clips/arena-muh-legkaya.mp4",
+        "assets/clips/clip-arena-muh.webm"
       ],
       "poster": "assets/shots/arena-muh.jpg"
-    },
-    "acid-uno": {
-      "verh": "dvoynaya",
-      "korpus": "shirokiy",
-      "rospis": "karty",
-      "panel": "karty",
-      "vyveska": "naklejka",
-      "neon": "#c6ff3d",
-      "neon2": "#ff2a8a",
-      "podvyveska": "без доната",
-      "video": [
-        "assets/clips/petlya-acid-uno.webm",
-        "assets/clips/petlya-acid-uno.mp4"
-      ],
-      "poster": "assets/shots/petlya-acid-uno.jpg"
-    },
-    "black-ice": {
-      "verh": "klin",
-      "korpus": "gonochnyy",
-      "rospis": "polosy",
-      "panel": "rul",
-      "vyveska": "kursiv",
-      "neon": "#3cebff",
-      "neon2": "#ff2a8a",
-      "video": "",
-      "poster": ""
-    },
-    "odin-udar": {
-      "video": "",
-      "poster": "",
-      "verh": "trapeciya",
-      "korpus": "vysokiy",
-      "rospis": "zakat",
-      "panel": "pistolet",
-      "vyveska": "kursiv",
-      "neon": "#ff4d6d",
-      "neon2": "#ffb020"
-    },
-    "qa-quest": {
-      "video": [
-        "assets/clips/petlya-quequest.webm",
-        "assets/clips/petlya-quequest.mp4"
-      ],
-      "poster": "assets/shots/petlya-quequest.jpg",
-      "verh": "skos",
-      "korpus": "uzkiy",
-      "rospis": "kod",
-      "panel": "klavishi",
-      "vyveska": "piksel",
-      "neon": "#3cebff",
-      "neon2": "#c6ff3d"
-    },
-    "technomagic": {
-      "video": "",
-      "poster": "",
-      "verh": "strelka",
-      "korpus": "vysokiy",
-      "rospis": "runy",
-      "panel": "runy",
-      "vyveska": "trubka",
-      "neon": "#b47cff",
-      "neon2": "#3cebff"
-    },
-    "tetcolor": {
-      "video": "",
-      "poster": "",
-      "verh": "zubtsy",
-      "korpus": "shirokiy",
-      "rospis": "bloki",
-      "vyveska": "piksel",
-      "neon": "#ff2a8a",
-      "neon2": "#ffd23d"
-    },
-    "stealth": {
-      "video": "",
-      "poster": "",
-      "verh": "krysha",
-      "korpus": "uzkiy",
-      "rospis": "sneg",
-      "panel": "radar",
-      "vyveska": "stencil",
-      "neon": "#7ad7ff",
-      "neon2": "#c6ff3d"
-    },
-    "neon-lines": {
-      "video": "",
-      "poster": "",
-      "verh": "pilyulya",
-      "korpus": "stoyachiy",
-      "rospis": "linii",
-      "panel": "shariki",
-      "vyveska": "trubka",
-      "neon": "#3cebff",
-      "neon2": "#ff2a8a"
-    },
-    "puzzle-quest": {
-      "video": "",
-      "poster": "",
-      "verh": "shest",
-      "korpus": "nizkiy",
-      "rospis": "kamni",
-      "panel": "kamni",
-      "neon": "#ffb020",
-      "neon2": "#3cebff"
-    },
-    "beatdancer": {
-      "video": "",
-      "poster": "",
-      "verh": "stupen",
-      "neon": "#ff2a8a",
-      "neon2": "#3cebff",
-      "korpus": "uzkiy"
-    },
-    "sdvig-21": {
-      "video": "",
-      "poster": "",
-      "verh": "ugol",
-      "neon": "#ffb020",
-      "neon2": "#c6ff3d",
-      "korpus": "nizkiy"
-    },
-    "afterflow-prism": {
-      "video": "",
-      "poster": "",
-      "verh": "pila",
-      "neon": "#b47cff",
-      "neon2": "#3cebff",
-      "korpus": "gonochnyy"
-    },
-    "pythonio": {
-      "video": "",
-      "poster": "",
-      "verh": "vyrez",
-      "neon": "#c6ff3d",
-      "neon2": "#ffb020",
-      "korpus": "uzkiy"
-    },
-    "pulse-arena": {
-      "video": "",
-      "poster": "",
-      "verh": "bashni",
-      "korpus": "vysokiy",
-      "neon": "#ff2a8a",
-      "neon2": "#ffb020"
-    },
-    "glubina": {
-      "video": "",
-      "poster": "",
-      "verh": "gory",
-      "neon": "#ffb020",
-      "neon2": "#3cebff",
-      "korpus": "nizkiy"
-    },
-    "maketchik": {
-      "video": [
-        "assets/clips/petlya-maketchik.webm",
-        "assets/clips/petlya-maketchik.mp4"
-      ],
-      "poster": "assets/shots/petlya-maketchik.jpg"
-    },
-    "voki-toki": {
-      "video": [
-        "assets/clips/petlya-voki-toki.webm",
-        "assets/clips/petlya-voki-toki.mp4"
-      ],
-      "poster": "assets/shots/petlya-voki-toki.jpg"
-    },
-    "perelom": {
-      "verh": "perelom",
-      "korpus": "stoyachiy",
-      "rospis": "kost",
-      "panel": "ruka-noga",
-      "vyveska": "stencil",
-      "neon": "#ff2d55",
-      "neon2": "#f2f2ee",
-      "video": "",
-      "poster": ""
-    },
-    "worm": {
-      "verh": "volna",
-      "korpus": "nizkiy",
-      "rospis": "sloi",
-      "panel": "cherv",
-      "vyveska": "kursiv",
-      "neon": "#55f58b",
-      "neon2": "#ffb020",
-      "video": "",
-      "poster": ""
-    },
-    "knb": {
-      "verh": "zikkurat",
-      "korpus": "uzkiy",
-      "rospis": "stihii",
-      "panel": "stihii",
-      "vyveska": "piksel",
-      "neon": "#ff7a3d",
-      "neon2": "#3c9bff",
-      "video": "",
-      "poster": ""
-    },
-    "neon-claw": {
-      "verh": "kleshnya",
-      "korpus": "vysokiy",
-      "rospis": "reshetka",
-      "panel": "kran",
-      "vyveska": "trubka",
-      "neon": "#d36bff",
-      "neon2": "#ffb020",
-      "video": "",
-      "poster": ""
     }
   }
 }

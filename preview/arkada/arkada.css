@@ -1,5 +1,5 @@
 /* «Аркадный зал» — макет главной: раскладка страницы (один экран без вертикальной прокрутки).
-   Автоматы — arkada-avtomat.css, темы — arkada-temy.css. Ряд листается transform: прилипающая
+   Автоматы — arkada-art.css (арт 5:8 + табличка + «подробнее»). Ряд листается transform: прилипающая
    и плавная прокрутка на сайте запрещены. */
 @font-face {
   font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: swap;
@@ -24,15 +24,15 @@
   --amber: #ffb020;
   --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  /* Телефон стоя. Высота автомата считается от высоты окна; --tx — запас на тематический верх */
+  /* Телефон стоя. Автомат — арт 5:8 + табличка (--pl) + «подробнее» (--sm); ширина от высоты окна */
   --gap: 14px;
-  --mq: 44px; --pn: 60px; --pl: 52px; --sm: 32px;
-  --rise: 24px;   /* верх автомата выше ради силуэта (40 px), за счёт экрана */
-  --tx: calc(18px + var(--rise));
-  --fix: calc(var(--mq) + var(--pn) + var(--pl) + var(--sm) + var(--tx) + 26px);
+  --pl: 52px; --sm: 32px;
   --hall-h: calc(100svh - 246px);
-  --cab-w: min(calc(100vw - 76px), calc((var(--hall-h) - var(--fix)) * 4 / 3 + 56px));
+  --art-h: calc(var(--hall-h) - var(--pl) - var(--sm) - 8px);
+  --cab-w: min(calc(100vw - 76px), calc(var(--art-h) * 5 / 8));
   --hero-w: var(--cab-w);
+  /* Карточка «Работы»: вывеска + кадр 16:10 + кнопка + табличка */
+  --kart-w: min(calc(100vw - 76px), 420px, calc((var(--hall-h) - var(--pl) - var(--sm) - 140px) * 1.6));
 }
 
 * { box-sizing: border-box; }
@@ -121,6 +121,7 @@ button { font: inherit; color: inherit; }
 .hall { grid-area: hall; display: none; min-height: 0; overflow: clip; margin: -8px -16px; padding: 8px 16px; }
 .stage[data-active="igry"] #zal-igry,
 .stage[data-active="rabota"] #zal-rabota,
+.stage[data-active="rasskazy"] #zal-rasskazy,
 .stage[data-active="napisat"] #zal-napisat { display: block; }
 .hall-track {
   position: relative; height: 100%; width: max-content;
@@ -133,7 +134,7 @@ button { font: inherit; color: inherit; }
 #zal-napisat .hall-track { width: auto; justify-content: center; cursor: auto; user-select: text; -webkit-user-select: text; }
 #zal-muha { display: none; }
 /* Телефон стоя: ряд по центру высоты, «подробнее» раскрывается под ним */
-@media (max-width: 999px) and (orientation: portrait) { #zal-igry .hall-track, #zal-rabota .hall-track { align-items: center; } }
+@media (max-width: 999px) and (orientation: portrait) { .hall-track { align-items: center; } #zal-napisat .hall-track { align-items: flex-start; } }
 
 /* «ещё N в работе» — последняя плитка ряда */
 .cab-tile { flex: none; display: grid; place-items: center; width: 132px; height: 200px; }
@@ -146,10 +147,11 @@ button { font: inherit; color: inherit; }
 
 /* ── Форма «Написать» ── */
 .cab-form {
-  width: calc(100% - 16px); display: grid; gap: 8px; padding: 12px;
-  background: linear-gradient(90deg, #191926 0, #0d0d16 9%, #0d0d16 91%, #191926 100%);
-  border-bottom: 3px solid var(--glow); box-shadow: -3px 0 0 -1px var(--glow), 3px 0 0 -1px var(--glow);
+  width: 100%; display: grid; gap: 8px; padding: 12px;
+  border: 1px solid #23233a; border-radius: 14px; background: #0b0b13; box-shadow: 0 0 26px -10px var(--glow);
 }
+.cab--form .cab-vyv { width: 100%; padding: 4px 0 10px; font-size: 24px; }
+#zal-rabota .cab, #zal-rasskazy .cab { width: var(--kart-w); }
 .cab-form label { display: grid; gap: 3px; font: 600 11px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
 .cab-form input, .cab-form textarea {
   width: 100%; min-height: 44px; padding: 10px; border: 1px solid #2e2e46; border-radius: 8px;
@@ -168,13 +170,11 @@ button { font: inherit; color: inherit; }
 
 /* Короткий телефон стоя (320×568, 375×667): верх без надбавки, табличка ниже — чтобы автомат не мельчал */
 @media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) {
-  :root { --rise: 0px; --pn: 52px; --pl: 40px; --sm: 26px; }
+  :root { --pl: 40px; --sm: 26px; }
   .cab-plaque { font-size: 11px; line-height: 1.2; }
   .cab .cab-btn { min-width: 76px; padding: 0 10px; font-size: 12px; letter-spacing: .05em; }
-  .cab .cab-panel { gap: 6px; }
 }
 @media (max-width: 359px) {
-  .cab .cab-dots, .cab .cab-bat, .cab .cab-gear { display: none; }
   .brand-t { display: none; }
   .napisat { min-width: 84px; padding: 0 10px; }
 }
@@ -183,15 +183,15 @@ button { font: inherit; color: inherit; }
 @media (min-width: 1000px) and (min-height: 600px) {
   :root {
     --gap: 16px;
-    --mq: 36px; --pn: 52px; --pl: 44px; --sm: 26px;
-    --fixc: calc(var(--mq) + var(--pn) + var(--pl) + var(--sm) + var(--tx) + 24px);
+    --pl: 44px; --sm: 26px;
     --hall-h: calc(100svh - 200px);
-    --hero-h: calc((var(--hall-h) - 210px) * 4 / 3 + 56px);
-    --hero-w: min(38vw, var(--hero-h));
-    --cab-w: min(300px, calc((var(--hall-h) - var(--fixc)) * 4 / 3 + 44px), calc((100vw - 104px - var(--hero-w) - 2 * var(--gap)) / 3));
+    /* Муха-герой во всю высоту зала, ряд — на шестую часть ниже */
+    --hero-w: min(32vw, calc(var(--art-h) * 5 / 8));
+    --cab-w: min(300px, calc(var(--hero-w) * .84));
+    --kart-w: min(340px, calc((var(--hall-h) - var(--pl) - var(--sm) - 140px) * 1.6));
   }
   .stage {
-    grid-template-columns: var(--hero-w) minmax(0, 1fr) auto;
+    grid-template-columns: max(var(--hero-w), 340px) minmax(0, 1fr) auto; /* имя в одну строку и при низком окне */
     grid-template-rows: 48px 84px minmax(0, 1fr);
     grid-template-areas: "bar bar bar" "text tabs ctrl" "muha hall hall";
     column-gap: 40px; row-gap: 12px;
@@ -208,27 +208,14 @@ button { font: inherit; color: inherit; }
   .napisat { min-width: 120px; font-size: 15px; }
   #zal-napisat .hall-track { justify-content: flex-start; }
 }
-/* Высокий широкий (Мак 1512×860): два ряда по четыре компактных автомата */
-@media (min-width: 1000px) and (min-height: 800px) {
-  :root {
-    --row-h: calc((var(--hall-h) - var(--gap)) / 2);
-    --cab-w: min(300px, calc((var(--row-h) - var(--fixc)) * 4 / 3 + 44px));
-    --hero-w: min(46vw, var(--hero-h), calc(100vw - 104px - 4 * var(--cab-w) - 3 * var(--gap)));
-  }
-  #zal-igry .hall-track, #zal-rabota .hall-track {
-    display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, max-content);
-    grid-auto-columns: var(--cab-w); align-content: start;
-  }
-  .cab-tile { width: auto; height: calc(var(--row-h) - 12px); }
-}
-
 /* ── Телефон лёжа: текст и вкладки слева, зал справа ── */
 @media (orientation: landscape) and (max-height: 599px) {
   :root {
-    --mq: 30px; --pn: 46px; --pl: 34px; --sm: 26px; --rise: 0px; --tx: 6px;
+    --pl: 34px; --sm: 26px;
     --side: 250px;
     --hall-h: calc(100svh - 72px);
-    --cab-w: min(calc(100vw - var(--side) - 64px), calc((var(--hall-h) - var(--fix) + 6px) * 4 / 3 + 44px));
+    --cab-w: min(calc(100vw - var(--side) - 64px), calc(var(--art-h) * 5 / 8));
+    --kart-w: min(calc(100vw - var(--side) - 64px), 300px, calc((var(--hall-h) - var(--pl) - var(--sm) - 110px) * 1.6));
   }
   .stage {
     min-height: 0;

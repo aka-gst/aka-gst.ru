@@ -1,0 +1,33 @@
+// «Аркадный зал»: петля (или кадр) натягивается на 4 угла дыры экрана арта — гомография в matrix3d.
+// Углы — в px обреза арта (data-ugly, ширина data-w), раздуваются от центра в data-rast раз, чтобы закрыть
+// рваные края дыры; лишнее прячет маска дыры (.cab-ekran) и сам арт поверх. Пересчёт — при смене размера.
+(() => {
+  const W = 896; const H = 560; // слой .cab-nat, 16:10 как петли
+  const gomografiya = (q) => {
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+    const dx1 = x1 - x2; const dx2 = x3 - x2; const dy1 = y1 - y2; const dy2 = y3 - y2;
+    const sx = x0 - x1 + x2 - x3; const sy = y0 - y1 + y2 - y3; const det = dx1 * dy2 - dx2 * dy1;
+    const g = (sx * dy2 - dx2 * sy) / det; const h = (dx1 * sy - sx * dy1) / det;
+    const a = x1 - x0 + g * x1; const b = x3 - x0 + h * x3; const d = y1 - y0 + g * y1; const e = y3 - y0 + h * y3;
+    return [a / W, d / W, 0, g / W, b / H, e / H, 0, h / H, 0, 0, 1, 0, x0, y0, 0, 1];
+  };
+  const postavit = (art) => {
+    const w = art.clientWidth;
+    if (!w) return; // зал скрыт — посчитаем, когда покажут
+    const k = w / Number(art.dataset.w);
+    const r = Number(art.dataset.rast) || 1;
+    const u = JSON.parse(art.dataset.ugly);
+    const cx = u.reduce((s, p) => s + p[0], 0) / 4; const cy = u.reduce((s, p) => s + p[1], 0) / 4;
+    const q = u.map(([x, y]) => [(cx + (x - cx) * r) * k, (cy + (y - cy) * r) * k]);
+    const m = `matrix3d(${gomografiya(q).map((n) => +n.toFixed(6)).join(',')})`;
+    art.querySelectorAll('.cab-nat').forEach((el) => { el.style.transform = m; });
+  };
+  const arts = document.querySelectorAll('.cab-art[data-ugly]');
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => postavit(e.target)));
+    arts.forEach((a) => ro.observe(a));
+  } else {
+    const all = () => arts.forEach(postavit);
+    addEventListener('resize', all); all();
+  }
+})();

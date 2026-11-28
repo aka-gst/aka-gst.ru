@@ -1,7 +1,7 @@
 // «Аркадный зал»: вкладки залов, листание автоматов своим кодом (колесо и тачпад, перетаскивание
 // с инерцией и доводкой, клавиши ←/→; прилипающая и плавная прокрутка на сайте запрещены),
 // петли только в зоне видимости, «подробнее» вниз, «ещё N в работе», форма «Написать».
-// Звук автоматов — arkada-zvuk.js.
+// Звук автоматов — arkada-zvuk.js, натяжка петли на экран арта — arkada-ekran.js.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 1000px) and (min-height: 600px)');
@@ -15,13 +15,16 @@
 
   // ── Петли: постер и src ставятся, когда экран автомата виден; ушёл — пауза ──
   // Постер нужен, только если петля не пойдёт (меньше движения, экономия трафика): иначе первый
-  // кадр ролика приходит сам, а постер — лишние килобайты. Петли стартуют после загрузки страницы.
+  // кадр ролика приходит сам, а постер — лишние килобайты. Петля Мухи (первый экран) стартует после
+  // загрузки страницы, петли ряда — после первого движения человека (мышь, колесо, палец, клавиша):
+  // иначе первый экран широкого окна тянет 4 ролика (~1,1 МБ) вместо одного.
   const motion = () => !reduce.matches && !saveData;
   let loaded = document.readyState === 'complete';
+  let ozhil = false;
   const waiting = new Set();
   const play = (v) => {
     if (!motion()) { if (!v.poster && v.dataset.poster) v.poster = v.dataset.poster; return; }
-    if (!loaded) { waiting.add(v); return; }
+    if (!loaded || (!ozhil && !v.hasAttribute('data-podlozhka'))) { waiting.add(v); return; }
     if (!v.dataset.ready) {
       v.dataset.ready = '1';
       const ss = v.querySelectorAll('source[data-src]');
@@ -30,7 +33,10 @@
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
   };
-  addEventListener('load', () => setTimeout(() => { loaded = true; waiting.forEach((v) => { if (v.dataset.on) play(v); }); waiting.clear(); }, 300));
+  const dogonyat = () => { const vse = [...waiting]; waiting.clear(); vse.forEach((v) => { if (v.dataset.on) play(v); }); };
+  addEventListener('load', () => setTimeout(() => { loaded = true; dogonyat(); }, 300));
+  const ozhit = () => { if (ozhil) return; ozhil = true; dogonyat(); };
+  ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, ozhit, { passive: true, once: true }));
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -38,12 +44,17 @@
         else { delete e.target.dataset.on; e.target.pause(); }
       }
     }, { threshold: [0, 0.5] });
-    document.querySelectorAll('video[data-src]').forEach((v) => io.observe(v));
+    // В панораме (arkada-panorama.js) петлями управляет сама панорама: играют только фронтальные автоматы
+    document.querySelectorAll('video[data-src]').forEach((v) => { if (!v.closest('[data-panorama]')) io.observe(v); });
   }
+  addEventListener('arkada-petli', (e) => {
+    e.detail.off.forEach((v) => { delete v.dataset.on; waiting.delete(v); v.pause(); });
+    e.detail.on.forEach((v) => { v.dataset.on = '1'; play(v); });
+  });
   // Экран Мухи: картинка-подложка видна сразу, ролик проявляется, когда пошли кадры
   document.querySelectorAll('video[data-podlozhka]').forEach((v) => v.addEventListener('playing', () => v.classList.add('is-on')));
 
-  // ── «Подробнее»: раскрывается вниз под табличкой; места нет — поверх экрана, пульт виден ──
+  // ── «Подробнее»: раскрывается вниз под табличкой; места нет — поверх автомата, кнопка видна ──
   const closeMore = (except) => document.querySelectorAll('details.cab-more[open]').forEach((d) => { if (d !== except) d.open = false; });
   document.querySelectorAll('details.cab-more').forEach((d) => d.addEventListener('toggle', () => {
     if (!d.open) return;
@@ -54,10 +65,10 @@
     box.style.top = ''; box.style.bottom = ''; box.style.maxHeight = '';
     const below = hall.getBoundingClientRect().bottom - cab.getBoundingClientRect().bottom - 12;
     if (below >= 120) { box.style.maxHeight = `${below}px`; return; }
-    const m = cab.querySelector('.cab-marquee'); const panel = cab.querySelector('.cab-panel');
+    const btn = cab.querySelector('.cab-btn');
     const cb = cab.getBoundingClientRect();
-    box.style.top = `${m.getBoundingClientRect().bottom - cb.top}px`;
-    box.style.bottom = `${cb.bottom - panel.getBoundingClientRect().top + 4}px`;
+    box.style.top = `${Math.max(0, hall.getBoundingClientRect().top - cb.top) + 4}px`;
+    box.style.bottom = `${cb.bottom - btn.getBoundingClientRect().top + 4}px`;
   }));
   // Тап мимо открытого «подробнее» только закрывает его: следующий щелчок (ссылка автомата под пальцем) гасится
   let glotat = false;
@@ -97,21 +108,10 @@
     const points = [...new Set(items.map((c) => Math.min(c.offsetLeft, max)))].sort((a, b) => a - b);
     return { cabs, max, points, viewW };
   };
-  // Два ряда (Мак 1512×860): раскладываем по страницам 4×2 построчно — Орион, шлюз, … слева направо
-  const dvaRyada = matchMedia('(min-width: 1000px) and (min-height: 800px)');
-  const raskladka = (hall) => {
-    if (!hall || hall.id === 'zal-napisat') return;
-    const items = [...hall.firstElementChild.children];
-    let k = 0;
-    for (const el of items) {
-      if (!dvaRyada.matches || el.hidden || getComputedStyle(el).display === 'none') { el.style.gridRow = ''; el.style.gridColumn = ''; continue; }
-      const page = Math.floor(k / 8); const r = Math.floor((k % 8) / 4); const c = page * 4 + (k % 4);
-      el.style.gridRow = String(r + 1); el.style.gridColumn = String(c + 1);
-      k += 1;
-    }
-  };
   const nearest = (points, x) => points.reduce((b, p, i) => (Math.abs(p - x) < Math.abs(points[b] - x) ? i : b), 0);
+  const pano = (hall) => hall && hall.dataset.panorama !== undefined;
   const render = (hall) => {
+    if (pano(hall)) { if (hall === shownHall()) hall.dispatchEvent(new Event('pano-pokaz')); return; }
     const s = st(hall);
     s.track.style.setProperty('--x', `${-s.x}px`);
     if (hall !== shownHall() || hall.id === 'zal-napisat') return;
@@ -134,7 +134,6 @@
       if (Math.abs(target - s.x) < 0.5) s.x = target;
       render(hall);
       if (s.x !== target) s.raf = requestAnimationFrame(tick);
-      else obhod(geom(hall).cabs.find((c) => c.offsetLeft - s.x >= -2));
     };
     s.raf = requestAnimationFrame(tick);
   };
@@ -151,6 +150,7 @@
   };
   const step = (d) => {
     const hall = shownHall();
+    if (pano(hall)) { hall.dispatchEvent(new CustomEvent('pano-shag', { detail: d })); return; }
     if (!hall || hall.id === 'zal-napisat') return;
     const s = st(hall);
     const { points } = geom(hall);
@@ -158,7 +158,8 @@
   };
   const rubber = (x, max) => (x < 0 ? x / 3 : x > max ? max + (x - max) / 3 : x);
 
-  document.querySelectorAll('#zal-igry, #zal-rabota').forEach((hall) => {
+  document.querySelectorAll('#zal-igry, #zal-rabota, #zal-rasskazy').forEach((hall) => {
+    if (pano(hall)) return; // листание панорамы — arkada-panorama.js
     const s = st(hall);
     const track = s.track;
     // Колесо и тачпад: горизонтальный жест двумя пальцами (deltaX) и обычное колесо (deltaY) листают ряд,
@@ -229,7 +230,6 @@
       tileBtn.setAttribute('aria-expanded', String(open));
       tileBtn.firstChild.textContent = open ? 'свернуть ' : `${tileBtn.dataset.label} `;
       track.querySelectorAll('.cab.is-pending').forEach((c) => { c.hidden = !open; });
-      raskladka(hall);
       fit();
       const first = track.querySelector('.cab.is-pending');
       const g = geom(hall);
@@ -238,17 +238,10 @@
     });
   });
 
-  // ── Обход светом по рамке вывески (один раз, ~2 с): наведённый автомат и тот, к которому подъехал ряд ──
-  const obhod = (cab) => {
-    if (!cab || reduce.matches) return;
-    cab.classList.remove('is-obhod'); void cab.offsetWidth; cab.classList.add('is-obhod');
-  };
-  document.addEventListener('animationend', (e) => { if (e.animationName === 'obhod') e.target.closest('.cab').classList.remove('is-obhod'); });
-  document.querySelectorAll('.cab').forEach((c) => c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') obhod(c); }));
   // ── Каскад появления: автоматы ряда входят по одному (0,09 с), один раз на зал, не дольше секунды ──
   const pokazany = new Set();
   const kaskad = (hall) => {
-    if (!hall || pokazany.has(hall) || reduce.matches) return;
+    if (!hall || pano(hall) || pokazany.has(hall) || reduce.matches) return;
     pokazany.add(hall);
     const vid = [...hall.querySelectorAll('.cab, .cab-tile')].filter((c) => c.offsetParent).slice(0, 11);
     vid.forEach((c, k) => { c.style.setProperty('--i', String(k)); c.classList.add('is-vhod'); });
@@ -270,12 +263,11 @@
     if (napisatBtn) napisatBtn.setAttribute('aria-pressed', String(id === 'napisat'));
     closeMore();
     const hall = shownHall();
-    raskladka(hall);
     fit();
     if (hall) render(hall);
     kapsulu();
     kaskad(hall);
-    if (wide.matches && !pokazany.has(document.getElementById('zal-muha'))) { kaskad(document.getElementById('zal-muha')); obhod(document.querySelector('#zal-muha .cab')); }
+    if (wide.matches) kaskad(document.getElementById('zal-muha'));
   };
   tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab)));
   if (napisatBtn) napisatBtn.addEventListener('click', () => {
@@ -301,9 +293,9 @@
   });
   const resnap = () => {
     const hall = shownHall();
-    raskladka(hall);
     fit();
     if (!hall) return;
+    if (pano(hall)) { render(hall); return; }
     const s = st(hall);
     const { points } = geom(hall);
     s.x = points[nearest(points, s.x)] || 0;

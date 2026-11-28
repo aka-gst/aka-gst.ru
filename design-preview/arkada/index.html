@@ -9,9 +9,8 @@
 <meta name="description" content="Сергей Гостов: делаю игры и учу машины в них играть">
 <link rel="preload" href="{{FONT_CYR}}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{CSS}}">
-<link rel="stylesheet" href="{{CSS_AVTOMAT}}">
-<link rel="stylesheet" href="{{CSS_TEMY}}">
-<link rel="stylesheet" href="{{CSS_DETALI}}">
+<link rel="stylesheet" href="{{CSS_ART}}">
+<link rel="stylesheet" href="{{CSS_PANO}}">
 <link rel="icon" href="{{MARK}}" type="image/svg+xml">
 </head>
 <!-- Собрано tools/sobrat-arkadu.mjs из design-preview/arkada/index.html — руками не править -->
@@ -33,12 +32,12 @@
     <p>{{ROL}}</p>
   </div>
 
-  <!-- Одна система переключения: залы — вкладки, «Рассказы» — такая же кнопка, ведёт на свою страницу -->
+  <!-- Одна система переключения: три зала — вкладки; полный список рассказов — последней плиткой зала «Рассказы» -->
   <nav class="tabs" role="tablist" aria-label="Разделы">
     <span class="tabs-kapsula" aria-hidden="true"></span>
     <button class="tab" id="tab-igry" role="tab" aria-selected="true" aria-controls="zal-igry" data-tab="igry">Игры</button>
     <button class="tab" id="tab-rabota" role="tab" aria-selected="false" aria-controls="zal-rabota" data-tab="rabota">Работа</button>
-    <a class="tab" href="/stories.html">Рассказы</a>
+    <button class="tab" id="tab-rasskazy" role="tab" aria-selected="false" aria-controls="zal-rasskazy" data-tab="rasskazy">Рассказы</button>
   </nav>
 
   <div class="ctrl" aria-label="Листать зал">
@@ -50,9 +49,12 @@
   {{HERO}}
   {{IGRY}}
   {{RABOTA}}
+  {{RASSKAZY}}
   {{NAPISAT}}
 </main>
 
+<script src="{{JS_EKRAN}}" defer></script>
+<script src="{{JS_PANO}}" defer></script>
 <script src="{{JS}}" defer></script>
 <script src="{{JS_ZVUK}}" defer></script>
 </body>

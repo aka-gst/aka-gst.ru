@@ -1,0 +1,116 @@
+{
+  "_о_файле": "Арт автоматов зала «Игры» макета /preview/arkada/: id игры → картинка автомата с дырой экрана. Пишет tools/arkada-art.mjs (руками не править): fayl — основа имени (fayl-<ширина>.avif|webp), shiriny — ширины в px, razmer — размер после обреза до 5:8, ugly — 4 угла экрана в px обреза (по часовой с левого верхнего), vyv — y центра вывески, rastyazhka — во сколько раз раздуть углы от центра, чтобы петля закрыла рваную дыру, maska — где видна петля (дыра экрана), obrez — сдвиг обреза в исходнике. Нет записи — автомат рисуется запасным видом (петля в тёмной рамке)",
+  "avtomaty": {
+    "muha": {
+      "istochnik": "AV-muha2-12.png",
+      "fayl": "assets/avtomaty/av-muha2-12",
+      "shiriny": [
+        331,
+        662
+      ],
+      "razmer": [
+        662,
+        1059
+      ],
+      "ugly": [
+        [
+          182,
+          210
+        ],
+        [
+          502,
+          194
+        ],
+        [
+          473,
+          494
+        ],
+        [
+          151,
+          498
+        ]
+      ],
+      "vyv": 102,
+      "rastyazhka": 1.02,
+      "maska": "assets/avtomaty/av-muha2-12-maska.png",
+      "obrez": [
+        105,
+        43
+      ]
+    },
+    "acid-uno": {
+      "istochnik": "AV-acid-uno-7.png",
+      "fayl": "assets/avtomaty/av-acid-uno-7",
+      "shiriny": [
+        341,
+        682
+      ],
+      "razmer": [
+        682,
+        1091
+      ],
+      "ugly": [
+        [
+          179,
+          153
+        ],
+        [
+          508,
+          131
+        ],
+        [
+          470,
+          491
+        ],
+        [
+          124,
+          490
+        ]
+      ],
+      "vyv": 68,
+      "rastyazhka": 1.12,
+      "maska": "assets/avtomaty/av-acid-uno-7-maska.png",
+      "obrez": [
+        116,
+        32
+      ]
+    },
+    "tetcolor": {
+      "istochnik": "AV-tetcolor-7.png",
+      "fayl": "assets/avtomaty/av-tetcolor-7",
+      "shiriny": [
+        339,
+        678
+      ],
+      "razmer": [
+        678,
+        1085
+      ],
+      "ugly": [
+        [
+          167,
+          143
+        ],
+        [
+          533,
+          126
+        ],
+        [
+          492,
+          488
+        ],
+        [
+          146,
+          486
+        ]
+      ],
+      "vyv": 64,
+      "rastyazhka": 1.09,
+      "maska": "assets/avtomaty/av-tetcolor-7-maska.png",
+      "obrez": [
+        94,
+        36
+      ]
+    }
+  }
+}

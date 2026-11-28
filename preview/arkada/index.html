@@ -7,11 +7,10 @@
 <meta name="theme-color" content="#07070c">
 <title>Сергей Гостов — аркадный зал</title>
 <meta name="description" content="Сергей Гостов: делаю игры и учу машины в них играть">
-<link rel="preload" href="/fonts/Manrope-normal-cyrillic.woff2?v=95a493061f" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/preview/arkada/arkada.css?v=d1b01fe686">
-<link rel="stylesheet" href="/preview/arkada/arkada-avtomat.css?v=23967aff03">
-<link rel="stylesheet" href="/preview/arkada/arkada-temy.css?v=19a32d90d4">
-<link rel="stylesheet" href="/preview/arkada/arkada-temy-detali.css?v=bdca1ad925">
+<link rel="preload" href="/fonts/Manrope-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/preview/arkada/arkada.css?v=4bbe0687fe">
+<link rel="stylesheet" href="/preview/arkada/arkada-art.css?v=2f223d76b3">
+<link rel="stylesheet" href="/preview/arkada/arkada-panorama.css?v=0aa93405b4">
 <link rel="icon" href="/assets/mark-games.svg?v=1be8f5a157" type="image/svg+xml">
 </head>
 <!-- Собрано tools/sobrat-arkadu.mjs из design-preview/arkada/index.html — руками не править -->
@@ -33,12 +32,12 @@
     <p>AI-инженер уровня Lead / Head of AI и разработчик игр</p>
   </div>
 
-  <!-- Одна система переключения: залы — вкладки, «Рассказы» — такая же кнопка, ведёт на свою страницу -->
+  <!-- Одна система переключения: три зала — вкладки; полный список рассказов — последней плиткой зала «Рассказы» -->
   <nav class="tabs" role="tablist" aria-label="Разделы">
     <span class="tabs-kapsula" aria-hidden="true"></span>
     <button class="tab" id="tab-igry" role="tab" aria-selected="true" aria-controls="zal-igry" data-tab="igry">Игры</button>
     <button class="tab" id="tab-rabota" role="tab" aria-selected="false" aria-controls="zal-rabota" data-tab="rabota">Работа</button>
-    <a class="tab" href="/stories.html">Рассказы</a>
+    <button class="tab" id="tab-rasskazy" role="tab" aria-selected="false" aria-controls="zal-rasskazy" data-tab="rasskazy">Рассказы</button>
   </nav>
 
   <div class="ctrl" aria-label="Листать зал">
@@ -48,313 +47,471 @@
   </div>
 
   <div class="hall" id="zal-muha" role="tabpanel" aria-labelledby="tab-muha" data-hall><div class="hall-track">
-<article class="cab cab--hero" data-verh="duga" data-korpus="stoyachiy" data-rospis="soty" data-panel="muha" data-vyveska="trubka" style="--neon:#c6ff3d;--neon2:#3cebff;--d:0s" data-id="muha"><a class="cab-top" href="/muha/" aria-label="Играть: МУХА">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>МУХА</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><img class="cab-poster" src="/assets/shots/arena-muh.jpg?v=b2b9b13f48" alt="" fetchpriority="high" decoding="async" draggable="false"><video class="cab-video" autoplay muted loop playsinline preload="none" poster="/assets/shots/arena-muh.jpg?v=b2b9b13f48" data-podlozhka data-src="sources" aria-label="Арена мух: играет муха"><source data-src="/assets/clips/clip-arena-muh.webm?v=48758f3112" type="video/webm"><source data-src="/assets/clips/clip-arena-muh.mp4?v=c42113dec6" type="video/mp4"></video><b class="cab-metka">играет муха</b></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-hex" aria-hidden="true"><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--art cab--hero" style="--neon:#5df2a5;--d:0s" data-id="muha"><a class="cab-top" href="/muha/" aria-label="Играть: МУХА">
+    <div class="cab-art" data-ugly="[[182,210],[502,194],[473,494],[151,498]]" data-w="662" data-rast="1.02">
+      <div class="cab-ekran" style="-webkit-mask-image:url(/assets/avtomaty/av-muha2-12-maska.png?v=d49e1be65f);mask-image:url(/assets/avtomaty/av-muha2-12-maska.png?v=d49e1be65f)"><img class="cab-poster cab-nat" src="/assets/shots/arena-muh.jpg?v=b2b9b13f48" alt="" fetchpriority="high" decoding="async" draggable="false"><video class="cab-video cab-nat" autoplay muted loop playsinline preload="none" poster="/assets/shots/arena-muh.jpg?v=b2b9b13f48" data-podlozhka data-src="sources" aria-label="Арена мух: играет муха"><source data-src="/assets/clips/arena-muh-legkaya.mp4?v=80b7ce3c33" type="video/mp4"><source data-src="/assets/clips/clip-arena-muh.webm?v=48758f3112" type="video/webm"></video></div>
+      <picture><source type="image/avif" srcset="/assets/avtomaty/av-muha2-12-331.avif?v=d4cff2169b 331w, /assets/avtomaty/av-muha2-12-662.avif?v=cc2364a852 662w" sizes="(min-width: 1000px) 40vw, 85vw"><img class="cab-ramka" src="/assets/avtomaty/av-muha2-12-662.webp?v=a6f79686fe" srcset="/assets/avtomaty/av-muha2-12-331.webp?v=66e1da1207 331w, /assets/avtomaty/av-muha2-12-662.webp?v=a6f79686fe 662w" sizes="(min-width: 1000px) 40vw, 85vw" width="662" height="1059" alt="" fetchpriority="high" decoding="async" draggable="false"></picture>
+      <span class="cab-vyv" style="top:9.63%">МУХА</span><b class="cab-metka" style="left:30.5%;top:21.8%">играет муха</b><span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Сетевая 3D-арена воздушного боя: до 4 людей против 4 мух-пилотов</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p>Муха — ты против мозга мухи</p></div></details>
 </article>
 </div></div>
   <div class="hall" id="zal-igry" role="tabpanel" aria-labelledby="tab-igry" data-hall><div class="hall-track">
-<article class="cab cab--muha-row" data-verh="duga" data-korpus="stoyachiy" data-rospis="soty" data-panel="muha" data-vyveska="trubka" style="--neon:#c6ff3d;--neon2:#3cebff;--d:0s" data-id="muha"><a class="cab-top" href="/muha/" aria-label="Играть: МУХА">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>МУХА</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><img class="cab-poster" src="/assets/shots/arena-muh.jpg?v=b2b9b13f48" alt="" fetchpriority="high" decoding="async" draggable="false"><video class="cab-video" autoplay muted loop playsinline preload="none" poster="/assets/shots/arena-muh.jpg?v=b2b9b13f48" data-podlozhka data-src="sources" aria-label="Арена мух: играет муха"><source data-src="/assets/clips/clip-arena-muh.webm?v=48758f3112" type="video/webm"><source data-src="/assets/clips/clip-arena-muh.mp4?v=c42113dec6" type="video/mp4"></video><b class="cab-metka">играет муха</b></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-hex" aria-hidden="true"><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--art cab--muha-row" style="--neon:#5df2a5;--d:0s" data-id="muha"><a class="cab-top" href="/muha/" aria-label="Играть: МУХА">
+    <div class="cab-art" data-ugly="[[182,210],[502,194],[473,494],[151,498]]" data-w="662" data-rast="1.02">
+      <div class="cab-ekran" style="-webkit-mask-image:url(/assets/avtomaty/av-muha2-12-maska.png?v=d49e1be65f);mask-image:url(/assets/avtomaty/av-muha2-12-maska.png?v=d49e1be65f)"><img class="cab-poster cab-nat" src="/assets/shots/arena-muh.jpg?v=b2b9b13f48" alt="" fetchpriority="high" decoding="async" draggable="false"><video class="cab-video cab-nat" autoplay muted loop playsinline preload="none" poster="/assets/shots/arena-muh.jpg?v=b2b9b13f48" data-podlozhka data-src="sources" aria-label="Арена мух: играет муха"><source data-src="/assets/clips/arena-muh-legkaya.mp4?v=80b7ce3c33" type="video/mp4"><source data-src="/assets/clips/clip-arena-muh.webm?v=48758f3112" type="video/webm"></video></div>
+      <picture><source type="image/avif" srcset="/assets/avtomaty/av-muha2-12-331.avif?v=d4cff2169b 331w, /assets/avtomaty/av-muha2-12-662.avif?v=cc2364a852 662w" sizes="(min-width: 1000px) 300px, 85vw"><img class="cab-ramka" src="/assets/avtomaty/av-muha2-12-662.webp?v=a6f79686fe" srcset="/assets/avtomaty/av-muha2-12-331.webp?v=66e1da1207 331w, /assets/avtomaty/av-muha2-12-662.webp?v=a6f79686fe 662w" sizes="(min-width: 1000px) 300px, 85vw" width="662" height="1059" alt="" fetchpriority="high" decoding="async" draggable="false"></picture>
+      <span class="cab-vyv" style="top:9.63%">МУХА</span><b class="cab-metka" style="left:30.5%;top:21.8%">играет муха</b><span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Сетевая 3D-арена воздушного боя: до 4 людей против 4 мух-пилотов</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p>Муха — ты против мозга мухи</p></div></details>
 </article>
-<article class="cab" data-verh="dvoynaya" data-korpus="shirokiy" data-rospis="karty" data-panel="karty" data-vyveska="naklejka" style="--neon:#c6ff3d;--neon2:#ff2a8a;--d:0s" data-id="acid-uno"><a class="cab-top" href="/acid/" aria-label="Играть: ACID UNO">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>ACID UNO</span><em>без доната</em></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-acid-uno.jpg?v=7fac859cd7" data-src="sources" aria-label="Партия ACID UNO: неоновый стол, веер карт на руке и ход против бота"><source data-src="/assets/clips/petlya-acid-uno.webm?v=b99b3b5d58" type="video/webm"><source data-src="/assets/clips/petlya-acid-uno.mp4?v=714702404e" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-fan" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--art" style="--neon:#c6ff3d;--d:0s" data-id="acid-uno"><a class="cab-top" href="/acid/" aria-label="Играть: ACID UNO">
+    <div class="cab-art" data-ugly="[[179,153],[508,131],[470,491],[124,490]]" data-w="682" data-rast="1.12">
+      <div class="cab-ekran" style="-webkit-mask-image:url(/assets/avtomaty/av-acid-uno-7-maska.png?v=e82a350e63);mask-image:url(/assets/avtomaty/av-acid-uno-7-maska.png?v=e82a350e63)"><video class="cab-video cab-nat" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-acid-uno.jpg?v=7fac859cd7" data-src="sources" aria-label="Партия ACID UNO: неоновый стол, веер карт на руке и ход против бота"><source data-src="/assets/clips/petlya-acid-uno.webm?v=b99b3b5d58" type="video/webm"><source data-src="/assets/clips/petlya-acid-uno.mp4?v=714702404e" type="video/mp4"></video></div>
+      <picture><source type="image/avif" srcset="/assets/avtomaty/av-acid-uno-7-341.avif?v=0406b1bcd2 341w, /assets/avtomaty/av-acid-uno-7-682.avif?v=c6a24a6aac 682w" sizes="(min-width: 1000px) 300px, 85vw"><img class="cab-ramka" src="/assets/avtomaty/av-acid-uno-7-682.webp?v=af35b8ac20" srcset="/assets/avtomaty/av-acid-uno-7-341.webp?v=fb1312634d 341w, /assets/avtomaty/av-acid-uno-7-682.webp?v=af35b8ac20 682w" sizes="(min-width: 1000px) 300px, 85vw" width="682" height="1091" alt="" loading="lazy" decoding="async" draggable="false"></picture>
+      <span class="cab-vyv" style="top:6.23%">ACID UNO</span><span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Упоротое уно без доната</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · мобильная</p><p>Упоротое уно без доната. Боты с именами и характером, партия на 2–7 игроков. Ни рекламы, ни ожидания</p></div></details>
 </article>
-<article class="cab" data-verh="pilyulya" data-korpus="stoyachiy" data-rospis="linii" data-panel="shariki" data-vyveska="trubka" style="--neon:#3cebff;--neon2:#ff2a8a;--d:0.17s" data-id="neon-lines"><a class="cab-top" href="/lines/" aria-label="Играть: Неон Линии">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Неон Линии</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-neon-lines.jpg?v=b640ef9452" data-src="sources" aria-label="Поле Неон Линий: девять на девять клеток с разноцветными шарами"><source data-src="/assets/clips/petlya-neon-lines.webm?v=015f931dd7" type="video/webm"><source data-src="/assets/clips/petlya-neon-lines.mp4?v=9c89dca4c2" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#3cebff;--d:0.17s" data-id="neon-lines"><a class="cab-top" href="/lines/" aria-label="Играть: Неон Линии">
+    <div class="cab-kadr"><span class="cab-vyv">Неон Линии</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-neon-lines.jpg?v=b640ef9452" data-src="sources" aria-label="Поле Неон Линий: девять на девять клеток с разноцветными шарами"><source data-src="/assets/clips/petlya-neon-lines.webm?v=015f931dd7" type="video/webm"><source data-src="/assets/clips/petlya-neon-lines.mp4?v=9c89dca4c2" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Выстраивай пять конфет в линию на поле 9×9</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · головоломка</p><p>Собирай линии, пока поле не заполнилось. Бомба, камень и волшебный шар — чтобы дожить до следующего этапа</p></div></details>
 </article>
-<article class="cab" data-verh="zubtsy" data-korpus="shirokiy" data-rospis="bloki" data-vyveska="piksel" style="--neon:#ff2a8a;--neon2:#ffd23d;--d:0.34s" data-id="tetcolor"><a class="cab-top" href="/tetcolor/" aria-label="Играть: Тетколор">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Тетколор</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-tetcolor.jpg?v=6559a54a59" data-src="sources" aria-label="Поле Тетколора: падающая колонна из цветных фишек на фоне кристаллов"><source data-src="/assets/clips/petlya-tetcolor.webm?v=1e4b4c217f" type="video/webm"><source data-src="/assets/clips/petlya-tetcolor.mp4?v=8b445394f0" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--art" style="--neon:#4de8ff;--d:0.34s" data-id="tetcolor"><a class="cab-top" href="/tetcolor/" aria-label="Играть: Тетколор">
+    <div class="cab-art" data-ugly="[[167,143],[533,126],[492,488],[146,486]]" data-w="678" data-rast="1.09">
+      <div class="cab-ekran" style="-webkit-mask-image:url(/assets/avtomaty/av-tetcolor-7-maska.png?v=19a448a1d8);mask-image:url(/assets/avtomaty/av-tetcolor-7-maska.png?v=19a448a1d8)"><video class="cab-video cab-nat" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-tetcolor.jpg?v=6559a54a59" data-src="sources" aria-label="Поле Тетколора: падающая колонна из цветных фишек на фоне кристаллов"><source data-src="/assets/clips/petlya-tetcolor.webm?v=1e4b4c217f" type="video/webm"><source data-src="/assets/clips/petlya-tetcolor.mp4?v=8b445394f0" type="video/mp4"></video></div>
+      <picture><source type="image/avif" srcset="/assets/avtomaty/av-tetcolor-7-339.avif?v=82fdb1624c 339w, /assets/avtomaty/av-tetcolor-7-678.avif?v=64d1027f5b 678w" sizes="(min-width: 1000px) 300px, 85vw"><img class="cab-ramka" src="/assets/avtomaty/av-tetcolor-7-678.webp?v=d66ba8ac3b" srcset="/assets/avtomaty/av-tetcolor-7-339.webp?v=686be18586 339w, /assets/avtomaty/av-tetcolor-7-678.webp?v=d66ba8ac3b 678w" sizes="(min-width: 1000px) 300px, 85vw" width="678" height="1085" alt="" loading="lazy" decoding="async" draggable="false"></picture>
+      <span class="cab-vyv" style="top:5.90%">Тетколор</span><span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Складывай, пока поле не съело тебя</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · головоломка</p><p>Та самая цветная головоломка из 90-х, только фишки каждую партию другие, их одиннадцать наборов. Складывай, пока поле не съело тебя</p></div></details>
 </article>
-<article class="cab" data-verh="skos" data-korpus="uzkiy" data-rospis="kod" data-panel="klavishi" data-vyveska="piksel" style="--neon:#3cebff;--neon2:#c6ff3d;--d:0.51s" data-id="qa-quest"><a class="cab-top" href="/quequest/" aria-label="Играть: QueQuest">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>QueQuest</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-quequest.jpg?v=ba0411b3ff" data-src="sources" aria-label="QueQuest: герой внутри защиты компьютера окружён вирусами"><source data-src="/assets/clips/petlya-quequest.webm?v=87c5f0e1b7" type="video/webm"><source data-src="/assets/clips/petlya-quequest.mp4?v=ce1fb7e054" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#3cebff;--d:0.51s" data-id="qa-quest"><a class="cab-top" href="/quequest/" aria-label="Играть: QueQuest">
+    <div class="cab-kadr"><span class="cab-vyv">QueQuest</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-quequest.jpg?v=ba0411b3ff" data-src="sources" aria-label="QueQuest: герой внутри защиты компьютера окружён вирусами"><source data-src="/assets/clips/petlya-quequest.webm?v=87c5f0e1b7" type="video/webm"><source data-src="/assets/clips/petlya-quequest.mp4?v=ce1fb7e054" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Таскаешь ящики за бабки. Мож научишься прогать, чтоб tаskали за тебя?</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Квест · Python</p><p>Вирусы лезут в компьютер, а ты оказываешься внутри защиты. Потом возвращаешь способности через настоящий Python и передаёшь машине только разрешённую работу</p></div></details>
 </article>
-<article class="cab" data-verh="trapeciya" data-korpus="vysokiy" data-rospis="zakat" data-panel="pistolet" data-vyveska="kursiv" style="--neon:#ff4d6d;--neon2:#ffb020;--d:0.68s" data-id="odin-udar"><a class="cab-top" href="/hotline-abakan/" aria-label="Играть: HOTLINE ABAKAN">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span class="is-long">HOTLINE ABAKAN</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-odin-udar.jpg?v=bb9d862c70" data-src="sources" aria-label="Кадр Hotline Abakan: вид сверху, игрок и двое врагов с конусами обзора"><source data-src="/assets/clips/petlya-odin-udar.webm?v=9dc60589b3" type="video/webm"><source data-src="/assets/clips/petlya-odin-udar.mp4?v=730d0cb234" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-gun" aria-hidden="true"><i></i></span><span class="cab-bat" aria-hidden="true"></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#ff4d6d;--d:0.68s" data-id="odin-udar"><a class="cab-top" href="/hotline-abakan/" aria-label="Играть: HOTLINE ABAKAN">
+    <div class="cab-kadr"><span class="cab-vyv is-long">HOTLINE ABAKAN</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-odin-udar.jpg?v=bb9d862c70" data-src="sources" aria-label="Кадр Hotline Abakan: вид сверху, игрок и двое врагов с конусами обзора"><source data-src="/assets/clips/petlya-odin-udar.webm?v=9dc60589b3" type="video/webm"><source data-src="/assets/clips/petlya-odin-udar.mp4?v=730d0cb234" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Заходишь в бар и убираешь всех, кто внутри</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · клавиатура</p><p>Бей в долю музыки, и враг падает с одного касания вместо двух. Промахнулся по такту — дерись как все</p></div></details>
 </article>
-<article class="cab" data-verh="shest" data-korpus="nizkiy" data-rospis="kamni" data-panel="kamni" style="--neon:#ffb020;--neon2:#3cebff;--d:0s" data-id="puzzle-quest"><a class="cab-top" href="/puzzle-quest/" aria-label="Играть: Матч Квест">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Матч Квест</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-puzzle-quest.jpg?v=0d1caa89fe" data-src="sources" aria-label="Кадр «Матч РПГ»: бой на кладбище — герой слева с пятью заклинаниями, поле камней и черепов, справа жаба с полосой здоровья 24/24"><source data-src="/assets/clips/petlya-puzzle-quest.webm?v=aac40dfb58" type="video/webm"><source data-src="/assets/clips/petlya-puzzle-quest.mp4?v=348f81bead" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-gems" aria-hidden="true"><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0s" data-id="puzzle-quest"><a class="cab-top" href="/puzzle-quest/" aria-label="Играть: Матч Квест">
+    <div class="cab-kadr"><span class="cab-vyv">Матч Квест</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-puzzle-quest.jpg?v=0d1caa89fe" data-src="sources" aria-label="Кадр «Матч РПГ»: бой на кладбище — герой слева с пятью заклинаниями, поле камней и черепов, справа жаба с полосой здоровья 24/24"><source data-src="/assets/clips/petlya-puzzle-quest.webm?v=aac40dfb58" type="video/webm"><source data-src="/assets/clips/petlya-puzzle-quest.mp4?v=348f81bead" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Три-в-ряд с боем как в Puzzle Quest, картой, сюжетом и героем</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · три-в-ряд</p></div></details>
 </article>
-<article class="cab" data-verh="krysha" data-korpus="uzkiy" data-rospis="sneg" data-panel="radar" data-vyveska="stencil" style="--neon:#7ad7ff;--neon2:#c6ff3d;--d:0.17s" data-id="stealth"><a class="cab-top" href="/stealth/" aria-label="Играть: МГС">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>МГС</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-stealth.jpg?v=ab3151c117" data-src="sources" aria-label="Финальный двор МГС: световые пятна, конусы обзора двух охранников, радар в углу и задача «Ключ от ворот — на складе»"><source data-src="/assets/clips/petlya-stealth.webm?v=e095416c74" type="video/webm"><source data-src="/assets/clips/petlya-stealth.mp4?v=19406ca25b" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-radar" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#7ad7ff;--d:0.17s" data-id="stealth"><a class="cab-top" href="/stealth/" aria-label="Играть: МГС">
+    <div class="cab-kadr"><span class="cab-vyv">МГС</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-stealth.jpg?v=ab3151c117" data-src="sources" aria-label="Финальный двор МГС: световые пятна, конусы обзора двух охранников, радар в углу и задача «Ключ от ворот — на складе»"><source data-src="/assets/clips/petlya-stealth.webm?v=e095416c74" type="video/webm"><source data-src="/assets/clips/petlya-stealth.mp4?v=19406ca25b" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Холодная ночь в Сибири</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · стелс</p><p>Холодная ночь в Сибири. Ты бежишь из тюрьмы, и тебя уже ищут. Крадись, гаси свет, снимай часовых — тебя убивают с одного касания, их тоже</p></div></details>
 </article>
-<article class="cab" data-verh="strelka" data-korpus="vysokiy" data-rospis="runy" data-panel="runy" data-vyveska="trubka" style="--neon:#b47cff;--neon2:#3cebff;--d:0.34s" data-id="technomagic"><a class="cab-top" href="/technomagic/" aria-label="Играть: ТЕХНОМАГИЯ">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>ТЕХНОМАГИЯ</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-technomagic.jpg?v=b5fffcca93" data-src="sources" aria-label="ТехноМагия: маг бьёт молнией в разлитую воду, и разряд по луже валит троих охранников"><source data-src="/assets/clips/petlya-technomagic.webm?v=1fbe23d053" type="video/webm"><source data-src="/assets/clips/petlya-technomagic.mp4?v=58a721fd7e" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-runes" aria-hidden="true"><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#b47cff;--d:0.34s" data-id="technomagic"><a class="cab-top" href="/technomagic/" aria-label="Играть: ТЕХНОМАГИЯ">
+    <div class="cab-kadr"><span class="cab-vyv">ТЕХНОМАГИЯ</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-technomagic.jpg?v=b5fffcca93" data-src="sources" aria-label="ТехноМагия: маг бьёт молнией в разлитую воду, и разряд по луже валит троих охранников"><source data-src="/assets/clips/petlya-technomagic.webm?v=1fbe23d053" type="video/webm"><source data-src="/assets/clips/petlya-technomagic.mp4?v=58a721fd7e" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Жги, топи, взрывай — и смотри, что осталось на полу</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · клавиатура и мышь</p><p>Пять стихий, и они смешиваются. Жги, топи, взрывай — и смотри, что осталось на полу. Включая тебя</p></div></details>
 </article>
-<article class="cab" data-verh="ugol" data-korpus="nizkiy" style="--neon:#ffb020;--neon2:#c6ff3d;--d:0.51s" data-id="sdvig-21"><a class="cab-top" href="/sdvig/" aria-label="Играть: Сдвиг 21">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Сдвиг 21</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-sdvig-21.jpg?v=89e66a5818" data-src="sources" aria-label="Петля Сдвиг 21"><source data-src="/assets/clips/petlya-sdvig-21.webm?v=cbcf495ef4" type="video/webm"><source data-src="/assets/clips/petlya-sdvig-21.mp4?v=f803cfcbaa" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0.51s" data-id="sdvig-21"><a class="cab-top" href="/sdvig/" aria-label="Играть: Сдвиг 21">
+    <div class="cab-kadr"><span class="cab-vyv">Сдвиг 21</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-sdvig-21.jpg?v=89e66a5818" data-src="sources" aria-label="Петля Сдвиг 21"><source data-src="/assets/clips/petlya-sdvig-21.webm?v=cbcf495ef4" type="video/webm"><source data-src="/assets/clips/petlya-sdvig-21.mp4?v=f803cfcbaa" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Собирай строки и столбцы с суммой 21</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Головоломка</p></div></details>
 </article>
-<article class="cab" data-verh="stupen" data-korpus="uzkiy" style="--neon:#ff2a8a;--neon2:#3cebff;--d:0.68s" data-id="beatdancer"><a class="cab-top" href="/beatdancer/" aria-label="Играть: BEATDANCER">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>BEATDANCER</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><img class="cab-poster" src="/assets/shots/petlya-beatdancer.jpg?v=3831e8a8d4" alt="BEATDANCER: неоновая дорожка, к игроку летит цель с жестом руки" loading="lazy" decoding="async" draggable="false"><b class="cab-metka">нужна камера</b></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#ff2a8a;--d:0.68s" data-id="beatdancer"><a class="cab-top" href="/beatdancer/" aria-label="Играть: BEATDANCER">
+    <div class="cab-kadr"><span class="cab-vyv">BEATDANCER</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/shots/petlya-beatdancer.jpg?v=3831e8a8d4" alt="BEATDANCER: неоновая дорожка, к игроку летит цель с жестом руки" loading="lazy" decoding="async" draggable="false"><b class="cab-metka">нужна камера</b></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Ритм-игра для веб-камеры</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · камера и руки</p><p>Ритм-игра для веб-камеры: отбиваешь бит пальцами, кулаками и всем телом. Камера работает только в браузере</p></div></details>
 </article>
-<article class="cab" data-verh="perelom" data-korpus="stoyachiy" data-rospis="kost" data-panel="ruka-noga" data-vyveska="stencil" style="--neon:#ff2d55;--neon2:#f2f2ee;--d:0s" data-id="perelom"><a class="cab-top" href="/perelom/" aria-label="Играть: ПЕРЕЛОМ">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>ПЕРЕЛОМ</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-perelom.jpg?v=37c97810e9" data-src="sources" aria-label="Заставка ПЕРЕЛОМА: название на закатном фоне и кнопки «Бой» и «Как это работает»"><source data-src="/assets/clips/petlya-perelom.webm?v=5ee21522e6" type="video/webm"><source data-src="/assets/clips/petlya-perelom.mp4?v=e7720c1cfb" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-fist" aria-hidden="true"><i></i></span><span class="cab-boot" aria-hidden="true"></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#ff2d55;--d:0s" data-id="perelom"><a class="cab-top" href="/perelom/" aria-label="Играть: ПЕРЕЛОМ">
+    <div class="cab-kadr"><span class="cab-vyv">ПЕРЕЛОМ</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-perelom.jpg?v=37c97810e9" data-src="sources" aria-label="Заставка ПЕРЕЛОМА: название на закатном фоне и кнопки «Бой» и «Как это работает»"><source data-src="/assets/clips/petlya-perelom.webm?v=5ee21522e6" type="video/webm"><source data-src="/assets/clips/petlya-perelom.mp4?v=e7720c1cfb" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Браузерный файтинг в реальном времени</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · клавиатура</p></div></details>
 </article>
-<article class="cab" data-verh="volna" data-korpus="nizkiy" data-rospis="sloi" data-panel="cherv" data-vyveska="kursiv" style="--neon:#55f58b;--neon2:#ffb020;--d:0.17s" data-id="worm"><a class="cab-top" href="/naotmash/" aria-label="Играть: Наотмашь">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Наотмашь</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-worm.jpg?v=3fcf04b5ae" data-src="sources" aria-label="Партия в «Наотмашь»: викинг с мечом посреди толпы, вокруг бочки и ящики, которые тоже идут в дело"><source data-src="/assets/clips/petlya-worm.webm?v=4ec3551c3f" type="video/webm"><source data-src="/assets/clips/petlya-worm.mp4?v=dcd1ad9b09" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-worm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#55f58b;--d:0.17s" data-id="worm"><a class="cab-top" href="/naotmash/" aria-label="Играть: Наотмашь">
+    <div class="cab-kadr"><span class="cab-vyv">Наотмашь</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-worm.jpg?v=3fcf04b5ae" data-src="sources" aria-label="Партия в «Наотмашь»: викинг с мечом посреди толпы, вокруг бочки и ящики, которые тоже идут в дело"><source data-src="/assets/clips/petlya-worm.webm?v=4ec3551c3f" type="video/webm"><source data-src="/assets/clips/petlya-worm.mp4?v=dcd1ad9b09" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Слева ворота, за ними твой замок</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · физика</p><p>Меч на цепи слушается плохо, и в этом вся игра. Разгонись — вынесешь троих. Промахнись — улетишь сам</p></div></details>
 </article>
-<article class="cab" data-verh="zikkurat" data-korpus="uzkiy" data-rospis="stihii" data-panel="stihii" data-vyveska="piksel" style="--neon:#ff7a3d;--neon2:#3c9bff;--d:0.34s" data-id="knb"><a class="cab-top" href="/stihii/" aria-label="Играть: Битва Стихий">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Битва Стихий</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-knb.jpg?v=34cb0a6837" data-src="sources" aria-label="Бой в Битве Стихий: два мага на арене, полосы здоровья и выбор огня, воды и ветра"><source data-src="/assets/clips/petlya-knb.webm?v=4132a075e2" type="video/webm"><source data-src="/assets/clips/petlya-knb.mp4?v=09b01613a0" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-elem" aria-hidden="true"><i></i><i></i><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#ff7a3d;--d:0.34s" data-id="knb"><a class="cab-top" href="/stihii/" aria-label="Играть: Битва Стихий">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Битва Стихий</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-knb.jpg?v=34cb0a6837" data-src="sources" aria-label="Бой в Битве Стихий: два мага на арене, полосы здоровья и выбор огня, воды и ветра"><source data-src="/assets/clips/petlya-knb.webm?v=4132a075e2" type="video/webm"><source data-src="/assets/clips/petlya-knb.mp4?v=09b01613a0" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Огонь, Вода, Ветер</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · тактика</p><p>Камень-ножницы-бумага выросли: огонь, вода и ветер, у каждого урон и суперудар. Угадай, что выберет он, и не дай угадать себя</p></div></details>
 </article>
-<article class="cab" data-verh="kleshnya" data-korpus="vysokiy" data-rospis="reshetka" data-panel="kran" data-vyveska="trubka" style="--neon:#d36bff;--neon2:#ffb020;--d:0.51s" data-id="neon-claw"><a class="cab-top" href="/claw/" aria-label="Играть: NEON CLAW">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>NEON CLAW</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-neon-claw.jpg?v=52f227b5ba" data-src="sources" aria-label="Кадр NEON CLAW: неоновые крыши, страж с клинком и метка стихии на игроке"><source data-src="/assets/clips/petlya-neon-claw.webm?v=aa6578482e" type="video/webm"><source data-src="/assets/clips/petlya-neon-claw.mp4?v=614fc778be" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-crane" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i></span><span class="cab-btn">Играть</span></div>
+<article class="cab cab--ramka" style="--neon:#d36bff;--d:0.51s" data-id="neon-claw"><a class="cab-top" href="/claw/" aria-label="Играть: NEON CLAW">
+    <div class="cab-kadr"><span class="cab-vyv">NEON CLAW</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-neon-claw.jpg?v=52f227b5ba" data-src="sources" aria-label="Кадр NEON CLAW: неоновые крыши, страж с клинком и метка стихии на игроке"><source data-src="/assets/clips/petlya-neon-claw.webm?v=aa6578482e" type="video/webm"><source data-src="/assets/clips/petlya-neon-claw.mp4?v=614fc778be" type="video/mp4"></video></div>
+      <span class="cab-btn">Играть</span>
     </div></a>
   <p class="cab-plaque"><span>Неоновый платформер про кибер-ниндзя</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Игра · клавиатура</p></div></details>
 </article>
 <div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё 5 в работе <b aria-hidden="true">›</b></button></div>
-<article class="cab is-pending" data-verh="klin" data-korpus="gonochnyy" data-rospis="polosy" data-panel="rul" data-vyveska="kursiv" style="--neon:#3cebff;--neon2:#ff2a8a;--d:0.68s" data-id="black-ice" hidden><div class="cab-top">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Black Ice</span></div>
-    <div class="cab-body"><i class="cab-bok" aria-hidden="true"></i><i class="cab-bok cab-bok--r" aria-hidden="true"></i>
-      <div class="cab-screen"><div class="cab-glass"><img class="cab-poster" src="/assets/black-ice.jpg?v=a84efe62bb" alt="Кадр Black Ice" loading="lazy" decoding="async" draggable="false"></div></div>
-      <div class="cab-panel"><span class="cab-wheel" aria-hidden="true"><i></i></span><span class="cab-gear" aria-hidden="true"><i></i></span><span class="cab-btn is-off">В работе</span></div>
+<article class="cab cab--ramka is-pending" style="--neon:#3cebff;--d:0.68s" data-id="black-ice" hidden><div class="cab-top">
+    <div class="cab-kadr"><span class="cab-vyv">Black Ice</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/black-ice.jpg?v=a84efe62bb" alt="Кадр Black Ice" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn is-off">В работе</span>
     </div></div>
   
   
 </article>
-<article class="cab is-pending" data-verh="pila" data-korpus="gonochnyy" style="--neon:#b47cff;--neon2:#3cebff;--d:0s" data-id="afterflow-prism" hidden><div class="cab-top">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span class="is-long">Afterflow Prism</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><img class="cab-poster" src="/assets/afterflow-prism.png?v=964d491a07" alt="Кадр Afterflow Prism" loading="lazy" decoding="async" draggable="false"></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn is-off">В работе</span></div>
+<article class="cab cab--ramka is-pending" style="--neon:#b47cff;--d:0s" data-id="afterflow-prism" hidden><div class="cab-top">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Afterflow Prism</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/afterflow-prism.png?v=964d491a07" alt="Кадр Afterflow Prism" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn is-off">В работе</span>
     </div></div>
   
   
 </article>
-<article class="cab is-pending" data-verh="vyrez" data-korpus="uzkiy" style="--neon:#c6ff3d;--neon2:#ffb020;--d:0.17s" data-id="pythonio" hidden><div class="cab-top">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Pythonio</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><img class="cab-poster" src="/assets/Pythonio.png?v=f9b5f23ef0" alt="Кадр Pythonio" loading="lazy" decoding="async" draggable="false"></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn is-off">В работе</span></div>
+<article class="cab cab--ramka is-pending" style="--neon:#c6ff3d;--d:0.17s" data-id="pythonio" hidden><div class="cab-top">
+    <div class="cab-kadr"><span class="cab-vyv">Pythonio</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/Pythonio.png?v=f9b5f23ef0" alt="Кадр Pythonio" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn is-off">В работе</span>
     </div></div>
   
   
 </article>
-<article class="cab is-pending" data-verh="bashni" data-korpus="vysokiy" style="--neon:#ff2a8a;--neon2:#ffb020;--d:0.34s" data-id="pulse-arena" hidden><div class="cab-top">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Pulse Arena</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><img class="cab-poster" src="/assets/pulse-arena.png?v=c2abfc8869" alt="Кадр Pulse Arena" loading="lazy" decoding="async" draggable="false"></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn is-off">В работе</span></div>
+<article class="cab cab--ramka is-pending" style="--neon:#ff2a8a;--d:0.34s" data-id="pulse-arena" hidden><div class="cab-top">
+    <div class="cab-kadr"><span class="cab-vyv">Pulse Arena</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/pulse-arena.png?v=c2abfc8869" alt="Кадр Pulse Arena" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn is-off">В работе</span>
     </div></div>
   
   
 </article>
-<article class="cab is-pending" data-verh="gory" data-korpus="nizkiy" style="--neon:#ffb020;--neon2:#3cebff;--d:0.51s" data-id="glubina" hidden><div class="cab-top">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Глубина</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><span class="cab-blank" aria-hidden="true">Глубина</span></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn is-off">В работе</span></div>
+<article class="cab cab--ramka is-pending" style="--neon:#ffb020;--d:0.51s" data-id="glubina" hidden><div class="cab-top">
+    <div class="cab-kadr"><span class="cab-vyv">Глубина</span>
+      <div class="cab-ekran"><span class="cab-blank" aria-hidden="true">Глубина</span></div>
+      <span class="cab-btn is-off">В работе</span>
     </div></div>
   
   
 </article>
 </div></div>
   <div class="hall" id="zal-rabota" role="tabpanel" aria-labelledby="tab-rabota" data-hall><div class="hall-track">
-<article class="cab" style="--neon:#ff7ad9;--d:0s" data-id="orion-sait"><a class="cab-top" href="/orion3/" aria-label="Демо: ОРИОН">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>ОРИОН</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><img class="cab-poster" src="/assets/shots/orion-sait.webp?v=63cee1018c" alt="Кадр: ОРИОН" loading="lazy" decoding="async" draggable="false"></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Демо</span></div>
+<article class="cab cab--ramka" style="--neon:#ff7ad9;--d:0s" data-id="orion-sait"><a class="cab-top" href="/orion3/" aria-label="Демо: ОРИОН">
+    <div class="cab-kadr"><span class="cab-vyv">ОРИОН</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/shots/orion-sait.webp?v=63cee1018c" alt="Кадр: ОРИОН" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Демо</span>
     </div></a>
   <p class="cab-plaque"><span>кризис: 19 из 20 с моделью против 1 из 20 у шаблонов</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p>сайт + запись + помощник, который не сочиняет</p><p>Акварельный сайт психологического центра: админка с предпросмотром, запись без звонка, помощник Лапка. Правка страницы — 4 клика</p><p>о близких 8 из 8; ложные 6 из 20 (у шаблонов 3 из 20) — qwen3.5:4b, локально, набор вслепую 28.11</p></div></details>
 </article>
-<article class="cab" style="--neon:#3cebff;--d:0.17s" data-id="local-agent-gateway"><a class="cab-top" href="https://aka-gst.github.io/local-agent-gateway/" target="_blank" rel="noopener" aria-label="Открыть: Agent Gateway">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Agent Gateway</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-local-agent-gateway.jpg?v=215b27446f" data-src="sources" aria-label="Allure-отчёт прогона Local Agent Gateway: 66 тест-кейсов, 100% пройдено, слои tests и tests.e2e"><source data-src="/assets/clips/petlya-local-agent-gateway.webm?v=59bc19387e" type="video/webm"><source data-src="/assets/clips/petlya-local-agent-gateway.mp4?v=022acb8aa8" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#3cebff;--d:0.17s" data-id="local-agent-gateway"><a class="cab-top" href="https://aka-gst.github.io/local-agent-gateway/" target="_blank" rel="noopener" aria-label="Открыть: Agent Gateway">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Agent Gateway</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-local-agent-gateway.jpg?v=215b27446f" data-src="sources" aria-label="Allure-отчёт прогона Local Agent Gateway: 66 тест-кейсов, 100% пройдено, слои tests и tests.e2e"><source data-src="/assets/clips/petlya-local-agent-gateway.webm?v=59bc19387e" type="video/webm"><source data-src="/assets/clips/petlya-local-agent-gateway.mp4?v=022acb8aa8" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   <p class="cab-plaque"><span>Шлюз между программой и локальной LLM</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">AI/LLM QA · Python</p><p>FastAPI-прокси с bearer-авторизацией, allowlist моделей и бэкендов, SSE-стримингом, таймаутами и защитой от утечки секретов в логи. Вокруг него собран слоёный QA-контур: контрактные и негативные API-тесты, реальный Chromium E2E по QA-консоли, детерминированные и live LLM-evaluation прогоны с метриками качества, стабильности, latency, токенов и стоимости, и prompt-injection canary</p><p><b>Роль</b> Автор: архитектура, тестовая стратегия, CI, документация, релиз</p><p><b>Стек</b> Python 3.11+ · FastAPI · pytest · httpx · Playwright · Allure · GitHub Actions · Docker Compose · Ollama · OpenRouter</p></div></details>
 </article>
-<article class="cab" style="--neon:#ff7ad9;--d:0.34s" data-id="psy-ai-admin"><a class="cab-top" href="https://orion-center.ru/" target="_blank" rel="noopener" aria-label="Открыть: Psy AI Admin">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Psy AI Admin</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-psy-ai-admin.jpg?v=fc1fae57a1" data-src="sources" aria-label="Живой сайт «Орион-С» с открытым помощником: на вопрос «какие программы обучения есть в центре» он отвечает по страницам центра, рядом кнопки выбора голоса"><source data-src="/assets/clips/petlya-psy-ai-admin.webm?v=17c5563f6d" type="video/webm"><source data-src="/assets/clips/petlya-psy-ai-admin.mp4?v=c781da3b19" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#ff7ad9;--d:0.34s" data-id="psy-ai-admin"><a class="cab-top" href="https://orion-center.ru/" target="_blank" rel="noopener" aria-label="Открыть: Psy AI Admin">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Psy AI Admin</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-psy-ai-admin.jpg?v=fc1fae57a1" data-src="sources" aria-label="Живой сайт «Орион-С» с открытым помощником: на вопрос «какие программы обучения есть в центре» он отвечает по страницам центра, рядом кнопки выбора голоса"><source data-src="/assets/clips/petlya-psy-ai-admin.webm?v=17c5563f6d" type="video/webm"><source data-src="/assets/clips/petlya-psy-ai-admin.mp4?v=c781da3b19" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   <p class="cab-plaque"><span>Голосовой администратор на сайте центра «Орион-С»</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Продукт · работает на сайте центра</p><p>Помощник отвечает только из утверждённой базы знаний: услуги, специалисты, расписание, формат и стоимость, переход на нужную страницу и заявка администратору. Явно не даёт медицинских рекомендаций и не заменяет экстренную помощь — границы зашиты в сценарии и проверяются тестами</p><p><b>Роль</b> Продуктовые требования, сценарии, ограничения безопасности, демо</p><p><b>Стек</b> JavaScript · RAG · Node test</p><p><a href="/psy-admin/">Открыть демо</a></p></div></details>
 </article>
-<article class="cab" style="--neon:#ffb020;--d:0.51s" data-id="photo-meta-editor"><a class="cab-top" href="/photodata/" aria-label="Открыть: ФотоДата">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>ФотоДата</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-photo-meta-editor.jpg?v=0692e13a07" data-src="sources" aria-label="ФотоДата с открытой папкой: четыре файла, два отмечены галочками, внизу поле новой даты съёмки"><source data-src="/assets/clips/petlya-photo-meta-editor.webm?v=97bc3c148f" type="video/webm"><source data-src="/assets/clips/petlya-photo-meta-editor.mp4?v=f3332d9e4e" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0.51s" data-id="photo-meta-editor"><a class="cab-top" href="/photodata/" aria-label="Открыть: ФотоДата">
+    <div class="cab-kadr"><span class="cab-vyv">ФотоДата</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-photo-meta-editor.jpg?v=0692e13a07" data-src="sources" aria-label="ФотоДата с открытой папкой: четыре файла, два отмечены галочками, внизу поле новой даты съёмки"><source data-src="/assets/clips/petlya-photo-meta-editor.webm?v=97bc3c148f" type="video/webm"><source data-src="/assets/clips/petlya-photo-meta-editor.mp4?v=f3332d9e4e" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   <p class="cab-plaque"><span>Меняет дату съёмки сразу у пачки фотографий и видео</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Продукт · local-first</p><p>Меняет дату съёмки сразу у пачки фотографий и видео. Работает в браузере: файлы никуда не уходят с вашего устройства</p><p>Меняет дату съёмки сразу у группы фото и видео — когда часы в камере сбились или дата потерялась при переносе. Файлы не уходят с устройства: интерфейсу запрещены сетевые соединения, и отсутствие отправки данных проверяется отдельным автотестом</p><p><b>Роль</b> Продуктовые требования, выбор local-first подхода, ревью AI-правок, закрепление сценариев тестами</p><p><b>Стек</b> JavaScript · Node.js test · Next.js · GitHub Actions</p></div></details>
 </article>
-<article class="cab is-pending" style="--neon:#b47cff;--d:0.68s" data-id="dukh-pisatelya"><div class="cab-top">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>ДУХ ПИСАТЕЛЯ</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><span class="cab-blank" aria-hidden="true">ДУХ ПИСАТЕЛЯ</span></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn is-off">у клиента</span></div>
+<article class="cab cab--ramka is-pending" style="--neon:#b47cff;--d:0.68s" data-id="dukh-pisatelya"><div class="cab-top">
+    <div class="cab-kadr"><span class="cab-vyv is-long">ДУХ ПИСАТЕЛЯ</span>
+      <div class="cab-ekran"><span class="cab-blank" aria-hidden="true">ДУХ ПИСАТЕЛЯ</span></div>
+      <span class="cab-btn is-off">у клиента</span>
     </div></div>
   <p class="cab-plaque"><span>локальный помощник у платящего клиента, работает без облака</span></p>
   
 </article>
-<article class="cab" style="--neon:#ff6b3d;--d:0s" data-id="ashennote"><a class="cab-top" href="/ashennote/" aria-label="Открыть: AshenNote">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>AshenNote</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-ashennote.jpg?v=c87d8fbead" data-src="sources" aria-label="Петля AshenNote"><source data-src="/assets/clips/petlya-ashennote.webm?v=9b837c2571" type="video/webm"><source data-src="/assets/clips/petlya-ashennote.mp4?v=e90aadfc2b" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#ff6b3d;--d:0s" data-id="ashennote"><a class="cab-top" href="/ashennote/" aria-label="Открыть: AshenNote">
+    <div class="cab-kadr"><span class="cab-vyv">AshenNote</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-ashennote.jpg?v=c87d8fbead" data-src="sources" aria-label="Петля AshenNote"><source data-src="/assets/clips/petlya-ashennote.webm?v=9b837c2571" type="video/webm"><source data-src="/assets/clips/petlya-ashennote.mp4?v=e90aadfc2b" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   <p class="cab-plaque"><span>Она открывается один раз, потом записка сгорает</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Одноразовые записки · свой сервер</p><p>Передать пароль или секрет так, чтобы он не остался в переписке: пишешь записку — получаешь ссылку. Она открывается один раз, потом записка сгорает. Текст шифруется прямо в браузере, на сервере лежит только шифр</p><p>Перенесено 27.11 из design-preview/site/catalog-additions.json, чтобы у карточки был один источник</p></div></details>
 </article>
-<article class="cab" style="--neon:#c6ff3d;--d:0.17s" data-id="praktikum-testing"><a class="cab-top" href="/praktikum/testirovanie/" aria-label="Открыть: Практикум · тесты">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span class="is-long">Практикум · тесты</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-praktikum-testing.jpg?v=9b071f502d" data-src="sources" aria-label="Страница практикума «Локальные AI-агенты, Git и DevOps»: 19 разделов, 16 экспериментов, кнопки чтения, PDF и DOCX, список частей"><source data-src="/assets/clips/petlya-praktikum-testing.webm?v=d7e5ea1ab7" type="video/webm"><source data-src="/assets/clips/petlya-praktikum-testing.mp4?v=81cede82a1" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#c6ff3d;--d:0.17s" data-id="praktikum-testing"><a class="cab-top" href="/praktikum/testirovanie/" aria-label="Открыть: Практикум · тесты">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Практикум · тесты</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-praktikum-testing.jpg?v=9b071f502d" data-src="sources" aria-label="Страница практикума «Локальные AI-агенты, Git и DevOps»: 19 разделов, 16 экспериментов, кнопки чтения, PDF и DOCX, список частей"><source data-src="/assets/clips/petlya-praktikum-testing.webm?v=d7e5ea1ab7" type="video/webm"><source data-src="/assets/clips/petlya-praktikum-testing.mp4?v=81cede82a1" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   <p class="cab-plaque"><span>Пошаговое руководство: как поднять нейросеть у себя на машине</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Практикум · веб + PDF</p><p>Русскоязычное руководство по сборке контура Open-LLM-VTuber → шлюз → Ollama: аудит окружения, безопасность, автотесты, benchmark провайдеров и операционный runbook. Материал вырос из реального прогона, а не из абстрактного примера — все выводы подкреплены сохранёнными артефактами</p><p><b>Роль</b> Автор материала и всех прогонов</p><p><b>Стек</b> Python · FastAPI · Ollama · OpenRouter · PowerShell · pytest</p></div></details>
 </article>
-<article class="cab" style="--neon:#b47cff;--d:0.34s" data-id="ai-agent-service-lab"><a class="cab-top" href="/praktikum/llm/" aria-label="Открыть: Практикум · LLM">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span class="is-long">Практикум · LLM</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-ai-agent-service-lab.jpg?v=2c2f8a6ae4" data-src="sources" aria-label="Страница практикума «Настройка LLM и AI-агентов под задачу»: 16 разделов, 10 экспериментов, маршрут обучения и лабораторные работы"><source data-src="/assets/clips/petlya-ai-agent-service-lab.webm?v=6e646db458" type="video/webm"><source data-src="/assets/clips/petlya-ai-agent-service-lab.mp4?v=2cf5db4b75" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#b47cff;--d:0.34s" data-id="ai-agent-service-lab"><a class="cab-top" href="/praktikum/llm/" aria-label="Открыть: Практикум · LLM">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Практикум · LLM</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-ai-agent-service-lab.jpg?v=2c2f8a6ae4" data-src="sources" aria-label="Страница практикума «Настройка LLM и AI-агентов под задачу»: 16 разделов, 10 экспериментов, маршрут обучения и лабораторные работы"><source data-src="/assets/clips/petlya-ai-agent-service-lab.webm?v=6e646db458" type="video/webm"><source data-src="/assets/clips/petlya-ai-agent-service-lab.mp4?v=2cf5db4b75" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   <p class="cab-plaque"><span>Разбираю на живом примере, как устроен ИИ-агент</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Практикум · веб + сервис</p><p>Рабочий сервис-лаборатория: локальная генерация через Ollama и qwen3:8b, structured output с JSON Schema, agent loop с allowlist инструментов, память сессий и audit log в SQLite, RAG по документам с проверяемыми источниками, API-key guard, Docker Compose и backup/restore с SHA-256</p><p><b>Роль</b> Автор: архитектура, инструменты, evaluation-набор, тесты</p><p><b>Стек</b> Python 3.12 · FastAPI · Pydantic · SQLite · Ollama · qwen3:8b · qwen3-embedding:0.6b · Docker Compose · pytest</p></div></details>
 </article>
-<article class="cab" style="--neon:#c6ff3d;--d:0.51s" data-id="maketchik"><a class="cab-top" href="/maketchik/" aria-label="Открыть: Макетчик">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Макетчик</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-maketchik.jpg?v=50b02c0fe1" data-src="sources" aria-label="Петля Макетчик"><source data-src="/assets/clips/petlya-maketchik.webm?v=41b293ac15" type="video/webm"><source data-src="/assets/clips/petlya-maketchik.mp4?v=b97845d208" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#c6ff3d;--d:0.51s" data-id="maketchik"><a class="cab-top" href="/maketchik/" aria-label="Открыть: Макетчик">
+    <div class="cab-kadr"><span class="cab-vyv">Макетчик</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-maketchik.jpg?v=50b02c0fe1" data-src="sources" aria-label="Петля Макетчик"><source data-src="/assets/clips/petlya-maketchik.webm?v=41b293ac15" type="video/webm"><source data-src="/assets/clips/petlya-maketchik.mp4?v=b97845d208" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Инструмент · браузер</p><p>Блоки двигаются и растягиваются прямо на рабочем столе. Схема хранится только в браузере, выгружается картинкой для обсуждения или JSON-файлом для дальнейших правок</p><p><b>Роль</b> Продуктовая идея, интерфейс, реализация и проверка</p><p><b>Стек</b> JavaScript · SVG · localStorage</p></div></details>
 </article>
-<article class="cab" style="--neon:#ffb020;--d:0.68s" data-id="voki-toki"><a class="cab-top" href="/meet/" aria-label="Открыть: Воки-Токи">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Воки-Токи</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-voki-toki.jpg?v=21d108213c" data-src="sources" aria-label="Петля Воки-Токи"><source data-src="/assets/clips/petlya-voki-toki.webm?v=43189c2c2e" type="video/webm"><source data-src="/assets/clips/petlya-voki-toki.mp4?v=ddba3893db" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0.68s" data-id="voki-toki"><a class="cab-top" href="/meet/" aria-label="Открыть: Воки-Токи">
+    <div class="cab-kadr"><span class="cab-vyv">Воки-Токи</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-voki-toki.jpg?v=21d108213c" data-src="sources" aria-label="Петля Воки-Токи"><source data-src="/assets/clips/petlya-voki-toki.webm?v=43189c2c2e" type="video/webm"><source data-src="/assets/clips/petlya-voki-toki.mp4?v=ddba3893db" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Самохостинг · WebRTC</p><p>Конференции живут на том же VDS, что и сайт, поэтому трафик не покидает страну и обходить ничего не нужно. Внутри — SFU LiveKit: он пересылает потоки, не перекодируя их, и потому помещается в два ядра, где стек Jitsi на JVM отобрал бы память у соседних сервисов. Отсюда честный потолок в шесть участников: отказ седьмому лучше разваливающейся картинки у всех. Пароль принадлежит комнате, а не сервису — двое договариваются о названии и пароле, кто вошёл первым, тот его и задал. Хранится только PBKDF2-хэш, и живёт он ровно столько, сколько идёт звонок: через полминуты после конца LiveKit сообщает об этом, и запись стирается. Адреса участников не остаются в логах ни у Caddy, ни у самого LiveKit. Сам сервис работает для узкого круга и публичной точки входа не имеет — открыт исходный код с рабочей конфигурацией</p><p><b>Роль</b> Автор: выбор архитектуры под железо, серверная часть, интерфейс звонка, приватность, развёртывание</p><p><b>Стек</b> LiveKit · WebRTC · Python 3.13 · SQLite · Docker Compose · Caddy · Ubuntu VDS</p></div></details>
 </article>
-<article class="cab" style="--neon:#ffb020;--d:0s" data-id="dharma-ai"><a class="cab-top" href="https://dharma-ai.io" target="_blank" rel="noopener" aria-label="Открыть: Dharma AI">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>Dharma AI</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><video class="cab-video" autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-dharma-ai.jpg?v=b94f79a945" data-src="sources" aria-label="Витрина магазина ANIGMA: корзина, кнопка «Shop the drop», фильтры и три товара с ценами — каталог, который ведут агенты"><source data-src="/assets/clips/petlya-dharma-ai.webm?v=187fcd6c42" type="video/webm"><source data-src="/assets/clips/petlya-dharma-ai.mp4?v=cfc76b020f" type="video/mp4"></video></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn">Открыть</span></div>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0s" data-id="dharma-ai"><a class="cab-top" href="https://dharma-ai.io" target="_blank" rel="noopener" aria-label="Открыть: Dharma AI">
+    <div class="cab-kadr"><span class="cab-vyv">Dharma AI</span>
+      <div class="cab-ekran"><video class="cab-video " autoplay muted loop playsinline preload="none" data-poster="/assets/shots/petlya-dharma-ai.jpg?v=b94f79a945" data-src="sources" aria-label="Витрина магазина ANIGMA: корзина, кнопка «Shop the drop», фильтры и три товара с ценами — каталог, который ведут агенты"><source data-src="/assets/clips/petlya-dharma-ai.webm?v=187fcd6c42" type="video/webm"><source data-src="/assets/clips/petlya-dharma-ai.mp4?v=cfc76b020f" type="video/mp4"></video></div>
+      <span class="cab-btn">Открыть</span>
     </div></a>
   <p class="cab-plaque"><span>Собрал магазин, которым управляют ИИ-агенты</span></p>
   <details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p class="cab-kicker">Продукт заказчика</p><p>Основное направление — приложение с персональным AI-наставником, который отвечает на основе внешней базы знаний: связность диалога, голосовой и текстовый интерфейсы, фактическая точность ответов. Второй продукт, публично запущенный, — валидационный шлюз для агентных систем: перед действием или передачей управления проверяются доказательная база ответа, цепочка рассуждения и полномочия на этот шаг</p><p><b>Роль</b> Тестирование AI/LLM-продуктов, проектное участие: пользовательские сценарии, стабильность диалогов, поиск галлюцинаций и пограничных случаев, сравнение моделей и агентных инструментов</p></div></details>
 </article>
 <div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё 1 в работе <b aria-hidden="true">›</b></button></div>
-<article class="cab is-pending" style="--neon:#3dffb0;--d:0.17s" data-id="ai-router" hidden><div class="cab-top">
-    <div class="cab-marquee"><i class="cab-obhod" aria-hidden="true"></i><span>AiRouter</span></div>
-    <div class="cab-body">
-      <div class="cab-screen"><div class="cab-glass"><span class="cab-blank" aria-hidden="true">AiRouter</span></div></div>
-      <div class="cab-panel"><span class="cab-stick" aria-hidden="true"><i></i></span><span class="cab-dots" aria-hidden="true"><i></i><i></i></span><span class="cab-btn is-off">В работе</span></div>
+<article class="cab cab--ramka is-pending" style="--neon:#3dffb0;--d:0.17s" data-id="ai-router" hidden><div class="cab-top">
+    <div class="cab-kadr"><span class="cab-vyv">AiRouter</span>
+      <div class="cab-ekran"><span class="cab-blank" aria-hidden="true">AiRouter</span></div>
+      <span class="cab-btn is-off">В работе</span>
     </div></div>
   
   
 </article>
 </div></div>
+  <div class="hall" id="zal-rasskazy" role="tabpanel" aria-labelledby="tab-rasskazy" data-hall><div class="hall-track">
+<article class="cab cab--ramka" style="--neon:#3cebff;--d:0s" data-id="myasnaya-konserva"><a class="cab-top" href="/rasskazy/myasnaya-konserva/" aria-label="Читать: Мясная консерва">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Мясная консерва</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/myasnaya-konserva-th.webp?v=ecdda38111" alt="Обложка: Мясная консерва" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Соляночка», 2018 · 2162 слова</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#ff2a8a;--d:0.17s" data-id="letuny"><a class="cab-top" href="/rasskazy/letuny/" aria-label="Читать: Летуны">
+    <div class="cab-kadr"><span class="cab-vyv">Летуны</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/letuny-th.webp?v=8d1bd663e7" alt="Обложка: Летуны" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Соляночка», 2018 · 1685 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#c6ff3d;--d:0.34s" data-id="bag-v-sudbe"><a class="cab-top" href="/rasskazy/bag-v-sudbe/" aria-label="Читать: Баг в судьбе">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Баг в судьбе</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/bag-v-sudbe-th.webp?v=6c3ad304ea" alt="Обложка: Баг в судьбе" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Соляночка», 2018 · 1247 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0.51s" data-id="materinskaya-plata"><a class="cab-top" href="/rasskazy/materinskaya-plata/" aria-label="Читать: Материнская плата">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Материнская плата</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/materinskaya-plata-th.webp?v=ae0f5c4bf3" alt="Обложка: Материнская плата" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Соляночка», 2018 · 1192 слова</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#b47cff;--d:0.68s" data-id="blizorukiy-toropyga"><a class="cab-top" href="/rasskazy/blizorukiy-toropyga/" aria-label="Читать: Близорукий торопыга">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Близорукий торопыга</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/blizorukiy-toropyga-th.webp?v=71e2bbf60b" alt="Обложка: Близорукий торопыга" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Соляночка», 2018 · 2136 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#3dffb0;--d:0s" data-id="teplovaya-lovushka"><a class="cab-top" href="/rasskazy/teplovaya-lovushka/" aria-label="Читать: Тепловая ловушка">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Тепловая ловушка</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/teplovaya-lovushka-th.webp?v=e8cd4cb716" alt="Обложка: Тепловая ловушка" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Соляночка», 2018 · 1375 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#3cebff;--d:0.17s" data-id="prosto-ya-zabyla-kakovo-eto"><a class="cab-top" href="/rasskazy/prosto-ya-zabyla-kakovo-eto/" aria-label="Читать: Просто я забыла, каково это">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Просто я забыла, каково это</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/prosto-ya-zabyla-kakovo-eto-th.webp?v=4898856363" alt="Обложка: Просто я забыла, каково это" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Соляночка», 2018 · 1991 слово</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#ff2a8a;--d:0.34s" data-id="vstuplenie"><a class="cab-top" href="/rasskazy/vstuplenie/" aria-label="Читать: Вступление">
+    <div class="cab-kadr"><span class="cab-vyv">Вступление</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-tri-iznutri-th.webp?v=250fc4e949" alt="Обложка: Вступление" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 98 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#c6ff3d;--d:0.51s" data-id="ves-v-otca"><a class="cab-top" href="/rasskazy/ves-v-otca/" aria-label="Читать: Весь в отца">
+    <div class="cab-kadr"><span class="cab-vyv">Весь в отца</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/ves-v-otca-th.webp?v=6a7cccb2de" alt="Обложка: Весь в отца" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 1829 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0.68s" data-id="ne-poteryaysya"><a class="cab-top" href="/rasskazy/ne-poteryaysya/" aria-label="Читать: Не потеряйся">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Не потеряйся</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/ne-poteryaysya-th.webp?v=13b88beb58" alt="Обложка: Не потеряйся" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 1642 слова</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#b47cff;--d:0s" data-id="strashnyy-sud"><a class="cab-top" href="/rasskazy/strashnyy-sud/" aria-label="Читать: Страшный суд">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Страшный суд</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/strashnyy-sud-th.webp?v=58243209ec" alt="Обложка: Страшный суд" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 21 слово</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#3dffb0;--d:0.17s" data-id="chetvertaya-stena"><a class="cab-top" href="/rasskazy/chetvertaya-stena/" aria-label="Читать: Четвёртая стена">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Четвёртая стена</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/chetvertaya-stena-th.webp?v=1eab7063df" alt="Обложка: Четвёртая стена" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 3035 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#3cebff;--d:0.34s" data-id="poddatsya"><a class="cab-top" href="/rasskazy/poddatsya/" aria-label="Читать: Поддаться">
+    <div class="cab-kadr"><span class="cab-vyv">Поддаться</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/poddatsya-th.webp?v=f1a98b90a2" alt="Обложка: Поддаться" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 1782 слова</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#ff2a8a;--d:0.51s" data-id="free-exe"><a class="cab-top" href="/rasskazy/free-exe/" aria-label="Читать: free_.exe">
+    <div class="cab-kadr"><span class="cab-vyv">free_.exe</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/free-exe-th.webp?v=7ccb829f75" alt="Обложка: free_.exe" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 402 слова</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#c6ff3d;--d:0.68s" data-id="nachinka"><a class="cab-top" href="/rasskazy/nachinka/" aria-label="Читать: Начинка">
+    <div class="cab-kadr"><span class="cab-vyv">Начинка</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/nachinka-th.webp?v=21313445c3" alt="Обложка: Начинка" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 5898 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0s" data-id="zaraza"><a class="cab-top" href="/rasskazy/zaraza/" aria-label="Читать: Зараза">
+    <div class="cab-kadr"><span class="cab-vyv">Зараза</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-tri-iznutri-th.webp?v=250fc4e949" alt="Обложка: Зараза" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«Три изнутри», 2019 · 97 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#b47cff;--d:0.17s" data-id="pulya-v-stakane"><a class="cab-top" href="/rasskazy/pulya-v-stakane/" aria-label="Читать: Пуля в стакане">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Пуля в стакане</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-a-potom-th.webp?v=d31849f36c" alt="Обложка: Пуля в стакане" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«А потом наступит счастье», 2020 · 161 слово</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#3dffb0;--d:0.34s" data-id="purpurnye-oblaka"><a class="cab-top" href="/rasskazy/purpurnye-oblaka/" aria-label="Читать: Пурпурные облака">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Пурпурные облака</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-a-potom-th.webp?v=d31849f36c" alt="Обложка: Пурпурные облака" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«А потом наступит счастье», 2020 · 679 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#3cebff;--d:0.51s" data-id="potom-vykinem"><a class="cab-top" href="/rasskazy/potom-vykinem/" aria-label="Читать: Потом выкинем">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Потом выкинем</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-a-potom-th.webp?v=d31849f36c" alt="Обложка: Потом выкинем" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«А потом наступит счастье», 2020 · 282 слова</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#ff2a8a;--d:0.68s" data-id="tolko-poezdami"><a class="cab-top" href="/rasskazy/tolko-poezdami/" aria-label="Читать: Только поездами!">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Только поездами!</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-a-potom-th.webp?v=d31849f36c" alt="Обложка: Только поездами!" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«А потом наступит счастье», 2020 · 165 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#c6ff3d;--d:0s" data-id="ne-s-kem"><a class="cab-top" href="/rasskazy/ne-s-kem/" aria-label="Читать: не с кем">
+    <div class="cab-kadr"><span class="cab-vyv">не с кем</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-a-potom-th.webp?v=d31849f36c" alt="Обложка: не с кем" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«А потом наступит счастье», 2020 · 538 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#ffb020;--d:0.17s" data-id="stendap-dlya-nikogo"><a class="cab-top" href="/rasskazy/stendap-dlya-nikogo/" aria-label="Читать: Стэндап для никого">
+    <div class="cab-kadr"><span class="cab-vyv is-long">Стэндап для никого</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-a-potom-th.webp?v=d31849f36c" alt="Обложка: Стэндап для никого" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«А потом наступит счастье», 2020 · 78 слов</span></p>
+  
+</article>
+<article class="cab cab--ramka" style="--neon:#b47cff;--d:0.34s" data-id="s"><a class="cab-top" href="/rasskazy/s/" aria-label="Читать: С">
+    <div class="cab-kadr"><span class="cab-vyv">С</span>
+      <div class="cab-ekran"><img class="cab-poster " src="/assets/covers/th/book-a-potom-th.webp?v=d31849f36c" alt="Обложка: С" loading="lazy" decoding="async" draggable="false"></div>
+      <span class="cab-btn">Читать</span>
+    </div></a>
+  <p class="cab-plaque"><span>«А потом наступит счастье», 2020 · 1670 слов</span></p>
+  
+</article>
+<div class="cab-tile"><a class="vrabote-btn" href="/stories.html">все рассказы и сборники <b aria-hidden="true">›</b></a></div>
+</div></div>
   <div class="hall" id="zal-napisat" role="tabpanel" aria-labelledby="tab-napisat" data-hall><div class="hall-track">
 <article class="cab cab--form" style="--neon:#ff2a8a" data-id="napisat">
-  <div class="cab-marquee"><span>Написать</span></div>
+  <span class="cab-vyv">Написать</span>
   <form class="cab-form" action="/api/contact/submit" method="post" data-contact-form novalidate>
     <label class="f-name">Имя<input name="name" maxlength="80" autocomplete="name" required></label>
     <label class="f-reply">Как ответить<input name="reply" maxlength="120" placeholder="Telegram или почта" required></label>
@@ -368,7 +525,9 @@
 </div></div>
 </main>
 
-<script src="/preview/arkada/arkada.js?v=f0dff477d0" defer></script>
+<script src="/preview/arkada/arkada-ekran.js?v=d9059f5349" defer></script>
+<script src="/preview/arkada/arkada-panorama.js?v=0230056a50" defer></script>
+<script src="/preview/arkada/arkada.js?v=12cb0d29f9" defer></script>
 <script src="/preview/arkada/arkada-zvuk.js?v=4330c84dbd" defer></script>
 </body>
 </html>
