@@ -68,7 +68,7 @@
         ]
       ],
       "vyv": 68,
-      "rastyazhka": 1.12,
+      "rastyazhka": 1.11,
       "maska": "assets/avtomaty/av-acid-uno-7-maska.png",
       "obrez": [
         116,
@@ -110,6 +110,228 @@
       "obrez": [
         94,
         36
+      ]
+    },
+    "qa-quest": {
+      "istochnik": "AV-qa-quest-61.png",
+      "fayl": "assets/avtomaty/av-qa-quest-61",
+      "shiriny": [
+        335,
+        670
+      ],
+      "razmer": [
+        670,
+        1072
+      ],
+      "ugly": [
+        [
+          183,
+          204
+        ],
+        [
+          438,
+          215
+        ],
+        [
+          457,
+          417
+        ],
+        [
+          194,
+          414
+        ]
+      ],
+      "vyv": 73,
+      "rastyazhka": 1.04,
+      "maska": "assets/avtomaty/av-qa-quest-61-maska.png",
+      "obrez": [
+        134,
+        32
+      ]
+    },
+    "stealth": {
+      "istochnik": "AV-stealth-29.png",
+      "fayl": "assets/avtomaty/av-stealth-29",
+      "shiriny": [
+        330,
+        659
+      ],
+      "razmer": [
+        659,
+        1054
+      ],
+      "ugly": [
+        [
+          215,
+          189
+        ],
+        [
+          475,
+          169
+        ],
+        [
+          427,
+          424
+        ],
+        [
+          180,
+          418
+        ]
+      ],
+      "vyv": 89,
+      "rastyazhka": 1.04,
+      "maska": "assets/avtomaty/av-stealth-29-maska.png",
+      "obrez": [
+        110,
+        49
+      ]
+    },
+    "technomagic": {
+      "istochnik": "AV-technomagic-5.png",
+      "fayl": "assets/avtomaty/av-technomagic-5",
+      "shiriny": [
+        333,
+        666
+      ],
+      "razmer": [
+        666,
+        1066
+      ],
+      "ugly": [
+        [
+          196,
+          221
+        ],
+        [
+          486,
+          220
+        ],
+        [
+          463,
+          487
+        ],
+        [
+          197,
+          464
+        ]
+      ],
+      "vyv": 160,
+      "rastyazhka": 1.06,
+      "maska": "assets/avtomaty/av-technomagic-5-maska.png",
+      "obrez": [
+        92,
+        38
+      ]
+    },
+    "beatdancer": {
+      "istochnik": "AV-beatdancer-5.png",
+      "fayl": "assets/avtomaty/av-beatdancer-5",
+      "shiriny": [
+        330,
+        659
+      ],
+      "razmer": [
+        659,
+        1055
+      ],
+      "ugly": [
+        [
+          208,
+          204
+        ],
+        [
+          482,
+          197
+        ],
+        [
+          448,
+          471
+        ],
+        [
+          167,
+          447
+        ]
+      ],
+      "vyv": 86,
+      "rastyazhka": 1.02,
+      "maska": "assets/avtomaty/av-beatdancer-5-maska.png",
+      "obrez": [
+        108,
+        49
+      ]
+    },
+    "perelom": {
+      "istochnik": "AV-perelom-61.png",
+      "fayl": "assets/avtomaty/av-perelom-61",
+      "shiriny": [
+        335,
+        669
+      ],
+      "razmer": [
+        669,
+        1071
+      ],
+      "ugly": [
+        [
+          162,
+          207
+        ],
+        [
+          459,
+          218
+        ],
+        [
+          488,
+          437
+        ],
+        [
+          186,
+          438
+        ]
+      ],
+      "vyv": 108,
+      "rastyazhka": 1.04,
+      "maska": "assets/avtomaty/av-perelom-61-maska.png",
+      "obrez": [
+        134,
+        33
+      ]
+    },
+    "neon-claw": {
+      "istochnik": "AV-neon-claw-29.png",
+      "fayl": "assets/avtomaty/av-neon-claw-29",
+      "shiriny": [
+        329,
+        658
+      ],
+      "razmer": [
+        658,
+        1052
+      ],
+      "ugly": [
+        [
+          210,
+          202
+        ],
+        [
+          474,
+          173
+        ],
+        [
+          443,
+          458
+        ],
+        [
+          180,
+          449
+        ]
+      ],
+      "vyv": 83,
+      "rastyazhka": 1.03,
+      "maska": "assets/avtomaty/av-neon-claw-29-maska.png",
+      "obrez": [
+        106,
+        51
       ]
     }
   }

@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { esc, podrobnee, avtomat, vRaboteTile, forma, zal, socseti } from './arkada-html.mjs';
+import { trejler, oglavlenie } from './arkada-razdely.mjs';
 import { безМата } from './bez-mata.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -123,26 +124,22 @@ const vRaboteAvtomat = (p, i) => avtomat({
   asset, id: p.id, title: p.title, fraza: tablichka(p.id), poster: poster(p), art: ART[p.id],
   neon: neon(p.id, i), i, pending: true, hidden: true,
 });
-const rabotaAvtomat = (p, i) => {
-  if (p.keys) { // кейс из arkada-rabota.json: тексты побуквенно
+// «Работа» — трейлер: кейс за кейсом (Орион первым — порядок из arkada-rabota.json). Тексты кейсов побуквенно.
+const TH = (id) => [`assets/shots/th/${id}.webp`].find(est) || null;
+const rabotaKeys = (p, i, vRabote = false) => {
+  if (p.keys) {
     const k = p.keys;
-    return avtomat({
-      nomer: i + 1, asset, id: p.id, title: k.vyveska, href: k.knopka?.url, label: k.knopka?.label || '', fraza: k.fraza,
-      poster: k.poster, alt: `Кадр: ${k.vyveska}`, neon: neon(p.id, i), i, pending: !k.knopka, offLabel: k.plashka,
-      more: podrobnee((k.podrobnee || []).map((t) => `<p>${esc(t)}</p>`)),
-    });
+    return { id: p.id, title: k.vyveska, tag: k.fraza, href: k.knopka?.url, label: k.knopka?.label || '', plashka: k.plashka,
+      poster: k.poster, th: TH(p.id) || k.poster, neon: neon(p.id, i), more: podrobnee((k.podrobnee || []).map((t) => `<p>${esc(t)}</p>`)) };
   }
   const demo = p.links?.find((l) => l.type === 'demo' && l.url !== glavnaya(p));
   const extra = demo ? [`<p><a href="${esc(demo.url)}">${esc(demo.label || 'Демо')}</a></p>`] : [];
-  return avtomat({
-    nomer: i + 1, asset, id: p.id, title: MARKIZA[p.id] || p.title.split(' · ')[0], href: glavnaya(p), label: 'Открыть',
-    fraza: tablichka(p.id), poster: poster(p), video: video(p), alt: p.shots?.[0]?.alt,
-    neon: neon(p.id, i), i, more: podrobnee(stroki(p, extra)),
-  });
+  return { id: p.id, title: MARKIZA[p.id] || p.title.split(' · ')[0], tag: tablichka(p.id), href: vRabote ? null : glavnaya(p), label: 'Открыть',
+    plashka: 'в работе', poster: poster(p), video: vRabote ? null : video(p), th: TH(p.id) || poster(p), neon: neon(p.id, i), more: podrobnee(stroki(p, extra)) };
 };
 
 // Муха: арт автомата и петля арены с мухами (гнездо muha в data/arkada-temy.json).
-// Герой на широком экране; на телефоне — первый автомат ряда игр (свайп с первого экрана).
+// Первый автомат дуги панорамы, стоит фронтально на первом экране.
 const muhaArgs = {
   asset, id: 'muha', title: 'МУХА', href: '/muha/', label: 'Играть', art: ART.muha, neon: neon('muha', 0),
   // На экране арена мух — табличка арены; общая фраза Мухи — первой строкой в «подробнее» (слова Сергея 28.11)
@@ -150,44 +147,40 @@ const muhaArgs = {
   alt: 'Арена мух: играет муха', metka: 'играет муха',
 };
 
-// ── Рассказы: data/stories.json (названия побуквенно), обложка — уменьшенная assets/covers/th/<обложка>-th.webp,
-// без своей — обложка сборника. Табличка — факт: сборник, год, слова. Ссылка — страница рассказа /rasskazy/<slug>/
+// ── «Рассказы» — оглавление: data/stories.json (названия побуквенно). Обложка — assets/covers/cv/<обложка>.webp
+// (телефон — covers/th/<обложка>-th.webp), без своей — обложка сборника. Первая строка рассказа — только если
+// в data она целая (кончается знаком конца фразы), обрезанную не показываем. Сборник, год, слова — факт из data.
 const STORIES = readJSON('data/stories.json');
 const KNIGA = { solyanochka: 'book-solyanochka', 'tri-iznutri': 'book-tri-iznutri', 'a-potom': 'book-a-potom' };
 const slova = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'слово' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'слова' : 'слов'}`;
 const rasskazy = STORIES['сборники'].flatMap((c) => c.stories.map((s) => {
-  const obl = s.cover ? s.cover.replace(/\.\w+$/, '') : KNIGA[c.id] || (c.cover || '').replace(/\.\w+$/, '');
-  const th = `assets/covers/th/${obl}-th.webp`;
-  if (!existsSync(path.join(root, `rasskazy/${s.slug}/index.html`))) fail(`нет страницы рассказа ${s.slug}`);
-  return { s, c, th: est(th) ? th : null };
+  const obl = s.cover ? s.cover.replace(/\.\w+$/, '') : KNIGA[c.id];
+  const cv = `assets/covers/cv/${obl}.webp`; const th = `assets/covers/th/${obl}-th.webp`;
+  ver(cv); ver(th);
+  if (!est(`rasskazy/${s.slug}/index.html`)) fail(`нет страницы рассказа ${s.slug}`);
+  const lead = String(s.lead || '').trim();
+  return { slug: s.slug, title: s.title, href: `/rasskazy/${s.slug}/`, cv, th,
+    lead: lead.length <= 100 && /[.!?…»"”]$/.test(lead) ? lead : '', desc: `«${c.title}», ${c.year} · ${slova(s.words)}` };
 }));
-const rasskazKartochka = ({ s, c, th }, i) => avtomat({
-  asset, id: s.slug, title: s.title, href: `/rasskazy/${s.slug}/`, label: 'Читать', poster: th, alt: `Обложка: ${s.title}`,
-  fraza: `«${c.title}», ${c.year} · ${slova(s.words)}`, neon: ZAPASNYE[i % ZAPASNYE.length], i, nomer: i + 1,
-});
-const vseRasskazy = `\n<div class="cab-tile"><a class="vrabote-btn" href="/stories.html">все рассказы и сборники <b aria-hidden="true">›</b></a></div>`;
 
 const html = readFileSync(path.join(src, 'index.html'), 'utf8');
 const site = readJSON('data/site.json');
-const files = ['arkada.css', 'arkada-art.css', 'arkada-panorama.css', 'arkada.js', 'arkada-ekran.js', 'arkada-panorama.js', 'arkada-zvuk.js'];
+const files = ['arkada.css', 'arkada-art.css', 'arkada-panorama.css', 'arkada-razdely.css', 'arkada.js', 'arkada-ekran.js', 'arkada-panorama.js', 'arkada-trejler.js', 'arkada-oglavlenie.js', 'arkada-zvuk.js'];
 const v = (f) => `/preview/arkada/${f}?v=${ver(`design-preview/arkada/${f}`)}`;
 const vstavki = {
-  HERO: zal('muha', [avtomat({ ...muhaArgs, eager: true, extraClass: 'cab--hero' })]),
   IGRY: zal('igry', [
-    avtomat({ ...muhaArgs, eager: true, extraClass: 'cab--muha-row' }),
+    avtomat({ ...muhaArgs, eager: true }),
     ...igry.map(igraAvtomat),
     vRaboteTile(igryVRabote.length),
     ...igryVRabote.map((p, k) => vRaboteAvtomat(p, igry.length + k)),
-  ]),
-  RABOTA: zal('rabota', [
-    ...rabota.map(rabotaAvtomat),
-    ...(rabotaVRabote.length ? [vRaboteTile(rabotaVRabote.length), ...rabotaVRabote.map((p, k) => vRaboteAvtomat(p, rabota.length + k))] : []),
-  ]),
-  RASSKAZY: zal('rasskazy', [...rasskazy.map(rasskazKartochka), vseRasskazy]),
-  NAPISAT: zal('napisat', [forma]),
+  ], ' data-panorama'), // панорама с первого кадра: дальние автоматы не грузят арт до arkada-panorama.js
+  RABOTA: trejler(asset, [...rabota.map((p, i) => rabotaKeys(p, i)), ...rabotaVRabote.map((p, k) => rabotaKeys(p, rabota.length + k, true))]),
+  RASSKAZY: oglavlenie(asset, rasskazy, '/stories.html'),
+  NAPISAT: zal('napisat', [forma(site.socials)]),
   ROL: esc(SLOVA.rol.tekst),
   SOCSETI: socseti(site.socials),
-  CSS: v('arkada.css'), CSS_ART: v('arkada-art.css'), CSS_PANO: v('arkada-panorama.css'), JS_PANO: v('arkada-panorama.js'),
+  CSS: v('arkada.css'), CSS_ART: v('arkada-art.css'), CSS_PANO: v('arkada-panorama.css'), CSS_RAZDELY: v('arkada-razdely.css'),
+  JS_PANO: v('arkada-panorama.js'), JS_TREJLER: v('arkada-trejler.js'), JS_OGLAV: v('arkada-oglavlenie.js'),
   JS: v('arkada.js'), JS_EKRAN: v('arkada-ekran.js'), JS_ZVUK: v('arkada-zvuk.js'),
   MARK: asset('assets/mark-games.svg'),
   // Тот же адрес, что в @font-face arkada.css (без ?v=), иначе шрифт качается дважды

@@ -12,13 +12,15 @@
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 .hall[data-panorama] .hall-track > .pano-skryt { display: none; }
+/* До первого расчёта стены видны только первые три (Муха и соседи справа): дальние не тянут арт */
+.hall[data-panorama]:not([data-gotovo]) .hall-track > :nth-child(n+4) { display: none; }
 .hall[data-panorama] .cab::after {
   content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #050506; opacity: var(--tem, 0);
 }
 .hall[data-panorama] .cab.is-front::after { opacity: 0; }
 .hall[data-panorama] .cab-plaque, .hall[data-panorama] .cab > .cab-more { display: none; }
-/* Пол: отражение автомата, гаснет к низу */
-.hall[data-panorama] .cab-top { -webkit-box-reflect: below 4px linear-gradient(transparent 80%, rgba(0, 0, 0, .26)); }
+/* Пол: отражается только арт (корпус и его свет), без кнопки и вывески — они кодом поверх и в отражение не идут */
+.hall[data-panorama] .cab-art picture { display: block; -webkit-box-reflect: below 4px linear-gradient(transparent 80%, rgba(0, 0, 0, .3)); }
 .hall[data-panorama] .cab-tile { height: calc(var(--pano-w) * 8 / 5); }
 .hall[data-panorama] .cab-kadr { aspect-ratio: 5 / 8; }
 /* Подпись под стеной: табличка фронтального автомата и «подробнее» */
@@ -34,11 +36,5 @@
 }
 .pano-cap .cab-more { position: relative; width: auto; }
 .pano-cap .cab-more-in { top: auto; bottom: calc(100% + 6px); left: 50%; right: auto; width: min(92vw, 460px); transform: translateX(-50%); max-height: 50vh; }
-/* Широкий экран: стена во всю ширину, отдельного героя слева нет — Муха стоит фронтально */
-@media (min-width: 1000px) and (min-height: 600px) {
-  .stage[data-pano][data-active="igry"] { grid-template-areas: "bar bar bar" "text tabs ctrl" "hall hall hall"; }
-  .stage[data-pano][data-active="igry"] #zal-muha { display: none; }
-  .hall[data-panorama] .cab.cab--muha-row { display: flex; }
-}
 @media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 12px; min-height: 0; } }
 @media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 12px; } }

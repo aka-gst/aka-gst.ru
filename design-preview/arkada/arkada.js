@@ -4,7 +4,6 @@
 // Звук автоматов — arkada-zvuk.js, натяжка петли на экран арта — arkada-ekran.js.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const wide = matchMedia('(min-width: 1000px) and (min-height: 600px)');
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   const stage = document.querySelector('.stage');
   if (!stage) return;
@@ -44,8 +43,8 @@
         else { delete e.target.dataset.on; e.target.pause(); }
       }
     }, { threshold: [0, 0.5] });
-    // В панораме (arkada-panorama.js) петлями управляет сама панорама: играют только фронтальные автоматы
-    document.querySelectorAll('video[data-src]').forEach((v) => { if (!v.closest('[data-panorama]')) io.observe(v); });
+    // В залах со своим ведущим (панорама, трейлер — data-svoy) петлями управляет он: событие arkada-petli
+    document.querySelectorAll('video[data-src]').forEach((v) => { if (!v.closest('[data-svoy]')) io.observe(v); });
   }
   addEventListener('arkada-petli', (e) => {
     e.detail.off.forEach((v) => { delete v.dataset.on; waiting.delete(v); v.pause(); });
@@ -61,6 +60,7 @@
     closeMore(d);
     const box = d.querySelector('.cab-more-in');
     const cab = d.closest('.cab');
+    if (!cab) return; // «подробнее» вне автомата (трейлер, подпись панорамы) раскрывается своим CSS
     const hall = d.closest('.hall');
     box.style.top = ''; box.style.bottom = ''; box.style.maxHeight = '';
     const below = hall.getBoundingClientRect().bottom - cab.getBoundingClientRect().bottom - 12;
@@ -109,7 +109,8 @@
     return { cabs, max, points, viewW };
   };
   const nearest = (points, x) => points.reduce((b, p, i) => (Math.abs(p - x) < Math.abs(points[b] - x) ? i : b), 0);
-  const pano = (hall) => hall && hall.dataset.panorama !== undefined;
+  // Зал со своим ведущим (arkada-panorama.js, arkada-trejler.js, arkada-oglavlenie.js): шаги и показ — ему
+  const pano = (hall) => hall && hall.dataset.svoy !== undefined;
   const render = (hall) => {
     if (pano(hall)) { if (hall === shownHall()) hall.dispatchEvent(new Event('pano-pokaz')); return; }
     const s = st(hall);
@@ -253,12 +254,16 @@
     if (!kapsula) return;
     const t = tabs.find((x) => x.getAttribute('aria-selected') === 'true' && x.offsetParent);
     kapsula.style.opacity = t ? '1' : '0';
-    if (t) { kapsula.style.width = `${t.offsetWidth}px`; kapsula.style.height = `${t.offsetHeight}px`; kapsula.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop}px)`; }
+    // Черта под активной вкладкой (высота — в CSS)
+    if (t) { kapsula.style.width = `${t.offsetWidth}px`; kapsula.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop + t.offsetHeight - kapsula.offsetHeight}px)`; }
   };
 
   // ── Вкладки и «Написать» ──
   const select = (id) => {
     stage.dataset.active = id;
+    // Петли скрытых залов — на паузу; показанный зал включит свои сам
+    const skryty = [...document.querySelectorAll('.hall video')].filter((v) => !v.closest(`#zal-${id}`));
+    dispatchEvent(new CustomEvent('arkada-petli', { detail: { on: [], off: skryty } }));
     for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === id));
     if (napisatBtn) napisatBtn.setAttribute('aria-pressed', String(id === 'napisat'));
     closeMore();
@@ -267,7 +272,6 @@
     if (hall) render(hall);
     kapsulu();
     kaskad(hall);
-    if (wide.matches) kaskad(document.getElementById('zal-muha'));
   };
   tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab)));
   if (napisatBtn) napisatBtn.addEventListener('click', () => {
@@ -302,7 +306,6 @@
     render(hall);
   };
   addEventListener('resize', () => { resnap(); kapsulu(); });
-  wide.addEventListener('change', resnap);
   select(stage.dataset.active);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(resnap);
 

@@ -40,14 +40,14 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, video, a
   if (art) {
     const [w, h] = art.razmer;
     const set = (ext) => art.shiriny.map((s) => `${asset(`${art.fayl}-${s}.${ext}`)} ${s}w`).join(', ');
-    const sizes = extraClass.includes('cab--hero') ? '(min-width: 1000px) 40vw, 85vw' : '(min-width: 1000px) 300px, 85vw';
+    const sizes = '(min-width: 900px) 360px, 80vw';
     const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
     const maska = asset(art.maska);
     top = `
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
       <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, video: v, alt, eager, cls: 'cab-nat' })}</div>
       <picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img class="cab-ramka" src="${asset(`${art.fayl}-${art.shiriny[art.shiriny.length - 1]}.webp`)}" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" ${load} decoding="async" draggable="false"></picture>
-      ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%"`)}${tag}${btn}
+      ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.max(4, [...String(title)].length)}"`)}${tag}${btn}
     </div>`;
   } else {
     top = `
@@ -71,23 +71,29 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, video, a
 export const vRaboteTile = (n) => `
 <div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё ${n} в работе <b aria-hidden="true">›</b></button></div>`;
 
-// Автомат «Написать» — форма связи; открывается кнопкой «Написать» в шапке.
+// «Написать» — форма связи (светлая панель по «Оглавлению» Fable); открывается кнопкой «Написать» в шапке.
 // Отправку перехватывает arkada.js: fetch POST JSON на /api/contact/submit, данных в адресе нет.
-export const forma = `
-<article class="cab cab--form" style="--neon:#ff2a8a" data-id="napisat">
-  <span class="cab-vyv">Написать</span>
+// Подписи интерфейса — свои; Telegram и GitHub — из data/site.json.
+export const forma = (socials) => {
+  const ssylki = ['telegram', 'github'].map((id) => socials.find((x) => x.id === id && x.enabled))
+    .filter(Boolean).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('');
+  return `
+<article class="cab--form" data-id="napisat">
+  <h2>Написать</h2>
+  <p class="f-svyaz">Отвечу сам. Или напрямую: ${ssylki}</p>
   <form class="cab-form" action="/api/contact/submit" method="post" data-contact-form novalidate>
     <label class="f-name">Имя<input name="name" maxlength="80" autocomplete="name" required></label>
     <label class="f-reply">Как ответить<input name="reply" maxlength="120" placeholder="Telegram или почта" required></label>
     <label class="f-text">Текст<textarea name="message" maxlength="2000" rows="3" required></textarea></label>
     <input class="cab-trap" name="company" tabindex="-1" aria-hidden="true" autocomplete="off">
-    <button class="cab-btn" type="submit">Отправить</button>
+    <button type="submit">Отправить</button>
     <p class="cab-consent">Отправляя, соглашаешься, что я увижу имя и контакт, чтобы ответить</p>
     <p class="cab-status" data-contact-status role="status" aria-live="polite"></p>
   </form>
 </article>`;
+};
 
-export const zal = (id, items) => `<div class="hall" id="zal-${id}" role="tabpanel" aria-labelledby="tab-${id}" data-hall><div class="hall-track">${items.join('')}\n</div></div>`;
+export const zal = (id, items, attrs = '') => `<div class="hall" id="zal-${id}" role="tabpanel" aria-labelledby="tab-${id}" data-hall${attrs}><div class="hall-track">${items.join('')}\n</div></div>`;
 
 const IKONKI = {
   telegram: '<path d="m21.7 3.3-3.4 17c-.3 1.2-.9 1.5-1.9.9l-5.2-3.9-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.3L17.8 5.5c.4-.4-.1-.6-.6-.3L5.2 12.8.1 11.2c-1.1-.3-1.1-1.1.2-1.6L20.5 1.8c.9-.3 1.7.2 1.2 1.5Z"/>',

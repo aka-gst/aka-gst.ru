@@ -9,8 +9,8 @@
   if (!hall || !stage) return;
   // Слабый телефон (замер 28.11: 390×844, ЦП ×4) — решение в PLOSKO; плоская лента остаётся у arkada.js
   const PLOSKO = matchMedia('(max-width: 0px)');
-  if (PLOSKO.matches) return;
-  hall.dataset.panorama = '';
+  if (PLOSKO.matches) { delete hall.dataset.panorama; return; } // плоская лента — arkada.js
+  hall.dataset.panorama = ''; hall.dataset.svoy = 'panorama';
   stage.dataset.pano = '';
   const ring = hall.querySelector('.hall-track');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,7 +29,7 @@
   const geo = () => {
     items = [...ring.children].filter((c) => !c.hidden);
     N = items.length;
-    wrap = N >= 13;
+    wrap = false; // дуга с началом (Муха) и концом («ещё N в работе»), не кольцо
     const hH = hall.clientHeight; const vw = innerWidth;
     if (!hH) return;
     const capH = cap.offsetHeight + 8;
@@ -44,11 +44,12 @@
     hall.style.perspective = `${vw < 700 ? 820 : 1500}px`;
     ang = target = cur * step;
     draw();
+    hall.dataset.gotovo = '';
   };
   const draw = () => {
     ring.style.transform = `translateZ(${R}px) rotateY(${ang}deg)`;
     items.forEach((c, i) => {
-      const a = Math.abs(mod(i * step - ang + 180, 360) - 180);
+      const a = wrap ? Math.abs(mod(i * step - ang + 180, 360) - 180) : Math.abs(i * step - ang);
       const far = a > 62;
       if (c.classList.contains('pano-skryt') !== far) c.classList.toggle('pano-skryt', far);
       if (!far) c.style.setProperty('--tem', Math.min(0.72, (a / step) * 0.5).toFixed(3));
@@ -84,7 +85,7 @@
     items.forEach((x, j) => x.classList.toggle('is-front', j === idx));
     if (live !== idx) { live = idx; podpis(c); }
     hall.style.setProperty('--pano-c', getComputedStyle(c).getPropertyValue('--neon'));
-    count.textContent = `${idx + 1} из ${N}`;
+    count.textContent = `${idx + 1} из ${N}`; // скрыт CSS при дуге, читается экранным диктором
     prevBtn.disabled = !wrap && idx === 0; nextBtn.disabled = !wrap && idx === N - 1;
     petli();
   };

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Арт автомата для макета /preview/arkada/: PNG от Глаз (896×1152, прозрачная дыра экрана + json с ekran_ugly)
 // → assets/avtomaty/av-<имя>-<ширина>.avif|webp, маска дыры av-<имя>-maska.png и запись в data/arkada-art.json.
-// Запуск: node tools/arkada-art.mjs <id-игры> <путь к AV-….png> --vyv <y центра вывески в px исходника> [--ugly '[[x,y],…]']
+// Запуск: node tools/arkada-art.mjs <id-игры> <путь к AV-….png> [--vyv <y центра вывески в px исходника>] [--ugly '[[x,y],…]']
+//   без --vyv вывеска — посередине между верхом корпуса и верхом экрана (шапка корпуса); проверять глазами.
 //   углы по умолчанию — ekran_ugly из json рядом с png; --ugly перекрывает (например, со страницы пилота).
 // Что делает: обрезает пустые поля до общего соотношения 5:8 (все автоматы ряда одной высоты), находит дыру
 // экрана (прозрачное, не связанное с внешним фоном), делает маску дыры (петля видна только в дыре — не выползает
@@ -21,9 +22,8 @@ if (!id || !png || !existsSync(png)) fail('нужно: <id> <png> --vyv N [--ugl
 const opt = (k) => { const i = rest.indexOf(`--${k}`); return i >= 0 ? rest[i + 1] : undefined; };
 const meta = existsSync(png.replace(/\.png$/, '.json')) ? JSON.parse(readFileSync(png.replace(/\.png$/, '.json'), 'utf8')) : {};
 const ugly0 = opt('ugly') ? JSON.parse(opt('ugly')) : meta.ekran_ugly;
-const vyv0 = Number(opt('vyv') ?? meta.vyv);
+let vyv0 = Number(opt('vyv') ?? meta.vyv);
 if (!Array.isArray(ugly0) || ugly0.length !== 4) fail('нет 4 углов экрана (ekran_ugly в json или --ugly)');
-if (!Number.isFinite(vyv0)) fail('нет высоты вывески (--vyv)');
 
 // ── PNG: RGBA 8 бит без чересстрочности (так отдаёт конвейер Глаз) ──
 const readPng = (file) => {
@@ -75,6 +75,8 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 }
 const bx0 = col.findIndex((n) => n >= 4); const bx1 = W - 1 - [...col].reverse().findIndex((n) => n >= 4);
 const by0 = row.findIndex((n) => n >= 4); const by1 = H - 1 - [...row].reverse().findIndex((n) => n >= 4);
+const vyvAvto = !Number.isFinite(vyv0);
+if (vyvAvto) vyv0 = Math.round((by0 + Math.min(...ugly0.map((p) => p[1]))) / 2);
 if (dyra < W * H * 0.03) fail(`дыра экрана не найдена (${dyra} px): фон не вырезан или экран залит`);
 
 // Обрез до 5:8 с полями 8 px: по ширине по центру корпуса, по высоте — низ корпуса у низа картинки
@@ -83,11 +85,25 @@ let cw = bx1 - bx0 + 1 + 2 * POLE; let ch = by1 - by0 + 1 + 2 * POLE;
 if (cw / ch < AR) cw = Math.round(ch * AR); else ch = Math.round(cw / AR);
 const cx = Math.round((bx0 + bx1) / 2 - cw / 2); const cy = by1 + POLE + 1 - ch; // может уйти за край — ffmpeg допишет прозрачным
 
-// Маска дыры в координатах обреза: дыра + 3 px (под артом не видно), но не во внешний фон
+// Экран — только тот кусок дыры, что связан с центром четырёхугольника углов: прочие прозрачные островки
+// корпуса (щели, монетоприёмник) в маску не идут, иначе петля проступит и там
+const ekran = new Uint8Array(W * H);
+{
+  const cx0 = Math.round(ugly0.reduce((s, p) => s + p[0], 0) / 4); const cy0 = Math.round(ugly0.reduce((s, p) => s + p[1], 0) / 4);
+  const st = [cy0 * W + cx0];
+  while (st.length) {
+    const k = st.pop(); if (ekran[k] || px[k * 4 + 3] >= 128 || out[k]) continue; ekran[k] = 1;
+    const x = k % W; const y = (k / W) | 0;
+    if (x) st.push(k - 1); if (x < W - 1) st.push(k + 1); if (y) st.push(k - W); if (y < H - 1) st.push(k + W);
+  }
+}
+let ekranPx = 0; for (const v of ekran) ekranPx += v;
+if (ekranPx < dyra * 0.5) fail(`центр углов не в дыре экрана или дыра рваная (связно ${ekranPx} из ${dyra} px) — углы на проверку`);
+// Маска дыры в координатах обреза: экран + 3 px (под артом не видно), но не во внешний фон
 const mask = new Uint8Array(cw * ch);
 const R = 3;
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-  if (!(A(x, y) < 128 && !out[y * W + x])) continue;
+  if (!ekran[y * W + x]) continue;
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
     const X = x + dx; const Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H || out[Y * W + X]) continue;
     const mx = X - cx; const my = Y - cy; if (mx >= 0 && my >= 0 && mx < cw && my < ch) mask[my * cw + mx] = 255;
@@ -97,7 +113,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 // непокрытых пикселей дыры ≤ 0,3 % (рваные края дыры от вырезки фона)
 const inQuad = (q, x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const [ax, ay] = q[i]; const [bx, by] = q[(i + 1) % 4]; const c = (bx - ax) * (y - ay) - (by - ay) * (x - ax); if (c) { if (s && Math.sign(c) !== s) return false; s = Math.sign(c); } } return true; };
 const mx0 = ugly0.reduce((s, p) => s + p[0], 0) / 4; const my0 = ugly0.reduce((s, p) => s + p[1], 0) / 4;
-const holePts = []; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (A(x, y) < 128 && !out[y * W + x]) holePts.push([x, y]);
+const holePts = []; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (ekran[y * W + x]) holePts.push([x, y]);
 let rast = 1;
 for (; rast < 1.3; rast += 0.01) {
   const q = ugly0.map(([x, y]) => [mx0 + (x - mx0) * rast, my0 + (y - my0) * rast]);
@@ -131,4 +147,4 @@ data.avtomaty[id] = {
   maska: `assets/avtomaty/${name}-maska.png`, obrez: [cx, cy],
 };
 writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
-console.log(`${id}: ${name} ${cw}×${ch} (обрез от ${cx},${cy}), дыра ${dyra} px, растяжка ${rast}, ширины ${SHIRINY.join('/')}`);
+console.log(`${id}: ${name} ${cw}×${ch} (обрез от ${cx},${cy}), дыра ${dyra} px, растяжка ${rast}, вывеска y=${vyv0}${vyvAvto ? ' (авто)' : ''}, ширины ${SHIRINY.join('/')}`);

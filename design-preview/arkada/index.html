@@ -11,13 +11,21 @@
 <link rel="stylesheet" href="{{CSS}}">
 <link rel="stylesheet" href="{{CSS_ART}}">
 <link rel="stylesheet" href="{{CSS_PANO}}">
+<link rel="stylesheet" href="{{CSS_RAZDELY}}">
 <link rel="icon" href="{{MARK}}" type="image/svg+xml">
 </head>
 <!-- Собрано tools/sobrat-arkadu.mjs из design-preview/arkada/index.html — руками не править -->
 <body>
 <main class="stage" id="content" data-active="igry">
-  <div class="bar">
-    <a class="brand" href="/" aria-label="aka-gst — главная"><img src="{{MARK}}" alt="" width="28" height="28"><span class="brand-t">aka<i>-</i>gst</span></a>
+  <!-- Шапка в одну линию (по макетам Fable): имя и роль, вкладки по центру, «Написать» и значки справа -->
+  <header class="mast">
+    <a class="who" href="/" aria-label="Сергей Гостов — главная"><h1>Сергей Гостов</h1><p>{{ROL}}</p></a>
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <span class="tabs-kapsula" aria-hidden="true"></span>
+      <button class="tab" id="tab-igry" role="tab" aria-selected="true" aria-controls="zal-igry" data-tab="igry">Игры</button>
+      <button class="tab" id="tab-rabota" role="tab" aria-selected="false" aria-controls="zal-rabota" data-tab="rabota">Работа</button>
+      <button class="tab" id="tab-rasskazy" role="tab" aria-selected="false" aria-controls="zal-rasskazy" data-tab="rasskazy">Рассказы</button>
+    </nav>
     <div class="bar-r">
       <button class="napisat" type="button" data-napisat aria-controls="zal-napisat" aria-pressed="false">Написать</button>
       {{SOCSETI}}
@@ -25,28 +33,15 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="zvuk-on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="zvuk-off" d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
-  </div>
+  </header>
 
-  <div class="hero-text">
-    <h1>Сергей Гостов</h1>
-    <p>{{ROL}}</p>
-  </div>
-
-  <!-- Одна система переключения: три зала — вкладки; полный список рассказов — последней плиткой зала «Рассказы» -->
-  <nav class="tabs" role="tablist" aria-label="Разделы">
-    <span class="tabs-kapsula" aria-hidden="true"></span>
-    <button class="tab" id="tab-igry" role="tab" aria-selected="true" aria-controls="zal-igry" data-tab="igry">Игры</button>
-    <button class="tab" id="tab-rabota" role="tab" aria-selected="false" aria-controls="zal-rabota" data-tab="rabota">Работа</button>
-    <button class="tab" id="tab-rasskazy" role="tab" aria-selected="false" aria-controls="zal-rasskazy" data-tab="rasskazy">Рассказы</button>
-  </nav>
-
+  <!-- Стрелки у стены: листают зал «Игры»; в остальных залах — свои способы -->
   <div class="ctrl" aria-label="Листать зал">
     <button class="ctrl-btn" type="button" data-step="-1" aria-label="Назад">‹</button>
     <span class="ctrl-count" aria-live="polite"></span>
     <button class="ctrl-btn" type="button" data-step="1" aria-label="Дальше">›</button>
   </div>
 
-  {{HERO}}
   {{IGRY}}
   {{RABOTA}}
   {{RASSKAZY}}
@@ -55,6 +50,8 @@
 
 <script src="{{JS_EKRAN}}" defer></script>
 <script src="{{JS_PANO}}" defer></script>
+<script src="{{JS_TREJLER}}" defer></script>
+<script src="{{JS_OGLAV}}" defer></script>
 <script src="{{JS}}" defer></script>
 <script src="{{JS_ZVUK}}" defer></script>
 </body>
