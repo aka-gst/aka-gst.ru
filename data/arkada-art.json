@@ -2360,6 +2360,160 @@
         "ry": 14,
         "gde": "perednyaya_stenka"
       }
+    },
+    "nochnaya-smena": {
+      "istochnik": "AV-nochnaya-smena-58.png",
+      "fayl": "assets/avtomaty/av-nochnaya-smena-58",
+      "shiriny": [
+        341,
+        681
+      ],
+      "razmer": [
+        681,
+        1090
+      ],
+      "ugly": [
+        [
+          124,
+          196
+        ],
+        [
+          489,
+          185
+        ],
+        [
+          477,
+          540
+        ],
+        [
+          140,
+          523
+        ]
+      ],
+      "vyv": 99,
+      "rastyazhka": 1,
+      "maska": "assets/avtomaty/av-nochnaya-smena-58-maska.png",
+      "obrez": [
+        107,
+        35
+      ],
+      "vyveska_ugly": [
+        [
+          128,
+          82
+        ],
+        [
+          498,
+          40
+        ],
+        [
+          498,
+          150
+        ],
+        [
+          128,
+          160
+        ]
+      ],
+      "panel_ugly": [
+        [
+          63,
+          570
+        ],
+        [
+          483,
+          575
+        ],
+        [
+          393,
+          650
+        ],
+        [
+          53,
+          635
+        ]
+      ],
+      "knopki_art": [
+        [
+          155,
+          565
+        ],
+        [
+          183,
+          590
+        ],
+        [
+          203,
+          587
+        ],
+        [
+          223,
+          590
+        ],
+        [
+          193,
+          605
+        ],
+        [
+          218,
+          605
+        ],
+        [
+          288,
+          602
+        ],
+        [
+          313,
+          605
+        ],
+        [
+          338,
+          605
+        ],
+        [
+          363,
+          603
+        ]
+      ],
+      "knopka": {
+        "box": [
+          142,
+          593,
+          172
+        ],
+        "c": [
+          228,
+          679
+        ],
+        "r": 66,
+        "cvet": [
+          249,
+          47,
+          65
+        ],
+        "yarkost": 0.226,
+        "sloi": "assets/avtomaty/av-nochnaya-smena-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-nochnaya-smena-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-nochnaya-smena-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            179,
+            750
+          ],
+          [
+            291,
+            750
+          ],
+          [
+            291,
+            779
+          ],
+          [
+            179,
+            779
+          ]
+        ]
+      }
     }
   }
 }

@@ -124,6 +124,11 @@
       "tekst": "Космос, загадки и производство — основной путь VOIDWING",
       "istochnik": "voidwing site/index.html (меню игры)",
       "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "nochnaya-smena": {
+      "tekst": "Три вызова за ночь",
+      "istochnik": "nochnaya-smena Smena/index.html, вступление",
+      "klyuch": "koordinator (не выбор Сергея)"
     }
   }
 }

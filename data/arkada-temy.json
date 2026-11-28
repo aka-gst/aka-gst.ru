@@ -30,7 +30,8 @@
     "worm": "#55f58b",
     "knb": "#ff7a3d",
     "neon-claw": "#d36bff",
-    "voidwing": "#5ad1ff"
+    "voidwing": "#5ad1ff",
+    "nochnaya-smena": "#ff3b5c"
   },
   "petli": {
     "muha": {
@@ -57,7 +58,8 @@
     "stealth": "puls",
     "qa-quest": "puls",
     "neon-lines": "puls",
-    "puzzle-quest": "puls"
+    "puzzle-quest": "puls",
+    "nochnaya-smena": "mertsanie"
   },
   "knopka_napis": "kolpachok"
 }

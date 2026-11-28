@@ -101,5 +101,19 @@
     "url": "/voidwing/"
    }
   ]
+ },
+ {
+  "id": "nochnaya-smena",
+  "title": "Ночная смена",
+  "kicker": "Игра · Петербург",
+  "tagline": "Три вызова за ночь",
+  "preview": "petlya-nochnaya-smena.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/nochnaya-smena/"
+   }
+  ]
  }
 ]
