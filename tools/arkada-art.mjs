@@ -2,7 +2,8 @@
 // Арт автомата для макета /preview/arkada/: PNG от Глаз (896×1152, прозрачная дыра экрана + json с ekran_ugly)
 // → assets/avtomaty/av-<имя>-<ширина>.avif|webp, маска дыры av-<имя>-maska.png и запись в data/arkada-art.json.
 // Запуск: node tools/arkada-art.mjs <id-игры> <путь к AV-….png> [--vyv <y центра вывески в px исходника>] [--ugly '[[x,y],…]'] [--ramka x,y,w,h]
-//   без --vyv вывеска — посередине между верхом корпуса и верхом экрана (шапка корпуса); проверять глазами.
+//   без --vyv вывеска — посередине между верхом корпуса и верхом экрана (шапка корпуса); --vyv-nad N — на N px выше
+//   верхней точки силуэта (формы без шапки). Проверять глазами.
 //   углы по умолчанию — ekran_ugly из json рядом с png; --ugly перекрывает (например, со страницы пилота).
 // Что делает: обрезает пустые поля до общего соотношения 5:8 (все автоматы ряда одной высоты), находит дыру
 // экрана (прозрачное, не связанное с внешним фоном), делает маску дыры (петля видна только в дыре — не выползает
@@ -76,15 +77,21 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 const bx0 = col.findIndex((n) => n >= 4); const bx1 = W - 1 - [...col].reverse().findIndex((n) => n >= 4);
 const by0 = row.findIndex((n) => n >= 4); const by1 = H - 1 - [...row].reverse().findIndex((n) => n >= 4);
 const vyvAvto = !Number.isFinite(vyv0);
-if (vyvAvto) vyv0 = Math.round((by0 + Math.min(...ugly0.map((p) => p[1]))) / 2);
-if (dyra < W * H * 0.03) fail(`дыра экрана не найдена (${dyra} px): фон не вырезан или экран залит`);
+if (vyvAvto) vyv0 = opt('vyv-nad') ? by0 - Number(opt('vyv-nad')) : Math.round((by0 + Math.min(...ugly0.map((p) => p[1]))) / 2);
+if (dyra < W * H * 0.01) fail(`дыра экрана не найдена (${dyra} px): фон не вырезан или экран залит`);
 
-// Обрез. --ramka x,y,w,h — общая рамка набора в px исходника (корпуса разной высоты и ширины, нарисованные
+// Обрез. --ramka-pol w,h — общий размер рамки, корпус по центру низом на полу (набор с разной высотой низа).
+// --ramka x,y,w,h — общая рамка набора в px исходника (корпуса разной высоты и ширины, нарисованные
 // в одном масштабе и на одном полу, остаются в масштабе и на полу; корпус за рамку не выходит — иначе отказ).
 // Без --ramka — по корпусу: 5:8 с полями 8 px, по центру корпуса, низ корпуса у низа (не режет, а дописывает поля).
 const POLE = 8; const AR = 5 / 8;
 let cw; let ch; let cx; let cy;
-if (opt('ramka')) {
+if (opt('ramka-pol')) {
+  // общий размер рамки набора, корпус — по центру и низом на полу (поля 8 px): один масштаб, один пол
+  [cw, ch] = opt('ramka-pol').split(',').map(Number);
+  if (bx1 - bx0 + 1 + 2 * POLE > cw || by1 - by0 + 1 + 2 * POLE > ch) fail(`корпус ${bx1 - bx0 + 1}×${by1 - by0 + 1} не влезает в рамку ${cw}×${ch} — расширить рамку`);
+  cx = Math.round((bx0 + bx1) / 2 - cw / 2); cy = by1 + POLE + 1 - ch;
+} else if (opt('ramka')) {
   [cx, cy, cw, ch] = opt('ramka').split(',').map(Number);
   if (![cx, cy, cw, ch].every(Number.isFinite)) fail('--ramka x,y,w,h');
   if (bx0 < cx || by0 < cy || bx1 >= cx + cw || by1 >= cy + ch) fail(`корпус ${bx0},${by0}–${bx1},${by1} не влезает в рамку ${opt('ramka')}`);

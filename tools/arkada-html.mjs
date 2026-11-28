@@ -34,8 +34,9 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
   const vyv = (style = '') => `<span class="cab-vyv${String(title).length > 11 ? ' is-long' : ''}"${style}>${esc(title)}</span>`;
-  // Пометка-факт: у арта — в левом верхнем углу экрана, у рамки — в углу кадра
-  const mesto = art ? ` style="left:${((art.ugly[0][0] / art.razmer[0]) * 100 + 3).toFixed(1)}%;top:${((art.ugly[0][1] / art.razmer[1]) * 100 + 2).toFixed(1)}%"` : '';
+  // Пометка-факт: у арта — над экраном, у рамки — в углу кадра
+  // экраны у v2 бывают маленькие — пометка стоит над левым верхним углом экрана, не на нём
+  const mesto = art ? ` style="left:${((art.ugly[0][0] / art.razmer[0]) * 100).toFixed(1)}%;top:${((Math.min(...art.ugly.map((q) => q[1])) / art.razmer[1]) * 100).toFixed(1)}%;transform:translateY(calc(-100% - 4px))"` : '';
   const tag = metka ? `<b class="cab-metka"${mesto}>${esc(metka)}</b>` : '';
   const v = pending ? null : video;
   let top;
@@ -45,11 +46,15 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     const sizes = '(min-width: 900px) 360px, 80vw';
     const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
     const maska = asset(art.maska);
+    // Кнопка не закрывает экран: экран низко (U, стол, Г) — кнопка над ним, иначе — у низа корпуса
+    const ys = art.ugly.map((q) => q[1]);
+    const knopka = Math.max(...ys) / h > 0.8 ? ` style="top:${((Math.min(...ys) / h) * 100).toFixed(2)}%;bottom:auto;transform:translate(-50%,calc(-100% - 10px))"` : '';
+    const btnArt = btn.replace('<span class="cab-btn', `<span${knopka} class="cab-btn`);
     top = `
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
       <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: 'cab-nat' })}</div>
       <picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img class="cab-ramka" src="${asset(`${art.fayl}-${art.shiriny[art.shiriny.length - 1]}.webp`)}" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" ${load} decoding="async" draggable="false"></picture>
-      ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.max(4, [...String(title)].length)}"`)}${tag}${btn}
+      ${vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.max(4, [...String(title)].length)}"`)}${tag}${btnArt}
     </div>`;
   } else {
     top = `

@@ -87,5 +87,19 @@
   "preview": null,
   "monogram": "↓∞",
   "pending": true
+ },
+ {
+  "id": "voidwing",
+  "title": "VOIDWING",
+  "kicker": "Игра · космос",
+  "tagline": "Космос, загадки и производство — основной путь VOIDWING",
+  "preview": "petlya-voidwing.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/voidwing/"
+   }
+  ]
  }
 ]

@@ -119,6 +119,11 @@
       "tekst": "Неоновый платформер про кибер-ниндзя",
       "istochnik": "~/dev/_games/neon-claw/README.md:3 — до двоеточия",
       "klyuch": "koordinator-4.2 (не выбор Сергея)"
+    },
+    "voidwing": {
+      "tekst": "Космос, загадки и производство — основной путь VOIDWING",
+      "istochnik": "voidwing site/index.html (меню игры)",
+      "klyuch": "koordinator (не выбор Сергея)"
     }
   }
 }
