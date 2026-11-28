@@ -21,8 +21,7 @@
     const q = u.map(([x, y]) => [(cx + (x - cx) * r) * k, (cy + (y - cy) * r) * k]);
     const m = (qq, W, H) => `matrix3d(${gomografiya(qq, W, H).map((n) => +n.toFixed(6)).join(',')})`;
     art.querySelectorAll('.cab-nat').forEach((el) => { el.style.transform = m(q, 896, 560); }); // слой 16:10, как петли
-    const zona = art.querySelector('.cab-vyv-zona[data-ugly-vyv]');
-    if (zona) {
+    art.querySelectorAll('.cab-vyv-zona[data-ugly-vyv]').forEach((zona) => {
       const zw = zona.offsetWidth;
       zona.style.transform = m(JSON.parse(zona.dataset.uglyVyv).map(([x, y]) => [x * k, y * k]), zw, 120);
       // название не шире вывески (и у бегущей — в фазе «стоит» целиком): кегль вниз до влезания
@@ -32,9 +31,21 @@
         t.dataset.vlez = '1'; let f = 88;
         while (f > 30 && t.scrollWidth > zw * 0.9) { f -= 4; t.style.fontSize = `${f}px`; }
       }
-    }
+    });
   };
   const arts = document.querySelectorAll('.cab-art[data-ugly]');
+  // Нажатие кнопки «ИГРАТЬ»: в круге колпачка (c, r из разметки) — показать слой «нажато» до отпускания
+  arts.forEach((art) => {
+    const kn = art.querySelector('.cab-knopka-sloi[data-c]'); if (!kn) return;
+    const [[kx, ky], kr] = JSON.parse(kn.dataset.c);
+    const otpustit = () => art.classList.remove('is-nazh');
+    art.addEventListener('pointerdown', (e) => {
+      const r = art.getBoundingClientRect(); const k = r.width / Number(art.dataset.w);
+      if (Math.hypot(e.clientX - r.left - kx * k, e.clientY - r.top - ky * k) <= kr * k * 1.15) art.classList.add('is-nazh');
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => art.addEventListener(t, otpustit));
+    addEventListener('pagehide', otpustit);
+  });
   if ('ResizeObserver' in window) {
     const ro = new ResizeObserver((entries) => entries.forEach((e) => postavit(e.target)));
     arts.forEach((a) => ro.observe(a));

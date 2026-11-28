@@ -107,13 +107,47 @@
           545
         ]
       ],
+      "knopka": {
+        "box": [
+          145,
+          516,
+          140
+        ],
+        "c": [
+          215,
+          586
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-muha2-12-knopka.webp",
+        "nazhato": "assets/avtomaty/av-muha2-12-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-muha2-12-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            127,
+            644
+          ],
+          [
+            302,
+            644
+          ],
+          [
+            302,
+            672
+          ],
+          [
+            127,
+            672
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           215,
           585
         ],
         "rx": 62,
-        "ry": 16
+        "ry": 16,
+        "gde": "perednyaya_stenka"
       }
     },
     "acid-uno": {
@@ -230,13 +264,47 @@
           523
         ]
       ],
+      "knopka": {
+        "box": [
+          164,
+          532,
+          140
+        ],
+        "c": [
+          234,
+          602
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-acid-uno-7-knopka.webp",
+        "nazhato": "assets/avtomaty/av-acid-uno-7-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-acid-uno-7-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            174,
+            662
+          ],
+          [
+            317,
+            662
+          ],
+          [
+            317,
+            693
+          ],
+          [
+            174,
+            693
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           234,
           598
         ],
         "rx": 72,
-        "ry": 18
+        "ry": 18,
+        "gde": "perednyaya_stenka"
       }
     },
     "tetcolor": {
@@ -345,13 +413,47 @@
           501
         ]
       ],
+      "knopka": {
+        "box": [
+          186,
+          536,
+          140
+        ],
+        "c": [
+          256,
+          606
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-tetcolor-7-knopka.webp",
+        "nazhato": "assets/avtomaty/av-tetcolor-7-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-tetcolor-7-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            174,
+            664
+          ],
+          [
+            340,
+            664
+          ],
+          [
+            340,
+            691
+          ],
+          [
+            174,
+            691
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           256,
           604
         ],
         "rx": 75,
-        "ry": 18
+        "ry": 18,
+        "gde": "perednyaya_stenka"
       }
     },
     "qa-quest": {
@@ -448,13 +550,47 @@
           493
         ]
       ],
+      "knopka": {
+        "box": [
+          301,
+          472,
+          140
+        ],
+        "c": [
+          371,
+          542
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-qa-quest-61-knopka.webp",
+        "nazhato": "assets/avtomaty/av-qa-quest-61-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-qa-quest-61-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            293,
+            595
+          ],
+          [
+            457,
+            595
+          ],
+          [
+            457,
+            630
+          ],
+          [
+            293,
+            630
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           371,
           540
         ],
         "rx": 80,
-        "ry": 18
+        "ry": 18,
+        "gde": "perednyaya_stenka"
       }
     },
     "stealth": {
@@ -543,13 +679,47 @@
           486
         ]
       ],
+      "knopka": {
+        "box": [
+          145,
+          511,
+          140
+        ],
+        "c": [
+          215,
+          581
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-stealth-29-knopka.webp",
+        "nazhato": "assets/avtomaty/av-stealth-29-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-stealth-29-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            130,
+            640
+          ],
+          [
+            299,
+            640
+          ],
+          [
+            299,
+            668
+          ],
+          [
+            130,
+            668
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           215,
           579
         ],
         "rx": 60,
-        "ry": 14
+        "ry": 14,
+        "gde": "perednyaya_stenka"
       }
     },
     "technomagic": {
@@ -642,13 +812,47 @@
           522
         ]
       ],
+      "knopka": {
+        "box": [
+          183,
+          544,
+          140
+        ],
+        "c": [
+          253,
+          614
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-technomagic-5-knopka.webp",
+        "nazhato": "assets/avtomaty/av-technomagic-5-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-technomagic-5-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            153,
+            671
+          ],
+          [
+            338,
+            671
+          ],
+          [
+            338,
+            703
+          ],
+          [
+            153,
+            703
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           253,
           612
         ],
         "rx": 75,
-        "ry": 18
+        "ry": 18,
+        "gde": "perednyaya_stenka"
       }
     },
     "beatdancer": {
@@ -737,13 +941,47 @@
           511
         ]
       ],
+      "knopka": {
+        "box": [
+          162,
+          523,
+          140
+        ],
+        "c": [
+          232,
+          593
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-beatdancer-5-knopka.webp",
+        "nazhato": "assets/avtomaty/av-beatdancer-5-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-beatdancer-5-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            144,
+            651
+          ],
+          [
+            317,
+            651
+          ],
+          [
+            317,
+            677
+          ],
+          [
+            144,
+            677
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           232,
           591
         ],
         "rx": 70,
-        "ry": 16
+        "ry": 16,
+        "gde": "perednyaya_stenka"
       }
     },
     "perelom": {
@@ -852,13 +1090,47 @@
           477
         ]
       ],
+      "knopka": {
+        "box": [
+          316,
+          511,
+          140
+        ],
+        "c": [
+          386,
+          581
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-perelom-61-knopka.webp",
+        "nazhato": "assets/avtomaty/av-perelom-61-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-perelom-61-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            304,
+            640
+          ],
+          [
+            465,
+            640
+          ],
+          [
+            465,
+            669
+          ],
+          [
+            304,
+            669
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           386,
           579
         ],
         "rx": 80,
-        "ry": 14
+        "ry": 14,
+        "gde": "perednyaya_stenka"
       }
     },
     "neon-claw": {
@@ -951,13 +1223,47 @@
           499
         ]
       ],
+      "knopka": {
+        "box": [
+          149,
+          521,
+          140
+        ],
+        "c": [
+          219,
+          591
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-neon-claw-29-knopka.webp",
+        "nazhato": "assets/avtomaty/av-neon-claw-29-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-neon-claw-29-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            137,
+            649
+          ],
+          [
+            303,
+            649
+          ],
+          [
+            303,
+            674
+          ],
+          [
+            137,
+            674
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           219,
           589
         ],
         "rx": 70,
-        "ry": 16
+        "ry": 16,
+        "gde": "perednyaya_stenka"
       }
     },
     "neon-lines": {
@@ -1058,13 +1364,47 @@
           505
         ]
       ],
+      "knopka": {
+        "box": [
+          175,
+          532,
+          140
+        ],
+        "c": [
+          245,
+          602
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-neon-lines-5-knopka.webp",
+        "nazhato": "assets/avtomaty/av-neon-lines-5-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-neon-lines-5-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            162,
+            658
+          ],
+          [
+            327,
+            658
+          ],
+          [
+            327,
+            686
+          ],
+          [
+            162,
+            686
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           245,
           600
         ],
         "rx": 70,
-        "ry": 16
+        "ry": 16,
+        "gde": "perednyaya_stenka"
       }
     },
     "odin-udar": {
@@ -1173,13 +1513,47 @@
           527
         ]
       ],
+      "knopka": {
+        "box": [
+          159,
+          504,
+          140
+        ],
+        "c": [
+          229,
+          574
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-odin-udar-5-knopka.webp",
+        "nazhato": "assets/avtomaty/av-odin-udar-5-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-odin-udar-5-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            162,
+            635
+          ],
+          [
+            289,
+            635
+          ],
+          [
+            289,
+            666
+          ],
+          [
+            162,
+            666
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           229,
           572
         ],
         "rx": 75,
-        "ry": 18
+        "ry": 18,
+        "gde": "perednyaya_stenka"
       }
     },
     "puzzle-quest": {
@@ -1296,13 +1670,47 @@
           538
         ]
       ],
+      "knopka": {
+        "box": [
+          159,
+          528,
+          140
+        ],
+        "c": [
+          229,
+          598
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-puzzle-quest-5-knopka.webp",
+        "nazhato": "assets/avtomaty/av-puzzle-quest-5-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-puzzle-quest-5-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            145,
+            655
+          ],
+          [
+            315,
+            655
+          ],
+          [
+            315,
+            681
+          ],
+          [
+            145,
+            681
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           229,
           596
         ],
         "rx": 75,
-        "ry": 18
+        "ry": 18,
+        "gde": "perednyaya_stenka"
       }
     },
     "sdvig-21": {
@@ -1415,13 +1823,47 @@
           515
         ]
       ],
+      "knopka": {
+        "box": [
+          124,
+          517,
+          140
+        ],
+        "c": [
+          194,
+          587
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-sdvig-21-5-knopka.webp",
+        "nazhato": "assets/avtomaty/av-sdvig-21-5-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-sdvig-21-5-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            125,
+            645
+          ],
+          [
+            270,
+            645
+          ],
+          [
+            270,
+            677
+          ],
+          [
+            125,
+            677
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           194,
           585
         ],
         "rx": 55,
-        "ry": 14
+        "ry": 14,
+        "gde": "perednyaya_stenka"
       }
     },
     "worm": {
@@ -1502,6 +1944,39 @@
           502
         ]
       ],
+      "knopka": {
+        "box": [
+          239,
+          473,
+          140
+        ],
+        "c": [
+          309,
+          543
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-worm-5-knopka.webp",
+        "nazhato": "assets/avtomaty/av-worm-5-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-worm-5-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            240,
+            601
+          ],
+          [
+            377,
+            601
+          ],
+          [
+            377,
+            631
+          ],
+          [
+            240,
+            631
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           309,
@@ -1598,13 +2073,47 @@
           525
         ]
       ],
+      "knopka": {
+        "box": [
+          155,
+          532,
+          140
+        ],
+        "c": [
+          225,
+          602
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-knb-5-knopka.webp",
+        "nazhato": "assets/avtomaty/av-knb-5-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-knb-5-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            139,
+            667
+          ],
+          [
+            314,
+            667
+          ],
+          [
+            314,
+            691
+          ],
+          [
+            139,
+            691
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           225,
           600
         ],
         "rx": 70,
-        "ry": 16
+        "ry": 16,
+        "gde": "perednyaya_stenka"
       }
     },
     "voidwing": {
@@ -1713,13 +2222,47 @@
           590
         ]
       ],
+      "knopka": {
+        "box": [
+          206,
+          589,
+          140
+        ],
+        "c": [
+          276,
+          659
+        ],
+        "r": 54,
+        "sloi": "assets/avtomaty/av-voidwing-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-voidwing-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-voidwing-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            212,
+            717
+          ],
+          [
+            333,
+            717
+          ],
+          [
+            333,
+            748
+          ],
+          [
+            212,
+            748
+          ]
+        ]
+      },
       "knopka_mesto": {
         "c": [
           276,
           659
         ],
         "rx": 70,
-        "ry": 14
+        "ry": 14,
+        "gde": "perednyaya_stenka"
       }
     }
   }

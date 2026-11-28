@@ -46,7 +46,7 @@
       if (c.classList.contains('pano-skryt')) return;
       const art = c.querySelector('.cab-art, .cab-kadr, .vrabote-btn'); const vy = c.querySelector('.cab-vyv');
       if (!art) return;
-      const r = art.getBoundingClientRect(); if (!r.width) return;
+      const r = art.getBoundingClientRect(); if (!r.width || r.right < 0 || r.left > innerWidth) return; // за краем окна — не в счёт
       verh = Math.min(verh, vy ? vy.getBoundingClientRect().top : r.top); niz = Math.max(niz, r.bottom);
     });
     return { verh, niz };
@@ -101,8 +101,6 @@
     cap.replaceChildren();
     const p = document.createElement('p'); p.className = 'pano-plaque'; p.textContent = pl ? pl.textContent.trim() : '';
     cap.append(p);
-    // своя подпись интерфейса: кнопки на автомате пока нет — подсказка, что ссылка весь автомат
-    if (c.querySelector('a.cab-top')) { const h = document.createElement('span'); h.className = 'pano-hint'; h.textContent = 'нажми на автомат — игра откроется'; cap.append(h); }
     if (more) { const m = more.cloneNode(true); m.removeAttribute('open'); cap.append(m); }
     cap.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon'));
   };

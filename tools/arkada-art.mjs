@@ -58,7 +58,11 @@ const writePngGA = (file, w, h, alpha) => { // серый+альфа: маска
   writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]));
 };
 
-const { w: W, h: H, px } = readPng(png);
+// Слои кнопки оператора (knopka_sloi): основной арт — с нарисованной кнопкой и пустой табличкой (osnova)
+const sloi = meta.knopka_sloi;
+const ist = sloi?.osnova ? path.join(path.dirname(png), sloi.osnova) : png;
+if (!existsSync(ist)) fail(`нет ${ist}`);
+const { w: W, h: H, px } = readPng(ist);
 const A = (x, y) => px[(y * W + x) * 4 + 3];
 // Внешний фон: прозрачное, связанное с краем кадра. Дыра экрана: прозрачное внутри корпуса.
 const out = new Uint8Array(W * H); const stack = [];
@@ -146,13 +150,33 @@ const SHIRINY = [Math.round(cw / 2), cw];
 const crop = `pad=${W + 2 * cw}:${H + 2 * ch}:${cw}:${ch}:color=0x00000000,crop=${cw}:${ch}:${cx + cw}:${cy + ch}`;
 for (const sw of SHIRINY) {
   const t = path.join(tmp, `${sw}.png`);
-  run('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', `format=rgba,${crop},scale=${sw}:-1:flags=lanczos`, '-frames:v', '1', t]);
+  run('ffmpeg', ['-v', 'error', '-y', '-i', ist, '-vf', `format=rgba,${crop},scale=${sw}:-1:flags=lanczos`, '-frames:v', '1', t]);
   run('cwebp', ['-quiet', '-q', '78', '-alpha_q', '85', '-m', '6', t, '-o', path.join(dir, `${name}-${sw}.webp`)]);
   run('avifenc', ['-q', '42', '--qalpha', '64', '-s', '4', t, path.join(dir, `${name}-${sw}.avif`)]);
 }
 const mfull = path.join(tmp, 'maska.png'); writePngGA(mfull, cw, ch, mask);
 const mw = SHIRINY[0];
 run('ffmpeg', ['-v', 'error', '-y', '-i', mfull, '-vf', `scale=${mw}:-1:flags=area`, '-frames:v', '1', path.join(dir, `${name}-maska.png`)]);
+// Кнопка: квадрат вокруг колпачка (c ± 1,3 r) из слоёв «обычная», «нажатая» и маски — маленькими файлами
+let knopka = null;
+if (sloi && meta.knopka) {
+  const { c, r } = meta.knopka; const R = Math.round(r * 1.3); const kx = Math.round(c[0] - R); const ky = Math.round(c[1] - R); const ks = 2 * R;
+  const kc = `crop=${ks}:${ks}:${kx}:${ky}`;
+  for (const [pole, suf] of [['obychnaya', 'knopka'], ['nazhataya', 'knopka-nazh']]) {
+    const f = path.join(path.dirname(png), sloi[pole]); if (!existsSync(f)) fail(`нет слоя ${f}`);
+    const t = path.join(tmp, `${suf}.png`);
+    run('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', `format=rgba,${kc},scale=120:-1:flags=lanczos`, '-frames:v', '1', t]);
+    run('cwebp', ['-quiet', '-q', '82', '-alpha_q', '90', '-m', '6', t, '-o', path.join(dir, `${name}-${suf}.webp`)]);
+  }
+  const mf = path.join(path.dirname(png), sloi.maska); if (!existsSync(mf)) fail(`нет маски ${mf}`);
+  run('ffmpeg', ['-v', 'error', '-y', '-i', mf, '-vf', `format=gray,${kc},scale=60:-1:flags=area`, '-frames:v', '1', path.join(dir, `${name}-knopka-maska.png`)]);
+  knopka = {
+    box: [kx - cx, ky - cy, ks], c: [c[0] - cx, c[1] - cy], r,
+    sloi: `assets/avtomaty/${name}-knopka.webp`, nazhato: `assets/avtomaty/${name}-knopka-nazh.webp`,
+    maska: `assets/avtomaty/${name}-knopka-maska.png`,
+    ...(meta.tablichka_ugly ? { tablichka_ugly: meta.tablichka_ugly.map(([x, y]) => [x - cx, y - cy]) } : {}),
+  };
+}
 rmSync(tmp, { recursive: true });
 
 const file = path.join(root, 'data', 'arkada-art.json');
@@ -172,6 +196,7 @@ data.avtomaty[id] = {
   ...(vyvUgly ? { vyveska_ugly: vyvUgly.map(sdv), ...(opt('vyveska-ugly') ? { vyveska_ugly_ruchnye: true } : {}) } : {}),
   ...(meta.panel_ugly ? { panel_ugly: meta.panel_ugly.map(sdv) } : {}),
   ...(meta.knopki_art ? { knopki_art: meta.knopki_art.map(sdv) } : {}),
+  ...(knopka ? { knopka } : {}),
   ...(meta.knopka_mesto ? { knopka_mesto: { c: sdv(meta.knopka_mesto.c), rx: meta.knopka_mesto.rx, ry: meta.knopka_mesto.ry, gde: meta.knopka_mesto.gde || 'perednyaya_stenka' } } : {}),
 };
 writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);

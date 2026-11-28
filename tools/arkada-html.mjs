@@ -50,15 +50,20 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     const knopka = Math.max(...ys) / h > 0.8 ? ` style="top:${((Math.min(...ys) / h) * 100).toFixed(2)}%;bottom:auto;transform:translate(-50%,calc(-100% - 10px))"` : '';
     let btnArt = btn.replace('<span class="cab-btn', `<span${knopka} class="cab-btn`);
     const pct = ([x, y]) => `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%`; // блики нарисованных кнопок
-    // Кнопка «ИГРАТЬ» — только частью арта (слова владельца: CSS-кнопка «налепленная»). Место под слои оператора:
-    // art.knopka = { sloi: 'assets/avtomaty/…-knopka.webp' (колпачок+кольцо, обычное), nazhato: '…-nazhato.webp',
-    //   maska: '…-knopka-maska.png' (альфа кнопки — по ней свечение), tablichka_ugly: [[x,y]×4] (пустая табличка
-    //   под надпись) } — формат уточнит оператор. Пока слоёв нет — видимой кнопки нет, ссылка — весь автомат.
+    // Кнопка «ИГРАТЬ» — частью арта (колпачок, кольцо и табличка нарисованы в основном арте оператора).
+    // Сверху — слои колпачка в квадрате box: обычный (по его альфе — свечение при наведении) и «нажато»
+    // (показывается при нажатии в круге кнопки, arkada-ekran.js); надпись — на табличке по её 4 углам.
     btnArt = '';
     if (art.knopka?.sloi && link) {
-      const kn = art.knopka;
-      btnArt = `<span class="cab-knopka-sloi" aria-hidden="true"><img class="kn-obych" src="${asset(kn.sloi)}" alt="" decoding="async" draggable="false">${kn.nazhato ? `<img class="kn-nazhato" src="${asset(kn.nazhato)}" alt="" loading="lazy" decoding="async" draggable="false">` : ''}${kn.maska ? `<span class="kn-svet" style="-webkit-mask-image:url(${asset(kn.maska)});mask-image:url(${asset(kn.maska)})"></span>` : ''}</span>`
-        + (kn.tablichka_ugly ? `<span class="cab-vyv-zona kn-nadpis" data-ugly-vyv="${esc(JSON.stringify(kn.tablichka_ugly))}" style="width:360px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(label)}</span></span>` : '');
+      const kn = art.knopka; const [bx, by, bs] = kn.box;
+      const lazy = eager ? '' : ' loading="lazy"';
+      const box = `left:${((bx / w) * 100).toFixed(2)}%;top:${((by / h) * 100).toFixed(2)}%;width:${((bs / w) * 100).toFixed(2)}%`;
+      btnArt = `<span class="cab-knopka-sloi" style="${box}" data-c="${esc(JSON.stringify([kn.c, kn.r]))}" aria-hidden="true"><img class="kn-obych" src="${asset(kn.sloi)}" alt=""${lazy} decoding="async" draggable="false"><img class="kn-nazhato" src="${asset(kn.nazhato)}" alt="" loading="lazy" decoding="async" draggable="false"></span>`;
+      if (kn.tablichka_ugly) {
+        const tu = kn.tablichka_ugly;
+        const tw = Math.round(120 * Math.hypot(tu[1][0] - tu[0][0], tu[1][1] - tu[0][1]) / Math.hypot(tu[3][0] - tu[0][0], tu[3][1] - tu[0][1]));
+        btnArt += `<span class="cab-vyv-zona kn-nadpis" data-ugly-vyv="${esc(JSON.stringify(tu))}" style="width:${tw}px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(label)}</span></span>`;
+      }
     }
     if (art.knopki_art) {
       btnArt += art.knopki_art.map((q, n) => `<span class="cab-blik${n === 0 ? ' is-dzhoy' : ''}" style="${pct(q)};--n:${n}" aria-hidden="true"></span>`).join('');

@@ -171,16 +171,16 @@ a.cab-top:hover .cab-vyv-tekst { filter: brightness(1.3); }
 a.cab-top:hover .cab-nat { filter: brightness(1.14) saturate(1.15); }
 a.cab-top:hover .cab-ramka { filter: drop-shadow(0 0 16px var(--glow)); }
 
-/* «ИГРАТЬ» — слои арта оператора (обычное/нажато) во весь кадр арта; свечение — по маске кнопки, не CSS-тенью */
-.cab-knopka-sloi { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.cab-knopka-sloi img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cab-knopka-sloi .kn-nazhato { opacity: 0; }
-a.cab-top:active .cab-knopka-sloi .kn-nazhato { opacity: 1; }
-a.cab-top:active .cab-knopka-sloi .kn-obych { opacity: 0; }
-.kn-svet { position: absolute; inset: 0; background: var(--neon); opacity: 0; mix-blend-mode: screen; transition: opacity .2s;
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; filter: blur(6px); }
-a.cab-top:hover .kn-svet { opacity: .55; }
-.kn-nadpis .cab-vyv-tekst { font-size: 70px; color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 12px var(--neon); }
+/* «ИГРАТЬ» — слои арта оператора поверх нарисованной кнопки; свечение — drop-shadow по альфе слоя колпачка */
+.cab-knopka-sloi { position: absolute; z-index: 3; aspect-ratio: 1; pointer-events: none; transition: filter .2s; }
+.cab-knopka-sloi img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.cab-knopka-sloi .kn-nazhato { visibility: hidden; }
+.cab-art.is-nazh .kn-nazhato { visibility: visible; }
+.cab-art.is-nazh .kn-obych { visibility: hidden; }
+a.cab-top:hover .cab-knopka-sloi { filter: drop-shadow(0 0 6px var(--neon)) drop-shadow(0 0 14px var(--neon)) brightness(1.12); }
+/* надпись на металлической табличке — гравировка: тёмные буквы с бликом снизу */
+.kn-nadpis .cab-vyv-tekst { font: 900 92px/1 var(--font-uzkiy); letter-spacing: .14em; color: #1d1e22; text-shadow: 0 2px 0 rgba(255, 255, 255, .55), 0 -1px 0 rgba(0, 0, 0, .35); animation: none; }
+a.cab-top:hover .kn-nadpis .cab-vyv-tekst { filter: none; }
 /* «Живая» панель: при наведении нарисованные кнопки вспыхивают по очереди, джойстик покачивается бликом */
 .cab-blik {
   position: absolute; z-index: 3; width: 3.4%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
@@ -198,5 +198,5 @@ a.cab-top:hover .cab-art { transform: translateY(-1.5%) scale(1.02); }
 @media (prefers-reduced-motion: reduce) {
   .vyv--beg .cab-vyv-tekst, .vyv--mertsanie .cab-vyv-tekst, .vyv--puls .cab-vyv-tekst, a.cab-top:hover .cab-blik { animation: none; }
   .cab-art, a.cab-top:hover .cab-art { transition: none; transform: none; }
-  .cab-nat, .cab-vyv-tekst, .kn-svet { transition: none; }
+  .cab-nat, .cab-vyv-tekst, .cab-knopka-sloi { transition: none; }
 }
