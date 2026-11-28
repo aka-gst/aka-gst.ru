@@ -170,8 +170,13 @@ if (sloi && meta.knopka) {
   }
   const mf = path.join(path.dirname(png), sloi.maska); if (!existsSync(mf)) fail(`нет маски ${mf}`);
   run('ffmpeg', ['-v', 'error', '-y', '-i', mf, '-vf', `format=gray,${kc},scale=60:-1:flags=area`, '-frames:v', '1', path.join(dir, `${name}-knopka-maska.png`)]);
+  // средний цвет лица колпачка (квадрат 0,8 r по центру, слой «обычная») и его относительная яркость (WCAG)
+  const sr = Math.round(r * 0.4);
+  const rgb = [...execFileSync('ffmpeg', ['-v', 'error', '-i', path.join(path.dirname(png), sloi.obychnaya), '-vf', `crop=${2 * sr}:${2 * sr}:${Math.round(c[0] - sr)}:${Math.round(c[1] - sr)},scale=1:1:flags=area,format=rgb24`, '-f', 'rawvideo', '-'])];
+  const lin = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+  const yark = +(0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])).toFixed(3);
   knopka = {
-    box: [kx - cx, ky - cy, ks], c: [c[0] - cx, c[1] - cy], r,
+    box: [kx - cx, ky - cy, ks], c: [c[0] - cx, c[1] - cy], r, cvet: rgb, yarkost: yark,
     sloi: `assets/avtomaty/${name}-knopka.webp`, nazhato: `assets/avtomaty/${name}-knopka-nazh.webp`,
     maska: `assets/avtomaty/${name}-knopka-maska.png`,
     ...(meta.tablichka_ugly ? { tablichka_ugly: meta.tablichka_ugly.map(([x, y]) => [x - cx, y - cy]) } : {}),

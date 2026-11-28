@@ -118,6 +118,12 @@
           615
         ],
         "r": 66,
+        "cvet": [
+          136,
+          248,
+          33
+        ],
+        "yarkost": 0.725,
         "sloi": "assets/avtomaty/av-muha2-12-knopka.webp",
         "nazhato": "assets/avtomaty/av-muha2-12-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-muha2-12-knopka-maska.png",
@@ -275,6 +281,12 @@
           614
         ],
         "r": 66,
+        "cvet": [
+          204,
+          252,
+          29
+        ],
+        "yarkost": 0.825,
         "sloi": "assets/avtomaty/av-acid-uno-7-knopka.webp",
         "nazhato": "assets/avtomaty/av-acid-uno-7-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-acid-uno-7-knopka-maska.png",
@@ -424,6 +436,12 @@
           618
         ],
         "r": 66,
+        "cvet": [
+          253,
+          47,
+          235
+        ],
+        "yarkost": 0.289,
         "sloi": "assets/avtomaty/av-tetcolor-7-knopka.webp",
         "nazhato": "assets/avtomaty/av-tetcolor-7-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-tetcolor-7-knopka-maska.png",
@@ -561,6 +579,12 @@
           554
         ],
         "r": 66,
+        "cvet": [
+          254,
+          154,
+          1
+        ],
+        "yarkost": 0.442,
         "sloi": "assets/avtomaty/av-qa-quest-61-knopka.webp",
         "nazhato": "assets/avtomaty/av-qa-quest-61-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-qa-quest-61-knopka-maska.png",
@@ -690,6 +714,12 @@
           593
         ],
         "r": 66,
+        "cvet": [
+          100,
+          249,
+          100
+        ],
+        "yarkost": 0.714,
         "sloi": "assets/avtomaty/av-stealth-29-knopka.webp",
         "nazhato": "assets/avtomaty/av-stealth-29-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-stealth-29-knopka-maska.png",
@@ -823,6 +853,12 @@
           626
         ],
         "r": 66,
+        "cvet": [
+          253,
+          134,
+          42
+        ],
+        "yarkost": 0.381,
         "sloi": "assets/avtomaty/av-technomagic-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-technomagic-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-technomagic-5-knopka-maska.png",
@@ -952,6 +988,12 @@
           605
         ],
         "r": 66,
+        "cvet": [
+          180,
+          60,
+          255
+        ],
+        "yarkost": 0.202,
         "sloi": "assets/avtomaty/av-beatdancer-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-beatdancer-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-beatdancer-5-knopka-maska.png",
@@ -1101,6 +1143,12 @@
           593
         ],
         "r": 66,
+        "cvet": [
+          253,
+          1,
+          8
+        ],
+        "yarkost": 0.209,
         "sloi": "assets/avtomaty/av-perelom-61-knopka.webp",
         "nazhato": "assets/avtomaty/av-perelom-61-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-perelom-61-knopka-maska.png",
@@ -1234,6 +1282,12 @@
           603
         ],
         "r": 66,
+        "cvet": [
+          169,
+          60,
+          255
+        ],
+        "yarkost": 0.189,
         "sloi": "assets/avtomaty/av-neon-claw-29-knopka.webp",
         "nazhato": "assets/avtomaty/av-neon-claw-29-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-neon-claw-29-knopka-maska.png",
@@ -1375,6 +1429,12 @@
           614
         ],
         "r": 66,
+        "cvet": [
+          253,
+          103,
+          235
+        ],
+        "yarkost": 0.366,
         "sloi": "assets/avtomaty/av-neon-lines-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-neon-lines-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-neon-lines-5-knopka-maska.png",
@@ -1524,6 +1584,12 @@
           596
         ],
         "r": 66,
+        "cvet": [
+          248,
+          60,
+          171
+        ],
+        "yarkost": 0.261,
         "sloi": "assets/avtomaty/av-odin-udar-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-odin-udar-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-odin-udar-5-knopka-maska.png",
@@ -1681,6 +1747,12 @@
           610
         ],
         "r": 66,
+        "cvet": [
+          253,
+          198,
+          39
+        ],
+        "yarkost": 0.614,
         "sloi": "assets/avtomaty/av-puzzle-quest-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-puzzle-quest-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-puzzle-quest-5-knopka-maska.png",
@@ -1834,6 +1906,12 @@
           599
         ],
         "r": 66,
+        "cvet": [
+          7,
+          245,
+          80
+        ],
+        "yarkost": 0.659,
         "sloi": "assets/avtomaty/av-sdvig-21-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-sdvig-21-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-sdvig-21-5-knopka-maska.png",
@@ -1955,6 +2033,12 @@
           555
         ],
         "r": 66,
+        "cvet": [
+          233,
+          4,
+          32
+        ],
+        "yarkost": 0.175,
         "sloi": "assets/avtomaty/av-worm-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-worm-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-worm-5-knopka-maska.png",
@@ -2084,6 +2168,12 @@
           614
         ],
         "r": 66,
+        "cvet": [
+          253,
+          146,
+          8
+        ],
+        "yarkost": 0.415,
         "sloi": "assets/avtomaty/av-knb-5-knopka.webp",
         "nazhato": "assets/avtomaty/av-knb-5-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-knb-5-knopka-maska.png",
@@ -2233,6 +2323,12 @@
           671
         ],
         "r": 66,
+        "cvet": [
+          133,
+          251,
+          255
+        ],
+        "yarkost": 0.812,
         "sloi": "assets/avtomaty/av-voidwing-58-knopka.webp",
         "nazhato": "assets/avtomaty/av-voidwing-58-knopka-nazh.webp",
         "maska": "assets/avtomaty/av-voidwing-58-knopka-maska.png",

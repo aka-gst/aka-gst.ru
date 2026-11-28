@@ -34,9 +34,15 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
   const link = href && !pending;
   const btn = link ? `<span class="cab-btn">${esc(label)}</span>` : `<span class="cab-btn is-off">${esc(offLabel)}</span>`;
   const vyv = (style = '') => `<span class="cab-vyv${String(title).length > 11 ? ' is-long' : ''}"${style}>${esc(title)}</span>`;
-  // Пометка-факт: у арта — в левом верхнем углу экрана (внутри; над экраном у v1 — шапка с вывеской), у рамки — в углу кадра
-  const mesto = art ? ` style="left:${((art.ugly[0][0] / art.razmer[0]) * 100 + 3).toFixed(1)}%;top:${((art.ugly[0][1] / art.razmer[1]) * 100 + 2).toFixed(1)}%"` : '';
-  const tag = metka ? `<b class="cab-metka"${mesto}>${esc(metka)}</b>` : '';
+  // Пометка-факт («играет муха», «нужна камера»): у арта с вывеской — в полосе между низом вывески и верхом
+  // экрана (по 4 углам, натягивает arkada-ekran.js), на экран не ложится; у рамки — в углу кадра
+  let tag = metka ? `<b class="cab-metka">${esc(metka)}</b>` : '';
+  if (metka && art?.vyveska_ugly) {
+    const vu = art.vyveska_ugly; const eu = art.ugly; const otst = 4;
+    const pol = [[vu[3][0], vu[3][1] + otst], [vu[2][0], vu[2][1] + otst], [eu[1][0], eu[1][1] - otst], [eu[0][0], eu[0][1] - otst]];
+    const zw = Math.round(120 * Math.hypot(pol[1][0] - pol[0][0], pol[1][1] - pol[0][1]) / Math.hypot(pol[3][0] - pol[0][0], pol[3][1] - pol[0][1]));
+    tag = `<span class="cab-vyv-zona kn-metka" data-ugly-vyv="${esc(JSON.stringify(pol))}" style="width:${zw}px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(metka)}</span></span>`;
+  }
   const v = pending ? null : video;
   let top;
   if (art) {
@@ -67,7 +73,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
       const kv = (pw, ph) => [[kx - pw * kr, ky - ph * kr], [kx + pw * kr, ky - ph * kr], [kx + pw * kr, ky + ph * kr], [kx - pw * kr, ky + ph * kr]];
       if (napis === 'kolpachok') {
         // «ИГРАТЬ» на колпачке (прямоугольник 1,86 r × 0,72 r, вписанный в круг), на шильдике — название игры
-        btnArt += zona(kv(0.93, 0.36), 'kn-kolpachok', label, '1.86,0.72');
+        btnArt += zona(kv(0.93, 0.36), `kn-kolpachok ${kn.yarkost > 0.179 ? 'is-svetlyy' : 'is-temnyy'}`, label, '1.86,0.72'); // цвет букв — тот, что контрастнее к колпачку (порог WCAG 0,179)
         if (kn.tablichka_ugly) btnArt += zona(kn.tablichka_ugly, 'kn-nadpis', title);
       } else {
         // буквы на колпачке мельче 12 px — на колпачке значок ▶ (квадрат 1,2 r, вписан в лицо), «ИГРАТЬ» — на шильдике

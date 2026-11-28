@@ -145,7 +145,7 @@ a.cab-top:active .cab-kadr .cab-btn { transform: translateY(3px); box-shadow: 0 
 }
 /* характер: бегущая строка — въезжает справа (0,6 с), стоит целиком 3,8 с, уезжает влево (0,6 с):
    целиком видно ~76% цикла; наведение — сразу встаёт целиком и стоит */
-.vyv--beg .cab-vyv-tekst { animation: vyv-beg 5s cubic-bezier(.3, 0, .2, 1) infinite; }
+.cab.is-front .vyv--beg .cab-vyv-tekst, .hall:not([data-panorama]) .vyv--beg .cab-vyv-tekst { animation: vyv-beg 5s cubic-bezier(.3, 0, .2, 1) infinite; } /* бокового — стоит целиком */
 a.cab-top:hover .vyv--beg .cab-vyv-tekst, a.cab-top:focus-visible .vyv--beg .cab-vyv-tekst { animation: none; }
 @keyframes vyv-beg {
   0% { transform: translateX(var(--zw, 600px)); }
@@ -184,12 +184,17 @@ a.cab-top:hover .cab-knopka-sloi { filter: drop-shadow(0 0 6px var(--neon)) drop
   text-shadow: 0 -2px 0 rgba(255, 255, 255, .6), 0 4px 6px rgba(0, 0, 0, .55); animation: none; }
 .cab-art.is-nazh .kn-kolpachok .cab-vyv-tekst { transform: translateY(8px); }
 a.cab-top:hover .kn-kolpachok .cab-vyv-tekst { filter: none; }
+/* пометка-факт под вывеской: моноширинная, цвет игры, без свечения */
+.kn-metka .cab-vyv-tekst { font: 700 64px/1 var(--mono); letter-spacing: .08em; color: var(--neon); text-shadow: none; animation: none; }
+/* «ИГРАТЬ» на колпачке: на светлом колпачке (яркость > 0,179) — чёрные буквы со светлой обводкой ~2 px, на тёмном — белые с тёмной тенью */
+.kn-kolpachok.is-svetlyy .cab-vyv-tekst { color: #000; text-shadow: 0 0 6px rgba(255, 255, 255, .9), 0 0 2px #fff; -webkit-text-stroke: 0; }
+.kn-kolpachok.is-temnyy .cab-vyv-tekst { color: #fff; text-shadow: 0 6px 10px rgba(0, 0, 0, .75), 0 0 8px rgba(0, 0, 0, .55); }
 /* значок ▶ на колпачке: светлый с тиснением, уходит вниз при нажатии */
 .kn-znachok .cab-vyv-tekst svg { display: block; fill: rgba(255, 255, 255, .95); filter: drop-shadow(0 -2px 0 rgba(255, 255, 255, .55)) drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); }
 /* «ИГРАТЬ» на шильдике — во всю табличку */
 .kn-nadpis.is-igrat .cab-vyv-tekst { letter-spacing: .06em; font-size: 140px; line-height: .72; } /* строка = высоте заглавных: глифы по центру таблички */
 /* шильдик под кнопкой — название игры мелкой гравировкой: тёмные буквы с бликом снизу */
-.kn-nadpis .cab-vyv-tekst { font: 900 92px/1 var(--font-uzkiy); letter-spacing: .14em; color: #1d1e22; text-shadow: 0 2px 0 rgba(255, 255, 255, .55), 0 -1px 0 rgba(0, 0, 0, .35); animation: none; }
+.kn-nadpis .cab-vyv-tekst { font: 900 92px/1 var(--font-uzkiy); letter-spacing: .1em; -webkit-text-stroke: 3px #1d1e22; /* жирнее гравировка */ color: #1d1e22; text-shadow: 0 2px 0 rgba(255, 255, 255, .55), 0 -1px 0 rgba(0, 0, 0, .35); animation: none; }
 a.cab-top:hover .kn-nadpis .cab-vyv-tekst { filter: none; }
 /* «Живая» панель: при наведении нарисованные кнопки вспыхивают по очереди, джойстик покачивается бликом */
 .cab-blik {
