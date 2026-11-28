@@ -8,7 +8,8 @@ test('selected games stay visible, excluded and unknown projects stay out', () =
 });
 test('Gateway and Dharma lead work; QueQuest remains a game', () => {
   const fixture = [{id:'local-agent-gateway'}, {id:'qa-quest'}, {id:'dharma-ai'}, {id:'psy-ai-admin'}, {id:'buddhist-diary-bot'}];
-  assert.deepEqual(selectProjects(fixture, 'work').map(p => p.id), ['local-agent-gateway', 'dharma-ai', 'qa-quest']);
+  // psy-ai-admin в «Работе» — выбор Сергея 28.11.2026 (страница выбора sayt-slova, табличка tablichka:psy-ai-admin=1).
+  assert.deepEqual(selectProjects(fixture, 'work').map(p => p.id), ['local-agent-gateway', 'dharma-ai', 'qa-quest', 'psy-ai-admin']);
   assert.deepEqual(selectProjects(fixture, 'games').map(p => p.id), ['qa-quest']);
 });
 
