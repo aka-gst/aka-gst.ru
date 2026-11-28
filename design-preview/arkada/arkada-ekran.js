@@ -28,8 +28,9 @@
       zona.style.setProperty('--zw', `${zw}px`);
       const t = zona.querySelector('.cab-vyv-tekst');
       if (t && !t.dataset.vlez) {
-        t.dataset.vlez = '1'; let f = 88;
-        while (f > 30 && t.scrollWidth > zw * 0.9) { f -= 4; t.style.fontSize = `${f}px`; }
+        t.dataset.vlez = '1'; let f = parseFloat(getComputedStyle(t).fontSize) || 88;
+        const dolya = zona.classList.contains('kn-kolpachok') ? 0.98 : 0.9;
+        while (f > 30 && t.scrollWidth > zw * dolya) { f -= 4; t.style.fontSize = `${f}px`; }
       }
     });
   };
