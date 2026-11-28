@@ -25,9 +25,10 @@
     if (zona) {
       const zw = zona.offsetWidth;
       zona.style.transform = m(JSON.parse(zona.dataset.uglyVyv).map(([x, y]) => [x * k, y * k]), zw, 120);
-      // название не шире вывески (бегущая строка — без подгонки): кегль вниз до влезания
+      // название не шире вывески (и у бегущей — в фазе «стоит» целиком): кегль вниз до влезания
+      zona.style.setProperty('--zw', `${zw}px`);
       const t = zona.querySelector('.cab-vyv-tekst');
-      if (t && !zona.classList.contains('vyv--beg') && !t.dataset.vlez) {
+      if (t && !t.dataset.vlez) {
         t.dataset.vlez = '1'; let f = 88;
         while (f > 30 && t.scrollWidth > zw * 0.9) { f -= 4; t.style.fontSize = `${f}px`; }
       }

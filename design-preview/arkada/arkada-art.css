@@ -143,11 +143,15 @@ a.cab-top:active .cab-kadr .cab-btn { transform: translateY(3px); box-shadow: 0 
   display: flex; white-space: nowrap; font: 900 88px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .06em;
   color: #fff; text-shadow: 0 0 4px #fff, 0 0 14px var(--neon), 0 0 34px var(--neon), 0 0 64px var(--neon); transition: filter .25s;
 }
-.cab-vyv-tekst i { font-style: normal; padding-right: 1.6em; }
-/* характер: бегущая строка (две копии — без шва) */
-.vyv--beg { justify-content: flex-start; }
-.vyv--beg .cab-vyv-tekst { animation: vyv-beg 7s linear infinite; }
-@keyframes vyv-beg { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* характер: бегущая строка — въезжает справа (0,6 с), стоит целиком 3,8 с, уезжает влево (0,6 с):
+   целиком видно ~76% цикла; наведение — сразу встаёт целиком и стоит */
+.vyv--beg .cab-vyv-tekst { animation: vyv-beg 5s cubic-bezier(.3, 0, .2, 1) infinite; }
+a.cab-top:hover .vyv--beg .cab-vyv-tekst, a.cab-top:focus-visible .vyv--beg .cab-vyv-tekst { animation: none; }
+@keyframes vyv-beg {
+  0% { transform: translateX(var(--zw, 600px)); }
+  12%, 88% { transform: translateX(0); }
+  100% { transform: translateX(calc(-1 * var(--zw, 600px))); }
+}
 /* характер: мерцание включения — один раз при показе и при наведении, дальше горит ровно */
 .vyv--mertsanie .cab-vyv-tekst { animation: vyv-mig 1.4s steps(1, end) .3s 1 both; }
 a.cab-top:hover .vyv--mertsanie .cab-vyv-tekst { animation: vyv-mig .8s steps(1, end) 1; }

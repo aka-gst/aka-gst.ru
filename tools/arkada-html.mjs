@@ -68,7 +68,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     const vu = art.vyveska_ugly;
     const vyvW = vu ? Math.round(120 * Math.hypot(vu[1][0] - vu[0][0], vu[1][1] - vu[0][1]) / Math.hypot(vu[3][0] - vu[0][0], vu[3][1] - vu[0][1])) : 600;
     const vyvHtml = art.vyveska_ugly
-      ? `<span class="cab-vyv-zona vyv--${stil}" data-ugly-vyv="${esc(JSON.stringify(art.vyveska_ugly))}" style="width:${vyvW}px" aria-hidden="true"><span class="cab-vyv-tekst">${stil === 'beg' ? `<i>${esc(title)}</i><i>${esc(title)}</i>` : esc(title)}</span></span>`
+      ? `<span class="cab-vyv-zona vyv--${stil}" data-ugly-vyv="${esc(JSON.stringify(art.vyveska_ugly))}" style="width:${vyvW}px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(title)}</span></span>`
       : vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.min(9, Math.max(4, [...String(title)].length))}"`);
     top = `
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
