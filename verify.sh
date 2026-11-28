@@ -294,9 +294,11 @@ echo "== внутреннее наружу не отдаётся =="
 # и `psy-admin/test.mjs`, отдававшийся пять дней. И `data/stories.json`,
 # который публично держал подписи обложек уже после того, как мы сняли их
 # со страниц и отчитались «сделано».
+# 28.11: игры переехали в Game/ (Муха, Линии, Облако, Тетколор) — сторожим и новые служебные пути.
 for p in /data/stories.json /data/projects.json /shots/dharma-ai.jpg \
          /qa-quest-lesson.jpg /psy-admin/test.mjs /verify.sh /build.mjs \
-         /deploy.sh /docs/ /tools/vylozhit.sh /package.json /GDD.md /___START.command; do
+         /deploy.sh /docs/ /tools/vylozhit.sh /package.json /GDD.md /___START.command \
+         /muha/Game/tools/sobrat-poedinok.mjs /lines/Game/tools/vylozhit.sh /tetcolor/Game/ /lines/tools/vylozhit.sh; do
   expect "$p" 404
 done
 # Положительный контроль к этому разделу: если сервер вдруг отвечает 404
