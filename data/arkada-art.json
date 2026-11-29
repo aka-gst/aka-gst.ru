@@ -2988,6 +2988,744 @@
           ]
         ]
       }
+    },
+    "noxi": {
+      "istochnik": "AV-noxi-58.png",
+      "fayl": "assets/avtomaty/av-noxi-58",
+      "shiriny": [
+        340,
+        679
+      ],
+      "razmer": [
+        679,
+        1086
+      ],
+      "ugly": [
+        [
+          135,
+          196
+        ],
+        [
+          490,
+          177
+        ],
+        [
+          470,
+          532
+        ],
+        [
+          142,
+          516
+        ]
+      ],
+      "vyv": 93,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-noxi-58-maska.png",
+      "obrez": [
+        105,
+        39
+      ],
+      "vyveska_ugly": [
+        [
+          130,
+          66
+        ],
+        [
+          485,
+          43
+        ],
+        [
+          490,
+          151
+        ],
+        [
+          130,
+          161
+        ]
+      ],
+      "panel_ugly": [
+        [
+          60,
+          561
+        ],
+        [
+          490,
+          571
+        ],
+        [
+          395,
+          626
+        ],
+        [
+          50,
+          611
+        ]
+      ],
+      "knopki_art": [
+        [
+          157,
+          561
+        ],
+        [
+          190,
+          581
+        ],
+        [
+          215,
+          581
+        ],
+        [
+          235,
+          586
+        ],
+        [
+          200,
+          596
+        ],
+        [
+          290,
+          589
+        ],
+        [
+          315,
+          591
+        ],
+        [
+          340,
+          591
+        ],
+        [
+          365,
+          593
+        ],
+        [
+          310,
+          606
+        ],
+        [
+          340,
+          606
+        ]
+      ],
+      "knopka": {
+        "box": [
+          139,
+          595,
+          172
+        ],
+        "c": [
+          225,
+          681
+        ],
+        "r": 66,
+        "cvet": [
+          250,
+          46,
+          42
+        ],
+        "yarkost": 0.224,
+        "sloi": "assets/avtomaty/av-noxi-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-noxi-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-noxi-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            163,
+            745
+          ],
+          [
+            291,
+            745
+          ],
+          [
+            291,
+            786
+          ],
+          [
+            163,
+            786
+          ]
+        ]
+      }
+    },
+    "pauk": {
+      "istochnik": "AV-pauk-58.png",
+      "fayl": "assets/avtomaty/av-pauk-58",
+      "shiriny": [
+        336,
+        671
+      ],
+      "razmer": [
+        671,
+        1073
+      ],
+      "ugly": [
+        [
+          166,
+          232
+        ],
+        [
+          533,
+          197
+        ],
+        [
+          489,
+          528
+        ],
+        [
+          143,
+          518
+        ]
+      ],
+      "vyv": 103,
+      "rastyazhka": 1,
+      "maska": "assets/avtomaty/av-pauk-58-maska.png",
+      "obrez": [
+        104,
+        40
+      ],
+      "vyveska_ugly": [
+        [
+          128,
+          75
+        ],
+        [
+          511,
+          50
+        ],
+        [
+          511,
+          158
+        ],
+        [
+          131,
+          175
+        ]
+      ],
+      "panel_ugly": [
+        [
+          61,
+          565
+        ],
+        [
+          496,
+          572
+        ],
+        [
+          396,
+          628
+        ],
+        [
+          51,
+          615
+        ]
+      ],
+      "knopki_art": [
+        [
+          161,
+          563
+        ],
+        [
+          191,
+          585
+        ],
+        [
+          216,
+          585
+        ],
+        [
+          241,
+          588
+        ],
+        [
+          296,
+          590
+        ],
+        [
+          321,
+          592
+        ],
+        [
+          346,
+          592
+        ],
+        [
+          371,
+          595
+        ],
+        [
+          326,
+          605
+        ]
+      ],
+      "knopka": {
+        "box": [
+          140,
+          594,
+          172
+        ],
+        "c": [
+          226,
+          680
+        ],
+        "r": 66,
+        "cvet": [
+          245,
+          175,
+          30
+        ],
+        "yarkost": 0.502,
+        "sloi": "assets/avtomaty/av-pauk-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-pauk-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-pauk-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            166,
+            742
+          ],
+          [
+            291,
+            742
+          ],
+          [
+            291,
+            774
+          ],
+          [
+            166,
+            774
+          ]
+        ]
+      }
+    },
+    "kick-boom": {
+      "istochnik": "AV-kick-boom-7.png",
+      "fayl": "assets/avtomaty/av-kick-boom-7",
+      "shiriny": [
+        344,
+        688
+      ],
+      "razmer": [
+        688,
+        1101
+      ],
+      "ugly": [
+        [
+          190,
+          152
+        ],
+        [
+          481,
+          130
+        ],
+        [
+          483,
+          502
+        ],
+        [
+          150,
+          490
+        ]
+      ],
+      "vyv": 69,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-kick-boom-7-maska.png",
+      "obrez": [
+        108,
+        23
+      ],
+      "vyveska_ugly": [
+        [
+          157,
+          59
+        ],
+        [
+          512,
+          39
+        ],
+        [
+          512,
+          117
+        ],
+        [
+          154,
+          123
+        ]
+      ],
+      "panel_ugly": [
+        [
+          52,
+          497
+        ],
+        [
+          482,
+          502
+        ],
+        [
+          452,
+          577
+        ],
+        [
+          42,
+          577
+        ]
+      ],
+      "knopki_art": [
+        [
+          157,
+          507
+        ],
+        [
+          192,
+          532
+        ],
+        [
+          217,
+          532
+        ],
+        [
+          242,
+          534
+        ],
+        [
+          292,
+          537
+        ],
+        [
+          317,
+          537
+        ],
+        [
+          342,
+          537
+        ],
+        [
+          382,
+          512
+        ]
+      ],
+      "knopka": {
+        "box": [
+          146,
+          551,
+          172
+        ],
+        "c": [
+          232,
+          637
+        ],
+        "r": 66,
+        "cvet": [
+          253,
+          241,
+          60
+        ],
+        "yarkost": 0.841,
+        "sloi": "assets/avtomaty/av-kick-boom-7-knopka.webp",
+        "nazhato": "assets/avtomaty/av-kick-boom-7-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-kick-boom-7-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            145,
+            707
+          ],
+          [
+            319,
+            707
+          ],
+          [
+            319,
+            735
+          ],
+          [
+            145,
+            735
+          ]
+        ]
+      }
+    },
+    "black-ice": {
+      "istochnik": "AV-black-ice-58.png",
+      "fayl": "assets/avtomaty/av-black-ice-58",
+      "shiriny": [
+        335,
+        669
+      ],
+      "razmer": [
+        669,
+        1071
+      ],
+      "ugly": [
+        [
+          180,
+          245
+        ],
+        [
+          507,
+          229
+        ],
+        [
+          469,
+          533
+        ],
+        [
+          141,
+          523
+        ]
+      ],
+      "vyv": 119,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-black-ice-58-maska.png",
+      "obrez": [
+        109,
+        40
+      ],
+      "vyveska_ugly": [
+        [
+          133,
+          72
+        ],
+        [
+          481,
+          42
+        ],
+        [
+          481,
+          160
+        ],
+        [
+          136,
+          173
+        ]
+      ],
+      "panel_ugly": [
+        [
+          56,
+          560
+        ],
+        [
+          491,
+          570
+        ],
+        [
+          391,
+          630
+        ],
+        [
+          46,
+          620
+        ]
+      ],
+      "knopki_art": [
+        [
+          156,
+          555
+        ],
+        [
+          191,
+          585
+        ],
+        [
+          221,
+          585
+        ],
+        [
+          246,
+          590
+        ],
+        [
+          301,
+          590
+        ],
+        [
+          331,
+          590
+        ],
+        [
+          356,
+          592
+        ]
+      ],
+      "knopka": {
+        "box": [
+          135,
+          594,
+          172
+        ],
+        "c": [
+          221,
+          680
+        ],
+        "r": 66,
+        "cvet": [
+          113,
+          247,
+          255
+        ],
+        "yarkost": 0.773,
+        "sloi": "assets/avtomaty/av-black-ice-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-black-ice-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-black-ice-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            164,
+            749
+          ],
+          [
+            290,
+            749
+          ],
+          [
+            290,
+            781
+          ],
+          [
+            164,
+            781
+          ]
+        ]
+      }
+    },
+    "fight-body": {
+      "istochnik": "AV-fight-body-58.png",
+      "fayl": "assets/avtomaty/av-fight-body-58",
+      "shiriny": [
+        357,
+        713
+      ],
+      "razmer": [
+        713,
+        1141
+      ],
+      "ugly": [
+        [
+          198,
+          316
+        ],
+        [
+          539,
+          300
+        ],
+        [
+          499,
+          605
+        ],
+        [
+          160,
+          590
+        ]
+      ],
+      "vyv": 192,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-fight-body-58-maska.png",
+      "obrez": [
+        87,
+        -31
+      ],
+      "vyveska_ugly": [
+        [
+          158,
+          131
+        ],
+        [
+          513,
+          118
+        ],
+        [
+          513,
+          236
+        ],
+        [
+          158,
+          246
+        ]
+      ],
+      "panel_ugly": [
+        [
+          78,
+          631
+        ],
+        [
+          513,
+          641
+        ],
+        [
+          413,
+          701
+        ],
+        [
+          68,
+          691
+        ]
+      ],
+      "knopki_art": [
+        [
+          173,
+          626
+        ],
+        [
+          213,
+          656
+        ],
+        [
+          243,
+          656
+        ],
+        [
+          273,
+          659
+        ],
+        [
+          333,
+          661
+        ],
+        [
+          363,
+          661
+        ],
+        [
+          393,
+          663
+        ]
+      ],
+      "knopka": {
+        "box": [
+          157,
+          665,
+          172
+        ],
+        "c": [
+          243,
+          751
+        ],
+        "r": 66,
+        "cvet": [
+          249,
+          25,
+          83
+        ],
+        "yarkost": 0.215,
+        "sloi": "assets/avtomaty/av-fight-body-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-fight-body-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-fight-body-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            183,
+            818
+          ],
+          [
+            306,
+            818
+          ],
+          [
+            306,
+            851
+          ],
+          [
+            183,
+            851
+          ]
+        ]
+      }
     }
   }
 }

@@ -34,7 +34,11 @@
     "nochnaya-smena": "#ff3b5c",
     "kinetic": "#ff8a1f",
     "gromolesye": "#a66bff",
-    "snos": "#b6ff2e"
+    "snos": "#b6ff2e",
+    "noxi": "#ff3b3b",
+    "pauk": "#ffb020",
+    "kick-boom": "#ffe03a",
+    "fight-body": "#ff4d3d"
   },
   "petli": {
     "muha": {
@@ -65,7 +69,12 @@
     "nochnaya-smena": "mertsanie",
     "kinetic": "beg",
     "gromolesye": "mertsanie",
-    "snos": "puls"
+    "snos": "puls",
+    "noxi": "mertsanie",
+    "pauk": "puls",
+    "kick-boom": "beg",
+    "black-ice": "puls",
+    "fight-body": "beg"
   },
   "knopka_napis": "kolpachok"
 }

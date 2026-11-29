@@ -145,6 +145,31 @@
       "tekst": "Выбивай опоры. Клей заряды. Запускай цепные реакции",
       "istochnik": "snos/index.html, introSub (текст игры)",
       "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "noxi": {
+      "tekst": "Потраченная жизнь останется потраченной",
+      "istochnik": "noxi/_START.html, экран выбора (текст игры)",
+      "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "pauk": {
+      "tekst": "Петербург · На паутине",
+      "istochnik": "pauk/index.html, title (текст игры)",
+      "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "kick-boom": {
+      "tekst": "Двор, толпа и ты один. Бей туда, куда смотришь",
+      "istochnik": "kick-boom/index.html, меню (текст игры)",
+      "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "black-ice": {
+      "tekst": "Рельсы, прыжки и бой на скорости: движение помогает выживать",
+      "istochnik": "catalog-additions.json, прежняя карточка «в работе»",
+      "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "fight-body": {
+      "tekst": "Выбери пару и выходи на ринг",
+      "istochnik": "fight-body/index.html, меню (текст игры)",
+      "klyuch": "koordinator (не выбор Сергея)"
     }
   }
 }

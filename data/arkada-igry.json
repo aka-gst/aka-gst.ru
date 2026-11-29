@@ -19,13 +19,17 @@
     "nochnaya-smena",
     "kinetic",
     "gromolesye",
-    "snos"
+    "snos",
+    "noxi",
+    "pauk",
+    "kick-boom",
+    "black-ice",
+    "fight-body"
   ],
   "metki": {
     "beatdancer": "нужна камера"
   },
   "v_rabote": [
-    "black-ice",
     "afterflow-prism",
     "pythonio",
     "pulse-arena",

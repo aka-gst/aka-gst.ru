@@ -33,9 +33,15 @@
   "title": "Black Ice",
   "kicker": "Скоростной бой",
   "tagline": "Рельсы, прыжки и бой на скорости: движение помогает выживать.",
-  "preview": "black-ice.jpg",
+  "preview": "petlya-black-ice.jpg",
   "monogram": null,
-  "pending": true
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/black-ice/"
+   }
+  ]
  },
  {
   "id": "afterflow-prism",
@@ -155,6 +161,62 @@
     "type": "play",
     "label": "Играть",
     "url": "/snos/"
+   }
+  ]
+ },
+ {
+  "id": "noxi",
+  "title": "NOXI",
+  "kicker": "Игра · экшен",
+  "tagline": "Потраченная жизнь останется потраченной",
+  "preview": "petlya-noxi.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/noxi/"
+   }
+  ]
+ },
+ {
+  "id": "pauk",
+  "title": "Паук",
+  "kicker": "Игра · паутина",
+  "tagline": "Петербург · На паутине",
+  "preview": "petlya-pauk.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/pauk/"
+   }
+  ]
+ },
+ {
+  "id": "kick-boom",
+  "title": "KICK//BOOM",
+  "kicker": "Игра · ритм-файтинг",
+  "tagline": "Двор, толпа и ты один. Бей туда, куда смотришь",
+  "preview": "petlya-kick-boom.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/kick-boom/"
+   }
+  ]
+ },
+ {
+  "id": "fight-body",
+  "title": "Fight Body",
+  "kicker": "Игра · бокс",
+  "tagline": "Выбери пару и выходи на ринг",
+  "preview": "petlya-fight-body.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/fight-body/"
    }
   ]
  }
