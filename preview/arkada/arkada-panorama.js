@@ -172,7 +172,7 @@
     }
     cancelAnimationFrame(raf); raf = 0;
     const lim = wrap ? 1e9 : (N - 1) * step;
-    ang = target = Math.max(-step * 0.4, Math.min(lim + step * 0.4, drag.a0 - (dx / (W * 1.12)) * step));
+    ang = target = Math.max(wrap ? -1e9 : -step * 0.4, Math.min(lim + step * 0.4, drag.a0 - (dx / (W * 1.12)) * step)); // кольцо — без упора у первого (слово Сергея 30.11)
     draw();
   });
   const up = (e) => {
@@ -180,7 +180,9 @@
     const d = drag; drag = null; hall.classList.remove('is-drag');
     if (!d.on) return;
     swallow = true;
-    go(Math.round(ang / step));
+    // заметный свайп (больше 12% шага) — шаг в его сторону, даже если не дотянул до половины
+    const m = ang - d.a0;
+    go(Math.abs(m) > step * 0.12 && Math.abs(m) < step * 0.5 ? Math.round(d.a0 / step) + Math.sign(m) : Math.round(ang / step));
   };
   hall.addEventListener('pointerup', up);
   hall.addEventListener('pointercancel', up);
@@ -195,7 +197,7 @@
   }, true);
   hall.addEventListener('dragstart', (e) => e.preventDefault());
   // Колесо и тачпад: стена едет за жестом, пауза 140 мс — доводка к ближайшему автомату
-  let wheelT = 0;
+  let wheelT = 0; let wheelA0 = 0;
   hall.addEventListener('wheel', (e) => {
     if (e.ctrlKey || e.target.closest('.cab-more-in')) return;
     let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -203,10 +205,12 @@
     e.preventDefault();
     cancelAnimationFrame(raf); raf = 0;
     const lim = wrap ? 1e9 : (N - 1) * step;
-    ang = target = Math.max(-step * 0.4, Math.min(lim + step * 0.4, ang + (d / (W * 1.12)) * step));
+    if (!wheelT) wheelA0 = ang;
+    ang = target = Math.max(wrap ? -1e9 : -step * 0.4, Math.min(lim + step * 0.4, ang + (d / (W * 1.12)) * step));
     draw();
     clearTimeout(wheelT);
-    wheelT = setTimeout(() => go(Math.round(ang / step)), 140);
+    // один щелчок колеса (≈ 8° при шаге 28°) — тоже шаг: сдвиг меньше половины, но заметный, доводится вперёд, а не назад
+    wheelT = setTimeout(() => { wheelT = 0; const m = ang - wheelA0; go(Math.abs(m) > step * 0.12 && Math.abs(m) < step * 0.5 ? Math.round(wheelA0 / step) + Math.sign(m) : Math.round(ang / step)); }, 140);
   }, { passive: false });
   hall.addEventListener('pano-shag', (e) => go(cur + e.detail));
   hall.addEventListener('pano-pokaz', () => { geo(); settle(); });

@@ -136,10 +136,13 @@ const rabotaVRabote = (RAB.v_rabote || []).map(byId);
 const SLOVA = readJSON('data/arkada-slova.json');
 const tablichka = (id) => SLOVA.tablichki[id]?.tekst || '';
 const frazaIgry = (p) => tablichka(p.id);
+// Часть другой игры (слово Сергея 30.11: «Pythonio — часть QueQuest»): своей карточки нет, строка — его tagline как есть
+const CHASTI = { 'qa-quest': ['pythonio'] };
+const chasti = (id) => (CHASTI[id] || []).map(byId).map((c) => `<p><b>${esc(c.title)}</b> ${esc(bezTochki(c.tagline))}</p>`);
 const igraAvtomat = (p, i) => avtomat({
   asset, id: p.id, title: MARKIZA[p.id] || p.title, href: glavnaya(p), label: 'Играть', fraza: frazaIgry(p),
   poster: poster(p), posterMini: video(p) ? mini(poster(p)) : null, video: video(p), alt: p.shots?.[0]?.alt, art: ART[p.id], neon: neon(p.id, i), i, stil: TEMY.vyveska_stil?.[p.id], napis: TEMY.knopka_napis,
-  metka: IGR.metki?.[p.id], more: podrobnee(stroki({ kicker: p.kicker, tagline: p.tagline })),
+  metka: IGR.metki?.[p.id], more: podrobnee(stroki({ kicker: p.kicker, tagline: p.tagline }, chasti(p.id))),
 });
 const vRaboteAvtomat = (p, i) => avtomat({
   // строка «что за игра»: табличка Сергея, нет — первая фраза его tagline (слово Сергея 30.11: «не понял, где эти игры»)
