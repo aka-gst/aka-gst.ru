@@ -32,7 +32,9 @@
     "neon-claw": "#d36bff",
     "voidwing": "#5ad1ff",
     "nochnaya-smena": "#ff3b5c",
-    "kinetic": "#ff8a1f"
+    "kinetic": "#ff8a1f",
+    "gromolesye": "#a66bff",
+    "snos": "#b6ff2e"
   },
   "petli": {
     "muha": {
@@ -61,7 +63,9 @@
     "neon-lines": "puls",
     "puzzle-quest": "puls",
     "nochnaya-smena": "mertsanie",
-    "kinetic": "beg"
+    "kinetic": "beg",
+    "gromolesye": "mertsanie",
+    "snos": "puls"
   },
   "knopka_napis": "kolpachok"
 }

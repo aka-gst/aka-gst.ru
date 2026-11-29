@@ -129,5 +129,33 @@
     "url": "/kinetic/"
    }
   ]
+ },
+ {
+  "id": "gromolesye",
+  "title": "Громолесье",
+  "kicker": "Игра · приключение",
+  "tagline": "Школа магии на краю грозового леса",
+  "preview": "petlya-gromolesye.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/gromolesye/"
+   }
+  ]
+ },
+ {
+  "id": "snos",
+  "title": "СНОС!",
+  "kicker": "Игра · разрушение",
+  "tagline": "Выбивай опоры. Клей заряды. Запускай цепные реакции",
+  "preview": "petlya-snos.jpg",
+  "links": [
+   {
+    "type": "play",
+    "label": "Играть",
+    "url": "/snos/"
+   }
+  ]
  }
 ]

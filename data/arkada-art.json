@@ -2672,6 +2672,322 @@
           ]
         ]
       }
+    },
+    "gromolesye": {
+      "istochnik": "AV-gromolesye-58.png",
+      "fayl": "assets/avtomaty/av-gromolesye-58",
+      "shiriny": [
+        340,
+        679
+      ],
+      "razmer": [
+        679,
+        1087
+      ],
+      "ugly": [
+        [
+          184,
+          250
+        ],
+        [
+          524,
+          238
+        ],
+        [
+          486,
+          532
+        ],
+        [
+          144,
+          516
+        ]
+      ],
+      "vyv": 123,
+      "rastyazhka": 1,
+      "maska": "assets/avtomaty/av-gromolesye-58-maska.png",
+      "obrez": [
+        106,
+        40
+      ],
+      "vyveska_ugly": [
+        [
+          132,
+          75
+        ],
+        [
+          504,
+          35
+        ],
+        [
+          504,
+          155
+        ],
+        [
+          132,
+          180
+        ]
+      ],
+      "panel_ugly": [
+        [
+          59,
+          570
+        ],
+        [
+          489,
+          580
+        ],
+        [
+          394,
+          635
+        ],
+        [
+          54,
+          625
+        ]
+      ],
+      "knopki_art": [
+        [
+          162,
+          560
+        ],
+        [
+          199,
+          592
+        ],
+        [
+          224,
+          590
+        ],
+        [
+          244,
+          592
+        ],
+        [
+          209,
+          605
+        ],
+        [
+          234,
+          605
+        ],
+        [
+          294,
+          588
+        ],
+        [
+          319,
+          588
+        ],
+        [
+          344,
+          590
+        ],
+        [
+          304,
+          605
+        ],
+        [
+          334,
+          608
+        ],
+        [
+          364,
+          610
+        ]
+      ],
+      "knopka": {
+        "box": [
+          138,
+          594,
+          172
+        ],
+        "c": [
+          224,
+          680
+        ],
+        "r": 66,
+        "cvet": [
+          173,
+          91,
+          255
+        ],
+        "yarkost": 0.236,
+        "sloi": "assets/avtomaty/av-gromolesye-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-gromolesye-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-gromolesye-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            173,
+            748
+          ],
+          [
+            289,
+            748
+          ],
+          [
+            289,
+            778
+          ],
+          [
+            173,
+            778
+          ]
+        ]
+      }
+    },
+    "snos": {
+      "istochnik": "AV-snos-58.png",
+      "fayl": "assets/avtomaty/av-snos-58",
+      "shiriny": [
+        333,
+        666
+      ],
+      "razmer": [
+        666,
+        1065
+      ],
+      "ugly": [
+        [
+          133,
+          184
+        ],
+        [
+          490,
+          169
+        ],
+        [
+          485,
+          525
+        ],
+        [
+          142,
+          515
+        ]
+      ],
+      "vyv": 89,
+      "rastyazhka": 1.01,
+      "maska": "assets/avtomaty/av-snos-58-maska.png",
+      "obrez": [
+        106,
+        47
+      ],
+      "vyveska_ugly": [
+        [
+          129,
+          63
+        ],
+        [
+          494,
+          38
+        ],
+        [
+          494,
+          151
+        ],
+        [
+          129,
+          166
+        ]
+      ],
+      "panel_ugly": [
+        [
+          54,
+          558
+        ],
+        [
+          494,
+          565
+        ],
+        [
+          394,
+          625
+        ],
+        [
+          49,
+          613
+        ]
+      ],
+      "knopki_art": [
+        [
+          162,
+          553
+        ],
+        [
+          199,
+          585
+        ],
+        [
+          224,
+          583
+        ],
+        [
+          249,
+          585
+        ],
+        [
+          214,
+          598
+        ],
+        [
+          299,
+          581
+        ],
+        [
+          324,
+          581
+        ],
+        [
+          349,
+          583
+        ],
+        [
+          314,
+          598
+        ],
+        [
+          339,
+          598
+        ]
+      ],
+      "knopka": {
+        "box": [
+          138,
+          587,
+          172
+        ],
+        "c": [
+          224,
+          673
+        ],
+        "r": 66,
+        "cvet": [
+          195,
+          253,
+          74
+        ],
+        "yarkost": 0.823,
+        "sloi": "assets/avtomaty/av-snos-58-knopka.webp",
+        "nazhato": "assets/avtomaty/av-snos-58-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-snos-58-knopka-maska.png",
+        "tablichka_ugly": [
+          [
+            175,
+            741
+          ],
+          [
+            290,
+            741
+          ],
+          [
+            290,
+            771
+          ],
+          [
+            175,
+            771
+          ]
+        ]
+      }
     }
   }
 }

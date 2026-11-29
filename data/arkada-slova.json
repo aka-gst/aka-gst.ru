@@ -135,6 +135,16 @@
       "tekst": "Начни заезд. Держи баланс, используй рельеф и обгоняй AI",
       "istochnik": "kinetic/index.html (текст игры)",
       "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "gromolesye": {
+      "tekst": "Школа магии на краю грозового леса",
+      "istochnik": "gromolesye/adventure.html (текст игры)",
+      "klyuch": "koordinator (не выбор Сергея)"
+    },
+    "snos": {
+      "tekst": "Выбивай опоры. Клей заряды. Запускай цепные реакции",
+      "istochnik": "snos/index.html, introSub (текст игры)",
+      "klyuch": "koordinator (не выбор Сергея)"
     }
   }
 }
