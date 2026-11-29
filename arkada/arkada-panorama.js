@@ -29,7 +29,7 @@
   hall.append(cap);
 
   let items = []; let N = 0; let step = 30; let R = 0; let W = 0;
-  let cur = 0; let ang = 0; let target = 0; let raf = 0; let live = -1; let wrap = false;
+  let cur = 0; let ang = 0; let target = 0; let raf = 0; let live = -1; let liveN = 0; let wrap = false;
   const mod = (a, n) => ((a % n) + n) % n;
   const rel = (k) => { let d = k - mod(cur, N); if (wrap) { if (d > N / 2) d -= N; if (d < -N / 2) d += N; } return d; };
 
@@ -114,8 +114,14 @@
   const podpis = (c) => {
     const pl = c.querySelector('.cab-plaque'); const more = c.querySelector('.cab-more');
     cap.replaceChildren();
+    // счётчик «7 / 24» и полоска положения — видно, далеко ли листаешь (слово Сергея 30.11)
+    const schet = document.createElement('div'); schet.className = 'pano-schet';
+    const idx = items.indexOf(c); const gotovyh = items.filter((x) => !x.classList.contains('is-pending')).length;
+    const vr = c.classList.contains('is-pending');
+    schet.innerHTML = `<span class="pano-schet-t">${vr ? `скоро · в разработке · ${idx - gotovyh + 1} / ${N - gotovyh}` : `${idx + 1} / ${gotovyh}`}</span><span class="pano-schet-p"><i style="width:${((idx + 1) / N) * 100}%"></i></span>`;
     const p = document.createElement('p'); p.className = 'pano-plaque'; p.textContent = pl ? pl.textContent.trim() : '';
-    cap.append(p);
+    cap.append(schet, p);
+    cap.classList.toggle('is-skoro', vr);
     if (more) { const m = more.cloneNode(true); m.removeAttribute('open'); cap.append(m); }
     cap.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon'));
   };
@@ -135,7 +141,7 @@
     if (!c) return;
     items.forEach((x, j) => x.classList.toggle('is-front', j === idx));
     postavitKartochki();
-    if (live !== idx) { live = idx; podpis(c); }
+    if (live !== idx || liveN !== N) { live = idx; liveN = N; podpis(c); } // N меняется при «ещё N в работе» — счётчик заново
     hall.style.setProperty('--pano-c', getComputedStyle(c).getPropertyValue('--neon'));
     count.textContent = `${idx + 1} из ${N}`; // скрыт CSS при дуге, читается экранным диктором
     prevBtn.disabled = !wrap && idx === 0; nextBtn.disabled = !wrap && idx === N - 1;

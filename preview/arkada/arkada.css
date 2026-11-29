@@ -95,8 +95,9 @@ button { font: inherit; color: inherit; }
 .ikon--en { font: 800 17px/1 var(--font-uzkiy); letter-spacing: .04em; text-decoration: none; } /* на телефоне Telegram и GitHub — в «Написать»; X — и там, и в шапке */
 
 /* ── Строка фраз «ИИ: …» (arkada-frazy.js): одна тонкая строка под шапкой, без переноса ── */
+/* строка «ИИ» — справа: слева и так шапка с именем (слово Сергея 30.11: «перенесём в правую часть») */
 .frazy {
-  grid-area: frazy; display: flex; align-items: center; gap: 7px; min-width: 0; height: 26px; overflow: hidden;
+  grid-area: frazy; display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; height: 26px; overflow: hidden;
   font: 12px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--dim); border-bottom: 1px solid var(--hair);
 }
 .frazy-metka { flex: none; color: var(--akc-t); }

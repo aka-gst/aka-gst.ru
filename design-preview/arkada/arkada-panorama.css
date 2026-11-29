@@ -22,18 +22,24 @@
 /* Подпись под стеной: табличка фронтального автомата и «подробнее» */
 .pano-cap {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  height: 112px; overflow: visible; justify-content: flex-end;
+  height: 128px; overflow: visible; justify-content: flex-end;
   padding: 14px 16px 2px; pointer-events: none; --neon: var(--pano-c);
   background: linear-gradient(180deg, transparent, rgba(7, 7, 12, .88) 38%);
 }
 .pano-cap > * { pointer-events: auto; }
+/* Счётчик положения: «7 / 24» и полоска; у «в работе» — «скоро · в разработке», янтарём */
+.pano-schet { display: flex; align-items: center; gap: 10px; font: 600 12px/1 var(--mono); color: var(--dim); letter-spacing: .04em; }
+.pano-schet-p { position: relative; width: 96px; height: 3px; background: var(--hair); }
+.pano-schet-p i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--akc-t); }
+.pano-cap.is-skoro .pano-schet { color: var(--amber); text-transform: uppercase; }
+.pano-cap.is-skoro .pano-schet-p i { background: var(--amber); }
 .pano-plaque {
   margin: 0; max-width: 34em; min-height: 2.5em; display: grid; place-items: center; text-align: center; text-wrap: balance;
   font: italic 400 21px/1.25 var(--font-tekst); color: var(--ink);
 }
 .pano-cap .cab-more { position: relative; width: auto; height: 44px; }
 .pano-cap .cab-more-in { top: auto; bottom: calc(100% + 6px); left: 50%; right: auto; width: min(92vw, 460px); transform: translateX(-50%); max-height: 50vh; }
-@media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 15px; min-height: 0; } .pano-cap { height: 82px; } }
+@media (orientation: landscape) and (max-height: 599px) { .pano-plaque { font-size: 15px; min-height: 0; } .pano-cap { height: 96px; } }
 @media (max-width: 999px) and (orientation: portrait) { .pano-plaque { font-size: 18px; } }
 @media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) { .pano-plaque { font-size: 15px; } .pano-cap { height: 92px; } }
 /* «ещё N в работе» — маленькая ссылка в левом нижнем углу стены (не место автомата) */
@@ -41,9 +47,9 @@
 .pano-vrabote .vrabote-btn { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; padding: 0 14px; white-space: nowrap; border: 1px solid var(--hair); border-radius: 999px; font-size: 16px; }
 /* Телефон стоя: «ещё N в работе» — своей строкой под подписью, на табличку не наезжает */
 @media (max-width: 699px) and (orientation: portrait) {
-  .pano-cap { height: 150px; padding-bottom: 50px; }
+  .pano-cap { height: 166px; padding-bottom: 50px; }
   .hall[data-panorama] .pano-vrabote { left: 50%; transform: translateX(-50%); bottom: 4px; }
 }
-@media (max-width: 699px) and (orientation: portrait) and (max-height: 700px) { .pano-cap { height: 136px; } }
+@media (max-width: 699px) and (orientation: portrait) and (max-height: 700px) { .pano-cap { height: 150px; } }
 @media (prefers-reduced-motion: reduce) { .hall[data-panorama] .hall-track > * { transition: none; } }
 .hall[data-panorama].is-raschet .hall-track > * { transition: none; }

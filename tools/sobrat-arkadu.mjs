@@ -142,8 +142,9 @@ const igraAvtomat = (p, i) => avtomat({
   metka: IGR.metki?.[p.id], more: podrobnee(stroki({ kicker: p.kicker, tagline: p.tagline })),
 });
 const vRaboteAvtomat = (p, i) => avtomat({
-  asset, id: p.id, title: p.title, fraza: tablichka(p.id), poster: poster(p), art: ART[p.id],
-  neon: neon(p.id, i), i, pending: true, hidden: true,
+  // строка «что за игра»: табличка Сергея, нет — первая фраза его tagline (слово Сергея 30.11: «не понял, где эти игры»)
+  asset, id: p.id, title: p.title, fraza: tablichka(p.id) || (p.tagline || '').split(/(?<=\.)\s/)[0], poster: poster(p), art: ART[p.id],
+  neon: neon(p.id, i), i, pending: true, hidden: true, offLabel: 'Скоро',
 });
 // «Работа» — трейлер: кейс за кейсом (Орион первым — порядок из arkada-rabota.json). Тексты кейсов побуквенно.
 const TH = (id) => [`assets/shots/th/${id}.webp`].find(est) || null;
