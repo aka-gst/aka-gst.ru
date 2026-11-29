@@ -22,7 +22,11 @@ const эталон = readFileSync(join(корень, 'data/fraza-quequest.txt'),
 // Чистая проверка, чтобы её саму можно было завалить нарочно.
 export const беды = (html, образец) => {
   const б = [];
-  const строки = [...html.matchAll(/<p class="tagline">([^<]*)<\/p>/g)].map((m) => m[1]);
+  // С 29.11.2026 главная — «Аркадный зал»: фраза стоит на табличке автомата (cab-plaque), а не в tagline.
+  const строки = [
+    ...html.matchAll(/<p class="tagline">([^<]*)<\/p>/g),
+    ...html.matchAll(/<p class="cab-plaque"><span>([^<]*)<\/span><\/p>/g),
+  ].map((m) => m[1]);
   if (!строки.length) б.push('на странице нет ни одной строки tagline — ищем не там');
   else if (!строки.includes(образец)) {
     б.push(`фразы Сергея нет посимвольно. Нашлось: ${строки.map((с) => `«${с.slice(0, 60)}»`).join(', ')}`);

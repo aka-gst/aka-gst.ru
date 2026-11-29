@@ -45,6 +45,7 @@ done
 # часов. Не вписывать обратно.
 PAYLOAD="
 index.html
+arkada
 games.html
 stories.html
 site.css

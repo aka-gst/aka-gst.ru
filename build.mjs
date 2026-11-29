@@ -2,6 +2,7 @@
 // Генерирует index.html из data/site.json и data/projects.json.
 // Запуск: node build.mjs
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -2218,6 +2219,10 @@ console.log(
 // Новая главная (решение Сергея 02.10.2026): три страницы кандидата из
 // design-preview/site кладутся в корень поверх старой главной. Откат — убрать строку.
 await import('./tools/novaya-glavnaya.mjs');
+// С 29.11.2026 главная — «Аркадный зал» (кнопка Сергея «Новый сайт на главную» в чате сайта):
+// перезаписывает index.html, собранный шагом выше; стили и скрипты зала — в arkada/.
+// Откат — убрать этот вызов: снова поедет главная из novaya-glavnaya.mjs.
+execFileSync(process.execPath, [join(root, 'tools', 'sobrat-arkadu.mjs'), '--glavnaya'], { stdio: 'inherit' });
 // Страницы рассказов получают шапку и стили новой главной из только что
 // собранной stories.html — после неё, иначе взяли бы вчерашнюю.
 await import('./tools/shapka-rasskazov.mjs');

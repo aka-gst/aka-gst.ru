@@ -1,0 +1,230 @@
+/* «Аркадный зал» — макет главной: общий язык по макетам Fable (шапка, шрифты, зерно, «Написать»).
+   Один экран без вертикальной прокрутки. Залы: «Игры» — панорама автоматов (arkada-panorama.css, arkada-art.css),
+   «Работа» — трейлер, «Рассказы» — оглавление (arkada-razdely.css). Прилипающая и плавная прокрутка запрещены. */
+/* Шрифты Fable — design-preview/arkada/arkada-shrifty.css (подключён до этого файла). На первом экране — только
+   узкий (Sofia Sans Extra Condensed) и курсив (Spectral): акцентный Unbounded — в «Работе», он тяжелее (~80 КБ). */
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0a;
+  --ink: #ece8dd;
+  --dim: rgba(236, 232, 221, .56);
+  --hair: rgba(236, 232, 221, .16);
+  --line: #2a2a2a;
+  --acid: #c6ff3d;
+  --magenta: #ff2a8a;
+  --cyan: #3cebff;
+  --amber: #ffb020;
+  --akc: var(--acid);
+  --font-akcent: 'Unbounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-uzkiy: 'Sofia Sans Extra Condensed', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+  --font-tekst: 'Spectral', Georgia, 'Times New Roman', serif;
+  --sans: var(--font-uzkiy);
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --e: cubic-bezier(.7, 0, .2, 1);
+  --pad: 16px;
+  /* Плоская лента автоматов (запасной вид «Игр» на слабом телефоне): ширина от высоты зала */
+  --gap: 14px; --pl: 52px; --sm: 32px;
+  --hall-h: calc(100svh - 176px);
+  --art-h: calc(var(--hall-h) - var(--pl) - var(--sm) - 8px);
+  --cab-w: min(calc(100vw - 76px), calc(var(--art-h) * var(--art-ar, .625)));
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100svh; background: var(--bg); color: var(--ink);
+  font: 500 16px/1.4 var(--sans); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+/* Зерно — только фон (под сценой): экраны и тексты чистые. Шум SVG, без картинок-файлов */
+body::after {
+  content: ""; position: fixed; inset: -50%; z-index: 0; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: zerno 1s steps(6) infinite;
+}
+@keyframes zerno { 0% { transform: translate(0, 0); } 33% { transform: translate(-3%, 2%); } 66% { transform: translate(2%, -4%); } 100% { transform: translate(0, 0); } }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--akc); outline-offset: 2px; }
+[hidden] { display: none; }
+
+/* ── Сцена: шапка и зал ── */
+.stage {
+  position: relative; z-index: 1; height: 100svh; min-height: 400px;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "mast" "frazy" "hall"; padding: 0 var(--pad);
+}
+
+/* ── Шапка ── */
+.mast {
+  grid-area: mast; position: relative; z-index: 7; display: flex; flex-wrap: wrap; align-items: center;
+  column-gap: 12px; padding: 8px 0 0; border-bottom: 1px solid var(--hair);
+}
+.who { flex: 1 1 0; min-width: 0; text-decoration: none; padding: 2px 0 6px; }
+.who h1 {
+  margin: 0; font: 900 clamp(22px, 7vw, 30px)/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: -.005em; white-space: nowrap;
+}
+.who p { margin: 3px 0 0; font: italic 400 12.5px/1.25 var(--font-tekst); color: var(--dim); }
+.bar-r { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.napisat {
+  min-height: 44px; padding: 0 12px; border: 0; border-radius: 0; cursor: pointer;
+  background: var(--akc); color: #0b0b09; font: 800 15px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .04em;
+  transition: background .2s, color .2s;
+}
+.napisat:hover, .napisat[aria-pressed="true"] { background: var(--ink); }
+.ikon {
+  width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 0; background: transparent; color: var(--dim); cursor: pointer;
+}
+.ikon svg { width: 20px; height: 20px; fill: currentColor; }
+.ikon:hover { color: var(--ink); }
+.zvuk .zvuk-off { display: none; }
+.zvuk[aria-pressed="false"] .zvuk-on { display: none; }
+.zvuk[aria-pressed="false"] .zvuk-off { display: inline; }
+.zvuk[aria-pressed="true"] { color: var(--akc); }
+.mast .ikon:not(.zvuk):not(.ikon--x) { display: none; } /* на телефоне Telegram и GitHub — в «Написать»; X — и там, и в шапке */
+
+/* ── Строка фраз «ИИ: …» (arkada-frazy.js): одна тонкая строка под шапкой, без переноса ── */
+.frazy {
+  grid-area: frazy; display: flex; align-items: center; gap: 7px; min-width: 0; height: 26px; overflow: hidden;
+  font: 12px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--dim); border-bottom: 1px solid var(--hair);
+}
+.frazy-metka { flex: none; color: var(--akc); }
+.frazy-tekst { min-width: 0; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+.frazy-kursor { flex: none; width: .55em; height: 1.1em; background: var(--akc); opacity: 0; }
+.frazy[data-nabor] .frazy-kursor { opacity: .75; }
+
+/* Вкладки: слово-вкладка, под активной — черта цвета зала, переезжает за 0,45 с */
+.tabs { position: relative; order: 3; flex: 1 1 100%; display: flex; gap: 22px; }
+.tab {
+  position: relative; z-index: 1; min-height: 44px; padding: 6px 0 4px; border: 0; background: none; cursor: pointer;
+  font: 800 21px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .01em; color: var(--dim); transition: color .25s;
+}
+.tab[aria-selected="true"] { color: var(--ink); }
+.tabs-kapsula {
+  position: absolute; left: 0; top: 0; z-index: 0; height: 3px; background: var(--akc); opacity: 0; pointer-events: none;
+  transition: transform .45s var(--e), width .45s var(--e), opacity .2s, background .4s;
+}
+.stage[data-active="napisat"] .tabs-kapsula { opacity: 0; }
+
+/* ── Стрелки у стены (только «Игры») ── */
+.ctrl {
+  /* стрелки — в нижних углах зала, в строке подписи: на автоматы и кнопки не ложатся */
+  grid-area: hall; z-index: 6; align-self: end; display: none; justify-content: space-between;
+  pointer-events: none; margin: 0 0 6px;
+}
+.stage[data-active="igry"] .ctrl { display: flex; }
+.ctrl-btn {
+  pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--hair); background: rgba(11, 11, 10, .6); font-size: 22px; line-height: 1;
+}
+.ctrl-btn:hover { border-color: var(--ink); }
+.ctrl-btn:disabled { opacity: .25; cursor: default; }
+.ctrl-count { display: none; }
+.stage:not([data-pano]) .ctrl-count {
+  display: block; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  font: 600 13px var(--mono); color: var(--dim);
+}
+
+/* ── Залы: виден только активный ── */
+.hall { grid-area: hall; display: none; min-height: 0; overflow: clip; margin: 0 calc(-1 * var(--pad)); padding: 8px var(--pad); }
+.stage[data-active="igry"] #zal-igry,
+.stage[data-active="rabota"] #zal-rabota,
+.stage[data-active="rasskazy"] #zal-rasskazy,
+.stage[data-active="napisat"] #zal-napisat { display: block; }
+/* Плоская лента (запасной вид «Игр»): ряд листается transform своим кодом */
+.hall-track {
+  position: relative; height: 100%; width: max-content;
+  display: flex; align-items: center; gap: var(--gap);
+  transform: translateX(var(--x, 0px)); will-change: transform; touch-action: pan-y;
+  user-select: none; -webkit-user-select: none;
+}
+@media (pointer: fine) { .hall-track { cursor: grab; } .hall-track.is-drag { cursor: grabbing; } }
+
+/* «ещё N в работе» */
+.cab-tile { flex: none; display: grid; place-items: center; width: 132px; height: 200px; }
+.vrabote-btn {
+  min-height: 44px; width: 100%; height: 100%; padding: 12px; display: grid; place-content: center; text-decoration: none;
+  border: 1px dashed var(--hair); background: rgba(11, 11, 10, .7); cursor: pointer;
+  font: 800 20px/1.1 var(--font-uzkiy); text-transform: uppercase; color: var(--amber); text-align: center;
+}
+.vrabote-btn[aria-expanded="true"] { color: var(--dim); }
+
+/* ── «Написать»: светлая панель (по «Оглавлению» Fable) ── */
+#zal-napisat .hall-track { width: auto; height: 100%; display: block; transform: none; cursor: auto; user-select: text; -webkit-user-select: text; }
+.cab--form {
+  height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px;
+  padding: 18px 20px; background: var(--ink); color: #0b0b09; overflow: auto;
+}
+.cab--form h2 { margin: 0; font: 800 clamp(40px, 12vw, 84px)/.86 var(--font-uzkiy); text-transform: uppercase; }
+.f-svyaz { margin: 0; font: italic 400 15px/1.35 var(--font-tekst); }
+.f-svyaz a { display: inline-flex; align-items: center; min-height: 44px; color: #0b0b09; font: 900 18px/1 var(--font-uzkiy); text-transform: uppercase; margin-right: 16px; }
+.cab-form { display: grid; gap: 10px; }
+.cab-form label { display: block; font: 700 15px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .03em; }
+.cab-form input, .cab-form textarea {
+  display: block; width: 100%; min-height: 44px; margin-top: 2px; padding: 8px 0; border: 0; border-bottom: 1px solid rgba(11, 11, 9, .4);
+  border-radius: 0; background: none; color: #0b0b09; font: italic 400 18px/1.25 var(--font-tekst); outline: 0; resize: none;
+}
+.cab-form textarea { min-height: 64px; }
+.cab-form input:focus, .cab-form textarea:focus { border-bottom: 2px solid #0b0b09; }
+.cab-form button[type="submit"] {
+  justify-self: start; min-height: 52px; padding: 0 28px; border: 0; cursor: pointer;
+  background: #0b0b09; color: var(--acid); font: 800 22px/1 var(--font-uzkiy); text-transform: uppercase;
+}
+.cab-form button[type="submit"]:disabled { opacity: .6; cursor: default; }
+.cab-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.cab-consent { margin: 0; font: italic 400 13px/1.3 var(--font-tekst); opacity: .75; }
+.cab-status { margin: 0; min-height: 1.3em; font: italic 400 15px/1.3 var(--font-tekst); }
+.cab-status[data-state="error"] { color: #a3001f; }
+
+/* Короткий телефон стоя (320×568, 375×667) */
+@media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) {
+  :root { --pl: 40px; --sm: 26px; --hall-h: calc(100svh - 140px); }
+  .who p { font-size: 12px; }
+  .tab { font-size: 19px; }
+  .cab--form { gap: 6px; padding: 10px 16px; }
+  .cab--form h2 { font-size: 36px; }
+  .f-svyaz { font-size: 13px; }
+  .cab-form { gap: 4px; }
+  .cab-form textarea { min-height: 44px; height: 44px; }
+  .cab-form button[type="submit"] { min-height: 44px; }
+}
+
+@media (max-width: 359px) { .who p { font-size: 11px; } .napisat { padding: 0 12px; } }
+
+/* ── Широкий экран: шапка в одну линию ── */
+@media (min-width: 900px) {
+  :root { --pad: 32px; --gap: 16px; --pl: 44px; --sm: 26px; --hall-h: calc(100svh - 92px); --cab-w: min(300px, calc(var(--art-h) * var(--art-ar, .625))); }
+  .mast { flex-wrap: nowrap; gap: 28px; padding: 12px 0 10px; }
+  .who h1 { font-size: 40px; }
+  .who p { font-size: 14px; }
+  .tabs { order: 0; flex: none; gap: 30px; }
+  .tab { font-size: 26px; }
+  .bar-r { flex: 1 1 0; gap: 6px; }
+  .mast .ikon:not(.zvuk):not(.ikon--x) { display: grid; }
+  .napisat { padding: 0 24px; font-size: 18px; }
+  .ctrl { margin: 0 0 6px; }
+  .cab--form { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 48px; padding: 36px 40px; }
+  .cab--form h2, .f-svyaz { grid-column: 1; }
+  .cab-form { grid-column: 2; grid-row: 1 / 3; align-self: start; max-width: 620px; }
+}
+/* ── Телефон лёжа: одна строка шапки, без роли ── */
+@media (orientation: landscape) and (max-height: 599px) {
+  :root { --pad: 16px; --pl: 34px; --sm: 26px; --hall-h: calc(100svh - 60px); --cab-w: min(calc(100vw - 64px), calc(var(--art-h) * var(--art-ar, .625))); }
+  .stage { min-height: 0; }
+  .mast { flex-wrap: nowrap; gap: 16px; padding: 4px 0 2px; }
+  .who p { display: none; }
+  .who { min-height: 44px; display: flex; align-items: center; padding: 0; }
+  .who h1 { font-size: 26px; }
+  .tabs { order: 0; flex: none; gap: 18px; }
+  .tab { font-size: 19px; min-height: 44px; }
+  .napisat { font-size: 14px; padding: 0 12px; }
+  .cab--form { grid-template-columns: 1fr 1fr; column-gap: 20px; padding: 10px 16px; }
+  .cab--form h2 { font-size: 40px; }
+  .cab-form { grid-column: 2; grid-row: 1 / 4; gap: 4px; }
+  .cab-form textarea { min-height: 44px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+  .tabs-kapsula, .tab { transition: none; }
+}

@@ -1,8 +1,9 @@
 {
   "_istochnik": "Выбор Сергея на странице sayt-slova-2026-11-28 (хаб /api/novyy/marks, mark finish), 28.11.2026. Тексты побуквенно, не править.",
   "rol": {
-    "tekst": "AI-инженер уровня Lead / Head of AI и разработчик игр",
-    "klyuch": "sayt-slova:rol=3"
+    "tekst": "Head of AI / разработчик игр",
+    "klyuch": "sayt-slova:rol=3",
+    "pravka": "29.11.2026, слово Сергея (через Рта, дословно): «надпись … надо изменить на Head of AI / разработчик игр»; выкладка — по его кнопке в чате сайта"
   },
   "tablichki": {
     "muha": {

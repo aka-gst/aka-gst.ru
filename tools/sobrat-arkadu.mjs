@@ -5,7 +5,10 @@
 // data/arkada-igry.json и data/arkada-rabota.json (порядок залов, кейсы), data/arkada-temy.json (неон, петля Мухи),
 // data/arkada-art.json (арт автоматов: tools/arkada-art.mjs),
 // data/site.json (соцсети). Выход: preview/arkada/. Пути к ассетам — от корня сайта, с ?v= по содержимому.
-// Запуск: node tools/sobrat-arkadu.mjs
+// Запуск: node tools/sobrat-arkadu.mjs              → макет /preview/arkada/
+//         node tools/sobrat-arkadu.mjs --glavnaya  → главная aka-gst.ru: страница в корневой index.html,
+//           стили и скрипты в arkada/, для поисковиков открыта, со счётчиком /pulse и превью для соцсетей
+//           (слово Сергея 29.11 через Рта, кнопка «Новый сайт на главную» в чате сайта). Вызывает build.mjs последним шагом.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -17,7 +20,9 @@ import { безМата } from './bez-mata.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'design-preview', 'arkada');
-const out = path.join(root, 'preview', 'arkada');
+const GLAVNAYA = process.argv.includes('--glavnaya');
+const BAZA = GLAVNAYA ? '/arkada/' : '/preview/arkada/';
+const out = GLAVNAYA ? path.join(root, 'arkada') : path.join(root, 'preview', 'arkada');
 const readJSON = (rel) => JSON.parse(readFileSync(path.join(root, rel), 'utf8'));
 const fail = (msg) => { throw new Error(`[sobrat-arkadu] ${msg}`); };
 
@@ -198,7 +203,7 @@ const vFrazy = createHash('sha256').update(readFileSync(path.join(out, 'arkada-f
 const html = readFileSync(path.join(src, 'index.html'), 'utf8');
 const site = readJSON('data/site.json');
 const files = ['arkada-shrifty.css', 'arkada.css', 'arkada-art.css', 'arkada-panorama.css', 'arkada-razdely.css', 'arkada.js', 'arkada-ekran.js', 'arkada-panorama.js', 'arkada-trejler.js', 'arkada-oglavlenie.js', 'arkada-zvuk.js', 'arkada-frazy.js'];
-const v = (f) => `/preview/arkada/${f}?v=${ver(`design-preview/arkada/${f}`)}`;
+const v = (f) => `${BAZA}${f}?v=${ver(`design-preview/arkada/${f}`)}`;
 const vstavki = {
   IGRY: zal('igry', [
     avtomat({ ...muhaArgs, eager: true }),
@@ -216,7 +221,7 @@ const vstavki = {
   JS: v('arkada.js'), JS_EKRAN: v('arkada-ekran.js'), JS_ZVUK: v('arkada-zvuk.js'),
   MARK: asset('assets/mark-games.svg'),
   CSS_SHRIFTY: v('arkada-shrifty.css'),
-  JS_FRAZY: v('arkada-frazy.js'), JS_FRAZY_DATA: `/preview/arkada/arkada-frazy-data.js?v=${vFrazy}`,
+  JS_FRAZY: v('arkada-frazy.js'), JS_FRAZY_DATA: `${BAZA}arkada-frazy-data.js?v=${vFrazy}`,
 };
 let page = html;
 for (const [k, val] of Object.entries(vstavki)) {
@@ -228,7 +233,42 @@ const ostalis = page.match(/\{\{[A-Z_]+\}\}/g);
 if (ostalis) fail(`незаполненные места: ${ostalis.join(', ')}`);
 
 mkdirSync(out, { recursive: true });
-writeFileSync(path.join(out, 'index.html'), page);
+if (GLAVNAYA) {
+  // Главная: открыть поисковикам, вписать канонический адрес, превью для соцсетей, счётчик (свод п.30)
+  // и растровые значки старой главной (tests/favicon.test.mjs). Значки берём из только что собранного index.html.
+  const staraya = readFileSync(path.join(root, 'index.html'), 'utf8');
+  const icons = [...staraya.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g)].map((m) => m[0]).filter((l) => !l.includes('favicon.svg') && !l.includes('mark-games'));
+  if (!icons.some((l) => l.includes('favicon-32.png'))) fail('в собранной главной нет favicon-32.png — значки взять неоткуда');
+  const robots = '<meta name="robots" content="noindex, nofollow">\n';
+  if (page.split(robots).length !== 2) fail('в шаблоне ровно одна строка robots noindex — не нашлась');
+  page = page.replace(robots, '');
+  page = page.replace(/<link rel="icon" href="[^"]*mark-games[^"]*"[^>]*>\n?/, '');
+  const title = page.match(/<title>([^<]*)<\/title>/)?.[1];
+  const description = page.match(/<meta name="description" content="([^"]*)"/)?.[1];
+  if (!title || !description) fail('нет <title> или description — превью собрать не из чего');
+  if (page.includes('/pulse/script.js') || page.includes('og:title')) fail('счётчик или превью уже в шаблоне');
+  const head = [
+    '<link rel="canonical" href="https://aka-gst.ru/">',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="aka-gst">',
+    '<meta property="og:locale" content="ru_RU">',
+    '<meta property="og:url" content="https://aka-gst.ru/">',
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    '<meta property="og:image" content="https://aka-gst.ru/og.png">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:image" content="https://aka-gst.ru/og.png">',
+    `<script defer src="/pulse/script.js" data-website-id="${esc(site.umamiId)}"></script>`,
+    ...icons,
+  ].join('\n');
+  if ((page.match(/<\/head>/g) || []).length !== 1) fail('</head> должен быть ровно один');
+  page = page.replace('</head>', `${head}\n</head>`);
+  writeFileSync(path.join(root, 'index.html'), page);
+} else {
+  writeFileSync(path.join(out, 'index.html'), page);
+}
 for (const f of files) copyFileSync(path.join(src, f), path.join(out, f));
 
 const vse = [...igry, ...rabota];

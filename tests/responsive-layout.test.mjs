@@ -70,7 +70,10 @@ test('шапка не расходует место на тестовый пул
   assert.doesNotMatch(html, /href="\/test\/"/);
   assert.doesNotMatch(html, /class="rec(?:\s|")/);
   assert.doesNotMatch(js, /api\/leaderboard\/scores/);
-  assert.match(html, /href="\/en\/"/);
+  // С 29.11.2026 на главной «Аркадный зал» без ссылки на английскую версию (вид принят как есть);
+  // /en/ доступна со «Рассказов», куда главная ведёт оглавлением.
+  assert.match(html, /href="\/stories\.html"/);
+  assert.match(site('stories.html'), /href="\/en\/"/);
 });
 
 test('каждый проект из базы попадает на страницу', { skip: 'старая главная заменена 02.10.2026 по решению Сергея (новая — design-preview/site → корень, tools/novaya-glavnaya.mjs); тест проверял устройство старой' }, () => {
