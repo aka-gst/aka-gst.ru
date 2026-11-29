@@ -525,6 +525,10 @@ aka-gst.ru, www.aka-gst.ru {
   redir /nochnaya-smena /nochnaya-smena/Smena/ 302
   redir /nochnaya-smena/ /nochnaya-smena/Smena/ 302
 
+  # NOXI — первый показ (кнопка Сергея, 29.11.2026). Входа index.html у пакета нет, вход — _START.html.
+  redir /noxi /noxi/_START.html 302
+  redir /noxi/ /noxi/_START.html 302
+
   # Творч — закрыто, по приглашению (28.11.2026, кнопка Сергея). Контейнер tvorch (zakriva-net, база в томе tvorch_data).
   # Префикс не срезается: сервер сам знает /tvorch и отвечает 404 на всё вне его. Вход — через akkaunty изнутри сети.
   handle /tvorch* {
