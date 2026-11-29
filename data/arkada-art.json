@@ -3586,143 +3586,151 @@
       }
     },
     "fight-body": {
-      "istochnik": "AV-fight-body-58.png",
-      "fayl": "assets/avtomaty/av-fight-body-58",
+      "istochnik": "AV-fight-body-7.png",
+      "fayl": "assets/avtomaty/av-fight-body-7",
       "shiriny": [
-        357,
-        713
+        347,
+        693
       ],
       "razmer": [
-        713,
-        1141
+        693,
+        1108
       ],
       "ugly": [
         [
-          198,
-          316
+          187,
+          159
         ],
         [
-          539,
-          300
+          519,
+          142
         ],
         [
-          499,
-          605
+          469,
+          514
         ],
         [
-          160,
-          590
+          147,
+          496
         ]
       ],
-      "vyv": 192,
+      "vyv": 75,
       "rastyazhka": 1.01,
-      "maska": "assets/avtomaty/av-fight-body-58-maska.png",
+      "maska": "assets/avtomaty/av-fight-body-7-maska.png",
       "obrez": [
-        87,
-        -31
+        111,
+        16
       ],
       "vyveska_ugly": [
         [
-          158,
-          131
+          157,
+          62
         ],
         [
-          513,
-          118
+          504,
+          42
         ],
         [
-          513,
-          236
+          504,
+          124
         ],
         [
-          158,
-          246
+          154,
+          132
         ]
       ],
       "panel_ugly": [
         [
-          78,
-          631
+          44,
+          504
         ],
         [
-          513,
-          641
+          479,
+          509
         ],
         [
-          413,
-          701
+          449,
+          584
         ],
         [
-          68,
-          691
+          39,
+          584
         ]
       ],
       "knopki_art": [
         [
-          173,
-          626
+          154,
+          506
         ],
         [
-          213,
-          656
+          134,
+          544
         ],
         [
-          243,
-          656
+          164,
+          544
         ],
         [
-          273,
-          659
+          194,
+          544
         ],
         [
-          333,
-          661
+          224,
+          544
         ],
         [
-          363,
-          661
+          279,
+          554
         ],
         [
-          393,
-          663
+          309,
+          554
+        ],
+        [
+          339,
+          554
+        ],
+        [
+          384,
+          519
         ]
       ],
       "knopka": {
         "box": [
-          157,
-          665,
+          143,
+          558,
           172
         ],
         "c": [
-          243,
-          751
+          229,
+          644
         ],
         "r": 66,
         "cvet": [
-          249,
-          25,
-          83
+          242,
+          53,
+          78
         ],
-        "yarkost": 0.215,
-        "sloi": "assets/avtomaty/av-fight-body-58-knopka.webp",
-        "nazhato": "assets/avtomaty/av-fight-body-58-knopka-nazh.webp",
-        "maska": "assets/avtomaty/av-fight-body-58-knopka-maska.png",
+        "yarkost": 0.22,
+        "sloi": "assets/avtomaty/av-fight-body-7-knopka.webp",
+        "nazhato": "assets/avtomaty/av-fight-body-7-knopka-nazh.webp",
+        "maska": "assets/avtomaty/av-fight-body-7-knopka-maska.png",
         "tablichka_ugly": [
           [
-            183,
-            818
+            143,
+            714
           ],
           [
-            306,
-            818
+            315,
+            714
           ],
           [
-            306,
-            851
+            315,
+            742
           ],
           [
-            183,
-            851
+            143,
+            742
           ]
         ]
       }
