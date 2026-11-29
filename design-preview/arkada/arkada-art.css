@@ -29,7 +29,7 @@ a.cab-top:hover .cab-vyv { text-shadow: 0 0 3px #fff, 0 0 10px var(--neon), 0 0 
 .cab-art { position: relative; width: 100%; aspect-ratio: calc(var(--art-ar, .625) / var(--srez)); overflow: clip;
   -webkit-mask-image: linear-gradient(180deg, #000 90%, transparent); mask-image: linear-gradient(180deg, #000 90%, transparent); } /* пропорция рамки арта — общая на набор (data/arkada-art.json) */
 .cab-art picture, .cab-ramka { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% / var(--srez)); }
-.cab-kadr .cab-ramka { height: 100%; }
+.cab-kadr .cab-ramka, .cab-art picture .cab-ramka { height: 100%; } /* img внутри picture — от picture, иначе арт растянут в 1/--srez раз и стекло уезжает вниз (Глаза, 30.11) */
 .cab-ramka { z-index: 2; display: block; pointer-events: none; }
 /* Экран до старта петли — тёмный с отсветом неона (петли ряда стартуют с первым движением) */
 .cab-ekran { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% / var(--srez)); z-index: 1; overflow: hidden; background: radial-gradient(50% 30% at 50% 32%, var(--soft), #000 100%);
