@@ -4,6 +4,11 @@
 // Табличка и «подробнее» фронтального автомата — в подписи под стеной. Клик по боковому — поворот к нему,
 // по фронтальному — в игру. Подключается раньше arkada.js: ставит data-panorama, и arkada.js отдаёт зал ей.
 (() => {
+  // Без svh (старый WebView) высота экрана — по окну, до расчёта стены и раньше её resize
+  if (window.CSS && !CSS.supports('height', '1svh')) {
+    const h100 = () => document.documentElement.style.setProperty('--h100', `${innerHeight}px`);
+    h100(); addEventListener('resize', h100);
+  }
   const hall = document.getElementById('zal-igry');
   const stage = document.querySelector('.stage');
   if (!hall || !stage) return;
@@ -48,8 +53,10 @@
   // Видимые автоматы на кадре: соседи в дуге ближе к зрителю и крупнее фронтального — меряем их проекции
   const ohvat = () => {
     let verh = Infinity; let niz = -Infinity;
-    items.forEach((c) => {
-      if (c.classList.contains('pano-skryt')) return;
+    items.forEach((c, i) => {
+      // телефон: только фронтальный и два соседа — дальний сосед в дуге у камеры раздувается в тысячи px
+      // (412×915: 25 000 px) — по нему стена ужималась до точки (30.11)
+      if (c.classList.contains('pano-skryt') || (innerWidth < 700 && Math.abs(rel(i)) > 1)) return;
       const art = c.querySelector('.cab-art, .cab-kadr, .vrabote-btn'); const vy = c.querySelector('.cab-vyv');
       if (!art) return;
       const r = art.getBoundingClientRect(); if (!r.width || r.right < 0 || r.left > innerWidth) return; // за краем окна — не в счёт
@@ -89,7 +96,7 @@
     ring.style.transform = `translateZ(${R}px) rotateY(${ang}deg)`;
     items.forEach((c, i) => {
       const a = wrap ? Math.abs(mod(i * step - ang + 180, 360) - 180) : Math.abs(i * step - ang);
-      const far = a > 62;
+      const far = a > (innerWidth < 700 ? step * 1.5 : 62); // телефон: фронтальный и по соседу с боков
       if (c.classList.contains('pano-skryt') !== far) c.classList.toggle('pano-skryt', far);
       if (far) return;
       // видимым соседям — уменьшенный постер сразу, чтобы экран не был чёрным до петли

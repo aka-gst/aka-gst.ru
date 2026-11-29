@@ -25,15 +25,20 @@
   --pad: 16px;
   /* Плоская лента автоматов (запасной вид «Игр» на слабом телефоне): ширина от высоты зала */
   --gap: 14px; --pl: 52px; --sm: 32px;
-  --hall-h: calc(100svh - 176px);
+  /* Высота экрана: старый Android WebView (Telegram, «вкладка» браузера) не знает svh — без запаса сцена
+     падала на min-height 400 px, низ экрана пустел (скрин Сергея 30.11). Там высоту ставит arkada-panorama.js. */
+  --h100: 100vh;
+  --hall-h: calc(var(--h100) - 176px);
   --art-h: calc(var(--hall-h) - var(--pl) - var(--sm) - 8px);
   --cab-w: min(calc(100vw - 76px), calc(var(--art-h) * var(--art-ar, .625)));
 }
 
+@supports (height: 1svh) { :root { --h100: 100svh; } }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  min-height: 100svh; background: var(--bg); color: var(--ink);
+  min-height: var(--h100); background: var(--bg); color: var(--ink);
   font: 500 16px/1.4 var(--sans); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
 /* Зерно — только фон (под сценой): экраны и тексты чистые. Шум SVG, без картинок-файлов */
@@ -50,7 +55,7 @@ button { font: inherit; color: inherit; }
 
 /* ── Сцена: шапка и зал ── */
 .stage {
-  position: relative; z-index: 1; height: 100svh; min-height: 400px;
+  position: relative; z-index: 1; height: var(--h100); min-height: 400px;
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas: "mast" "frazy" "hall"; padding: 0 var(--pad);
 }
@@ -179,7 +184,7 @@ button { font: inherit; color: inherit; }
 
 /* Короткий телефон стоя (320×568, 375×667) */
 @media (max-width: 999px) and (orientation: portrait) and (max-height: 700px) {
-  :root { --pl: 40px; --sm: 26px; --hall-h: calc(100svh - 140px); }
+  :root { --pl: 40px; --sm: 26px; --hall-h: calc(var(--h100) - 140px); }
   .who p { font-size: 12px; }
   .tab { font-size: 19px; }
   .cab--form { gap: 6px; padding: 10px 16px; }
@@ -194,7 +199,7 @@ button { font: inherit; color: inherit; }
 
 /* ── Широкий экран: шапка в одну линию ── */
 @media (min-width: 900px) {
-  :root { --pad: 32px; --gap: 16px; --pl: 44px; --sm: 26px; --hall-h: calc(100svh - 92px); --cab-w: min(300px, calc(var(--art-h) * var(--art-ar, .625))); }
+  :root { --pad: 32px; --gap: 16px; --pl: 44px; --sm: 26px; --hall-h: calc(var(--h100) - 92px); --cab-w: min(300px, calc(var(--art-h) * var(--art-ar, .625))); }
   .mast { flex-wrap: nowrap; gap: 28px; padding: 12px 0 10px; }
   .who h1 { font-size: 40px; }
   .who p { font-size: 14px; }
@@ -210,7 +215,7 @@ button { font: inherit; color: inherit; }
 }
 /* ── Телефон лёжа: одна строка шапки, без роли ── */
 @media (orientation: landscape) and (max-height: 599px) {
-  :root { --pad: 16px; --pl: 34px; --sm: 26px; --hall-h: calc(100svh - 60px); --cab-w: min(calc(100vw - 64px), calc(var(--art-h) * var(--art-ar, .625))); }
+  :root { --pad: 16px; --pl: 34px; --sm: 26px; --hall-h: calc(var(--h100) - 60px); --cab-w: min(calc(100vw - 64px), calc(var(--art-h) * var(--art-ar, .625))); }
   .stage { min-height: 0; }
   .mast { flex-wrap: nowrap; gap: 16px; padding: 4px 0 2px; }
   .who p { display: none; }
