@@ -522,12 +522,23 @@ aka-gst.ru, www.aka-gst.ru {
 
   # «Ночная смена» — первый показ 28.11.2026 (кнопка Сергея). Игра лежит в /nochnaya-smena/Smena/,
   # короткий адрес ведёт туда. Карта Kaiju/spb.pmtiles отдаётся file_server с Range (206).
-  redir /nochnaya-smena /nochnaya-smena/Smena/ 302
-  redir /nochnaya-smena/ /nochnaya-smena/Smena/ 302
+  # Строку запроса несём дальше (?test=1 метит проверочные заходы в счётчике; 29.11 без неё метка терялась).
+  @smena_vhod path /nochnaya-smena /nochnaya-smena/
+  @smena_vhod_q {
+    path /nochnaya-smena /nochnaya-smena/
+    expression {query} != ""
+  }
+  redir @smena_vhod_q /nochnaya-smena/Smena/?{query} 302
+  redir @smena_vhod /nochnaya-smena/Smena/ 302
 
   # NOXI — первый показ (кнопка Сергея, 29.11.2026). Входа index.html у пакета нет, вход — _START.html.
-  redir /noxi /noxi/_START.html 302
-  redir /noxi/ /noxi/_START.html 302
+  @noxi_vhod path /noxi /noxi/
+  @noxi_vhod_q {
+    path /noxi /noxi/
+    expression {query} != ""
+  }
+  redir @noxi_vhod_q /noxi/_START.html?{query} 302
+  redir @noxi_vhod /noxi/_START.html 302
 
   # Творч — закрыто, по приглашению (28.11.2026, кнопка Сергея). Контейнер tvorch (zakriva-net, база в томе tvorch_data).
   # Префикс не срезается: сервер сам знает /tvorch и отвечает 404 на всё вне его. Вход — через akkaunty изнутри сети.
