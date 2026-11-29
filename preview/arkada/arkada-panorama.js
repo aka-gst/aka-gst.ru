@@ -73,10 +73,10 @@
     if (!hH) return;
     const capH = cap.offsetHeight + 8; // высота подписи задана в CSS — шрифты стену не двигают
     // пропорция рамки арта — общая на набор (--art-ar ставит сборщик): все корпуса стоят на одном полу
-    const AR = parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625;
-    const mesto = hH - capH; const pol = 0.08; // под полом — отражение
+    const AR = (parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625) / (parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 1); // видимая часть: низ корпуса срезан
+    const mesto = hH - capH; const pol = 0.02; // запас под гаснущим низом
     hall.style.perspective = `${vw < 700 ? 820 : 1500}px`;
-    let w = Math.min((mesto / (1 + pol)) * AR, vw < 700 ? vw - 76 : 440);
+    let w = Math.min((mesto / (1 + pol)) * AR, vw < 700 ? vw * 1.12 : 520); // телефон: экран игры — главное, бока корпуса уходят за край
     raskladka(w, Math.max(0, (mesto - (w / AR) * (1 + pol)) / 2));
     hall.dataset.gotovo = ''; // дальние скрыты pano-skryt — теперь можно показывать ближних слева
     // Вывески и корпуса всех видимых (ближние соседи в дуге крупнее) — между шапкой и подписью:

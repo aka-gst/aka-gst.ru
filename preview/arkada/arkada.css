@@ -11,7 +11,10 @@
   --dim: rgba(236, 232, 221, .56);
   --hair: rgba(236, 232, 221, .16);
   --line: #2a2a2a;
-  --acid: #c6ff3d;
+  /* Акцент — тёмно-фиолетовый (слово Сергея 30.11: вместо салатового). Заливка — --akc (белый текст 7,1:1),
+     текст и тонкие линии на чёрном — светлый --akc-t (7:1 к фону) */
+  --acid: #6d28d9;
+  --akc-t: #b39dff;
   --magenta: #ff2a8a;
   --cyan: #3cebff;
   --amber: #ffb020;
@@ -50,7 +53,7 @@ body::after {
 @keyframes zerno { 0% { transform: translate(0, 0); } 33% { transform: translate(-3%, 2%); } 66% { transform: translate(2%, -4%); } 100% { transform: translate(0, 0); } }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--akc); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--akc-t); outline-offset: 2px; }
 [hidden] { display: none; }
 
 /* ── Сцена: шапка и зал ── */
@@ -67,16 +70,16 @@ button { font: inherit; color: inherit; }
 }
 .who { flex: 1 1 0; min-width: 0; text-decoration: none; padding: 2px 0 6px; }
 .who h1 {
-  margin: 0; font: 900 clamp(22px, 7vw, 30px)/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: -.005em; white-space: nowrap;
+  margin: 0; font: 900 clamp(20px, 6vw, 30px)/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: -.005em; white-space: nowrap;
 }
 .who p { margin: 3px 0 0; font: italic 400 12.5px/1.25 var(--font-tekst); color: var(--dim); }
 .bar-r { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .napisat {
   min-height: 44px; padding: 0 12px; border: 0; border-radius: 0; cursor: pointer;
-  background: var(--akc); color: #0b0b09; font: 800 15px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .04em;
+  background: var(--akc); color: #fff; font: 800 15px/1 var(--font-uzkiy); text-transform: uppercase; letter-spacing: .04em;
   transition: background .2s, color .2s;
 }
-.napisat:hover, .napisat[aria-pressed="true"] { background: var(--ink); }
+.napisat:hover, .napisat[aria-pressed="true"] { background: var(--ink); color: #0b0b09; }
 .ikon {
   width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%;
   border: 0; background: transparent; color: var(--dim); cursor: pointer;
@@ -86,15 +89,17 @@ button { font: inherit; color: inherit; }
 .zvuk .zvuk-off { display: none; }
 .zvuk[aria-pressed="false"] .zvuk-on { display: none; }
 .zvuk[aria-pressed="false"] .zvuk-off { display: inline; }
-.zvuk[aria-pressed="true"] { color: var(--akc); }
-.mast .ikon:not(.zvuk):not(.ikon--x) { display: none; } /* на телефоне Telegram и GitHub — в «Написать»; X — и там, и в шапке */
+.zvuk[aria-pressed="true"] { color: var(--akc-t); }
+.mast .ikon:not(.zvuk):not(.ikon--x):not(.ikon--en) { display: none; }
+/* EN — английская страница /en/ (своя, не перевод зала) */
+.ikon--en { font: 800 17px/1 var(--font-uzkiy); letter-spacing: .04em; text-decoration: none; } /* на телефоне Telegram и GitHub — в «Написать»; X — и там, и в шапке */
 
 /* ── Строка фраз «ИИ: …» (arkada-frazy.js): одна тонкая строка под шапкой, без переноса ── */
 .frazy {
   grid-area: frazy; display: flex; align-items: center; gap: 7px; min-width: 0; height: 26px; overflow: hidden;
   font: 12px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--dim); border-bottom: 1px solid var(--hair);
 }
-.frazy-metka { flex: none; color: var(--akc); }
+.frazy-metka { flex: none; color: var(--akc-t); }
 .frazy-tekst { min-width: 0; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
 .frazy-kursor { flex: none; width: .55em; height: 1.1em; background: var(--akc); opacity: 0; }
 .frazy[data-nabor] .frazy-kursor { opacity: .75; }
@@ -174,7 +179,7 @@ button { font: inherit; color: inherit; }
 .cab-form input:focus, .cab-form textarea:focus { border-bottom: 2px solid #0b0b09; }
 .cab-form button[type="submit"] {
   justify-self: start; min-height: 52px; padding: 0 28px; border: 0; cursor: pointer;
-  background: #0b0b09; color: var(--acid); font: 800 22px/1 var(--font-uzkiy); text-transform: uppercase;
+  background: #0b0b09; color: var(--akc-t); font: 800 22px/1 var(--font-uzkiy); text-transform: uppercase;
 }
 .cab-form button[type="submit"]:disabled { opacity: .6; cursor: default; }
 .cab-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
@@ -195,7 +200,9 @@ button { font: inherit; color: inherit; }
   .cab-form button[type="submit"] { min-height: 44px; }
 }
 
-@media (max-width: 359px) { .who p { font-size: 11px; } .napisat { padding: 0 12px; } }
+/* Узкий телефон: в шапке ещё EN — «Написать» уже, иконки вплотную (касание по-прежнему 44 px) */
+@media (max-width: 479px) { .napisat { padding: 0 9px; font-size: 14px; } .bar-r { gap: 0; } }
+@media (max-width: 359px) { .who p { font-size: 11px; } .mast .ikon--x { display: none; } } /* X есть и в «Написать» */
 
 /* ── Широкий экран: шапка в одну линию ── */
 @media (min-width: 900px) {

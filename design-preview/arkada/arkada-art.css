@@ -23,11 +23,16 @@ a.cab-top:hover .cab-btn { filter: brightness(1.15); }
 a.cab-top:hover .cab-vyv { text-shadow: 0 0 3px #fff, 0 0 10px var(--neon), 0 0 24px var(--neon), 0 0 44px var(--neon); }
 
 /* ── Арт: картинка 5:8, экран под ней ── */
-.cab-art { position: relative; width: 100%; aspect-ratio: var(--art-ar, .625); } /* пропорция рамки арта — общая на набор (data/arkada-art.json) */
-.cab-art picture, .cab-ramka { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Низ корпуса (ниже панели с кнопкой) срезан: виден верх на --srez высоты арта, низ гаснет к полу —
+   экран игры крупнее (слово Сергея 30.11). Самая низкая кнопка набора — 0,70 высоты (Black Ice). */
+:root { --srez: .72; }
+.cab-art { position: relative; width: 100%; aspect-ratio: calc(var(--art-ar, .625) / var(--srez)); overflow: clip;
+  -webkit-mask-image: linear-gradient(180deg, #000 90%, transparent); mask-image: linear-gradient(180deg, #000 90%, transparent); } /* пропорция рамки арта — общая на набор (data/arkada-art.json) */
+.cab-art picture, .cab-ramka { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% / var(--srez)); }
+.cab-kadr .cab-ramka { height: 100%; }
 .cab-ramka { z-index: 2; display: block; pointer-events: none; }
 /* Экран до старта петли — тёмный с отсветом неона (петли ряда стартуют с первым движением) */
-.cab-ekran { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: radial-gradient(50% 30% at 50% 32%, var(--soft), #000 100%);
+.cab-ekran { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% / var(--srez)); z-index: 1; overflow: hidden; background: radial-gradient(50% 30% at 50% 32%, var(--soft), #000 100%);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 /* Натягиваемый слой: 896×560 (16:10, как петли), угол в 0,0; matrix3d ставит arkada-ekran.js.
    Тема сайта даёт video{max-width:100%} — у натяжки снято, иначе слой сожмётся и уедет */
@@ -59,7 +64,7 @@ a.cab-top:hover .cab-vyv { text-shadow: 0 0 3px #fff, 0 0 10px var(--neon), 0 0 
 }
 .cab-kadr .cab-vyv { font-size: clamp(13px, 8cqi, 26px); padding: 2px 4px; }
 .cab-kadr .cab-vyv.is-long { font-size: clamp(11px, 6cqi, 20px); letter-spacing: .04em; }
-.cab-kadr .cab-ekran { position: relative; aspect-ratio: 16 / 10; background: radial-gradient(60% 60% at 50% 50%, var(--soft), #000 100%); border-radius: 8px; box-shadow: inset 0 0 0 1px #24243a; }
+.cab-kadr .cab-ekran { position: relative; height: auto; aspect-ratio: 16 / 10; background: radial-gradient(60% 60% at 50% 50%, var(--soft), #000 100%); border-radius: 8px; box-shadow: inset 0 0 0 1px #24243a; }
 .cab-kadr .cab-poster, .cab-kadr .cab-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cab-kadr .cab-btn { align-self: center; }
 /* В зале «Игры» рамка ростом с автомат — ряд стоит ровно */

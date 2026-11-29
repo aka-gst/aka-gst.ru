@@ -16,8 +16,8 @@
 /* До первого расчёта стены видны только первые три (Муха и соседи справа): дальние не тянут арт */
 .hall[data-panorama]:not([data-gotovo]) .hall-track > :nth-child(n+4) { display: none; }
 .hall[data-panorama] .cab-plaque, .hall[data-panorama] .cab > .cab-more { display: none; }
-/* Пол: отражается только арт (корпус и его свет), без кнопки и вывески — они кодом поверх и в отражение не идут */
-.hall[data-panorama] .cab-art picture { display: block; -webkit-box-reflect: below 4px linear-gradient(transparent 80%, rgba(0, 0, 0, .3)); }
+/* Отражения на полу нет: низ корпуса срезан и гаснет маской (arkada-art.css, --srez) */
+.hall[data-panorama] .cab-art picture { display: block; }
 .hall[data-panorama] .cab-kadr { aspect-ratio: var(--art-ar, .625); }
 /* Подпись под стеной: табличка фронтального автомата и «подробнее» */
 .pano-cap {

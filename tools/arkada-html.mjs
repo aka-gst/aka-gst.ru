@@ -51,11 +51,14 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     const sizes = '(min-width: 900px) 360px, 80vw';
     const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
     const maska = asset(art.maska);
+    // Петля видна только в стекле экрана: маска дыры местами шире рамки (замер 30.11: 22 из 23 корпусов, до 7%) —
+    // поверх маски обрез по 4 углам экрана корпуса (ugly), в % полного арта (.cab-ekran — во весь арт)
+    const ramka = `polygon(${art.ugly.map(([x, y]) => `${((x / w) * 100).toFixed(2)}% ${((y / h) * 100).toFixed(2)}%`).join(',')})`;
     // Кнопка не закрывает экран: экран низко (U, стол, Г) — кнопка над ним, иначе — у низа корпуса
     const ys = art.ugly.map((q) => q[1]);
-    const knopka = Math.max(...ys) / h > 0.8 ? ` style="top:${((Math.min(...ys) / h) * 100).toFixed(2)}%;bottom:auto;transform:translate(-50%,calc(-100% - 10px))"` : '';
+    const knopka = Math.max(...ys) / h > 0.8 ? ` style="top:calc(${((Math.min(...ys) / h) * 100).toFixed(2)}% / var(--srez));bottom:auto;transform:translate(-50%,calc(-100% - 10px))"` : '';
     let btnArt = btn.replace('<span class="cab-btn', `<span${knopka} class="cab-btn`);
-    const pct = ([x, y]) => `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%`; // блики нарисованных кнопок
+    const pct = ([x, y]) => `left:${((x / w) * 100).toFixed(2)}%;top:calc(${((y / h) * 100).toFixed(2)}% / var(--srez))`; // блики нарисованных кнопок; top — от полной высоты арта (низ срезан, --srez)
     // Кнопка «ИГРАТЬ» — частью арта (колпачок, кольцо и табличка нарисованы в основном арте оператора).
     // Сверху — слои колпачка в квадрате box: обычный (по его альфе — свечение при наведении) и «нажато»
     // (показывается при нажатии в круге кнопки, arkada-ekran.js); надпись — на табличке по её 4 углам.
@@ -63,7 +66,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     if (art.knopka?.sloi && link) {
       const kn = art.knopka; const [bx, by, bs] = kn.box;
       const lazy = eager ? '' : ' loading="lazy"';
-      const box = `left:${((bx / w) * 100).toFixed(2)}%;top:${((by / h) * 100).toFixed(2)}%;width:${((bs / w) * 100).toFixed(2)}%`;
+      const box = `left:${((bx / w) * 100).toFixed(2)}%;top:calc(${((by / h) * 100).toFixed(2)}% / var(--srez));width:${((bs / w) * 100).toFixed(2)}%`;
       btnArt = `<span class="cab-knopka-sloi" style="${box}" data-c="${esc(JSON.stringify([kn.c, kn.r]))}" aria-hidden="true"><img class="kn-obych" src="${asset(kn.sloi)}" alt=""${lazy} decoding="async" draggable="false"><img class="kn-nazhato" src="${asset(kn.nazhato)}" alt="" loading="lazy" decoding="async" draggable="false"></span>`;
       const zona = (u, cls, tekst, krug = '') => {
         const zw = Math.round(120 * Math.hypot(u[1][0] - u[0][0], u[1][1] - u[0][1]) / Math.hypot(u[3][0] - u[0][0], u[3][1] - u[0][1]));
@@ -91,10 +94,10 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     const vyvW = vu ? Math.round(120 * Math.hypot(vu[1][0] - vu[0][0], vu[1][1] - vu[0][1]) / Math.hypot(vu[3][0] - vu[0][0], vu[3][1] - vu[0][1])) : 600;
     const vyvHtml = art.vyveska_ugly
       ? `<span class="cab-vyv-zona vyv--${stil}" data-ugly-vyv="${esc(JSON.stringify(art.vyveska_ugly))}" style="width:${vyvW}px" aria-hidden="true"><span class="cab-vyv-tekst">${esc(title)}</span></span>`
-      : vyv(` style="top:${((art.vyv / h) * 100).toFixed(2)}%;--len:${Math.min(9, Math.max(4, [...String(title)].length))}"`);
+      : vyv(` style="top:calc(${((art.vyv / h) * 100).toFixed(2)}% / var(--srez));--len:${Math.min(9, Math.max(4, [...String(title)].length))}"`);
     top = `
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
-      <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: 'cab-nat' })}</div>
+      <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska});clip-path:${ramka}">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: 'cab-nat' })}</div>
       <picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img class="cab-ramka" src="${asset(`${art.fayl}-${art.shiriny[art.shiriny.length - 1]}.webp`)}" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" ${load} decoding="async" draggable="false"></picture>
       ${vyvHtml}${tag}${btnArt}
     </div>`;

@@ -79,14 +79,14 @@
   text-overflow: ellipsis; transition: transform .45s var(--e); padding-top: .06em;
 }
 .og-row u {
-  text-decoration: none; font: 900 20px/1 var(--font-uzkiy); text-transform: uppercase; color: var(--akc); opacity: 0;
+  text-decoration: none; font: 900 20px/1 var(--font-uzkiy); text-transform: uppercase; color: var(--akc-t); opacity: 0;
   transform: translateX(-10px); transition: opacity .25s, transform .45s var(--e);
 }
 .og-spisok:hover .og-row:not(.on) { opacity: .4; }
-.og-row.on { color: var(--akc); }
+.og-row.on { color: var(--akc-t); }
 .og-row.on b { transform: translateX(12px); }
 .og-row.on u { opacity: 1; transform: none; }
-.og-row.on i { color: var(--akc); }
+.og-row.on i { color: var(--akc-t); }
 /* Низ списка: листать страницы и «все рассказы» */
 .og-niz { flex: none; display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; }
 .og-niz .ctrl-btn { flex: none; }
@@ -107,7 +107,7 @@
 .og-desc { grid-column: 1; margin: 8px 0 0; font: 500 17px/1.25 var(--font-uzkiy); letter-spacing: .02em; color: var(--dim); }
 .og-go {
   grid-column: 2; grid-row: 1 / 3; align-self: end; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none;
-  font: 900 clamp(36px, 4vw, 60px)/.9 var(--font-uzkiy); text-transform: uppercase; color: var(--akc); border-bottom: 4px solid var(--akc);
+  font: 900 clamp(36px, 4vw, 60px)/.9 var(--font-uzkiy); text-transform: uppercase; color: var(--akc-t); border-bottom: 4px solid var(--akc);
   padding-bottom: 4px; transition: color .2s, border-color .2s;
 }
 .og-go:hover { color: var(--ink); border-color: var(--ink); }
@@ -137,7 +137,7 @@
   .og-title { display: block; font: 900 clamp(32px, 11vw, 56px)/.92 var(--font-uzkiy); text-transform: uppercase; }
   .og-tag { font-size: 17px; margin-top: 4px; }
   .og-desc { font-size: 15px; margin-top: 4px; }
-  .og-go { display: flex; justify-content: center; margin-top: 10px; min-height: 48px; border: 0; padding: 0; background: var(--akc); color: #0b0b09; font-size: 28px; }
+  .og-go { display: flex; justify-content: center; margin-top: 10px; min-height: 48px; border: 0; padding: 0; background: var(--akc); color: #fff; font-size: 28px; }
   .og-go:hover { color: #0b0b09; }
 }
 @media (max-width: 899px) and (orientation: portrait) and (max-height: 700px) {
