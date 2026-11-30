@@ -64,9 +64,11 @@
   const pult = document.createElement('div'); pult.className = 'kab-pult';
   // кнопки — на места нарисованных на арте пульта (доли картинки 1507×282): жёлтая, голубая, розовая, зелёная, белая, красная; щель
   // СТАРТ — отдельная большая кнопка справа (Сергей: «кнопку СТАРТ отдельно большой»), на месте щели; нарисованная зелёная в ряду закрыта заглушкой
-  const KNOPKI = [['info', 'ИНФО', 29.2], ['demo', 'ДЕМО', 39], ['sluchaynyy', 'СЛУЧАЙНАЯ', 48.6], ['podrobnee', 'ПОДРОБНЕЕ', 58.7], ['monetka', 'МОНЕТКА', 68.6], ['zvuk', 'ЗВУК', 78.6]];
+  // На пульте только джойстик и большая СТАРТ (Сергей: «дохуя кнопок лишних»); нарисованный ряд кнопок закрыт плашкой
+  const KNOPKI = [];
   pult.innerHTML = '<div class="kp-plita"><div class="kp-dzhoy" role="slider" aria-label="Джойстик: листать игры" tabindex="0"><span class="kp-sterzhen"><i></i></span></div>'
     + KNOPKI.map(([d, t, x]) => `<button class="kp-k kp-${d}" type="button" data-d="${d}" aria-label="${t}" style="left:${x}%;top:46%"><span class="kp-sloy"></span><span class="kp-podp">${t}</span></button>`).join('')
+    + '<span class="kp-plashka" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
     + '<button class="kp-k kp-start kp-bolshaya" type="button" data-d="start" aria-label="СТАРТ (Enter)" style="left:89.4%;top:44%"><span class="kp-sloy"></span><span class="kp-podp">СТАРТ</span></button></div>';
   hall.append(pult);
   pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka, podrobnee: start, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
@@ -91,10 +93,6 @@
     if (z.dataset.d === 'dzhoy') { const r = z.getBoundingClientRect(); go(cur + (e.clientX < r.left + r.width / 2 ? -1 : 1)); return; }
     DEYSTVIYA.find((x) => x[0] === z.dataset.d)?.[3]();
   }, true);
-  addEventListener('keydown', (e) => {
-    if (!hall.offsetParent || e.target.closest('input, textarea')) return;
-    const x = DEYSTVIYA.find((q) => q[1] === e.key.toUpperCase()); if (x && !e.ctrlKey && !e.metaKey && !e.altKey) x[3]();
-  });
   addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !hall.offsetParent || e.target.closest('input, textarea, button, a, summary, select')) return;
     e.preventDefault(); start();

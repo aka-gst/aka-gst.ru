@@ -287,3 +287,9 @@
 .hall[data-panorama] .hall-track > .cab::before, .hall[data-panorama] .hall-track > .cab.is-bum::before { content: none; }
 .hall[data-panorama] .cab.is-bum .cab-art picture { animation: svet-korpus .65s ease-out 1; }
 @keyframes svet-korpus { 0% { filter: brightness(1.7) saturate(1.3); } 100% { filter: none; } }
+
+/* пульт: только джойстик и СТАРТ; нарисованный ряд из 6 кнопок закрыт плашкой — чёрный лак, хромовые винты (до нового арта пульта) */
+.kp-plita .kp-plashka { position: absolute; left: 21%; right: 16.5%; top: 18%; bottom: 20%; border-radius: 10px;
+  background: radial-gradient(120% 90% at 30% 10%, #3a3a44 0, #121216 45%, #050507 100%); box-shadow: inset 0 2px 0 #ffffff22, inset 0 -3px 6px #000, 0 0 0 2px #2a2a30, 0 0 0 3px #8a8a96; }
+.kp-plashka i { position: absolute; width: 1.6%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #9a9aa6 45%, #3a3a42 100%); box-shadow: 0 1px 1px #000; }
+.kp-plashka i:nth-child(1) { left: 2%; top: 12%; } .kp-plashka i:nth-child(2) { right: 2%; top: 12%; } .kp-plashka i:nth-child(3) { left: 2%; bottom: 12%; } .kp-plashka i:nth-child(4) { right: 2%; bottom: 12%; }
