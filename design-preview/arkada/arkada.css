@@ -100,9 +100,9 @@ button { font: inherit; color: inherit; }
   grid-area: frazy; display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; height: 26px; overflow: hidden;
   font: 12px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--dim); border-bottom: 1px solid var(--hair);
 }
-.frazy-metka { flex: none; color: var(--akc-t); }
-.frazy-tekst { min-width: 0; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
-.frazy-kursor { flex: none; width: .55em; height: 1.1em; background: var(--akc); opacity: 0; }
+.frazy-metka { flex: none; order: 3; color: var(--akc-t); } /* метка «ИИ:» — у правого края, неподвижно; фраза слева от неё */
+.frazy-tekst { order: 1; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: pre; text-align: right; }
+.frazy-kursor { order: 2; flex: none; width: .55em; height: 1.1em; background: var(--akc); opacity: 0; }
 .frazy[data-nabor] .frazy-kursor { opacity: .75; }
 
 /* Вкладки: слово-вкладка, под активной — черта цвета зала, переезжает за 0,45 с */

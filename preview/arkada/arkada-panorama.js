@@ -108,7 +108,7 @@
     const srez = parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 0.72;
     const podNim = vw < 700 && innerHeight > innerWidth;
     // один автомат крупно, корпус целиком (экран ≈ 0,32/--srez высоты зала); справа — место AR-списку
-    const w = Math.min(((hH - (podNim ? capH + ar.offsetHeight : 0) - 8) * AR) / srez, podNim ? vw * 0.96 : vw * 0.5);
+    const w = Math.min(((hH - (podNim ? capH + ar.offsetHeight : 0)) * 0.92 * AR) / srez, podNim ? vw * 0.96 : vw * 0.5);
     // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
     // px на шаг — по ширине автомата прежней дуги, а не нынешнего ряда
     // (замер живой дуги 30.11: ширина ≈ 0,5·высоты зала на 1280–1920, 0,62 на 1024×768, vw·1,12 на телефоне, не больше 520)
@@ -130,7 +130,8 @@
       if (!vid) return;
       c.style.transform = 'none';
       if (i === ib && i !== ia) { c.style.zIndex = '3'; c.style.clipPath = `inset(${((1 - f) * 100).toFixed(2)}% -20% -10% -20%)`; c.style.setProperty('--kromka', `${((1 - f) * 100).toFixed(2)}%`); }
-      else { c.style.zIndex = '2'; c.style.clipPath = ''; c.style.setProperty('--kromka', '-10%'); }
+      // старый гаснет там же, где проявляется новый: снизу вверх, без торчащих краёв разной формы корпусов
+      else { c.style.zIndex = '2'; c.style.clipPath = f > 0.001 ? `inset(-20% -20% ${(f * 100).toFixed(2)}% -20%)` : ''; c.style.opacity = f > 0.001 ? (1 - f * 0.5).toFixed(3) : ''; c.style.setProperty('--kromka', '-10%'); }
       c.style.setProperty('--pomehi', (Math.sin(Math.PI * Math.min(1, f)) * (f > 0.001 ? 1 : 0)).toFixed(3));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });

@@ -132,3 +132,8 @@
 .hall[data-panorama] .is-front .pult-zona[data-d="demo"]::after, .hall[data-panorama] .is-front .pult-zona[data-d="monetka"]::after { bottom: 260%; }
 .hall[data-panorama] .is-front .pult-zona::after { font-size: clamp(8px, .8cqi + 5px, 12px); }
 .hall[data-panorama] .is-front .cab-art { overflow: visible; }
+/* подписи-голограммы — косыми бирками прямо над своей кнопкой (кнопки стоят тесно, ниже кромки экрана); СТАРТ — справа от колпачка */
+.hall[data-panorama] .is-front .pult-zona::after, .hall[data-panorama] .is-front .pult-zona[data-d="demo"]::after, .hall[data-panorama] .is-front .pult-zona[data-d="monetka"]::after {
+  bottom: 70%; left: 60%; translate: 0 0; transform: rotate(-50deg); transform-origin: 0 100%; font-size: clamp(8px, .7cqi + 5px, 11px); }
+.hall[data-panorama] .is-front .pult-dzhoy::after { transform: none; left: 50%; translate: -50% 0; bottom: auto; top: 115%; }
+.hall[data-panorama] .is-front .cab-knopka-sloi::after { left: 102%; bottom: auto; top: 50%; translate: 0 -50%; }
