@@ -169,8 +169,8 @@
       ],
       "ugly": [
         [
-          162,
-          136
+          183,
+          135
         ],
         [
           524,
@@ -186,7 +186,7 @@
         ]
       ],
       "vyv": 68,
-      "rastyazhka": 1.04,
+      "rastyazhka": 1.06,
       "maska": "assets/avtomaty/av-acid-uno-7-maska.png",
       "obrez": [
         116,
@@ -332,24 +332,24 @@
       ],
       "ugly": [
         [
-          167,
-          143
+          205,
+          135
         ],
         [
-          533,
-          126
+          545,
+          108
         ],
         [
-          492,
-          488
+          495,
+          490
         ],
         [
-          146,
-          486
+          145,
+          476
         ]
       ],
       "vyv": 64,
-      "rastyazhka": 1.09,
+      "rastyazhka": 1.1,
       "maska": "assets/avtomaty/av-tetcolor-7-maska.png",
       "obrez": [
         94,
