@@ -1,10 +1,12 @@
 // Звук автоматов: тихий щелчок при наведении и жетон при запуске игры. Синтез WebAudio кодом, без файлов.
-// По умолчанию звук ВЫКЛЮЧЕН: включается только кнопкой-динамиком в шапке (выбор запоминается).
+// По умолчанию звук ВЫКЛЮЧЕН: включается только кнопкой-динамиком в шапке, до перезагрузки страницы.
 // AudioContext создаётся только после жеста человека и только при включённом звуке; выкл — gain = 0.
 (() => {
   const btn = document.querySelector('[data-zvuk]');
   let on = false;
-  try { on = localStorage.getItem('arkada-zvuk') === 'on'; } catch (e) { /* без хранилища — выкл */ }
+  // Выбор НЕ запоминается (30.11: у Сергея «пикает» — когда-то включённый звук жил в браузере между заходами):
+  // каждая загрузка — тишина, звук только по нажатию динамика в этот заход
+  try { localStorage.removeItem('arkada-zvuk'); } catch (e) { /* без хранилища */ }
   let ctx = null; let master = null; let armed = false;
   const UROVEN = 0.5;
   const show = () => {
@@ -56,7 +58,6 @@
     show();
     btn.addEventListener('click', () => {
       on = !on;
-      try { localStorage.setItem('arkada-zvuk', on ? 'on' : 'off'); } catch (e) { /* не запомнили — до перезагрузки */ }
       if (master) master.gain.setValueAtTime(on ? UROVEN : 0, ctx.currentTime);
       show();
       if (on) tick();
