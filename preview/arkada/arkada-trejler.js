@@ -12,6 +12,31 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const N = plasty.length;
   let cur = -1; let opened = false;
+  // ── «Рабочее место ночью» (Сергей 30.11): монитор с «ОС Гостова» — кейс = окно-программа, листание = alt-tab;
+  // под монитором клавиатура-пульт (← → листать, Enter — открыть, I — подробнее), справа AR-список кейсов ──
+  hall.classList.add('ws');
+  const scena = hall.querySelector('.tr-scena');
+  const imya = (t) => (t.querySelector('.tr-t')?.textContent || '').trim();
+  plasty.forEach((p, i) => { p.dataset.t = `${imya(titry[i] || p)}.app`; });
+  const term = document.createElement('div'); term.className = 'ws-term'; term.innerHTML = '<span class="ws-prompt">gostov@ночь:~$</span> <span class="ws-term-t"></span><i class="ws-kursor"></i>';
+  scena.append(term);
+  const termT = term.querySelector('.ws-term-t'); let termTik = 0;
+  const pechat = (txt) => { clearInterval(termTik); termT.textContent = ''; if (reduce.matches) { termT.textContent = txt; return; } let n = 0; termTik = setInterval(() => { n += 1; termT.textContent = txt.slice(0, n); if (n >= txt.length) clearInterval(termTik); }, 28); };
+  const zagr = document.createElement('div'); zagr.className = 'ws-zagr'; scena.append(zagr);
+  const ar = document.createElement('div'); ar.className = 'ws-spisok'; ar.setAttribute('role', 'listbox'); ar.setAttribute('aria-label', 'Кейсы');
+  ar.append(...titry.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ws-i'; b.textContent = imya(t); b.style.setProperty('--c', getComputedStyle(t).getPropertyValue('--c')); b.addEventListener('click', () => show(i)); return b; }));
+  hall.append(ar);
+  const klava = document.createElement('div'); klava.className = 'ws-klava';
+  klava.innerHTML = [['prev', '←'], ['next', '→'], ['info', 'I'], ['open', 'Enter']].map(([d, t]) => `<button class="ws-key ws-${d}" type="button" data-d="${d}">${t}</button>`).join('')
+    + '<span class="ws-klava-ryad"></span>';
+  hall.append(klava);
+  const otkryt = () => { const a = titry[cur]?.querySelector('.tr-go'); if (a) a.click(); };
+  const podrobnee = () => { const d = titry[cur]?.querySelector('details.cab-more'); if (d) d.open = !d.open; };
+  klava.addEventListener('click', (e) => { const k = e.target.closest('.ws-key'); if (!k) return; k.classList.remove('is-nazh'); void k.offsetWidth; k.classList.add('is-nazh');
+    ({ prev: () => show(cur - 1), next: () => show(cur + 1), info: podrobnee, open: otkryt })[k.dataset.d](); });
+  addEventListener('keydown', (e) => { if (!hall.offsetParent || e.target.closest('input, textarea')) return;
+    if (e.key === 'Enter' && !e.target.closest('a, button, summary')) { e.preventDefault(); otkryt(); } else if (e.key.toUpperCase() === 'I' && !e.ctrlKey && !e.metaKey) podrobnee(); });
+  const arPostavit = () => { [...ar.children].forEach((b, i) => { const d = i - cur; const ad = Math.abs(d); b.hidden = ad > 2; b.classList.toggle('is-tek', d === 0); b.style.transform = `translateY(calc(${d} * var(--ws-shag) + ${d > 0 ? 'var(--ws-opis)' : '0px'})) scale(${d === 0 ? 1 : 0.58})`; b.style.opacity = d === 0 ? 1 : 0.62; }); };
 
   // Лента своей строкой: кадр кончается над ней (высота — в --lenta-h)
   const razmer = () => { if (lenta.offsetHeight) hall.style.setProperty('--lenta-h', `${lenta.offsetHeight + 10}px`); };
@@ -38,8 +63,11 @@
     zagruzit(k); zagruzit(k + 1);
     plasty.forEach((p, i) => {
       p.classList.toggle('is-on', i === k || i === old);
-      p.classList.remove('is-in');
+      p.classList.remove('is-in', 'is-out');
     });
+    if (!first && old >= 0 && !reduce.matches) { plasty[old].classList.add('is-out'); zagr.classList.remove('is-idet'); void zagr.offsetWidth; zagr.classList.add('is-idet'); }
+    pechat((titry[k]?.querySelector('.tr-tag')?.textContent || '').trim()); arPostavit();
+    hall.style.setProperty('--ws-c', getComputedStyle(titry[k]).getPropertyValue('--c'));
     if (!first && !reduce.matches) { void plasty[k].offsetWidth; plasty[k].classList.add('is-in'); }
     setTimeout(() => { if (cur === k) plasty.forEach((p, i) => { if (i !== k) p.classList.remove('is-on'); }); }, first ? 0 : 900);
     titry.forEach((t, i) => { t.hidden = i !== k; t.classList.remove('is-in', 'is-more'); });
