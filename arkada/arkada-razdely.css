@@ -291,3 +291,8 @@
   .ws-spisok::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ws-kolonka, .ws-lampa, .ws-ogni i { animation: none; } }
+
+/* сцена — фоном на весь зал: без рамки и маски, кадрирование задаёт arkada-trejler.js */
+.ws-mesto { translate: none; aspect-ratio: auto; max-height: none; border-radius: 0; -webkit-mask-image: none; mask-image: none; }
+.stage[data-active="rabota"] #zal-rabota.ws { background: #07060a; }
+@media (max-width: 699px) and (orientation: portrait) { .ws-mesto { top: 0; } }

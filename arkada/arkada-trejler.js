@@ -35,6 +35,17 @@
   const mesto = document.createElement('div'); mesto.className = 'ws-mesto';
   mesto.innerHTML = '<span class="ws-lampa"></span><span class="ws-kolonka ws-kl-l"></span><span class="ws-kolonka ws-kl-r"></span><span class="ws-ogni"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
   hall.prepend(mesto); mesto.append(scena, klava);
+  // Сцена — фоном на весь зал (cover), кадрирована по ноутбуку: экран ноутбука ≥35% ширины (телефон — ~60%);
+  // экран в картинке — центр 55,15% × 63,5%, ширина 29,5%
+  const kadrirovat = () => {
+    const W0 = hall.clientWidth; const H0 = hall.clientHeight; if (!W0 || !H0) return;
+    const tel = W0 < 700 && H0 > W0;
+    let W = tel ? W0 * 1.6 : Math.max(W0 * 1.3, H0 * 2000 / 1125); const H = W * 1125 / 2000;
+    let L = (tel ? 0.5 : 0.36) * W0 - 0.5515 * W; let T = (tel ? 0.3 : 0.47) * H0 - 0.635 * H;
+    L = Math.min(0, Math.max(W0 - W, L)); T = Math.min(0, Math.max(H0 - H, T));
+    Object.assign(mesto.style, { width: `${W}px`, height: `${H}px`, left: `${L}px`, top: `${T}px` });
+  };
+  addEventListener('resize', kadrirovat); hall.addEventListener('pano-pokaz', () => requestAnimationFrame(kadrirovat));
   const otkryt = () => { const a = titry[cur]?.querySelector('.tr-go'); if (a) a.click(); };
   const podrobnee = () => { const d = titry[cur]?.querySelector('details.cab-more'); if (d) d.open = !d.open; };
   klava.addEventListener('click', (e) => { const k = e.target.closest('.ws-key'); if (!k) return; k.classList.remove('is-nazh'); void k.offsetWidth; k.classList.add('is-nazh');
