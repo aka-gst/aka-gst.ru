@@ -57,12 +57,13 @@
   // Объёмный пульт: плоскость в цвете игры к нам, хромовая кромка, физический джойстик и пять кнопок-цилиндров.
   // Арт пульта ляжет текстурой: --panel-img (url(...)) в arkada-panorama.css.
   const pult = document.createElement('div'); pult.className = 'kab-pult';
-  pult.innerHTML = '<div class="kp-plita"><div class="kp-dzhoy" role="slider" aria-label="Джойстик: листать игры" tabindex="0"><span class="kp-gnezdo"></span><span class="kp-sterzhen"><i></i></span></div><div class="kp-knopki">'
-    + [['start', 'СТАРТ'], ['info', 'ИНФО'], ['demo', 'ДЕМО'], ['sluchaynyy', 'СЛУЧАЙНАЯ'], ['monetka', 'МОНЕТКА']]
-      .map(([d, t]) => `<button class="kp-k kp-${d}" type="button" data-d="${d}" aria-label="${t}"><span class="kp-cil"><span class="kp-verh"></span></span><span class="kp-podp">${t}</span></button>`).join('')
-    + '</div></div>';
+  // кнопки — на места нарисованных на арте пульта (доли картинки 1507×282): жёлтая, голубая, розовая, зелёная, белая, красная; щель
+  const KNOPKI = [['info', 'ИНФО', 29.2], ['demo', 'ДЕМО', 39], ['sluchaynyy', 'СЛУЧАЙНАЯ', 48.6], ['start', 'СТАРТ', 58.7], ['monetka', 'МОНЕТКА', 68.6], ['zvuk', 'ЗВУК', 78.6]];
+  pult.innerHTML = '<div class="kp-plita"><div class="kp-dzhoy" role="slider" aria-label="Джойстик: листать игры" tabindex="0"><span class="kp-sterzhen"><i></i></span></div>'
+    + KNOPKI.map(([d, t, x]) => `<button class="kp-k kp-${d}" type="button" data-d="${d}" aria-label="${t}" style="left:${x}%;top:46%"><span class="kp-sloy"></span><span class="kp-podp">${t}</span></button>`).join('')
+    + '<button class="kp-shchel" type="button" data-d="monetka" aria-label="Щель для монет"></button></div>';
   hall.append(pult);
-  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka })[b.dataset.d]?.(); });
+  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k, .kp-shchel'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
   const dzh = pult.querySelector('.kp-dzhoy'); let dzhT = null;
   dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
   dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 32}deg`); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; } });

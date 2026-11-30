@@ -180,3 +180,28 @@
   .kab-pult { left: 8px; right: 8px; width: auto; } .kp-plita { padding: 0 4%; } .kp-dzhoy { width: 15%; } .kp-k { width: 12%; } .kp-start { width: 15%; } .kp-podp { font-size: 7px; letter-spacing: .03em; }
   .ar-spisok { width: 0; bottom: calc(150px + 8px); }
 }
+:root { --bar-fon-img: url(/assets/zal/bar.webp?v=eecba19a); }
+.hall[data-panorama] { --panel-img: url(/assets/zal/panel.webp?v=92214787); }
+/* фон бара: картинка — по центру, без растяжения пропорций; поверх — тёмная дымка к краям */
+.hall[data-panorama] { background: radial-gradient(ellipse at 40% 45%, transparent 35%, rgba(0, 0, 0, .55) 100%), var(--bar-fon-img) 50% 60% / cover no-repeat, #0b0807; }
+/* ══ Арт пульта (Codex, 30.11): плита — картинка 1507×282, кнопки — слои поверх нарисованных ══ */
+.kab-pult { perspective: 900px; }
+.kp-plita { inset: auto 0 auto 0; top: 4%; aspect-ratio: 1507 / 282; height: auto; padding: 0; display: block; transform: rotateX(16deg);
+  background: var(--panel-img) center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .7)) drop-shadow(0 0 14px color-mix(in srgb, var(--pano-c, #7c3aed) 45%, transparent)); }
+.kp-plita::after { display: none; }
+.kp-plita .kp-k { position: absolute; width: 5.4%; aspect-ratio: 1; translate: -50% -50%; display: block; }
+.kp-plita .kp-cil { display: none; }
+/* слой кнопки: прозрачный поверх нарисованной; нажатие — уходит вниз, вспыхивает изнутри */
+.kp-plita .kp-sloy { position: absolute; inset: 0; border-radius: 50%; transition: transform .06s, box-shadow .06s, background .06s; }
+.kp-plita .kp-k:hover .kp-sloy { box-shadow: 0 0 14px var(--k), inset 0 0 8px #fff6; }
+.kp-plita .kp-k:active .kp-sloy, .kp-plita .kp-k.is-nazh .kp-sloy { transform: translateY(3px) scale(.96); background: radial-gradient(circle, #fffa 0, color-mix(in srgb, var(--k) 70%, transparent) 45%, transparent 72%); box-shadow: 0 0 26px var(--k); }
+.kp-plita .kp-podp { position: absolute; left: 50%; top: 112%; translate: -50% 0; font: 800 clamp(7px, .62vw, 11px)/1 var(--font-uzkiy); color: #ddd; text-shadow: 0 1px 0 #000; }
+.kp-plita .kp-dzhoy { position: absolute; left: 15.1%; top: 47%; width: 9%; translate: -50% -50%; }
+.kp-plita .kp-gnezdo { display: none; }
+.kp-plita .kp-sterzhen { bottom: 50%; height: 70%; width: 8%; }
+.kp-plita .kp-sterzhen i { background: radial-gradient(circle at 34% 30%, #fff 0, #ff8a8a 12%, #e0141e 50%, #5a0006 100%); }
+.kp-plita .kp-shchel { position: absolute; left: 90.1%; top: 47%; width: 4.5%; height: 52%; translate: -50% -50%; border: 0; background: none; cursor: pointer; border-radius: 4px; }
+.kp-plita .kp-shchel:active, .kp-plita .kp-shchel.is-nazh { box-shadow: 0 0 18px #c9a227, inset 0 0 10px #ffe08a; }
+.kp-k.kp-info { --k: #ffcf2e; } .kp-k.kp-demo { --k: #3cf0ff; } .kp-k.kp-sluchaynyy { --k: #ff3fa4; } .kp-k.kp-start { --k: #7dff3d; } .kp-k.kp-monetka { --k: #ffffff; } .kp-k.kp-zvuk { --k: #ff2a2a; }
+.kp-zvuk[aria-pressed="true"] .kp-sloy { box-shadow: 0 0 16px var(--k), inset 0 0 10px #fff8; }

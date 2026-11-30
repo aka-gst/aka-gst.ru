@@ -12,11 +12,12 @@ const sha256 = (relative) => createHash('sha256')
   .update(readFileSync(join(root, relative)))
   .digest('hex');
 
+// favicon-32/64 — зелёный знак сайта от Codex (слово Сергея 30.11 через Рота: «зелёный — ярлык сайта»)
 test('на сайте лежит принятая версия нового знака во всех рабочих размерах', () => {
   assert.equal(sha256('assets/znak-polnyy.png'), 'fec8ab8293412d04ca0c6efa672d7aec9b9f504caf23659ae137892a5f59ce74');
   assert.equal(sha256('assets/znak.png'), '6ab9624f0cec88dbed966e30dcfcbe500714026d26b8103d0b31f9e1406b6dde');
-  assert.equal(sha256('assets/favicon-64.png'), '7ac7cb25cc82e866f4646fc15ab89f82f0fe3743a116f2870758d9a607bf2487');
-  assert.equal(sha256('assets/favicon-32.png'), '9643b0c306c11655cb02de1dd08af2b3549cbded91deb936435b765f248e465d');
+  assert.equal(sha256('assets/favicon-64.png'), 'cefe752c78e03b29b4ab7554803348b3137be8fea8990f1ee39b1cf646bc150f');
+  assert.equal(sha256('assets/favicon-32.png'), 'a3fc5241d5e24b5410df3d6fc13d97ec71686b798c882b849ef5fddf134cc88a');
 });
 
 const indexPagesBelow = (relative) => {

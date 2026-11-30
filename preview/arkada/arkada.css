@@ -241,3 +241,12 @@ button { font: inherit; color: inherit; }
   body::after { animation: none; }
   .tabs-kapsula, .tab { transition: none; }
 }
+
+/* Логотип сайта у имени и значки разделов (арт 30.11) */
+.who { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+.who-logo { grid-row: 1 / 3; width: 44px; height: 44px; }
+.who h1, .who p { grid-column: 2; }
+.tab { display: inline-flex; align-items: center; gap: 6px; }
+.tab-znak { width: 22px; height: 22px; flex: none; }
+@media (min-width: 900px) { .who-logo { width: 52px; height: 52px; } .tab-znak { width: 26px; height: 26px; } }
+@media (max-width: 479px) { .who-logo { width: 30px; height: 30px; } .who { column-gap: 6px; } .who h1 { font-size: clamp(15px, 4.5vw, 24px); } }
