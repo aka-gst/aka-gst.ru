@@ -205,3 +205,18 @@
 .kp-plita .kp-shchel:active, .kp-plita .kp-shchel.is-nazh { box-shadow: 0 0 18px #c9a227, inset 0 0 10px #ffe08a; }
 .kp-k.kp-info { --k: #ffcf2e; } .kp-k.kp-demo { --k: #3cf0ff; } .kp-k.kp-sluchaynyy { --k: #ff3fa4; } .kp-k.kp-start { --k: #7dff3d; } .kp-k.kp-monetka { --k: #ffffff; } .kp-k.kp-zvuk { --k: #ff2a2a; }
 .kp-zvuk[aria-pressed="true"] .kp-sloy { box-shadow: 0 0 16px var(--k), inset 0 0 10px #fff8; }
+
+/* 30.11, 20:25: названия в AR-списке сильно крупнее (текущее ≈52 px на 1600, соседние ≈30), 9 строк, соседние ≥60% */
+.ar-spisok { --ar-shag: clamp(30px, 3.7vw, 62px); top: 40%; }
+.ar-i { font-size: clamp(26px, 3.3vw, 56px); color: #e8ffff; text-shadow: 0 0 6px var(--neon), 0 0 14px #3cf0ff99; }
+.ar-i.is-tek { text-shadow: 0 0 6px #fff, 0 0 18px var(--neon), 0 0 42px var(--neon), 0 0 70px var(--neon); }
+@media (orientation: landscape) and (max-height: 599px) { .ar-spisok { --ar-shag: 26px; } .ar-i { font-size: 22px; } }
+@media (max-width: 699px) and (orientation: portrait) { .ar-i { font-size: 30px; } }
+/* ДЕМО — в экране автомата: рамка стекла, UI игры в углу («‹ НА САЙТ») срезан масштабом */
+.pano-demo[hidden] { display: none; }
+.pano-demo { position: absolute; inset: auto; z-index: 3; display: grid; place-items: center; cursor: pointer; border: 0; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 0 24px color-mix(in srgb, var(--pano-c, #7c3aed) 60%, transparent); }
+.pano-demo video { width: 100%; height: 100%; max-width: none; object-fit: cover; transform: scale(1.12); transform-origin: 50% 62%; }
+.pano-demo span { position: absolute; color: var(--dim); font-family: var(--mono); left: 8px; bottom: 6px; font-size: 10px; background: rgba(0, 0, 0, .6); padding: 2px 6px; border-radius: 3px; }
+/* ИНФО раскрывает описание прямо в подписи, без всплывающей карточки поверх */
+.hall[data-panorama] .pano-cap .cab-more[open] { height: auto; }
+.hall[data-panorama] .pano-cap .cab-more-in { position: static; transform: none; width: auto; max-height: 30vh; margin-top: 6px; padding: 8px 0 0; border: 0; border-top: 1px solid #3cf0ff44; background: none; font-size: 13px; }

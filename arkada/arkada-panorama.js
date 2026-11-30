@@ -47,6 +47,11 @@
     // адрес петли: уже играющая — currentSrc; ещё не загружена — первый <source> (src или data-src) с mp4/webm
     const url = v.currentSrc || [...v.querySelectorAll('source')].map((x) => x.getAttribute('src') || x.dataset.src).find((u) => /\.(mp4|webm)/.test(u || '')) || [v.getAttribute('src'), v.dataset.src].find((u) => /\.(mp4|webm)/.test(u || ''));
     if (!url) return;
+    // ДЕМО — внутри экрана центрального автомата (по рамке стекла), список и подпись справа не закрывает
+    const art = items[mod(cur, N)].querySelector('.cab-art[data-ugly]');
+    if (art) { const r = art.getBoundingClientRect(); const hr = hall.getBoundingClientRect(); const k = r.width / Number(art.dataset.w); const u = JSON.parse(art.dataset.ugly);
+      const xs = u.map((q) => r.left - hr.left + q[0] * k); const ys = u.map((q) => r.top - hr.top + q[1] * k);
+      Object.assign(demoBox.style, { left: `${Math.min(...xs)}px`, top: `${Math.min(...ys)}px`, width: `${Math.max(...xs) - Math.min(...xs)}px`, height: `${Math.max(...ys) - Math.min(...ys)}px` }); }
     demoV.src = url; demoV.poster = v.poster || ''; demoBox.hidden = false; demoV.play().catch(() => {});
   };
   demoBox.addEventListener('click', demo);
@@ -153,8 +158,8 @@
       c.style.setProperty('--pomehi', (Math.sin(Math.PI * Math.min(1, f)) * (f > 0.001 ? 1 : 0)).toFixed(3));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
-    [...ar.children].forEach((t, i) => { let d = i - p; if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const ad = Math.abs(d); const vis = ad < 6.5; t.style.display = vis ? '' : 'none'; if (!vis) return;
-      t.style.transform = `translate(var(--ar-x, 0px), calc(${d.toFixed(3)} * var(--ar-shag, 40px))) scale(${Math.max(0.55, 1 - ad * 0.14).toFixed(3)})`; t.style.opacity = Math.max(0.12, 1 - ad * 0.2).toFixed(3); t.classList.toggle('is-tek', ad < 0.5); t.setAttribute('aria-selected', String(ad < 0.5)); });
+    [...ar.children].forEach((t, i) => { let d = i - p; if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const ad = Math.abs(d); const vis = ad < 4.5; t.style.display = vis ? '' : 'none'; if (!vis) return;
+      t.style.transform = `translate(var(--ar-x, 0px), calc(${d.toFixed(3)} * var(--ar-shag, 40px))) scale(${ad < 1 ? (1 - ad * 0.42).toFixed(3) : 0.58})`; t.style.opacity = Math.max(0.6, 1 - ad * 0.1).toFixed(3); t.classList.toggle('is-tek', ad < 0.5); t.setAttribute('aria-selected', String(ad < 0.5)); });
   };
   const tick = () => {
     const d = target - ang;
