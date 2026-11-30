@@ -49,6 +49,8 @@
     const b = e.target.closest('a.cab-top, .tab, .ctrl-btn, .napisat');
     if (b && !b.contains(e.relatedTarget)) { if (b.matches('a.cab-top')) coin(); else tick(); } // наведение на автомат — жетон
   });
+  // «клак» подъёмника при смене автомата — только при включённом динамике
+  addEventListener('arkada-klak', () => tone(140, 0, 0.06, 0.05));
   // Нарисованные кнопки пульта автомата и строки AR-списка: щелчок при нажатии (только при включённом динамике)
   document.addEventListener('pointerdown', (e) => { if (e.target.closest('.kp-k, .kp-dzhoy, .ar-i')) tick(); });
   // Запуск: жетон звучит вместе с переходом — переход его не ждёт

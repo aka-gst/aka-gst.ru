@@ -269,3 +269,21 @@
 @keyframes start-svet { 50% { box-shadow: 0 7px 0 #064a18, 0 10px 14px rgba(0, 0, 0, .6), 0 0 0 5px #c9c9d2, 0 0 0 8px #44444c, 0 0 48px #3dff6b, 0 0 90px #3dff6b66; } }
 .kp-plita .kp-bolshaya .kp-podp { top: auto; bottom: 112%; font-size: clamp(12px, 1.2vw, 20px); letter-spacing: .14em; color: #eaffef; text-shadow: 0 0 8px #3dff6b, 0 1px 0 #000; }
 @media (prefers-reduced-motion: reduce) { .kp-plita .kp-bolshaya .kp-sloy { animation: none; } }
+
+/* ══ 20:59: подъёмник — финиш: просадка и отскок, свет снизу вверх, CRT-вспышка экрана, вывеска мигает 2 раза; пульт ниже корпуса ══ */
+.kp-plita { top: 22%; }
+.kp-k.kp-podrobnee { --k: #c4ff3d; }
+.hall[data-panorama] .hall-track > .cab.is-bum { animation: bum .42s cubic-bezier(.3, 1.6, .5, 1) 1; }
+@keyframes bum { 0% { translate: 0 0; } 35% { translate: 0 4px; } 70% { translate: 0 -2px; } 100% { translate: 0 0; } }
+.hall[data-panorama] .hall-track > .cab.is-bum::before { content: ""; position: absolute; z-index: 5; left: 0; right: 0; height: 30%; top: 70%; pointer-events: none;
+  background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--neon) 40%, #fff0), transparent); mix-blend-mode: screen; animation: svet-vverh .7s ease-out both; }
+@keyframes svet-vverh { from { top: 70%; opacity: 1; } to { top: -30%; opacity: 0; } }
+.hall[data-panorama] .cab.is-bum .cab-ekran::after { animation: crt-vkl .5s ease-out both; }
+@keyframes crt-vkl { 0% { background: linear-gradient(180deg, #000 49%, #fff 49.5% 50.5%, #000 51%); } 40% { background: linear-gradient(180deg, transparent 20%, #fff8 50%, transparent 80%); } 100% { opacity: 1; } }
+.hall[data-panorama] .cab.is-bum .cab-vyv-zona { animation: vyv-dva .6s steps(1, end) 1; }
+@keyframes vyv-dva { 0%, 30% { opacity: .2; } 15%, 45%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hall[data-panorama] .hall-track > .cab.is-bum, .hall[data-panorama] .cab.is-bum *, .hall[data-panorama] .hall-track > .cab.is-bum::before { animation: none; } }
+/* кромка прежней «волны» не нужна при подъёмнике; свет снизу вверх — по самому арту корпуса, без прямоугольника */
+.hall[data-panorama] .hall-track > .cab::before, .hall[data-panorama] .hall-track > .cab.is-bum::before { content: none; }
+.hall[data-panorama] .cab.is-bum .cab-art picture { animation: svet-korpus .65s ease-out 1; }
+@keyframes svet-korpus { 0% { filter: brightness(1.7) saturate(1.3); } 100% { filter: none; } }
