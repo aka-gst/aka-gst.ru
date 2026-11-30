@@ -59,28 +59,6 @@
   // AR-список игр в воздухе справа (телефон — под автоматом): текущая крупно, соседние мельче и прозрачнее; клик — превращение
   const ar = document.createElement('div'); ar.className = 'ar-spisok'; ar.setAttribute('role', 'listbox'); ar.setAttribute('aria-label', 'Игры');
   hall.append(ar);
-  // Большой экран: хромовая рамка, CRT-кривизна, блик стекла; над ним — вывеска с названием, внизу — описание голограммой
-  const NAZV_BOK = /[?&]nazv=bok/.test(location.search);
-  if (NAZV_BOK) hall.dataset.nazv = 'bok';
-  const ekr = document.createElement('div'); ekr.className = 'bol-ekran';
-  ekr.innerHTML = '<div class="be-vyv"><span class="be-vyv-t"></span></div><div class="be-ramka"><video class="be-v" muted playsinline loop autoplay></video><span class="be-steklo"></span></div><p class="be-opis"></p>';
-  hall.append(ekr);
-  const bokNazv = document.createElement('div'); bokNazv.className = 'be-bok'; hall.append(bokNazv);
-  const beV = ekr.querySelector('.be-v'); const beT = ekr.querySelector('.be-vyv-t'); const beO = ekr.querySelector('.be-opis');
-  let beI = -1;
-  const ekranNa = (i) => {
-    if (i === beI || !items[i]) return; beI = i; const c = items[i];
-    const v = c.querySelector('video'); const url = v && (v.currentSrc || [...v.querySelectorAll('source')].map((x) => x.getAttribute('src') || x.dataset.src).find((u) => /\.(mp4|webm)/.test(u || '')) || v.dataset.src);
-    const poster = v && (v.getAttribute('poster') || v.dataset.poster || v.dataset.posterMini) || c.querySelector('img.cab-nat, .cab-poster')?.getAttribute('src') || '';
-    beV.poster = poster || ''; if (url) { beV.src = url; beV.play().catch(() => {}); } else { beV.removeAttribute('src'); beV.load(); }
-    const nazv = (c.querySelector('.cab-vyv-tekst, .cab-vyv')?.textContent || '').trim();
-    beT.textContent = nazv; bokNazv.textContent = nazv;
-    beO.textContent = (c.querySelector('.cab-plaque')?.textContent || '').trim();
-    ekr.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon')); bokNazv.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon'));
-  };
-  // список игр — голограммой поверх экрана по ИНФО / L
-  const spisok = () => hall.classList.toggle('is-spisok');
-  addEventListener('keydown', (e) => { if (hall.offsetParent && e.key.toUpperCase() === 'L' && !e.ctrlKey && !e.metaKey && !e.target.closest('input, textarea')) spisok(); });
   // Объёмный пульт: плоскость в цвете игры к нам, хромовая кромка, физический джойстик и пять кнопок-цилиндров.
   // Арт пульта ляжет текстурой: --panel-img (url(...)) в arkada-panorama.css.
   const pult = document.createElement('div'); pult.className = 'kab-pult';
@@ -92,7 +70,7 @@
     + '<span class="kp-zaglushka" aria-hidden="true" style="left:58.7%;top:46%"></span>'
     + '<button class="kp-k kp-start kp-bolshaya" type="button" data-d="start" aria-label="СТАРТ (Enter)" style="left:89.4%;top:44%"><span class="kp-sloy"></span><span class="kp-podp">СТАРТ</span></button></div>';
   hall.append(pult);
-  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info: spisok, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
+  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
   const dzh = pult.querySelector('.kp-dzhoy'); let dzhT = null;
   dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
   dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 32}deg`); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; } });
@@ -152,20 +130,19 @@
     // от вывески до низа экрана (--srez зала), ниже — объёмный пульт на всю ширину корпуса
     const srez = parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 0.53;
     const podNim = vw < 700 && innerHeight > innerWidth;
-    // Компоновка «большой экран» (Сергей, кадр HOTLINE ABAKAN): экран 4/5 слева, справа 1/5 — боковина корпуса игры;
-    // телефон стоя — боковина полосой сверху, экран ниже. Корпус рисуется крупно, видна только его правая стенка.
-    const bokW = podNim ? vw : Math.round(vw * 0.2);
-    const pultH = Math.round(podNim ? Math.min(hH * 0.16, 130) : Math.min(hH * 0.18, 170));
-    hall.style.setProperty('--bok-w', `${bokW}px`); hall.style.setProperty('--pult-h', `${pultH}px`);
-    // в полосе видна только правая стенка корпуса (~20% ширины арта), по высоте — её середина с рисунком
-    const w = podNim ? vw * 1.1 : bokW / 0.2;
-    const verh = podNim ? 4 : -Math.round((w / AR) * 0.16);
-    hall.style.setProperty('--kab-niz', `${hH - pultH}px`);
+    // Слева — зона автомата до AR-списка (Сергей 20:36: «растяни экран и пульт на всю ширину до названий»)
+    const zonaW = podNim ? vw : Math.max(320, (ar.getBoundingClientRect().left || vw * 0.72) - 12);
+    hall.style.setProperty('--zona-w', `${Math.round(zonaW)}px`);
+    // пульт — по высоте своей картинки (1507×282) на ширину зоны, с запасом под подписи; экран за счёт этого крупнее
+    const pultH = podNim ? Math.max(110, Math.min(hH * 0.24, 230)) * 0.8 : Math.max(110, Math.min((zonaW / 5.34) * 1.15, hH * 0.24));
+    const w = Math.min(((hH - pultH - (podNim ? capH + ar.offsetHeight : 0)) * AR) / srez, podNim ? vw * 0.96 : zonaW * 0.96);
+    const kabH = (w / AR) * srez;
+    hall.style.setProperty('--kab-niz', `${Math.round(4 + kabH - 6)}px`); hall.style.setProperty('--pult-h', `${Math.round(pultH)}px`);
     // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
     // px на шаг — по ширине автомата прежней дуги, а не нынешнего ряда
     // (замер живой дуги 30.11: ширина ≈ 0,5·высоты зала на 1280–1920, 0,62 на 1024×768, vw·1,12 на телефоне, не больше 520)
     PX = (vw < 700 ? vw * 1.12 : Math.min(520, hH * (vw / hH >= 1.5 ? 0.5 : 0.62))) * 1.12;
-    raskladka(w, verh);
+    raskladka(w, 4);
     hall.dataset.gotovo = '';
     ar.replaceChildren(...items.map((c, k) => { const t = document.createElement('button'); t.type = 'button'; t.className = 'ar-i'; t.dataset.i = k; t.setAttribute('role', 'option'); t.textContent = (c.querySelector('.cab-vyv-tekst, .cab-vyv')?.textContent || c.dataset.id || '').trim(); t.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon')); return t; }));
     draw();
@@ -174,12 +151,6 @@
   // Превращение: на месте один автомат; между номерами A=floor(pos) и B=A+1 новый проявляется волной снизу вверх
   // (clip-path) с неоновой кромкой, экран обоих в помехах, сильнее всего на середине. Флик — серия превращений.
   const draw = () => {
-    { // экран уезжает вправо внутрь боковины и выезжает следующим: t = 0 — выдвинут, 1 — внутри
-      const p0 = pos(); const f0 = p0 - Math.floor(p0); const t = f0 < 0.5 ? f0 * 2 : (1 - f0) * 2;
-      ekranNa(mod(Math.round(p0), N || 1));
-      ekr.style.transform = `perspective(1400px) translateX(${(t * 62).toFixed(2)}%) rotateY(${(-t * 55).toFixed(2)}deg) scale(${(1 - t * 0.35).toFixed(3)})`;
-      ekr.style.opacity = (1 - t * 0.7).toFixed(3);
-    }
     const hod = target - ang; hall.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
     const p = pos(); const a = Math.floor(p); const f = p - a; const ia = mod(a, N || 1); const ib = mod(a + 1, N || 1);
     items.forEach((c, i) => {
