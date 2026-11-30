@@ -54,6 +54,21 @@
   // AR-список игр в воздухе справа (телефон — под автоматом): текущая крупно, соседние мельче и прозрачнее; клик — превращение
   const ar = document.createElement('div'); ar.className = 'ar-spisok'; ar.setAttribute('role', 'listbox'); ar.setAttribute('aria-label', 'Игры');
   hall.append(ar);
+  // Объёмный пульт: плоскость в цвете игры к нам, хромовая кромка, физический джойстик и пять кнопок-цилиндров.
+  // Арт пульта ляжет текстурой: --panel-img (url(...)) в arkada-panorama.css.
+  const pult = document.createElement('div'); pult.className = 'kab-pult';
+  pult.innerHTML = '<div class="kp-plita"><div class="kp-dzhoy" role="slider" aria-label="Джойстик: листать игры" tabindex="0"><span class="kp-gnezdo"></span><span class="kp-sterzhen"><i></i></span></div><div class="kp-knopki">'
+    + [['start', 'СТАРТ'], ['info', 'ИНФО'], ['demo', 'ДЕМО'], ['sluchaynyy', 'СЛУЧАЙНАЯ'], ['monetka', 'МОНЕТКА']]
+      .map(([d, t]) => `<button class="kp-k kp-${d}" type="button" data-d="${d}" aria-label="${t}"><span class="kp-cil"><span class="kp-verh"></span></span><span class="kp-podp">${t}</span></button>`).join('')
+    + '</div></div>';
+  hall.append(pult);
+  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka })[b.dataset.d]?.(); });
+  const dzh = pult.querySelector('.kp-dzhoy'); let dzhT = null;
+  dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
+  dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 32}deg`); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; } });
+  const dzhOtp = () => { dzhT = null; dzh.style.removeProperty('--tyaga'); };
+  dzh.addEventListener('pointerup', dzhOtp); dzh.addEventListener('pointercancel', dzhOtp);
+  dzh.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopPropagation(); go(cur + (e.key === 'ArrowLeft' ? -1 : 1)); } });
   ar.addEventListener('click', (e) => { const b = e.target.closest('.ar-i'); if (b) go(cur + rel(Number(b.dataset.i))); });
   const DEYSTVIYA = [['info', 'I', 'Описание игры', info, 'ИНФО'], ['demo', 'D', 'Демо крупно', demo, 'ДЕМО'], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy, 'СЛУЧАЙНАЯ'], ['monetka', 'C', 'Вставить монету', monetka, 'МОНЕТКА']];
   // зоны на нарисованных кнопках: блик джойстика — ручка, прочие блики по порядку — действия
@@ -103,12 +118,14 @@
     if (!hH) return;
     const capH = cap.offsetHeight + 8;
     const AR = parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625; // полный арт, ширина/высота
-    // ширина — чтобы нижняя кромка стекла была над подписью; не шире половины окна (соседи видны краями)
-    // корпус целиком (видимая часть арта — до --srez), подпись — сбоку справа (широкий) или под ним (телефон стоя)
-    const srez = parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 0.72;
+    // Крупный план (Сергей 20:17: «чтоб на экране был аналоговый кусок аппарата, и кнопки физически нажимались»):
+    // от вывески до низа экрана (--srez зала), ниже — объёмный пульт на всю ширину корпуса
+    const srez = parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 0.53;
     const podNim = vw < 700 && innerHeight > innerWidth;
-    // один автомат крупно, корпус целиком (экран ≈ 0,32/--srez высоты зала); справа — место AR-списку
-    const w = Math.min(((hH - (podNim ? capH + ar.offsetHeight : 0)) * 0.92 * AR) / srez, podNim ? vw * 0.96 : vw * 0.5);
+    const pultH = Math.max(110, Math.min(hH * 0.3, 260)) * (podNim ? 0.8 : 1);
+    const w = Math.min(((hH - pultH - (podNim ? capH + ar.offsetHeight : 0)) * AR) / srez, podNim ? vw * 0.96 : vw * 0.62);
+    const kabH = (w / AR) * srez;
+    hall.style.setProperty('--kab-niz', `${Math.round(4 + kabH - 6)}px`); hall.style.setProperty('--pult-h', `${Math.round(pultH)}px`);
     // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
     // px на шаг — по ширине автомата прежней дуги, а не нынешнего ряда
     // (замер живой дуги 30.11: ширина ≈ 0,5·высоты зала на 1280–1920, 0,62 на 1024×768, vw·1,12 на телефоне, не больше 520)
@@ -192,7 +209,7 @@
   // Палец и мышь: тянуть стену; после перетаскивания щелчок гасится
   let drag = null; let swallow = false; let nazhat = { t: 0, d: 0 };
   hall.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('summary, .cab-more-in, .pano-cap, .zal-pult, .pano-demo')) return; // пульт и демо — свои жесты
+    if (e.button !== 0 || e.target.closest('summary, .cab-more-in, .pano-cap, .kab-pult, .pano-demo')) return; // пульт и демо — свои жесты
     drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: ang, on: false, v: 0, tx: e.clientX, tt: performance.now() }; swallow = false;
     // какой автомат был под пальцем и был ли он фронтальным — решается здесь, до фокуса и клика
     const c = e.target.closest('.hall-track > *');

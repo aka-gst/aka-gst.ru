@@ -71,7 +71,7 @@
   background: radial-gradient(40% 50% at 30% 30%, #ffb46a1a, transparent 70%), radial-gradient(30% 40% at 70% 20%, #ff6aa514, transparent 70%);
   filter: blur(8px); animation: dymka 9s ease-in-out infinite alternate; }
 @keyframes dymka { from { opacity: .6; transform: translateX(-1%); } to { opacity: 1; transform: translateX(1%); } }
-.hall[data-panorama] .hall-track { z-index: 1; left: calc(var(--pad) + var(--pano-w) / 2 + 4vw); }
+.hall[data-panorama] .hall-track { z-index: 1; left: calc(var(--pad) + var(--pano-w) / 2 + 2vw); }
 .hall[data-panorama] .hall-track > * { transition: none; }
 /* волна превращения: неоновая кромка по границе проявления нового корпуса (--kromka ставит arkada-panorama.js) */
 .hall[data-panorama] .hall-track > .cab::before { content: ""; position: absolute; z-index: 5; left: -4%; right: -4%; top: var(--kromka, -10%); height: 3px; pointer-events: none;
@@ -137,3 +137,46 @@
   bottom: 70%; left: 60%; translate: 0 0; transform: rotate(-50deg); transform-origin: 0 100%; font-size: clamp(8px, .7cqi + 5px, 11px); }
 .hall[data-panorama] .is-front .pult-dzhoy::after { transform: none; left: 50%; translate: -50% 0; bottom: auto; top: 115%; }
 .hall[data-panorama] .is-front .cab-knopka-sloi::after { left: 102%; bottom: auto; top: 50%; translate: 0 -50%; }
+
+/* ══ Крупный план с объёмным пультом (30.11, 20:17) ══ */
+.hall[data-panorama] { --srez: .53; --panel-img: none; }
+/* нарисованный в арте пульт, колпачок и зоны — под нашим пультом, не видны */
+.hall[data-panorama] .cab-knopka-sloi, .hall[data-panorama] .pult-zona, .hall[data-panorama] .is-front .cab-blik.pult-zona { display: none; }
+.ar-spisok { width: min(24vw, 360px); }
+.ar-i { font-size: clamp(16px, 1.7vw, 28px); }
+@media (min-width: 700px), (orientation: landscape) { .hall[data-panorama] .pano-cap { width: min(24vw, 360px); } }
+.kab-pult { position: absolute; z-index: 4; left: calc(var(--pad) + 2vw - var(--pano-w) * .04); width: calc(var(--pano-w) * 1.08); top: var(--kab-niz); height: var(--pult-h);
+  perspective: 700px; perspective-origin: 50% -40%; pointer-events: none; }
+.kp-plita { position: absolute; inset: 0; transform: rotateX(34deg); transform-origin: 50% 0; transform-style: preserve-3d; pointer-events: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 4%; padding: 0 7% 0 6%; border-radius: 10px 10px 4px 4px;
+  background: var(--panel-img) center / cover no-repeat,
+    radial-gradient(60% 80% at 50% 0, rgba(255, 255, 255, .12), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pano-c, #7c3aed) 42%, #111) 0, color-mix(in srgb, var(--pano-c, #7c3aed) 22%, #050505) 100%);
+  border-top: 5px solid #d7d7e0; box-shadow: inset 0 3px 0 #fff8, inset 0 -6px 14px rgba(0, 0, 0, .6), 0 18px 30px rgba(0, 0, 0, .7), 0 -2px 18px color-mix(in srgb, var(--pano-c, #7c3aed) 45%, transparent);
+  transition: background-color .5s; }
+.kp-plita::after { content: ""; position: absolute; left: -1%; right: -1%; bottom: -14px; height: 14px; background: linear-gradient(180deg, #8a8a96, #2a2a30); transform: rotateX(-80deg); transform-origin: 50% 0; border-radius: 0 0 6px 6px; }
+/* джойстик: гнездо, хромовый стержень, шар цвета игры; тянется, наклоняется, пружинит */
+.kp-dzhoy { position: relative; width: 16%; aspect-ratio: 1; flex: none; cursor: grab; touch-action: none; }
+.kp-gnezdo { position: absolute; left: 50%; top: 62%; width: 62%; aspect-ratio: 2.2; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 45%, #555 0, #1a1a1f 58%, #000 100%); box-shadow: 0 2px 0 #fff3, inset 0 4px 8px #000; }
+.kp-sterzhen { position: absolute; left: 50%; bottom: 38%; width: 9%; height: 58%; margin-left: -4.5%; border-radius: 6px; background: linear-gradient(90deg, #777, #f2f2f2 45%, #888);
+  transform-origin: 50% 100%; transform: rotateX(-34deg) rotate(var(--tyaga, var(--nakl, 0deg))); transition: transform .16s cubic-bezier(.3, 1.7, .5, 1); }
+.kp-sterzhen i { position: absolute; left: 50%; top: -26%; width: 430%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0, color-mix(in srgb, var(--pano-c, #e33) 70%, #fff) 12%, var(--pano-c, #e33) 48%, color-mix(in srgb, var(--pano-c, #e33) 45%, #000) 100%);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, .55), 0 0 14px color-mix(in srgb, var(--pano-c, #e33) 50%, transparent); }
+/* кнопки-цилиндры: бортик, верх, тень; нажатие — вниз на 4 px, тень сжимается, подсветка изнутри */
+.kp-knopki { display: flex; align-items: center; gap: 4%; flex: 1; justify-content: flex-end; }
+.kp-k { --k: #7c3aed; position: relative; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; width: 13%; }
+.kp-cil { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #2a2a2e 0 58%, #c9c9d2 60%, #6d6d78 72%, #222 74%);
+  box-shadow: 0 5px 0 #000a, 0 8px 10px rgba(0, 0, 0, .5); }
+.kp-verh { position: absolute; inset: 15%; border-radius: 50%; transform: translateY(-5px); transition: transform .06s, box-shadow .06s, filter .06s;
+  background: radial-gradient(circle at 38% 30%, #fff 0, color-mix(in srgb, var(--k) 65%, #fff) 14%, var(--k) 52%, color-mix(in srgb, var(--k) 45%, #000) 100%);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--k) 40%, #000), 0 8px 8px rgba(0, 0, 0, .55), 0 0 12px color-mix(in srgb, var(--k) 55%, transparent); }
+.kp-k:hover .kp-verh { filter: brightness(1.15); }
+.kp-k:active .kp-verh, .kp-k.is-nazh .kp-verh { transform: translateY(-1px); box-shadow: 0 1px 0 color-mix(in srgb, var(--k) 40%, #000), 0 2px 3px rgba(0, 0, 0, .5), 0 0 26px var(--k), inset 0 0 14px #fff8; filter: brightness(1.45); }
+.kp-podp { font: 800 clamp(8px, .75vw, 12px)/1 var(--font-uzkiy); letter-spacing: .12em; color: #eee8; text-shadow: 0 1px 0 #000, 0 -1px 0 #fff3; white-space: nowrap; } /* гравировка на панели */
+.kp-start { --k: #22d36b; width: 17%; } .kp-info { --k: #3cb4ff; } .kp-demo { --k: #ff3fa4; } .kp-sluchaynyy { --k: #ffb020; } .kp-monetka { --k: #d4af37; }
+@media (max-width: 699px) and (orientation: portrait) {
+  .kab-pult { left: 8px; right: 8px; width: auto; } .kp-plita { padding: 0 4%; } .kp-dzhoy { width: 15%; } .kp-k { width: 12%; } .kp-start { width: 15%; } .kp-podp { font-size: 7px; letter-spacing: .03em; }
+  .ar-spisok { width: 0; bottom: calc(150px + 8px); }
+}
