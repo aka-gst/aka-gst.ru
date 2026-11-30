@@ -63,12 +63,14 @@
   // Арт пульта ляжет текстурой: --panel-img (url(...)) в arkada-panorama.css.
   const pult = document.createElement('div'); pult.className = 'kab-pult';
   // кнопки — на места нарисованных на арте пульта (доли картинки 1507×282): жёлтая, голубая, розовая, зелёная, белая, красная; щель
-  const KNOPKI = [['info', 'ИНФО', 29.2], ['demo', 'ДЕМО', 39], ['sluchaynyy', 'СЛУЧАЙНАЯ', 48.6], ['start', 'СТАРТ', 58.7], ['monetka', 'МОНЕТКА', 68.6], ['zvuk', 'ЗВУК', 78.6]];
+  // СТАРТ — отдельная большая кнопка справа (Сергей: «кнопку СТАРТ отдельно большой»), на месте щели; нарисованная зелёная в ряду закрыта заглушкой
+  const KNOPKI = [['info', 'ИНФО', 29.2], ['demo', 'ДЕМО', 39], ['sluchaynyy', 'СЛУЧАЙНАЯ', 48.6], ['monetka', 'МОНЕТКА', 68.6], ['zvuk', 'ЗВУК', 78.6]];
   pult.innerHTML = '<div class="kp-plita"><div class="kp-dzhoy" role="slider" aria-label="Джойстик: листать игры" tabindex="0"><span class="kp-sterzhen"><i></i></span></div>'
     + KNOPKI.map(([d, t, x]) => `<button class="kp-k kp-${d}" type="button" data-d="${d}" aria-label="${t}" style="left:${x}%;top:46%"><span class="kp-sloy"></span><span class="kp-podp">${t}</span></button>`).join('')
-    + '<button class="kp-shchel" type="button" data-d="monetka" aria-label="Щель для монет"></button></div>';
+    + '<span class="kp-zaglushka" aria-hidden="true" style="left:58.7%;top:46%"></span>'
+    + '<button class="kp-k kp-start kp-bolshaya" type="button" data-d="start" aria-label="СТАРТ (Enter)" style="left:89.4%;top:44%"><span class="kp-sloy"></span><span class="kp-podp">СТАРТ</span></button></div>';
   hall.append(pult);
-  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k, .kp-shchel'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
+  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
   const dzh = pult.querySelector('.kp-dzhoy'); let dzhT = null;
   dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
   dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 32}deg`); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; } });
@@ -162,7 +164,7 @@
       c.style.setProperty('--pomehi', (Math.sin(Math.PI * Math.min(1, f)) * (f > 0.001 ? 1 : 0)).toFixed(3));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
-    [...ar.children].forEach((t, i) => { let d = i - p; if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const ad = Math.abs(d); const vis = ad < 4.5; t.style.display = vis ? '' : 'none'; if (!vis) return;
+    [...ar.children].forEach((t, i) => { let d = i - p; if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const ad = Math.abs(d); const vis = ad < 2.5; t.style.display = vis ? '' : 'none'; if (!vis) return;
       t.style.transform = `translate(var(--ar-x, 0px), calc(${d.toFixed(3)} * var(--ar-shag, 40px) + ${Math.max(0, Math.min(1, d)).toFixed(3)} * var(--ar-opis, 0px))) scale(${ad < 1 ? (1 - ad * 0.42).toFixed(3) : 0.58})`; t.style.opacity = Math.max(0.6, 1 - ad * 0.1).toFixed(3); t.classList.toggle('is-tek', ad < 0.5); t.setAttribute('aria-selected', String(ad < 0.5)); });
   };
   const tick = () => {

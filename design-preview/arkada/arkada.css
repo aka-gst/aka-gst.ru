@@ -242,11 +242,13 @@ button { font: inherit; color: inherit; }
   .tabs-kapsula, .tab { transition: none; }
 }
 
-/* Логотип сайта у имени и значки разделов (арт 30.11) */
+/* Логотип у имени меняется по разделу (Сергей: «аватарки меняются слева»): ИГРЫ — жетон, РАССКАЗЫ — краски, прочее — зелёный.
+   Смена — переворот монетки 0,4 с. Favicon вкладки — зелёный везде. */
 .who { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
-.who-logo { grid-row: 1 / 3; width: 44px; height: 44px; }
+.who-logo { grid-row: 1 / 3; position: relative; width: 44px; height: 44px; perspective: 200px; }
+.who-logo .wl { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; transition: transform .4s cubic-bezier(.4, 1.4, .5, 1), opacity .2s .1s; transform: rotateY(180deg); opacity: 0; }
+.stage:not([data-active="igry"]):not([data-active="rasskazy"]) .wl-sayt, .stage[data-active="igry"] .wl-igry, .stage[data-active="rasskazy"] .wl-rasskazy { transform: none; opacity: 1; }
 .who h1, .who p { grid-column: 2; }
-.tab { display: inline-flex; align-items: center; gap: 6px; }
-.tab-znak { width: 22px; height: 22px; flex: none; }
-@media (min-width: 900px) { .who-logo { width: 52px; height: 52px; } .tab-znak { width: 26px; height: 26px; } }
+@media (min-width: 900px) { .who-logo { width: 52px; height: 52px; } }
 @media (max-width: 479px) { .who-logo { width: 30px; height: 30px; } .who { column-gap: 6px; } .who h1 { font-size: clamp(15px, 4.5vw, 24px); } }
+@media (prefers-reduced-motion: reduce) { .who-logo .wl { transition: none; } }

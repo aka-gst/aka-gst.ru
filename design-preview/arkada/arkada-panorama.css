@@ -251,3 +251,21 @@
 @media (min-width: 700px), (orientation: landscape) { .hall[data-panorama] .pano-vrabote { left: auto; right: max(var(--pad), 2vw); } }
 @media (max-width: 699px) and (orientation: portrait) { .ar-spisok { top: auto; bottom: 158px; } }
 @media (min-width: 700px), (orientation: landscape) { .hall[data-panorama] .pano-vrabote { right: calc(max(var(--pad), 2vw) + 54px); } }
+
+/* ══ 30.11 вечер: список — 5 строк крупно; СТАРТ — отдельная большая кнопка; пульт до самого списка ══ */
+.hall[data-panorama] { --ar-shag: clamp(52px, 5.8vw, 98px); }
+.ar-spisok { width: min(26vw, 420px); right: max(var(--pad), 1.5vw); }
+.ar-i { font-size: clamp(34px, 4.3vw, 70px); }
+.kab-pult { left: 12px; width: calc(var(--zona-w) - 40px); }
+/* заглушка на месте нарисованной зелёной кнопки: пустое гнездо с хромовым кольцом */
+.kp-plita .kp-zaglushka { position: absolute; width: 5.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, #101014 0 50%, #2a2a30 56%, #b9b9c4 62%, #55555e 70%, #18181c 74%); box-shadow: inset 0 3px 6px #000; }
+/* большая СТАРТ: цилиндр ~2,2× остальных, пульсирующее свечение, подпись крупно */
+.kp-plita .kp-bolshaya { width: 12%; --k: #3dff6b; }
+.kp-plita .kp-bolshaya .kp-sloy { background: radial-gradient(circle at 38% 30%, #fff 0, #b6ffc8 12%, #2bdc5a 48%, #0a6a24 100%);
+  box-shadow: 0 7px 0 #064a18, 0 10px 14px rgba(0, 0, 0, .6), 0 0 0 5px #c9c9d2, 0 0 0 8px #44444c, 0 0 26px #3dff6b;
+  transform: translateY(-6px); animation: start-svet 1.6s ease-in-out infinite; }
+.kp-plita .kp-bolshaya:active .kp-sloy, .kp-plita .kp-bolshaya.is-nazh .kp-sloy { transform: translateY(-1px) scale(.98); box-shadow: 0 1px 0 #064a18, 0 2px 4px rgba(0, 0, 0, .5), 0 0 0 5px #c9c9d2, 0 0 0 8px #44444c, 0 0 46px #7dff9a, inset 0 0 18px #fff9; animation: none; filter: brightness(1.4); }
+@keyframes start-svet { 50% { box-shadow: 0 7px 0 #064a18, 0 10px 14px rgba(0, 0, 0, .6), 0 0 0 5px #c9c9d2, 0 0 0 8px #44444c, 0 0 48px #3dff6b, 0 0 90px #3dff6b66; } }
+.kp-plita .kp-bolshaya .kp-podp { top: auto; bottom: 112%; font-size: clamp(12px, 1.2vw, 20px); letter-spacing: .14em; color: #eaffef; text-shadow: 0 0 8px #3dff6b, 0 1px 0 #000; }
+@media (prefers-reduced-motion: reduce) { .kp-plita .kp-bolshaya .kp-sloy { animation: none; } }
