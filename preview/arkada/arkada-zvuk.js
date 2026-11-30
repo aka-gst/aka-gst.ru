@@ -49,8 +49,8 @@
     const b = e.target.closest('a.cab-top, .tab, .ctrl-btn, .napisat');
     if (b && !b.contains(e.relatedTarget)) { if (b.matches('a.cab-top')) coin(); else tick(); } // наведение на автомат — жетон
   });
-  // Кнопки общего пульта зала: щелчок при нажатии (только при включённом динамике)
-  document.addEventListener('pointerdown', (e) => { if (e.target.closest('.zal-knopka, .zp-dzhoy')) tick(); });
+  // Нарисованные кнопки пульта автомата и строки AR-списка: щелчок при нажатии (только при включённом динамике)
+  document.addEventListener('pointerdown', (e) => { if (e.target.closest('.pult-zona, .ar-i')) tick(); });
   // Запуск: жетон звучит вместе с переходом — переход его не ждёт
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || !e.target.closest('a.cab-top')) return;

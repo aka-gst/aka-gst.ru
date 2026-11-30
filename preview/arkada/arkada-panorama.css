@@ -57,123 +57,78 @@
 /* ── Ряд анфас (30.11): автоматы плоским рядом, кадр каждого двигает arkada-panorama.js покадрово ── */
 .hall[data-panorama] { perspective: 1600px; perspective-origin: 50% 35%; }
 .hall[data-panorama] .hall-track > * { transition: none; transform-origin: 50% 30%; }
-/* Пульт — нарисованный пульт центрального автомата: зоны на джойстике и кнопках (arkada-panorama.js) */
+/* ══ Один автомат в баре (30.11, Сергей: «стоим в баре и листаем, автомат превращается в новый; список — рядом в воздухе, AR») ══
+   Подмена артом без правок кода: --bar-fon-img (url(...)) — картинка бара слоем поверх CSS-бара. */
+:root { --bar-fon-img: none; }
+.hall[data-panorama] { perspective: 1400px;
+  background: var(--bar-fon-img) center / cover no-repeat,
+    radial-gradient(5% 9% at 8% 30%, #ff9a3c55, transparent 70%), radial-gradient(4% 8% at 14% 44%, #3cf0ff44, transparent 70%),
+    radial-gradient(5% 10% at 4% 58%, #ff3fa444, transparent 70%), radial-gradient(3% 6% at 19% 22%, #ffe08a44, transparent 70%),
+    radial-gradient(6% 12% at 93% 18%, #ffb02033, transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 2.2%, #ffffff0d 2.2% 2.6%, transparent 2.6% 4%) 0 34% / 26% 22% no-repeat,
+    linear-gradient(180deg, #2a1a12 0, #160e0b 45%, #0d0907 70%, #050404 100%); }
+.hall[data-panorama]::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(40% 50% at 30% 30%, #ffb46a1a, transparent 70%), radial-gradient(30% 40% at 70% 20%, #ff6aa514, transparent 70%);
+  filter: blur(8px); animation: dymka 9s ease-in-out infinite alternate; }
+@keyframes dymka { from { opacity: .6; transform: translateX(-1%); } to { opacity: 1; transform: translateX(1%); } }
+.hall[data-panorama] .hall-track { z-index: 1; left: calc(var(--pad) + var(--pano-w) / 2 + 4vw); }
+.hall[data-panorama] .hall-track > * { transition: none; }
+/* волна превращения: неоновая кромка по границе проявления нового корпуса (--kromka ставит arkada-panorama.js) */
+.hall[data-panorama] .hall-track > .cab::before { content: ""; position: absolute; z-index: 5; left: -4%; right: -4%; top: var(--kromka, -10%); height: 3px; pointer-events: none;
+  background: var(--neon); box-shadow: 0 0 12px var(--neon), 0 0 30px var(--neon); }
+/* помехи CRT на экране во время превращения */
+.hall[data-panorama] .cab-art .cab-ekran::before { opacity: calc(.4 + var(--pomehi, 0) * .6);
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, calc(var(--pomehi, 0) * .35)) 0 1px, transparent 1px 3px),
+    radial-gradient(var(--erx, 30%) var(--ery, 18%) at var(--ecx, 50%) var(--ecy, 30%), rgba(0, 0, 0, calc(var(--pomehi, 0) * .9)) 0, transparent 62%, rgba(0, 0, 0, .38) 100%); }
+.hall[data-panorama] .cab.is-front .cab-vyv-zona { animation: vyv-vkl .7s steps(1, end) 1; }
+@keyframes vyv-vkl { 0% { opacity: .15; } 18% { opacity: 1; } 30% { opacity: .3; } 46% { opacity: 1; } 58% { opacity: .5; } 70%, 100% { opacity: 1; } }
+/* пульт автомата — его нарисованные кнопки; над каждой голограмма-подпись */
 .hall[data-panorama] .cab-blik { display: none; }
-.hall[data-panorama] .is-front .cab-blik.pult-zona { display: block; width: 4%; /* нарисованные кнопки стоят через ~3,7% ширины — зоны не перекрываются */ opacity: 0; pointer-events: auto; cursor: pointer; animation: none; mix-blend-mode: normal; background: none; }
-.hall[data-panorama] .is-front .cab-blik.pult-zona:not(.pult-dzhoy):hover { opacity: 1; background: radial-gradient(circle, rgba(255, 255, 255, .9) 0, var(--neon) 40%, transparent 72%); mix-blend-mode: screen; }
-/* ручка джойстика поверх нарисованной: наклоняется по ходу ряда */
-.hall[data-panorama] .is-front .pult-dzhoy { width: 9%; opacity: 1; }
+.hall[data-panorama] .kn-kolpachok, .hall[data-panorama] .kn-nadpis { display: none; }
+.hall[data-panorama] .is-front .cab-blik.pult-zona { display: block; width: 4.5%; opacity: 1; pointer-events: auto; cursor: pointer; animation: none; mix-blend-mode: normal; background: none; }
+.hall[data-panorama] .is-front .cab-blik.pult-zona:hover { background: radial-gradient(circle, rgba(255, 255, 255, .9) 0, var(--neon) 40%, transparent 72%); mix-blend-mode: screen; }
+.hall[data-panorama] .is-front .pult-zona::after, .hall[data-panorama] .is-front .cab-knopka-sloi::after {
+  content: attr(data-podp); position: absolute; left: 50%; bottom: 120%; translate: -50% 0; white-space: nowrap; pointer-events: none;
+  font: 800 clamp(9px, 1cqi + 6px, 14px)/1 var(--font-uzkiy); letter-spacing: .1em; color: #bff; text-shadow: 0 0 6px #3cf0ff, 0 0 14px #3cf0ff;
+  opacity: .85; animation: holo 3s steps(1, end) infinite; }
+.hall[data-panorama] .is-front .cab-knopka-sloi::after { content: "СТАРТ"; font-size: clamp(12px, 2.4cqi, 20px); bottom: 104%; color: #dfffe9; text-shadow: 0 0 8px var(--neon), 0 0 20px var(--neon); }
+.hall[data-panorama] .is-front .cab-knopka-sloi { filter: drop-shadow(0 0 10px var(--neon)); animation: start-pulse 1.8s ease-in-out infinite; }
+@keyframes start-pulse { 50% { filter: drop-shadow(0 0 22px var(--neon)) brightness(1.15); } }
+@keyframes holo { 0%, 100% { opacity: .85; } 47% { opacity: .5; } 49% { opacity: .9; } }
+.hall[data-panorama] .is-front .pult-dzhoy { width: 9%; }
 .pult-dzhoy i { position: absolute; left: 50%; bottom: 50%; width: 18%; height: 120%; margin-left: -9%; border-radius: 40% 40% 20% 20%; background: linear-gradient(90deg, #555, #ccc, #555);
   transform-origin: 50% 100%; transform: rotate(var(--nakl, 0deg)); transition: transform .15s; opacity: 0; }
 .hall[data-panorama] .is-front .pult-dzhoy i { opacity: .95; }
 .pult-dzhoy i::before { content: ""; position: absolute; left: 50%; top: -55%; width: 300%; aspect-ratio: 1; margin-left: -150%; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff9, var(--neon) 50%, #000 120%); box-shadow: 0 0 8px var(--neon); }
 .pano-kredity { margin: 4px 0 0; font: 600 12px/1.2 var(--mono); color: var(--amber); }
-/* Подпись — сбоку справа, не поверх корпуса (широкий экран и телефон лёжа) */
+/* AR-список: голографическая колонка справа, слегка в перспективу */
+.ar-spisok { --ar-shag: 46px; position: absolute; z-index: 5; right: max(var(--pad), 4vw); top: 42%; width: min(34vw, 420px); height: 0;
+  transform: rotateY(-16deg); transform-origin: 100% 50%; }
+.ar-i { position: absolute; left: 0; top: 0; translate: 0 -50%; transform-origin: 0 50%; padding: 4px 10px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font: 800 30px/1 var(--font-uzkiy); letter-spacing: .06em; text-transform: uppercase; color: #cfffff; text-shadow: 0 0 6px var(--neon), 0 0 18px #3cf0ff88;
+  background-image: repeating-linear-gradient(0deg, #ffffff10 0 1px, transparent 1px 3px); }
+.ar-i.is-tek { color: #fff; text-shadow: 0 0 6px #fff, 0 0 16px var(--neon), 0 0 36px var(--neon); border-left: 3px solid var(--neon); }
+.ar-spisok::before { content: ""; position: absolute; left: -14px; top: calc(var(--ar-shag) * -6.5); bottom: calc(var(--ar-shag) * -6.5); width: 1px; background: linear-gradient(180deg, transparent, #3cf0ff88, transparent); }
+/* подпись текущей — под AR-списком */
 @media (min-width: 700px), (orientation: landscape) {
-  .hall[data-panorama] .pano-cap { left: auto; right: var(--pad); top: auto; bottom: 64px; height: auto; width: min(320px, 22vw);
-    align-items: flex-start; text-align: left; padding: 14px 16px; background: rgba(7, 7, 12, .86); border: 1px solid var(--hair); }
-  .hall[data-panorama] .pano-plaque { place-items: start; text-align: left; font-size: 17px; min-height: 0; }
+  .hall[data-panorama] .pano-cap { left: auto; right: max(var(--pad), 4vw); top: auto; bottom: 6%; z-index: 6; width: min(34vw, 420px); height: auto;
+    align-items: flex-start; text-align: left; padding: 12px 14px; background: rgba(8, 14, 18, .55); border: 1px solid #3cf0ff44; backdrop-filter: blur(4px); }
+  .hall[data-panorama] .pano-plaque { place-items: start; text-align: left; font-size: 16px; max-width: none; min-height: 0; }
   .hall[data-panorama] .pano-cap .cab-more-in { left: auto; right: 0; transform: none; }
 }
-@media (orientation: landscape) and (max-height: 599px) {
-  .hall[data-panorama] .pano-cap { bottom: 52px; padding: 8px 10px; width: 26vw; } .hall[data-panorama] .pano-plaque { font-size: 13px; }
-}
+@media (orientation: landscape) and (max-height: 599px) { .ar-spisok { --ar-shag: 24px; } .ar-i { font-size: 16px; } .hall[data-panorama] .pano-plaque { font-size: 12px; } }
+/* телефон стоя: автомат на ширину, AR-список — горизонтальной лентой под ним, подпись ниже */
 @media (max-width: 699px) and (orientation: portrait) {
-  .hall[data-panorama] .pano-cap { height: 190px; padding-bottom: 56px; }
+  .hall[data-panorama] .hall-track { left: 50%; }
+  .ar-spisok { --ar-shag: 0px; left: 50%; right: auto; top: auto; bottom: 176px; width: 0; height: 40px; transform: none; }
+  .ar-i { font-size: 22px; translate: -50% -50%; transform-origin: 50% 50%; }
+  .ar-spisok .ar-i:not(.is-tek) { display: none !important; }
+  .ar-spisok::before { display: none; }
+  .hall[data-panorama] .pano-cap { height: 150px; padding-bottom: 50px; }
 }
-/* ДЕМО: петля центрального автомата крупно, поверх зала */
-.pano-demo { position: absolute; inset: 4% 6% 6%; z-index: 12; display: grid; place-items: center; background: rgba(5, 5, 8, .92); border: 1px solid var(--hair); cursor: pointer; }
-.pano-demo[hidden] { display: none; }
-.pano-demo video { width: 100%; height: 100%; max-width: none; object-fit: contain; }
-.pano-demo span { position: absolute; left: 12px; bottom: 8px; font: 600 12px var(--mono); color: var(--dim); }
-
-/* ══ Зал и общий пульт (30.11, слово Сергея: «где пульт… между аппаратами пусто и скучно») ══
-   Подмена артом без правок кода: --zal-fon-img и --pult-fon-img (url(...)) — картинка ложится слоем поверх CSS-зала/панели. */
-:root { --zal-fon-img: none; --pult-fon-img: none; --pult-h: 104px; }
-.hall[data-panorama] {
-  background:
-    var(--zal-fon-img) center / cover no-repeat,
-    /* потолок: световые полосы */
-    repeating-linear-gradient(90deg, transparent 0 9%, color-mix(in srgb, var(--pano-c, #7c3aed) 55%, #fff 0%) 9% 9.4%, transparent 9.4% 18%) top / 100% 6px no-repeat,
-    linear-gradient(180deg, color-mix(in srgb, var(--pano-c, #7c3aed) 12%, transparent) 0, transparent 22%),
-    /* пол: тёмный глянец с отсветом центрального */
-    radial-gradient(48% 14% at 50% calc(100% - var(--pult-h)), color-mix(in srgb, var(--pano-c, #7c3aed) 30%, transparent), transparent 70%),
-    linear-gradient(180deg, transparent 70%, #101016 calc(100% - var(--pult-h)), #0b0b0f 100%),
-    radial-gradient(60% 46% at 50% 44%, color-mix(in srgb, var(--pano-c, #c6ff3d) 14%, transparent), transparent 72%);
-}
-/* дымка в луче над центральным — медленно дышит */
-.hall[data-panorama]::before { content: ""; position: absolute; inset: 0 0 var(--pult-h); z-index: 0; pointer-events: none;
-  background: conic-gradient(from 180deg at 50% -10%, transparent 168deg, rgba(255, 255, 255, .06) 176deg, rgba(255, 255, 255, .09) 180deg, rgba(255, 255, 255, .06) 184deg, transparent 192deg);
-  filter: blur(6px); animation: dymka 7s ease-in-out infinite alternate; }
-@keyframes dymka { from { opacity: .5; transform: translateX(-1.5%); } to { opacity: 1; transform: translateX(1.5%); } }
-/* стена с неоновыми табличками между корпусами */
-.zal-stena { position: absolute; left: 50%; top: 12%; z-index: 0; width: 0; height: 0; pointer-events: none; }
-.zs-tablichka { position: absolute; left: 0; top: 0; translate: -50% 0; writing-mode: vertical-rl; white-space: nowrap; max-height: 46vh; overflow: hidden;
-  font: 900 clamp(20px, 2.6vw, 40px)/1 var(--font-uzkiy); letter-spacing: .16em; text-transform: uppercase; color: transparent;
-  -webkit-text-stroke: 1.5px var(--neon); text-shadow: 0 0 8px var(--neon), 0 0 24px var(--neon), 0 0 48px var(--neon); opacity: .9; animation: tablichka 5s steps(1, end) infinite; }
-.zs-tablichka:nth-child(3n) { animation-delay: 1.7s; } .zs-tablichka:nth-child(3n+1) { animation-delay: 3.1s; }
-@keyframes tablichka { 0%, 100% { opacity: .9; } 91% { opacity: .3; } 93% { opacity: .95; } 95% { opacity: .35; } }
-/* корпус на полу: отсвет экрана и цвета игры под ним */
-.hall[data-panorama] .hall-track > .cab::after { content: ""; position: absolute; left: -10%; right: -10%; top: 99%; height: 40px; pointer-events: none;
-  background: radial-gradient(50% 50% at 50% 0, color-mix(in srgb, var(--neon) 45%, transparent), transparent 70%); filter: blur(4px); }
-.hall[data-panorama] .hall-track { z-index: 1; }
-/* над панелью: подпись, стрелки, «ещё N в работе» */
-.stage[data-pano][data-active="igry"] .ctrl { margin-bottom: calc(var(--pult-h) + 8px); }
-.hall[data-panorama] .pano-vrabote { bottom: calc(var(--pult-h) + 8px); }
-@media (min-width: 700px), (orientation: landscape) { .hall[data-panorama] .pano-cap { bottom: calc(var(--pult-h) + 60px); } }
-
-/* ── Панель ── */
-.zal-pult { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; height: var(--pult-h);
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 max(var(--pad), 3vw);
-  background: var(--pult-fon-img) center / cover no-repeat,
-    linear-gradient(180deg, #3a3a44 0, #1c1c22 7%, #111116 60%, #08080b 100%);
-  border-top: 2px solid #6b6b78; box-shadow: 0 -2px 0 rgba(255, 255, 255, .08) inset, 0 -14px 30px rgba(0, 0, 0, .6), 0 -1px 18px color-mix(in srgb, var(--pano-c, #7c3aed) 40%, transparent); }
-.zal-pult::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--pano-c, #7c3aed), transparent); opacity: .9; }
-.zp-dzhoy { position: relative; width: 120px; height: 84px; flex: none; cursor: grab; touch-action: none; display: grid; place-items: center; }
-.zp-osnova { position: absolute; left: 50%; top: 58%; width: 70px; height: 26px; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(50% 50% at 50% 40%, #444 0, #15151a 70%); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .12); }
-.zp-ruchka { position: absolute; left: 50%; top: 58%; width: 10px; height: 44px; margin: -44px 0 0 -5px; transform-origin: 50% 100%;
-  transform: rotate(var(--tyaga, var(--nakl, 0deg))); transition: transform .14s cubic-bezier(.3, 1.6, .5, 1); border-radius: 5px; background: linear-gradient(90deg, #666, #eee, #777); }
-.zp-ruchka i { position: absolute; left: 50%; top: -18px; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--pano-c, #7c3aed) 42%, #200 110%); box-shadow: 0 0 14px var(--pano-c, #7c3aed), 0 4px 6px rgba(0, 0, 0, .6); }
-.zp-dzhoy b { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font: 600 10px var(--mono); color: var(--dim); }
-.zp-knopki { display: flex; align-items: flex-end; gap: clamp(10px, 1.6vw, 22px); }
-.zal-knopka { --k: #7c3aed; position: relative; display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; }
-.zal-knopka .zk-podp { font: 800 11px/1 var(--font-uzkiy); letter-spacing: .08em; color: #d8d6e8; text-shadow: 0 0 6px var(--k); }
-.zal-knopka small { display: block; margin-top: 2px; font: 600 9px var(--mono); color: var(--dim); text-align: center; }
-.zk-kolpak { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #9a9aa6;
-  background: radial-gradient(circle at 38% 30%, #fff 0, color-mix(in srgb, var(--k) 70%, #fff) 14%, var(--k) 50%, color-mix(in srgb, var(--k) 50%, #000) 100%);
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--k) 40%, #000), 0 0 16px color-mix(in srgb, var(--k) 70%, transparent), inset 0 -4px 6px rgba(0, 0, 0, .35);
-  transition: transform .06s, box-shadow .06s; }
-.zal-knopka:active .zk-kolpak, .zal-knopka.is-vspyshka .zk-kolpak { transform: translateY(5px); box-shadow: 0 1px 0 color-mix(in srgb, var(--k) 40%, #000), 0 0 30px var(--k), inset 0 -2px 4px rgba(0, 0, 0, .3); }
-.zal-knopka.is-vspyshka .zk-kolpak { animation: vspyshka .35s ease-out; }
-@keyframes vspyshka { 0% { filter: brightness(2); } 100% { filter: brightness(1); } }
-.zal-knopka:hover .zk-kolpak { filter: brightness(1.18); }
-.zk-start { --k: #22d36b; } .zk-start .zk-kolpak { width: 70px; height: 70px; } .zk-start .zk-podp { font-size: 14px; }
-.zk-info { --k: #3cb4ff; } .zk-demo { --k: #ff3fa4; } .zk-sluchaynyy { --k: #ffb020; } .zk-monetka { --k: #c9a227; }
-.zp-shchel { width: 14px; height: 46px; margin-left: 4px; align-self: center; border-radius: 3px; background: linear-gradient(90deg, #000, #222 40%, #000); border: 2px solid #8a7a3a; box-shadow: 0 0 10px #c9a22766; }
-@media (orientation: landscape) and (max-height: 599px) {
-  :root { --pult-h: 66px; } .zp-dzhoy { width: 80px; height: 58px; } .zp-dzhoy b { display: none; }
-  .zk-kolpak { width: 36px; height: 36px; } .zk-start .zk-kolpak { width: 46px; height: 46px; } .zp-shchel { height: 32px; }
-}
-@media (max-width: 699px) and (orientation: portrait) {
-  :root { --pult-h: 96px; } .zal-pult { padding: 0 10px; gap: 6px; } .zp-dzhoy { width: 64px; } .zp-dzhoy b { display: none; }
-  .zp-knopki { gap: 7px; } .zk-kolpak { width: 40px; height: 40px; } .zk-start .zk-kolpak { width: 54px; height: 54px; }
-  .zal-knopka .zk-podp { font-size: 9px; } .zk-start .zk-podp { font-size: 11px; } .zal-knopka small { display: none; } .zp-shchel { display: none; }
-  .hall[data-panorama] .pano-cap { bottom: var(--pult-h); }
-  .stage[data-pano][data-active="igry"] .ctrl { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .hall[data-panorama]::before, .zs-tablichka { animation: none; } }
-
-/* 30.11, Сергей по превью: свои «ИГРАТЬ» на корпусах снова спрятаны — старт один, на общем пульте */
-.hall[data-panorama] .cab-knopka-sloi, .hall[data-panorama] .kn-kolpachok, .hall[data-panorama] .kn-nadpis { display: none; }
-/* Подпись — в середине общего пульта, между джойстиком и кнопками: не ложится ни на один корпус */
-@media (min-width: 700px), (orientation: landscape) {
-  .hall[data-panorama] .pano-cap { left: 50%; right: auto; bottom: 0; z-index: 10; width: min(46vw, 640px); height: var(--pult-h); transform: translateX(-62%);
-    align-items: center; justify-content: center; text-align: center; padding: 6px 10px; gap: 2px; background: none; border: 0; }
-  .hall[data-panorama] .pano-plaque { place-items: center; text-align: center; font-size: 15px; max-width: none; min-height: 0; line-height: 1.2; }
-  .hall[data-panorama] .pano-cap .cab-more { height: 22px; } .hall[data-panorama] .pano-cap .cab-more summary { min-height: 22px; height: 22px; }
-  .hall[data-panorama] .pano-cap .cab-more-in { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(100% + 6px); top: auto; }
-}
-@media (orientation: landscape) and (max-height: 599px) { .hall[data-panorama] .pano-plaque { font-size: 12px; } .hall[data-panorama] .pano-cap .cab-more { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hall[data-panorama]::before, .ar-i, .pult-zona::after { animation: none; } }
+/* подписи-голограммы соседних кнопок — в два яруса, чтобы не наезжали; СТАРТ — над колпачком, не обрезается */
+.hall[data-panorama] .is-front .pult-zona[data-d="demo"]::after, .hall[data-panorama] .is-front .pult-zona[data-d="monetka"]::after { bottom: 260%; }
+.hall[data-panorama] .is-front .pult-zona::after { font-size: clamp(8px, .8cqi + 5px, 12px); }
+.hall[data-panorama] .is-front .cab-art { overflow: visible; }

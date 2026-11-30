@@ -40,17 +40,6 @@
   const demoBox = document.createElement('div'); demoBox.className = 'pano-demo'; demoBox.hidden = true;
   demoBox.innerHTML = '<video muted playsinline loop></video><span>ДЕМО · клик, D или Esc — закрыть</span>';
   hall.append(demoBox);
-  // Зал: стена с неоновыми табличками между корпусами (параллакс), потолок, пол, дымка — фон за рядом
-  const stena = document.createElement('div'); stena.className = 'zal-stena'; stena.setAttribute('aria-hidden', 'true');
-  hall.prepend(stena);
-  // Общий пульт — аркадная панель на всю ширину зала: джойстик слева, справа пять светящихся кнопок
-  const zp = document.createElement('div'); zp.className = 'zal-pult';
-  zp.innerHTML = '<div class="zp-dzhoy" role="slider" aria-label="Джойстик: листать автоматы" aria-valuetext="" tabindex="0"><span class="zp-osnova"></span><span class="zp-ruchka"><i></i></span><b>← листать →</b></div>'
-    + '<div class="zp-knopki">'
-    + [['start', 'СТАРТ', 'Enter'], ['info', 'ИНФО', 'I'], ['demo', 'ДЕМО', 'D'], ['sluchaynyy', 'СЛУЧАЙНАЯ', 'R'], ['monetka', 'МОНЕТКА', 'C']]
-      .map(([d, t, k]) => `<button class="zal-knopka zk-${d}" type="button" data-d="${d}" aria-label="${t} (${k})"><span class="zk-podp">${t}<small>${k}</small></span><span class="zk-kolpak"></span></button>`).join('')
-    + '<span class="zp-shchel" aria-hidden="true"></span></div>';
-  hall.append(zp);
   const demoV = demoBox.querySelector('video');
   const demo = () => {
     if (!demoBox.hidden) { demoBox.hidden = true; demoV.pause(); return; }
@@ -62,28 +51,16 @@
   };
   demoBox.addEventListener('click', demo);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !demoBox.hidden) demo(); });
-  zp.addEventListener('click', (e) => {
-    const b = e.target.closest('.zal-knopka'); if (!b) return;
-    b.classList.remove('is-vspyshka'); void b.offsetWidth; b.classList.add('is-vspyshka');
-    ({ start, info, demo, sluchaynyy, monetka })[b.dataset.d]?.();
-  });
-  // джойстик: тянуть вбок — шаг на каждые 36 px, ручка наклоняется; отпустил — пружинит в центр
-  const dzh = zp.querySelector('.zp-dzhoy'); let dzhT = null;
-  dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
-  dzh.addEventListener('pointermove', (e) => {
-    if (!dzhT || e.pointerId !== dzhT.id) return;
-    const dx = e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 30}deg`);
-    if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; }
-  });
-  const dzhOtp = () => { dzhT = null; dzh.style.removeProperty('--tyaga'); };
-  dzh.addEventListener('pointerup', dzhOtp); dzh.addEventListener('pointercancel', dzhOtp);
-  dzh.addEventListener('click', (e) => { if (e.detail && !dzhT) { const r = dzh.getBoundingClientRect(); if (Math.abs(e.clientX - (r.left + r.width / 2)) > 8) go(cur + (e.clientX < r.left + r.width / 2 ? -1 : 1)); } });
-  const DEYSTVIYA = [['info', 'I', 'Описание игры', info], ['demo', 'D', 'Демо крупно', demo], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy], ['monetka', 'C', 'Вставить монету', monetka]];
+  // AR-список игр в воздухе справа (телефон — под автоматом): текущая крупно, соседние мельче и прозрачнее; клик — превращение
+  const ar = document.createElement('div'); ar.className = 'ar-spisok'; ar.setAttribute('role', 'listbox'); ar.setAttribute('aria-label', 'Игры');
+  hall.append(ar);
+  ar.addEventListener('click', (e) => { const b = e.target.closest('.ar-i'); if (b) go(cur + rel(Number(b.dataset.i))); });
+  const DEYSTVIYA = [['info', 'I', 'Описание игры', info, 'ИНФО'], ['demo', 'D', 'Демо крупно', demo, 'ДЕМО'], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy, 'СЛУЧАЙНАЯ'], ['monetka', 'C', 'Вставить монету', monetka, 'МОНЕТКА']];
   // зоны на нарисованных кнопках: блик джойстика — ручка, прочие блики по порядку — действия
   ring.querySelectorAll('.cab').forEach((c) => {
     const dz = c.querySelector('.cab-blik.is-dzhoy');
-    if (dz) { dz.classList.add('pult-zona', 'pult-dzhoy'); dz.dataset.d = 'dzhoy'; dz.setAttribute('title', 'Джойстик: листать (← →)'); dz.innerHTML = '<i></i>'; }
-    [...c.querySelectorAll('.cab-blik:not(.is-dzhoy)')].slice(0, DEYSTVIYA.length).forEach((b, k) => { b.classList.add('pult-zona'); b.dataset.d = DEYSTVIYA[k][0]; b.setAttribute('title', `${DEYSTVIYA[k][2]} (${DEYSTVIYA[k][1]})`); });
+    if (dz) { dz.classList.add('pult-zona', 'pult-dzhoy'); dz.dataset.d = 'dzhoy'; dz.dataset.podp = '← листать →'; dz.setAttribute('title', 'Джойстик: листать (← →)'); dz.innerHTML = '<i></i>'; }
+    [...c.querySelectorAll('.cab-blik:not(.is-dzhoy)')].slice(0, DEYSTVIYA.length).forEach((b, k) => { b.classList.add('pult-zona'); b.dataset.d = DEYSTVIYA[k][0]; b.dataset.podp = DEYSTVIYA[k][4]; b.setAttribute('title', `${DEYSTVIYA[k][2]} (${DEYSTVIYA[k][1]})`); });
   });
   hall.addEventListener('click', (e) => {
     const z = e.target.closest('.pult-zona'); if (!z || !z.closest('.is-front')) return;
@@ -107,9 +84,8 @@
 
   // Ряд: автомат i стоит на (i - pos)·(W + зазор) от центра; pos — дробный номер центрального (ang/step).
   // Соседи — лёгкий поворот к центру и чуть мельче (как МУХА справа на рефе Сергея), дальше двух — скрыты.
-  const ZAZOR = 0.2; // между корпусами — неоновые таблички зала (слово Сергея: «между аппаратами пусто») let PX = 420;
+ let PX = 420;
   const pos = () => ang / step;
-  const dd = (i) => { let d = i - pos(); if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } return d; };
   const raskladka = (w, top) => {
     W = w;
     hall.style.setProperty('--pano-w', `${W}px`);
@@ -131,31 +107,35 @@
     // корпус целиком (видимая часть арта — до --srez), подпись — сбоку справа (широкий) или под ним (телефон стоя)
     const srez = parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 0.72;
     const podNim = vw < 700 && innerHeight > innerWidth;
-    const pultH = zp.offsetHeight; // общий пульт снизу — корпус над ним, его нарисованный пульт не закрыт
-    const w = Math.min(((hH - pultH - (podNim ? capH : 0) - 12) * AR) / srez, podNim ? vw * 0.9 : vw * 0.46);
+    // один автомат крупно, корпус целиком (экран ≈ 0,32/--srez высоты зала); справа — место AR-списку
+    const w = Math.min(((hH - (podNim ? capH + ar.offsetHeight : 0) - 8) * AR) / srez, podNim ? vw * 0.96 : vw * 0.5);
     // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
     // px на шаг — по ширине автомата прежней дуги, а не нынешнего ряда
     // (замер живой дуги 30.11: ширина ≈ 0,5·высоты зала на 1280–1920, 0,62 на 1024×768, vw·1,12 на телефоне, не больше 520)
     PX = (vw < 700 ? vw * 1.12 : Math.min(520, hH * (vw / hH >= 1.5 ? 0.5 : 0.62))) * 1.12;
     raskladka(w, 4);
     hall.dataset.gotovo = '';
-    stena.replaceChildren(...items.map((c) => { const t = document.createElement('span'); t.className = 'zs-tablichka'; t.textContent = (c.querySelector('.cab-vyv-tekst, .cab-vyv')?.textContent || '').trim(); t.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon')); return t; }));
-    draw(); // таблички стены — на места между корпусами
+    ar.replaceChildren(...items.map((c, k) => { const t = document.createElement('button'); t.type = 'button'; t.className = 'ar-i'; t.dataset.i = k; t.setAttribute('role', 'option'); t.textContent = (c.querySelector('.cab-vyv-tekst, .cab-vyv')?.textContent || c.dataset.id || '').trim(); t.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon')); return t; }));
+    draw();
     void hall.offsetWidth; hall.classList.remove('is-raschet');
   };
+  // Превращение: на месте один автомат; между номерами A=floor(pos) и B=A+1 новый проявляется волной снизу вверх
+  // (clip-path) с неоновой кромкой, экран обоих в помехах, сильнее всего на середине. Флик — серия превращений.
   const draw = () => {
-    [...stena.children].forEach((t, i) => { let d = i + 0.5 - pos(); if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const vis = Math.abs(d) < 2.5; t.style.display = vis ? '' : 'none'; if (vis) t.style.transform = `translateX(${d * W * (1 + ZAZOR) * 0.92}px)`; });
-    // ручка наклоняется в сторону хода ряда
     const hod = target - ang; hall.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
+    const p = pos(); const a = Math.floor(p); const f = p - a; const ia = mod(a, N || 1); const ib = mod(a + 1, N || 1);
     items.forEach((c, i) => {
-      const d = dd(i); const far = Math.abs(d) > 2.2;
-      if (c.classList.contains('pano-skryt') !== far) c.classList.toggle('pano-skryt', far);
-      if (far) return;
-      const k = Math.min(1, Math.abs(d));
-      c.style.transform = `translateX(${d * W * (1 + ZAZOR) * (INERC ? 1 - 0.04 * Math.min(2, Math.abs(d)) : 1)}px) rotateY(${-Math.sign(d) * k * 8}deg) scale(${1 - k * 0.08})`;
-      c.style.zIndex = String(10 - Math.round(Math.abs(d) * 2));
+      const vid = (i === ia) || (i === ib && f > 0.001);
+      if (c.classList.contains('pano-skryt') === vid) c.classList.toggle('pano-skryt', !vid);
+      if (!vid) return;
+      c.style.transform = 'none';
+      if (i === ib && i !== ia) { c.style.zIndex = '3'; c.style.clipPath = `inset(${((1 - f) * 100).toFixed(2)}% -20% -10% -20%)`; c.style.setProperty('--kromka', `${((1 - f) * 100).toFixed(2)}%`); }
+      else { c.style.zIndex = '2'; c.style.clipPath = ''; c.style.setProperty('--kromka', '-10%'); }
+      c.style.setProperty('--pomehi', (Math.sin(Math.PI * Math.min(1, f)) * (f > 0.001 ? 1 : 0)).toFixed(3));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
+    [...ar.children].forEach((t, i) => { let d = i - p; if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const ad = Math.abs(d); const vis = ad < 6.5; t.style.display = vis ? '' : 'none'; if (!vis) return;
+      t.style.transform = `translate(var(--ar-x, 0px), calc(${d.toFixed(3)} * var(--ar-shag, 40px))) scale(${Math.max(0.55, 1 - ad * 0.14).toFixed(3)})`; t.style.opacity = Math.max(0.12, 1 - ad * 0.2).toFixed(3); t.classList.toggle('is-tek', ad < 0.5); t.setAttribute('aria-selected', String(ad < 0.5)); });
   };
   const tick = () => {
     const d = target - ang;
