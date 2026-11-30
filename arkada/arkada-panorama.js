@@ -1,8 +1,8 @@
-// «Аркадный зал», зал «Игры» — панорама (по «Панораме» Fable): автоматы стоят дугой вокруг зрителя,
-// стена вращается пальцем, мышью, колесом и тачпадом (deltaX и deltaY), стрелками и кнопками ‹ ›.
-// Петли играют у всех видимых автоматов (событие arkada-petli → arkada.js грузит их по очереди от центра).
-// Табличка и «подробнее» фронтального автомата — в подписи под стеной. Клик по боковому — поворот к нему,
-// по фронтальному — в игру. Подключается раньше arkada.js: ставит data-panorama, и arkada.js отдаёт зал ей.
+// «Аркадный зал», зал «Игры» — ряд автоматов анфас (слово Сергея 30.11: «большие экраны, направленные на нас,
+// листаем ручкой автомата и нажимаем одну кнопку старта на всех»). Ряд едет пальцем, мышью, колесом и тачпадом
+// (обработчик тачпада прежний — шаг тот же), стрелками ‹ › и ← →, ручкой пульта; кольцом. Под рядом неподвижный
+// пульт: ручка и одна кнопка СТАРТ — запускает центральный автомат. Петли играют у центрального и соседей.
+// Табличка и «подробнее» центрального — в подписи. Клик по соседу — шаг к нему, по центральному — в игру.
 (() => {
   // Без svh (старый WebView) высота экрана — по окну, до расчёта стены и раньше её resize
   if (window.CSS && !CSS.supports('height', '1svh')) {
@@ -27,79 +27,70 @@
   cap.className = 'pano-cap';
   cap.setAttribute('aria-live', 'polite');
   hall.append(cap);
+  // Общий пульт: ручка листает, одна кнопка СТАРТ запускает центральный автомат (свои ИГРАТЬ на корпусах спрятаны)
+  const pult = document.createElement('div');
+  pult.className = 'pano-pult';
+  pult.innerHTML = '<button class="pult-ruchka" type="button" aria-label="Ручка: листать автоматы"><i></i></button><button class="pult-start" type="button">Старт</button>';
+  hall.append(pult);
+  const ruchka = pult.querySelector('.pult-ruchka');
+  const startBtn = pult.querySelector('.pult-start');
+  const start = () => { const a = items[mod(cur, N)]?.querySelector('a.cab-top'); if (a) a.click(); };
+  startBtn.addEventListener('click', start);
+  ruchka.addEventListener('click', (e) => { const r = ruchka.getBoundingClientRect(); go(cur + (e.clientX < r.left + r.width / 2 ? -1 : 1)); });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !hall.offsetParent || e.target.closest('input, textarea, button, a, summary, select')) return;
+    e.preventDefault(); start();
+  });
 
   let items = []; let N = 0; let step = 30; let R = 0; let W = 0;
   let cur = 0; let ang = 0; let target = 0; let raf = 0; let live = -1; let liveN = 0; let wrap = false;
   const mod = (a, n) => ((a % n) + n) % n;
   const rel = (k) => { let d = k - mod(cur, N); if (wrap) { if (d > N / 2) d -= N; if (d < -N / 2) d += N; } return d; };
 
-  // Фронтальный автомат на широком (≥1100 px) — крупнее в GEROJ раз от пола: экран с игрой главное
-  const GEROJ = 1.3; const shirokiy = matchMedia('(min-width: 1100px)');
-  const postavitKartochki = () => {
-    const f = mod(cur, N || 1);
-    items.forEach((c, i) => { c.style.transform = `rotateY(${-i * step}deg) translateZ(${-R}px)${shirokiy.matches && i === f ? ` scale(${GEROJ})` : ''}`; });
-  };
+  // Ряд: автомат i стоит на (i - pos)·(W + зазор) от центра; pos — дробный номер центрального (ang/step).
+  // Соседи — лёгкий поворот к центру и чуть мельче (как МУХА справа на рефе Сергея), дальше двух — скрыты.
+  const ZAZOR = 0.06; let PX = 420;
+  const pos = () => ang / step;
+  const dd = (i) => { let d = i - pos(); if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } return d; };
   const raskladka = (w, top) => {
     W = w;
     hall.style.setProperty('--pano-w', `${W}px`);
     hall.style.setProperty('--pano-top', `${top}px`);
-    const slots = Math.max(N, 13);
-    step = 360 / slots;
-    R = (W / 2 / Math.tan(Math.PI / slots)) * 1.12;
-    postavitKartochki();
+    step = 1; R = 0;
     ang = target = cur * step;
     draw();
   };
-  // Видимые автоматы на кадре: соседи в дуге ближе к зрителю и крупнее фронтального — меряем их проекции
-  const ohvat = () => {
-    let verh = Infinity; let niz = -Infinity;
-    items.forEach((c, i) => {
-      // телефон: только фронтальный и два соседа — дальний сосед в дуге у камеры раздувается в тысячи px
-      // (412×915: 25 000 px) — по нему стена ужималась до точки (30.11)
-      if (c.classList.contains('pano-skryt') || (innerWidth < 700 && Math.abs(rel(i)) > 1)) return;
-      const art = c.querySelector('.cab-art, .cab-kadr, .vrabote-btn'); const vy = c.querySelector('.cab-vyv');
-      if (!art) return;
-      const r = art.getBoundingClientRect(); if (!r.width || r.right < 0 || r.left > innerWidth) return; // за краем окна — не в счёт
-      verh = Math.min(verh, vy ? vy.getBoundingClientRect().top : r.top); niz = Math.max(niz, r.bottom);
-    });
-    return { verh, niz };
-  };
+  // Самая низкая нижняя кромка стекла в наборе — доля высоты арта: стекло целиком над подписью и пультом
+  const NIZ_STEKLA = 0.5;
   const geo = () => {
-    hall.classList.add('is-raschet'); // без анимации масштаба: мерим конечное положение
+    hall.classList.add('is-raschet');
     items = [...ring.children].filter((c) => !c.hidden);
     N = items.length;
-    wrap = N >= 13; // кольцо, как в «Панораме» Fable: «ещё N в работе» — сосед Мухи слева
+    wrap = N >= 3;
     const hH = hall.clientHeight; const vw = innerWidth;
     if (!hH) return;
-    const capH = cap.offsetHeight + 8; // высота подписи задана в CSS — шрифты стену не двигают
-    // пропорция рамки арта — общая на набор (--art-ar ставит сборщик): все корпуса стоят на одном полу
-    const AR = (parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625) / (parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 1); // видимая часть: низ корпуса срезан
-    const mesto = hH - capH; const pol = 0.02; // запас под гаснущим низом
-    hall.style.perspective = `${vw < 700 ? 820 : 1500}px`;
-    let w = Math.min((mesto / (1 + pol)) * AR, vw < 700 ? vw * 1.12 : 520); // телефон: экран игры — главное, бока корпуса уходят за край
-    raskladka(w, Math.max(0, (mesto - (w / AR) * (1 + pol)) / 2));
-    hall.dataset.gotovo = ''; // дальние скрыты pano-skryt — теперь можно показывать ближних слева
-    // Вывески и корпуса всех видимых (ближние соседи в дуге крупнее) — между шапкой и подписью:
-    // не влезло по высоте — стена мельче; затем охват ставится посередине этого места
-    const h0 = hall.getBoundingClientRect().top;
-    for (let k = 0; k < 3; k++) {
-      const o = ohvat(); if (!Number.isFinite(o.verh)) break;
-      const nado = o.niz - o.verh; const est = mesto - 8;
-      if (nado > est + 1) { w *= est / nado; raskladka(w, parseFloat(hall.style.getPropertyValue('--pano-top')) || 0); continue; }
-      const top = parseFloat(hall.style.getPropertyValue('--pano-top')) || 0;
-      raskladka(w, top + (h0 + 4 + (est - nado) / 2 - o.verh));
-      break;
-    }
+    const capH = cap.offsetHeight + 8;
+    const AR = parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625; // полный арт, ширина/высота
+    // ширина — чтобы нижняя кромка стекла была над подписью; не шире половины окна (соседи видны краями)
+    const w = Math.min(((hH - capH - 8) * AR) / NIZ_STEKLA, vw < 700 ? vw * 0.86 : vw * 0.52);
+    // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
+    // px на шаг — по ширине автомата прежней дуги, а не нынешнего ряда
+    // (замер живой дуги 30.11: ширина ≈ 0,5·высоты зала на 1280–1920, 0,62 на 1024×768, vw·1,12 на телефоне, не больше 520)
+    PX = (vw < 700 ? vw * 1.12 : Math.min(520, hH * (vw / hH >= 1.5 ? 0.5 : 0.62))) * 1.12;
+    raskladka(w, 4);
+    hall.dataset.gotovo = '';
     void hall.offsetWidth; hall.classList.remove('is-raschet');
   };
   const draw = () => {
-    ring.style.transform = `translateZ(${R}px) rotateY(${ang}deg)`;
+    // ручка наклоняется в сторону хода ряда
+    const hod = target - ang; pult.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
     items.forEach((c, i) => {
-      const a = wrap ? Math.abs(mod(i * step - ang + 180, 360) - 180) : Math.abs(i * step - ang);
-      const far = a > (innerWidth < 700 ? step * 1.5 : 62); // телефон: фронтальный и по соседу с боков
+      const d = dd(i); const far = Math.abs(d) > 2.2;
       if (c.classList.contains('pano-skryt') !== far) c.classList.toggle('pano-skryt', far);
       if (far) return;
-      // видимым соседям — уменьшенный постер сразу, чтобы экран не был чёрным до петли
+      const k = Math.min(1, Math.abs(d));
+      c.style.transform = `translateX(${d * W * (1 + ZAZOR)}px) rotateY(${-Math.sign(d) * k * 8}deg) scale(${1 - k * 0.08})`;
+      c.style.zIndex = String(10 - Math.round(Math.abs(d) * 2));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
   };
@@ -140,7 +131,6 @@
     const idx = mod(cur, N); const c = items[idx];
     if (!c) return;
     items.forEach((x, j) => x.classList.toggle('is-front', j === idx));
-    postavitKartochki();
     if (live !== idx || liveN !== N) { live = idx; liveN = N; podpis(c); } // N меняется при «ещё N в работе» — счётчик заново
     hall.style.setProperty('--pano-c', getComputedStyle(c).getPropertyValue('--neon'));
     count.textContent = `${idx + 1} из ${N}`; // скрыт CSS при дуге, читается экранным диктором
@@ -172,7 +162,7 @@
     }
     cancelAnimationFrame(raf); raf = 0;
     const lim = wrap ? 1e9 : (N - 1) * step;
-    ang = target = Math.max(wrap ? -1e9 : -step * 0.4, Math.min(lim + step * 0.4, drag.a0 - (dx / (W * 1.12)) * step)); // кольцо — без упора у первого (слово Сергея 30.11)
+    ang = target = Math.max(wrap ? -1e9 : -step * 0.4, Math.min(lim + step * 0.4, drag.a0 - (dx / PX) * step)); // кольцо — без упора у первого (слово Сергея 30.11); px на шаг — как у дуги
     draw();
   });
   const up = (e) => {
@@ -206,7 +196,7 @@
     cancelAnimationFrame(raf); raf = 0;
     const lim = wrap ? 1e9 : (N - 1) * step;
     if (!wheelT) wheelA0 = ang;
-    ang = target = Math.max(wrap ? -1e9 : -step * 0.4, Math.min(lim + step * 0.4, ang + (d / (W * 1.12)) * step));
+    ang = target = Math.max(wrap ? -1e9 : -step * 0.4, Math.min(lim + step * 0.4, ang + (d / PX) * step));
     draw();
     clearTimeout(wheelT);
     // один щелчок колеса (≈ 8° при шаге 28°) — тоже шаг: сдвиг меньше половины, но заметный, доводится вперёд, а не назад
