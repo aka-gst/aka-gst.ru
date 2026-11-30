@@ -15,10 +15,17 @@
     const w = art.clientWidth;
     if (!w) return; // зал скрыт — посчитаем, когда покажут
     const k = w / Number(art.dataset.w);
-    const r = Number(art.dataset.rast) || 1;
+    // Кадр уходит под бортик корпуса минимум на 3% с каждой стороны: арт лежит сверху и перекрывает края,
+    // стекло закрыто целиком (30.11: обрез точно по углам оставлял тёмную полосу стекла и плоский край)
+    const r = Math.max(Number(art.dataset.rast) || 1, 1.06);
     const u = JSON.parse(art.dataset.ugly);
     const cx = u.reduce((s, p) => s + p[0], 0) / 4; const cy = u.reduce((s, p) => s + p[1], 0) / 4;
     const q = u.map(([x, y]) => [(cx + (x - cx) * r) * k, (cy + (y - cy) * r) * k]);
+    // Центр и полуоси стекла — для виньетки (arkada-art.css, .cab-ekran::before), в % арта
+    const W0 = Number(art.dataset.w); const H0 = art.querySelector('.cab-ekran').offsetHeight / k || W0 * 1.6;
+    art.style.setProperty('--ecx', `${(cx / W0) * 100}%`); art.style.setProperty('--ecy', `${(cy / H0) * 100}%`);
+    art.style.setProperty('--erx', `${((Math.max(...u.map((p) => p[0])) - Math.min(...u.map((p) => p[0]))) / 2 / W0) * 100}%`);
+    art.style.setProperty('--ery', `${((Math.max(...u.map((p) => p[1])) - Math.min(...u.map((p) => p[1]))) / 2 / H0) * 100}%`);
     const m = (qq, W, H) => `matrix3d(${gomografiya(qq, W, H).map((n) => +n.toFixed(6)).join(',')})`;
     art.querySelectorAll('.cab-nat').forEach((el) => { el.style.transform = m(q, 896, 560); }); // слой 16:10, как петли
     art.querySelectorAll('.cab-vyv-zona[data-ugly-vyv]').forEach((zona) => {

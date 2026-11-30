@@ -51,9 +51,6 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
     const sizes = '(min-width: 900px) 360px, 80vw';
     const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
     const maska = asset(art.maska);
-    // Петля видна только в стекле экрана: маска дыры местами шире рамки (замер 30.11: 22 из 23 корпусов, до 7%) —
-    // поверх маски обрез по 4 углам экрана корпуса (ugly), в % полного арта (.cab-ekran — во весь арт)
-    const ramka = `polygon(${art.ugly.map(([x, y]) => `${((x / w) * 100).toFixed(2)}% ${((y / h) * 100).toFixed(2)}%`).join(',')})`;
     // Кнопка не закрывает экран: экран низко (U, стол, Г) — кнопка над ним, иначе — у низа корпуса
     const ys = art.ugly.map((q) => q[1]);
     const knopka = Math.max(...ys) / h > 0.8 ? ` style="top:calc(${((Math.min(...ys) / h) * 100).toFixed(2)}% / var(--srez));bottom:auto;transform:translate(-50%,calc(-100% - 10px))"` : '';
@@ -97,7 +94,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
       : vyv(` style="top:calc(${((art.vyv / h) * 100).toFixed(2)}% / var(--srez));--len:${Math.min(9, Math.max(4, [...String(title)].length))}"`);
     top = `
     <div class="cab-art" data-ugly="${esc(JSON.stringify(art.ugly))}" data-w="${w}" data-rast="${art.rastyazhka}">
-      <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska});clip-path:${ramka}">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: 'cab-nat' })}</div>
+      <div class="cab-ekran" style="-webkit-mask-image:url(${maska});mask-image:url(${maska})">${ekran({ asset, title, poster, posterMini, video: v, alt, eager, cls: 'cab-nat' })}</div>
       <picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img class="cab-ramka" src="${asset(`${art.fayl}-${art.shiriny[art.shiriny.length - 1]}.webp`)}" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" ${load} decoding="async" draggable="false"></picture>
       ${vyvHtml}${tag}${btnArt}
     </div>`;

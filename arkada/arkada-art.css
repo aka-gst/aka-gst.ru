@@ -166,6 +166,11 @@ a.cab-top:hover .vyv--mertsanie .cab-vyv-tekst { animation: vyv-mig .8s steps(1,
 @keyframes vyv-puls { from { text-shadow: 0 0 4px #fff, 0 0 10px var(--neon), 0 0 22px var(--neon); } to { text-shadow: 0 0 4px #fff, 0 0 18px var(--neon), 0 0 48px var(--neon), 0 0 90px var(--neon); } }
 a.cab-top:hover .cab-vyv-tekst { filter: brightness(1.3); }
 
+/* Стекло: виньетка к краям рамки (центр и полуоси стекла — arkada-ekran.js), лёгкая */
+.cab-art .cab-ekran::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(var(--erx, 30%) var(--ery, 18%) at var(--ecx, 50%) var(--ecy, 30%), transparent 62%, rgba(0, 0, 0, .38) 100%);
+}
 /* Стекло экрана: блик и скан-линии поверх петли, без затемнения */
 .cab-art .cab-ekran::after {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background:
