@@ -27,16 +27,32 @@
   cap.className = 'pano-cap';
   cap.setAttribute('aria-live', 'polite');
   hall.append(cap);
-  // Общий пульт: ручка листает, одна кнопка СТАРТ запускает центральный автомат (свои ИГРАТЬ на корпусах спрятаны)
-  const pult = document.createElement('div');
-  pult.className = 'pano-pult';
-  pult.innerHTML = '<button class="pult-ruchka" type="button" aria-label="Ручка: листать автоматы"><i></i></button><button class="pult-start" type="button">Старт</button>';
-  hall.append(pult);
-  const ruchka = pult.querySelector('.pult-ruchka');
-  const startBtn = pult.querySelector('.pult-start');
+  // Пульт — нарисованный пульт САМОГО центрального автомата (Сергей 30.11: «видно части автомата уникальные»):
+  // джойстик — листать (слой-ручка поверх арта наклоняется по ходу), колпачок ИГРАТЬ — старт,
+  // нарисованные кнопки по порядку — ИНФО (I), СЛУЧАЙНЫЙ (R), МОНЕТКА (C). Клавиши — те же; Enter — старт.
+  const INERC = /[?&]inerciya=1/.test(location.search);
+  let kredity = 0;
   const start = () => { const a = items[mod(cur, N)]?.querySelector('a.cab-top'); if (a) a.click(); };
-  startBtn.addEventListener('click', start);
-  ruchka.addEventListener('click', (e) => { const r = ruchka.getBoundingClientRect(); go(cur + (e.clientX < r.left + r.width / 2 ? -1 : 1)); });
+  const info = () => { const d = cap.querySelector('details.cab-more'); if (d) d.open = !d.open; };
+  const sluchaynyy = () => { if (N > 1) go(cur + 1 + Math.floor(Math.random() * (N - 1))); };
+  const monetka = () => { kredity++; const k = cap.querySelector('.pano-kredity'); if (k) { k.textContent = `кредитов: ${kredity} · бесплатно, как и всё здесь`; k.hidden = false; } };
+  const DEYSTVIYA = [['info', 'I', 'Описание игры', info], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy], ['monetka', 'C', 'Вставить монету', monetka]];
+  // зоны на нарисованных кнопках: блик джойстика — ручка, прочие блики по порядку — действия
+  ring.querySelectorAll('.cab').forEach((c) => {
+    const dz = c.querySelector('.cab-blik.is-dzhoy');
+    if (dz) { dz.classList.add('pult-zona', 'pult-dzhoy'); dz.dataset.d = 'dzhoy'; dz.setAttribute('title', 'Джойстик: листать (← →)'); dz.innerHTML = '<i></i>'; }
+    [...c.querySelectorAll('.cab-blik:not(.is-dzhoy)')].slice(0, DEYSTVIYA.length).forEach((b, k) => { b.classList.add('pult-zona'); b.dataset.d = DEYSTVIYA[k][0]; b.setAttribute('title', `${DEYSTVIYA[k][2]} (${DEYSTVIYA[k][1]})`); });
+  });
+  hall.addEventListener('click', (e) => {
+    const z = e.target.closest('.pult-zona'); if (!z || !z.closest('.is-front')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (z.dataset.d === 'dzhoy') { const r = z.getBoundingClientRect(); go(cur + (e.clientX < r.left + r.width / 2 ? -1 : 1)); return; }
+    DEYSTVIYA.find((x) => x[0] === z.dataset.d)?.[3]();
+  }, true);
+  addEventListener('keydown', (e) => {
+    if (!hall.offsetParent || e.target.closest('input, textarea')) return;
+    const x = DEYSTVIYA.find((q) => q[1] === e.key.toUpperCase()); if (x && !e.ctrlKey && !e.metaKey && !e.altKey) x[3]();
+  });
   addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !hall.offsetParent || e.target.closest('input, textarea, button, a, summary, select')) return;
     e.preventDefault(); start();
@@ -60,9 +76,6 @@
     ang = target = cur * step;
     draw();
   };
-  // Автомат виден целиком до пульта корпуса (слово Сергея 30.11: «видно части автомата уникальные», экран 35–40%):
-  // нижняя кромка нарисованных панелей набора — до 0,6 высоты арта (panel_ugly), она над подписью и общим пультом
-  const NIZ_STEKLA = 0.56;
   const geo = () => {
     hall.classList.add('is-raschet');
     items = [...ring.children].filter((c) => !c.hidden);
@@ -73,7 +86,10 @@
     const capH = cap.offsetHeight + 8;
     const AR = parseFloat(getComputedStyle(hall).getPropertyValue('--art-ar')) || 0.625; // полный арт, ширина/высота
     // ширина — чтобы нижняя кромка стекла была над подписью; не шире половины окна (соседи видны краями)
-    const w = Math.min(((hH - capH - 8) * AR) / NIZ_STEKLA, vw < 700 ? vw * 0.86 : vw * 0.52);
+    // корпус целиком (видимая часть арта — до --srez), подпись — сбоку справа (широкий) или под ним (телефон стоя)
+    const srez = parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 0.72;
+    const podNim = vw < 700 && innerHeight > innerWidth;
+    const w = Math.min(((hH - (podNim ? capH : 0) - 8) * AR) / srez, podNim ? vw * 0.98 : vw * 0.52);
     // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
     // px на шаг — по ширине автомата прежней дуги, а не нынешнего ряда
     // (замер живой дуги 30.11: ширина ≈ 0,5·высоты зала на 1280–1920, 0,62 на 1024×768, vw·1,12 на телефоне, не больше 520)
@@ -84,19 +100,20 @@
   };
   const draw = () => {
     // ручка наклоняется в сторону хода ряда
-    const hod = target - ang; pult.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
+    const hod = target - ang; hall.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
     items.forEach((c, i) => {
       const d = dd(i); const far = Math.abs(d) > 2.2;
       if (c.classList.contains('pano-skryt') !== far) c.classList.toggle('pano-skryt', far);
       if (far) return;
       const k = Math.min(1, Math.abs(d));
-      c.style.transform = `translateX(${d * W * (1 + ZAZOR)}px) rotateY(${-Math.sign(d) * k * 8}deg) scale(${1 - k * 0.08})`;
+      c.style.transform = `translateX(${d * W * (1 + ZAZOR) * (INERC ? 1 - 0.04 * Math.min(2, Math.abs(d)) : 1)}px) rotateY(${-Math.sign(d) * k * 8}deg) scale(${1 - k * 0.08})`;
       c.style.zIndex = String(10 - Math.round(Math.abs(d) * 2));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
   };
   const tick = () => {
     const d = target - ang;
+    if (INERC && Math.abs(d) > 0.02 && !reduce.matches) { ang += d * 0.09; draw(); raf = requestAnimationFrame(tick); return; } // мягче торможение
     if (Math.abs(d) < 0.02 || reduce.matches) { ang = target; draw(); raf = 0; return; }
     ang += d * 0.13; draw(); raf = requestAnimationFrame(tick);
   };
@@ -115,6 +132,7 @@
     cap.append(schet, p);
     cap.classList.toggle('is-skoro', vr);
     if (more) { const m = more.cloneNode(true); m.removeAttribute('open'); cap.append(m); }
+    const kr = document.createElement('p'); kr.className = 'pano-kredity'; kr.hidden = !kredity; kr.textContent = `кредитов: ${kredity} · бесплатно, как и всё здесь`; cap.append(kr);
     cap.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon'));
   };
   // Петли играют у всех видимых автоматов; порядок — от фронтального к краям (так их и грузит очередь)
@@ -148,7 +166,7 @@
   let drag = null; let swallow = false; let nazhat = { t: 0, d: 0 };
   hall.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('summary, .cab-more-in, .pano-cap')) return;
-    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: ang, on: false }; swallow = false;
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: ang, on: false, v: 0, tx: e.clientX, tt: performance.now() }; swallow = false;
     // какой автомат был под пальцем и был ли он фронтальным — решается здесь, до фокуса и клика
     const c = e.target.closest('.hall-track > *');
     nazhat = { t: performance.now(), d: c ? rel(items.indexOf(c)) : 0 };
@@ -156,6 +174,7 @@
   hall.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x0;
+    { const t = performance.now(); if (t > drag.tt) { drag.v = 0.7 * drag.v + 0.3 * ((e.clientX - drag.tx) / (t - drag.tt)); drag.tx = e.clientX; drag.tt = t; } }
     if (!drag.on) {
       if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - drag.y0)) return;
       drag.on = true; hall.classList.add('is-drag');
@@ -173,6 +192,7 @@
     swallow = true;
     // заметный свайп (больше 12% шага) — шаг в его сторону, даже если не дотянул до половины
     const m = ang - d.a0;
+    if (INERC && Math.abs(d.v) > 0.4) { go(Math.round(ang / step) - Math.round(Math.max(-6, Math.min(6, (d.v * 320) / PX)))); return; } // флик пролетает несколько
     go(Math.abs(m) > step * 0.12 && Math.abs(m) < step * 0.5 ? Math.round(d.a0 / step) + Math.sign(m) : Math.round(ang / step));
   };
   hall.addEventListener('pointerup', up);
