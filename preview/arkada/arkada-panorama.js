@@ -72,12 +72,13 @@
   hall.append(pult);
   pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
   const dzh = pult.querySelector('.kp-dzhoy'); let dzhT = null;
-  dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
-  dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 32}deg`); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; } });
+  dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
+  dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = Math.abs(e.clientY - dzhT.y) > Math.abs(e.clientX - dzhT.x) ? e.clientY - dzhT.y : e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 32}deg`); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; dzhT.y = e.clientY; } });
   const dzhOtp = () => { dzhT = null; dzh.style.removeProperty('--tyaga'); };
   dzh.addEventListener('pointerup', dzhOtp); dzh.addEventListener('pointercancel', dzhOtp);
   dzh.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopPropagation(); go(cur + (e.key === 'ArrowLeft' ? -1 : 1)); } });
   ar.addEventListener('click', (e) => { const b = e.target.closest('.ar-i'); if (b) go(cur + rel(Number(b.dataset.i))); });
+  addEventListener('keydown', (e) => { if (!hall.offsetParent || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target.closest('input, textarea, select')) return; e.preventDefault(); go(cur + (e.key === 'ArrowDown' ? 1 : -1)); });
   const DEYSTVIYA = [['info', 'I', 'Описание игры', info, 'ИНФО'], ['demo', 'D', 'Демо крупно', demo, 'ДЕМО'], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy, 'СЛУЧАЙНАЯ'], ['monetka', 'C', 'Вставить монету', monetka, 'МОНЕТКА']];
   // зоны на нарисованных кнопках: блик джойстика — ручка, прочие блики по порядку — действия
   ring.querySelectorAll('.cab').forEach((c) => {
@@ -229,10 +230,13 @@
   });
   hall.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x0;
-    { const t = performance.now(); if (t > drag.tt) { drag.v = 0.7 * drag.v + 0.3 * ((e.clientX - drag.tx) / (t - drag.tt)); drag.tx = e.clientX; drag.tt = t; } }
+    // ведущая ось жеста: вертикаль (как едет список — слово Сергея 30.11) или горизонталь (дубль)
+    const vx = e.clientX - drag.x0; const vy = e.clientY - drag.y0;
+    const dx = drag.os === 'y' || (!drag.os && Math.abs(vy) > Math.abs(vx)) ? vy : vx;
+    { const t = performance.now(); const cx = drag.os === 'y' ? e.clientY : e.clientX; if (t > drag.tt && drag.os) { drag.v = 0.7 * drag.v + 0.3 * ((cx - drag.tx) / (t - drag.tt)); drag.tx = cx; drag.tt = t; } }
     if (!drag.on) {
-      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - drag.y0)) return;
+      if (Math.abs(vx) < 6 && Math.abs(vy) < 6) return;
+      drag.os = Math.abs(vy) > Math.abs(vx) ? 'y' : 'x'; drag.tx = drag.os === 'y' ? e.clientY : e.clientX; drag.tt = performance.now();
       drag.on = true; hall.classList.add('is-drag');
       try { hall.setPointerCapture(e.pointerId); } catch (err) { /* синтетический указатель */ }
     }
