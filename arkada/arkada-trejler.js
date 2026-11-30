@@ -30,6 +30,11 @@
   klava.innerHTML = [['prev', '←'], ['next', '→'], ['info', 'I'], ['open', 'Enter']].map(([d, t]) => `<button class="ws-key ws-${d}" type="button" data-d="${d}">${t}</button>`).join('')
     + '<span class="ws-klava-ryad"></span>';
   hall.append(klava);
+  // Арт Сергея (30.11): стол ночью с ноутбуком. Сцена 16:9 — фоном картинка; экран ноутбука = окно-кейс (.tr-scena по углам экрана),
+  // клавиатура ноутбука = пульт (зоны ← → I Enter на нарисованных клавишах), колонки пульсируют, лампа мерцает, огни города мигают
+  const mesto = document.createElement('div'); mesto.className = 'ws-mesto';
+  mesto.innerHTML = '<span class="ws-lampa"></span><span class="ws-kolonka ws-kl-l"></span><span class="ws-kolonka ws-kl-r"></span><span class="ws-ogni"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+  hall.prepend(mesto); mesto.append(scena, klava);
   const otkryt = () => { const a = titry[cur]?.querySelector('.tr-go'); if (a) a.click(); };
   const podrobnee = () => { const d = titry[cur]?.querySelector('details.cab-more'); if (d) d.open = !d.open; };
   klava.addEventListener('click', (e) => { const k = e.target.closest('.ws-key'); if (!k) return; k.classList.remove('is-nazh'); void k.offsetWidth; k.classList.add('is-nazh');
