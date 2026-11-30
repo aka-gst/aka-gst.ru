@@ -36,7 +36,22 @@
   const info = () => { const d = cap.querySelector('details.cab-more'); if (d) d.open = !d.open; };
   const sluchaynyy = () => { if (N > 1) go(cur + 1 + Math.floor(Math.random() * (N - 1))); };
   const monetka = () => { kredity++; const k = cap.querySelector('.pano-kredity'); if (k) { k.textContent = `кредитов: ${kredity} · бесплатно, как и всё здесь`; k.hidden = false; } };
-  const DEYSTVIYA = [['info', 'I', 'Описание игры', info], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy], ['monetka', 'C', 'Вставить монету', monetka]];
+  // ДЕМО: петля центрального автомата крупно поверх зала, без звука (звук — только динамиком в шапке); D / Esc / клик — закрыть
+  const demoBox = document.createElement('div'); demoBox.className = 'pano-demo'; demoBox.hidden = true;
+  demoBox.innerHTML = '<video muted playsinline loop></video><span>ДЕМО · клик, D или Esc — закрыть</span>';
+  hall.append(demoBox);
+  const demoV = demoBox.querySelector('video');
+  const demo = () => {
+    if (!demoBox.hidden) { demoBox.hidden = true; demoV.pause(); return; }
+    const v = items[mod(cur, N)]?.querySelector('video'); if (!v) return;
+    // адрес петли: уже играющая — currentSrc; ещё не загружена — первый <source> (src или data-src) с mp4/webm
+    const url = v.currentSrc || [...v.querySelectorAll('source')].map((x) => x.getAttribute('src') || x.dataset.src).find((u) => /\.(mp4|webm)/.test(u || '')) || [v.getAttribute('src'), v.dataset.src].find((u) => /\.(mp4|webm)/.test(u || ''));
+    if (!url) return;
+    demoV.src = url; demoV.poster = v.poster || ''; demoBox.hidden = false; demoV.play().catch(() => {});
+  };
+  demoBox.addEventListener('click', demo);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !demoBox.hidden) demo(); });
+  const DEYSTVIYA = [['info', 'I', 'Описание игры', info], ['demo', 'D', 'Демо крупно', demo], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy], ['monetka', 'C', 'Вставить монету', monetka]];
   // зоны на нарисованных кнопках: блик джойстика — ручка, прочие блики по порядку — действия
   ring.querySelectorAll('.cab').forEach((c) => {
     const dz = c.querySelector('.cab-blik.is-dzhoy');
