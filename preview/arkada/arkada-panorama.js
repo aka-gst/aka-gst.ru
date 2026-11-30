@@ -30,7 +30,7 @@
   // Пульт — нарисованный пульт САМОГО центрального автомата (Сергей 30.11: «видно части автомата уникальные»):
   // джойстик — листать (слой-ручка поверх арта наклоняется по ходу), колпачок ИГРАТЬ — старт,
   // нарисованные кнопки по порядку — ИНФО (I), СЛУЧАЙНЫЙ (R), МОНЕТКА (C). Клавиши — те же; Enter — старт.
-  const INERC = /[?&]inerciya=1/.test(location.search);
+  const INERC = true; // инерция — выбор Сергея по превью 30.11 («с инерцией»), и для тачпада
   let kredity = 0;
   const start = () => { const a = items[mod(cur, N)]?.querySelector('a.cab-top'); if (a) a.click(); };
   const info = () => { const d = cap.querySelector('details.cab-more'); if (d) d.open = !d.open; };
@@ -40,6 +40,17 @@
   const demoBox = document.createElement('div'); demoBox.className = 'pano-demo'; demoBox.hidden = true;
   demoBox.innerHTML = '<video muted playsinline loop></video><span>ДЕМО · клик, D или Esc — закрыть</span>';
   hall.append(demoBox);
+  // Зал: стена с неоновыми табличками между корпусами (параллакс), потолок, пол, дымка — фон за рядом
+  const stena = document.createElement('div'); stena.className = 'zal-stena'; stena.setAttribute('aria-hidden', 'true');
+  hall.prepend(stena);
+  // Общий пульт — аркадная панель на всю ширину зала: джойстик слева, справа пять светящихся кнопок
+  const zp = document.createElement('div'); zp.className = 'zal-pult';
+  zp.innerHTML = '<div class="zp-dzhoy" role="slider" aria-label="Джойстик: листать автоматы" aria-valuetext="" tabindex="0"><span class="zp-osnova"></span><span class="zp-ruchka"><i></i></span><b>← листать →</b></div>'
+    + '<div class="zp-knopki">'
+    + [['start', 'СТАРТ', 'Enter'], ['info', 'ИНФО', 'I'], ['demo', 'ДЕМО', 'D'], ['sluchaynyy', 'СЛУЧАЙНАЯ', 'R'], ['monetka', 'МОНЕТКА', 'C']]
+      .map(([d, t, k]) => `<button class="zal-knopka zk-${d}" type="button" data-d="${d}" aria-label="${t} (${k})"><span class="zk-podp">${t}<small>${k}</small></span><span class="zk-kolpak"></span></button>`).join('')
+    + '<span class="zp-shchel" aria-hidden="true"></span></div>';
+  hall.append(zp);
   const demoV = demoBox.querySelector('video');
   const demo = () => {
     if (!demoBox.hidden) { demoBox.hidden = true; demoV.pause(); return; }
@@ -51,6 +62,22 @@
   };
   demoBox.addEventListener('click', demo);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !demoBox.hidden) demo(); });
+  zp.addEventListener('click', (e) => {
+    const b = e.target.closest('.zal-knopka'); if (!b) return;
+    b.classList.remove('is-vspyshka'); void b.offsetWidth; b.classList.add('is-vspyshka');
+    ({ start, info, demo, sluchaynyy, monetka })[b.dataset.d]?.();
+  });
+  // джойстик: тянуть вбок — шаг на каждые 36 px, ручка наклоняется; отпустил — пружинит в центр
+  const dzh = zp.querySelector('.zp-dzhoy'); let dzhT = null;
+  dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
+  dzh.addEventListener('pointermove', (e) => {
+    if (!dzhT || e.pointerId !== dzhT.id) return;
+    const dx = e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 30}deg`);
+    if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; }
+  });
+  const dzhOtp = () => { dzhT = null; dzh.style.removeProperty('--tyaga'); };
+  dzh.addEventListener('pointerup', dzhOtp); dzh.addEventListener('pointercancel', dzhOtp);
+  dzh.addEventListener('click', (e) => { if (e.detail && !dzhT) { const r = dzh.getBoundingClientRect(); if (Math.abs(e.clientX - (r.left + r.width / 2)) > 8) go(cur + (e.clientX < r.left + r.width / 2 ? -1 : 1)); } });
   const DEYSTVIYA = [['info', 'I', 'Описание игры', info], ['demo', 'D', 'Демо крупно', demo], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy], ['monetka', 'C', 'Вставить монету', monetka]];
   // зоны на нарисованных кнопках: блик джойстика — ручка, прочие блики по порядку — действия
   ring.querySelectorAll('.cab').forEach((c) => {
@@ -80,7 +107,7 @@
 
   // Ряд: автомат i стоит на (i - pos)·(W + зазор) от центра; pos — дробный номер центрального (ang/step).
   // Соседи — лёгкий поворот к центру и чуть мельче (как МУХА справа на рефе Сергея), дальше двух — скрыты.
-  const ZAZOR = 0.06; let PX = 420;
+  const ZAZOR = 0.2; // между корпусами — неоновые таблички зала (слово Сергея: «между аппаратами пусто») let PX = 420;
   const pos = () => ang / step;
   const dd = (i) => { let d = i - pos(); if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } return d; };
   const raskladka = (w, top) => {
@@ -104,16 +131,20 @@
     // корпус целиком (видимая часть арта — до --srez), подпись — сбоку справа (широкий) или под ним (телефон стоя)
     const srez = parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 0.72;
     const podNim = vw < 700 && innerHeight > innerWidth;
-    const w = Math.min(((hH - (podNim ? capH : 0) - 8) * AR) / srez, podNim ? vw * 0.98 : vw * 0.52);
+    const pultH = zp.offsetHeight; // общий пульт снизу — корпус над ним, его нарисованный пульт не закрыт
+    const w = Math.min(((hH - pultH - (podNim ? capH : 0) - 12) * AR) / srez, podNim ? vw * 0.9 : vw * 0.46);
     // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
     // px на шаг — по ширине автомата прежней дуги, а не нынешнего ряда
     // (замер живой дуги 30.11: ширина ≈ 0,5·высоты зала на 1280–1920, 0,62 на 1024×768, vw·1,12 на телефоне, не больше 520)
     PX = (vw < 700 ? vw * 1.12 : Math.min(520, hH * (vw / hH >= 1.5 ? 0.5 : 0.62))) * 1.12;
     raskladka(w, 4);
     hall.dataset.gotovo = '';
+    stena.replaceChildren(...items.map((c) => { const t = document.createElement('span'); t.className = 'zs-tablichka'; t.textContent = (c.querySelector('.cab-vyv-tekst, .cab-vyv')?.textContent || '').trim(); t.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon')); return t; }));
+    draw(); // таблички стены — на места между корпусами
     void hall.offsetWidth; hall.classList.remove('is-raschet');
   };
   const draw = () => {
+    [...stena.children].forEach((t, i) => { let d = i + 0.5 - pos(); if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const vis = Math.abs(d) < 2.5; t.style.display = vis ? '' : 'none'; if (vis) t.style.transform = `translateX(${d * W * (1 + ZAZOR) * 0.92}px)`; });
     // ручка наклоняется в сторону хода ряда
     const hod = target - ang; hall.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
     items.forEach((c, i) => {
@@ -180,7 +211,7 @@
   // Палец и мышь: тянуть стену; после перетаскивания щелчок гасится
   let drag = null; let swallow = false; let nazhat = { t: 0, d: 0 };
   hall.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('summary, .cab-more-in, .pano-cap')) return;
+    if (e.button !== 0 || e.target.closest('summary, .cab-more-in, .pano-cap, .zal-pult, .pano-demo')) return; // пульт и демо — свои жесты
     drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: ang, on: false, v: 0, tx: e.clientX, tt: performance.now() }; swallow = false;
     // какой автомат был под пальцем и был ли он фронтальным — решается здесь, до фокуса и клика
     const c = e.target.closest('.hall-track > *');
@@ -223,7 +254,7 @@
   }, true);
   hall.addEventListener('dragstart', (e) => e.preventDefault());
   // Колесо и тачпад: стена едет за жестом, пауза 140 мс — доводка к ближайшему автомату
-  let wheelT = 0; let wheelA0 = 0;
+  let wheelT = 0; let wheelA0 = 0; let kolesoHist = [];
   hall.addEventListener('wheel', (e) => {
     if (e.ctrlKey || e.target.closest('.cab-more-in')) return;
     let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -231,12 +262,20 @@
     e.preventDefault();
     cancelAnimationFrame(raf); raf = 0;
     const lim = wrap ? 1e9 : (N - 1) * step;
-    if (!wheelT) wheelA0 = ang;
+    if (!wheelT) { wheelA0 = ang; kolesoHist = []; }
+    kolesoHist.push([performance.now(), d]);
     ang = target = Math.max(wrap ? -1e9 : -step * 0.4, Math.min(lim + step * 0.4, ang + (d / PX) * step));
     draw();
     clearTimeout(wheelT);
     // один щелчок колеса (≈ 8° при шаге 28°) — тоже шаг: сдвиг меньше половины, но заметный, доводится вперёд, а не назад
-    wheelT = setTimeout(() => { wheelT = 0; const m = ang - wheelA0; go(Math.abs(m) > step * 0.12 && Math.abs(m) < step * 0.5 ? Math.round(wheelA0 / step) + Math.sign(m) : Math.round(ang / step)); }, 140);
+    wheelT = setTimeout(() => {
+      wheelT = 0; const m = ang - wheelA0;
+      // инерция тачпада: скорость последних 120 мс жеста — резкий жест пролетает несколько автоматов
+      const t1 = performance.now() - 140; const hv = kolesoHist.filter((q) => q[0] > t1 - 120);
+      const v = hv.length > 1 ? hv.reduce((a, q) => a + q[1], 0) / Math.max(16, hv[hv.length - 1][0] - hv[0][0]) : 0;
+      if (Math.abs(v) > 1.2) { go(Math.round(ang / step) + Math.round(Math.max(-6, Math.min(6, (v * 260) / PX)))); return; }
+      go(Math.abs(m) > step * 0.12 && Math.abs(m) < step * 0.5 ? Math.round(wheelA0 / step) + Math.sign(m) : Math.round(ang / step));
+    }, 140);
   }, { passive: false });
   hall.addEventListener('pano-shag', (e) => go(cur + e.detail));
   hall.addEventListener('pano-pokaz', () => { geo(); settle(); });
