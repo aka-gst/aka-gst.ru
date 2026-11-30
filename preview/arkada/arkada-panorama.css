@@ -220,6 +220,4 @@
 /* ИНФО раскрывает описание прямо в подписи, без всплывающей карточки поверх */
 .hall[data-panorama] .pano-cap .cab-more[open] { height: auto; }
 .hall[data-panorama] .pano-cap .cab-more-in { position: static; transform: none; width: auto; max-height: 30vh; margin-top: 6px; padding: 8px 0 0; border: 0; border-top: 1px solid #3cf0ff44; background: none; font-size: 13px; }
-/* Петли на экранах: срезать верхнюю полосу кнопок сайта в играх («‹ НА САЙТ», пауза) — 6% сверху; HUD игры остаётся.
-   object-view-box — Chromium; где не поддерживается, петля показывается целиком, как раньше. */
-.hall[data-panorama] .cab-art .cab-nat { object-view-box: inset(6% 0 0 0); }
+/* Срез верхней полосы петель на экранах — в arkada-ekran.js (растяжение до натяжки), работает и в Safari */

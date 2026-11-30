@@ -27,7 +27,10 @@
     art.style.setProperty('--erx', `${((Math.max(...u.map((p) => p[0])) - Math.min(...u.map((p) => p[0]))) / 2 / W0) * 100}%`);
     art.style.setProperty('--ery', `${((Math.max(...u.map((p) => p[1])) - Math.min(...u.map((p) => p[1]))) / 2 / H0) * 100}%`);
     const m = (qq, W, H) => `matrix3d(${gomografiya(qq, W, H).map((n) => +n.toFixed(6)).join(',')})`;
-    art.querySelectorAll('.cab-nat').forEach((el) => { el.style.transform = m(q, 896, 560); }); // слой 16:10, как петли
+    // верхние 6% кадра (кнопки сайта в играх: «‹ НА САЙТ», пауза) уводятся выше стекла — под арт и маску; HUD игры остаётся.
+    // Растяжение по вертикали до натяжки — работает везде, в том числе в Safari (object-view-box там нет).
+    const SREZ = 0.06 * 560; const SREZ_T = ` scale(1, ${(560 / (560 - SREZ)).toFixed(5)}) translateY(${-SREZ}px)`;
+    art.querySelectorAll('.cab-nat').forEach((el) => { el.style.transform = m(q, 896, 560) + SREZ_T; }); // слой 16:10, как петли
     art.querySelectorAll('.cab-vyv-zona[data-ugly-vyv]').forEach((zona) => {
       const zw = zona.offsetWidth;
       zona.style.transform = m(JSON.parse(zona.dataset.uglyVyv).map(([x, y]) => [x * k, y * k]), zw, 120);
