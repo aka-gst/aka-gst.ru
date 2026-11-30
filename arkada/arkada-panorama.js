@@ -128,8 +128,12 @@
     // от вывески до низа экрана (--srez зала), ниже — объёмный пульт на всю ширину корпуса
     const srez = parseFloat(getComputedStyle(hall).getPropertyValue('--srez')) || 0.53;
     const podNim = vw < 700 && innerHeight > innerWidth;
-    const pultH = Math.max(110, Math.min(hH * 0.3, 260)) * (podNim ? 0.8 : 1);
-    const w = Math.min(((hH - pultH - (podNim ? capH + ar.offsetHeight : 0)) * AR) / srez, podNim ? vw * 0.96 : vw * 0.62);
+    // Слева — зона автомата до AR-списка (Сергей 20:36: «растяни экран и пульт на всю ширину до названий»)
+    const zonaW = podNim ? vw : Math.max(320, (ar.getBoundingClientRect().left || vw * 0.72) - 12);
+    hall.style.setProperty('--zona-w', `${Math.round(zonaW)}px`);
+    // пульт — по высоте своей картинки (1507×282) на ширину зоны, с запасом под подписи; экран за счёт этого крупнее
+    const pultH = podNim ? Math.max(110, Math.min(hH * 0.24, 230)) * 0.8 : Math.max(110, Math.min((zonaW / 5.34) * 1.15, hH * 0.24));
+    const w = Math.min(((hH - pultH - (podNim ? capH + ar.offsetHeight : 0)) * AR) / srez, podNim ? vw * 0.96 : zonaW * 0.96);
     const kabH = (w / AR) * srez;
     hall.style.setProperty('--kab-niz', `${Math.round(4 + kabH - 6)}px`); hall.style.setProperty('--pult-h', `${Math.round(pultH)}px`);
     // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
@@ -159,7 +163,7 @@
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
     [...ar.children].forEach((t, i) => { let d = i - p; if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const ad = Math.abs(d); const vis = ad < 4.5; t.style.display = vis ? '' : 'none'; if (!vis) return;
-      t.style.transform = `translate(var(--ar-x, 0px), calc(${d.toFixed(3)} * var(--ar-shag, 40px))) scale(${ad < 1 ? (1 - ad * 0.42).toFixed(3) : 0.58})`; t.style.opacity = Math.max(0.6, 1 - ad * 0.1).toFixed(3); t.classList.toggle('is-tek', ad < 0.5); t.setAttribute('aria-selected', String(ad < 0.5)); });
+      t.style.transform = `translate(var(--ar-x, 0px), calc(${d.toFixed(3)} * var(--ar-shag, 40px) + ${Math.max(0, Math.min(1, d)).toFixed(3)} * var(--ar-opis, 0px))) scale(${ad < 1 ? (1 - ad * 0.42).toFixed(3) : 0.58})`; t.style.opacity = Math.max(0.6, 1 - ad * 0.1).toFixed(3); t.classList.toggle('is-tek', ad < 0.5); t.setAttribute('aria-selected', String(ad < 0.5)); });
   };
   const tick = () => {
     const d = target - ang;
