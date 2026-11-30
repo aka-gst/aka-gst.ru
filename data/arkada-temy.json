@@ -51,10 +51,10 @@
   },
   "vyveska_stil": {
     "muha": "puls",
-    "worm": "beg",
-    "neon-claw": "beg",
-    "odin-udar": "beg",
-    "sdvig-21": "beg",
+    "worm": "puls",
+    "neon-claw": "puls",
+    "odin-udar": "puls",
+    "sdvig-21": "puls",
     "acid-uno": "mertsanie",
     "tetcolor": "mertsanie",
     "perelom": "mertsanie",
@@ -72,9 +72,9 @@
     "snos": "puls",
     "noxi": "mertsanie",
     "pauk": "puls",
-    "kick-boom": "beg",
+    "kick-boom": "puls",
     "black-ice": "puls",
-    "fight-body": "beg"
+    "fight-body": "puls"
   },
   "knopka_napis": "kolpachok"
 }
