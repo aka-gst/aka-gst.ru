@@ -64,14 +64,13 @@
   const pult = document.createElement('div'); pult.className = 'kab-pult';
   // кнопки — на места нарисованных на арте пульта (доли картинки 1507×282): жёлтая, голубая, розовая, зелёная, белая, красная; щель
   // СТАРТ — отдельная большая кнопка справа (Сергей: «кнопку СТАРТ отдельно большой»), на месте щели; нарисованная зелёная в ряду закрыта заглушкой
-  // На пульте только джойстик и большая СТАРТ (Сергей: «дохуя кнопок лишних»); нарисованный ряд кнопок закрыт плашкой
-  const KNOPKI = [];
+  // каждая кнопка что-то делает (Сергей: ДЕМО не нужна — видео и так есть): голубая — ПОДРОБНЕЕ (страница игры), зелёная — СТАРТ-дубль; пустых гнёзд нет
+  const KNOPKI = [['info', 'ИНФО', 29.2], ['podrobnee', 'ПОДРОБНЕЕ', 39], ['sluchaynyy', 'СЛУЧАЙНАЯ', 48.6], ['start', 'СТАРТ', 58.7], ['monetka', 'МОНЕТКА', 68.6], ['zvuk', 'ЗВУК', 78.6]];
   pult.innerHTML = '<div class="kp-plita"><div class="kp-dzhoy" role="slider" aria-label="Джойстик: листать игры" tabindex="0"><span class="kp-sterzhen"><i></i></span></div>'
     + KNOPKI.map(([d, t, x]) => `<button class="kp-k kp-${d}" type="button" data-d="${d}" aria-label="${t}" style="left:${x}%;top:46%"><span class="kp-sloy"></span><span class="kp-podp">${t}</span></button>`).join('')
-    + '<span class="kp-plashka" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
     + '<button class="kp-k kp-start kp-bolshaya" type="button" data-d="start" aria-label="СТАРТ (Enter)" style="left:89.4%;top:44%"><span class="kp-sloy"></span><span class="kp-podp">СТАРТ</span></button></div>';
   hall.append(pult);
-  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, info, demo, sluchaynyy, monetka, podrobnee: start, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
+  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, podrobnee: start, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
   const dzh = pult.querySelector('.kp-dzhoy'); let dzhT = null;
   dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
   dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = Math.abs(e.clientY - dzhT.y) > Math.abs(e.clientX - dzhT.x) ? e.clientY - dzhT.y : e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 32}deg`); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; dzhT.y = e.clientY; } });
@@ -80,7 +79,7 @@
   dzh.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopPropagation(); go(cur + (e.key === 'ArrowLeft' ? -1 : 1)); } });
   ar.addEventListener('click', (e) => { const b = e.target.closest('.ar-i'); if (b) go(cur + rel(Number(b.dataset.i))); });
   addEventListener('keydown', (e) => { if (!hall.offsetParent || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target.closest('input, textarea, select')) return; e.preventDefault(); go(cur + (e.key === 'ArrowDown' ? 1 : -1)); });
-  const DEYSTVIYA = [['info', 'I', 'Описание игры', info, 'ИНФО'], ['demo', 'D', 'Демо крупно', demo, 'ДЕМО'], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy, 'СЛУЧАЙНАЯ'], ['monetka', 'C', 'Вставить монету', monetka, 'МОНЕТКА']];
+  const DEYSTVIYA = [['info', 'I', 'Описание игры', info, 'ИНФО'], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy, 'СЛУЧАЙНАЯ'], ['monetka', 'C', 'Вставить монету', monetka, 'МОНЕТКА']];
   // зоны на нарисованных кнопках: блик джойстика — ручка, прочие блики по порядку — действия
   ring.querySelectorAll('.cab').forEach((c) => {
     const dz = c.querySelector('.cab-blik.is-dzhoy');
@@ -93,6 +92,10 @@
     if (z.dataset.d === 'dzhoy') { const r = z.getBoundingClientRect(); go(cur + (e.clientX < r.left + r.width / 2 ? -1 : 1)); return; }
     DEYSTVIYA.find((x) => x[0] === z.dataset.d)?.[3]();
   }, true);
+  addEventListener('keydown', (e) => {
+    if (!hall.offsetParent || e.target.closest('input, textarea')) return;
+    const x = DEYSTVIYA.find((q) => q[1] === e.key.toUpperCase()); if (x && !e.ctrlKey && !e.metaKey && !e.altKey) x[3]();
+  });
   addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !hall.offsetParent || e.target.closest('input, textarea, button, a, summary, select')) return;
     e.preventDefault(); start();
@@ -132,7 +135,7 @@
     const zonaW = podNim ? vw : Math.max(320, (ar.getBoundingClientRect().left || vw * 0.72) - 12);
     hall.style.setProperty('--zona-w', `${Math.round(zonaW)}px`);
     // пульт — по высоте своей картинки (1507×282) на ширину зоны, с запасом под подписи; экран за счёт этого крупнее
-    const pultH = podNim ? Math.max(110, Math.min(hH * 0.24, 230)) * 0.8 : Math.max(110, Math.min((zonaW / 5.34) * 1.45, hH * 0.28));
+    const pultH = podNim ? Math.max(110, Math.min(hH * 0.24, 230)) * 0.8 : Math.max(110, Math.min((zonaW / 5.34) * 1.15, hH * 0.24));
     const w = Math.min(((hH - pultH - (podNim ? capH + ar.offsetHeight : 0)) * AR) / srez, podNim ? vw * 0.96 : zonaW * 0.96);
     const kabH = (w / AR) * srez;
     hall.style.setProperty('--kab-niz', `${Math.round(4 + kabH - 6)}px`); hall.style.setProperty('--pult-h', `${Math.round(pultH)}px`);
@@ -155,15 +158,10 @@
       const vid = (i === ia) || (i === ib && f > 0.001);
       if (c.classList.contains('pano-skryt') === vid) c.classList.toggle('pano-skryt', !vid);
       if (!vid) return;
-      // Подъёмник в полу бара (Сергей 20:59: «сменяются дёшево»): первая половина хода — старый проваливается вниз под пол,
-      // вторая — новый поднимается из-под пола; что ниже пола — срезано, в движении — размытие
-      const k = i === ia ? Math.min(1, f * 2) : (i === ib ? Math.max(0, 1 - (f - 0.5) * 2) : 0);
-      const vidim = !(i === ib && f < 0.5) && !(i === ia && f >= 0.5 && i !== ib);
-      c.style.visibility = vidim ? '' : 'hidden'; c.style.zIndex = i === ib ? '3' : '2'; c.style.opacity = '';
-      c.style.transform = k > 0.001 ? `translateY(${(k * 102).toFixed(2)}%)` : 'none';
-      c.style.clipPath = k > 0.001 ? `inset(-20% -20% ${(k * 102).toFixed(2)}% -20%)` : '';
-      c.style.filter = k > 0.02 && k < 0.98 ? 'blur(2.5px) brightness(.85)' : '';
-      c.style.setProperty('--kromka', '-10%');
+      c.style.transform = 'none';
+      if (i === ib && i !== ia) { c.style.zIndex = '3'; c.style.clipPath = `inset(${((1 - f) * 100).toFixed(2)}% -20% -10% -20%)`; c.style.setProperty('--kromka', `${((1 - f) * 100).toFixed(2)}%`); }
+      // старый гаснет там же, где проявляется новый: снизу вверх, без торчащих краёв разной формы корпусов
+      else { c.style.zIndex = '2'; c.style.clipPath = f > 0.001 ? `inset(-20% -20% ${(f * 100).toFixed(2)}% -20%)` : ''; c.style.opacity = f > 0.001 ? (1 - f * 0.5).toFixed(3) : ''; c.style.setProperty('--kromka', '-10%'); }
       c.style.setProperty('--pomehi', (Math.sin(Math.PI * Math.min(1, f)) * (f > 0.001 ? 1 : 0)).toFixed(3));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
@@ -173,7 +171,7 @@
   const tick = () => {
     const d = target - ang;
     if (INERC && Math.abs(d) > 0.02 && !reduce.matches) { ang += d * 0.09; draw(); raf = requestAnimationFrame(tick); return; } // мягче торможение
-    if (Math.abs(d) < 0.02 || reduce.matches) { ang = target; draw(); raf = 0; const c = items[mod(cur, N)]; if (c && !reduce.matches) { c.classList.remove('is-bum'); void c.offsetWidth; c.classList.add('is-bum'); } dispatchEvent(new Event('arkada-klak')); return; }
+    if (Math.abs(d) < 0.02 || reduce.matches) { ang = target; draw(); raf = 0; return; }
     ang += d * 0.13; draw(); raf = requestAnimationFrame(tick);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
