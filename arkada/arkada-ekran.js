@@ -15,9 +15,9 @@
     const w = art.clientWidth;
     if (!w) return; // зал скрыт — посчитаем, когда покажут
     const k = w / Number(art.dataset.w);
-    // Кадр уходит под бортик корпуса минимум на 3% с каждой стороны: арт лежит сверху и перекрывает края,
-    // стекло закрыто целиком (30.11: обрез точно по углам оставлял тёмную полосу стекла и плоский край)
-    const r = Math.max(Number(art.dataset.rast) || 1, 1.06);
+    // Углы — это углы маски стекла (tools/arkada-steklo.py: дыра + 3 px под артом), кадр ложится в них ровно.
+    // 04.12: раздутие ×1,06 выводило кадр за стекло на 6–22 px в углах и срезало края неровно — «криво в экранах».
+    const r = Number(art.dataset.rast) || 1;
     const u = JSON.parse(art.dataset.ugly);
     const cx = u.reduce((s, p) => s + p[0], 0) / 4; const cy = u.reduce((s, p) => s + p[1], 0) / 4;
     const q = u.map(([x, y]) => [(cx + (x - cx) * r) * k, (cy + (y - cy) * r) * k]);
