@@ -269,3 +269,43 @@
 @keyframes start-svet { 50% { box-shadow: 0 7px 0 #064a18, 0 10px 14px rgba(0, 0, 0, .6), 0 0 0 5px #c9c9d2, 0 0 0 8px #44444c, 0 0 48px #3dff6b, 0 0 90px #3dff6b66; } }
 .kp-plita .kp-bolshaya .kp-podp { top: auto; bottom: 112%; font-size: clamp(12px, 1.2vw, 20px); letter-spacing: .14em; color: #eaffef; text-shadow: 0 0 8px #3dff6b, 0 1px 0 #000; }
 @media (prefers-reduced-motion: reduce) { .kp-plita .kp-bolshaya .kp-sloy { animation: none; } }
+
+/* ══ 04.12: описание — крупно и целиком (Сергей: «описания не влезают и маленьким шрифтом») ══
+   Слоган ≥18 px, абзац ≥17 px на 1512; не влезает — arkada-panorama.js (vlezt) отрезает предложения с конца, кегль не трогает.
+   Следующая строка списка уезжает под описание (--ar-opis считает JS). */
+.ar-mera { position: absolute; width: 0; height: var(--ar-shag); visibility: hidden; pointer-events: none; }
+.hall[data-panorama] .pano-cap .cab-more { display: none; }
+.pano-opis { display: none; }
+.pano-cap.is-opis .pano-opis { display: flex; flex-direction: column; gap: 6px; }
+.pano-opis p { margin: 0; }
+.pano-kicker { font: 600 13px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #9fe; }
+.pano-abz { font: 400 17px/1.4 var(--font-tekst); color: #e6fbff; text-wrap: pretty; }
+.pano-podrob { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 14px/1 var(--mono); color: #9fe; text-decoration: underline dotted; text-underline-offset: 4px; }
+.pano-podrob:hover { color: #fff; }
+@media (min-width: 700px), (orientation: landscape) {
+  .hall[data-panorama] .pano-cap { width: min(26vw, 400px); left: calc(100% - max(var(--pad), 2vw) - min(26vw, 400px)); gap: 8px; transform: rotateY(-10deg); }
+  .hall[data-panorama] .pano-plaque { font: italic 500 clamp(18px, 1.3vw, 22px)/1.3 var(--font-tekst); }
+  .hall[data-panorama] .pano-abz { font-size: clamp(17px, 1.15vw, 20px); }
+  .hall[data-panorama] .pano-schet { font-size: 13px; }
+  .hall[data-panorama] .pano-opis { border-top: 1px solid color-mix(in srgb, var(--pano-c, #3cf0ff) 40%, transparent); padding-top: 8px; }
+}
+@media (orientation: landscape) and (max-height: 599px) { .hall[data-panorama] .pano-plaque { font-size: 15px; } .hall[data-panorama] .pano-abz { font-size: 15px; } }
+/* телефон стоя: название — сразу под пультом, под ним слоган и описание столбиком до «ещё N в работе» */
+@media (max-width: 699px) and (orientation: portrait) {
+  .ar-spisok { top: calc(var(--pult-niz, 60%) + 40px); bottom: auto; }
+  .hall[data-panorama] .pano-cap { top: calc(var(--pult-niz, 60%) + 66px); bottom: 54px; height: auto; padding: 0 16px; justify-content: flex-start;
+    overflow: hidden; background: none; gap: 6px; }
+  .hall[data-panorama] .pano-schet { order: -1; position: absolute; top: -66px; left: 50%; translate: -50% 0; }
+  .hall[data-panorama] .pano-plaque { font-size: 18px; min-height: 0; }
+  .pano-opis, .pano-podrob { align-self: stretch; text-align: left; }
+  .pano-abz { font-size: 16px; }
+}
+/* список выше (над текущей — две строки, до шапки места хватает): описанию под текущей строкой — больше места */
+@media (min-width: 700px) and (min-height: 600px) { .ar-spisok { top: 33%; } .hall[data-panorama] .pano-cap { top: calc(33% + var(--ar-shag) * .62); } }
+@media (max-width: 699px) and (orientation: portrait) {
+  /* пульт наклонён (rotateX 34°): видимый низ выше низа его коробки примерно на 60 px */
+  .ar-spisok { top: calc(var(--pult-niz, 60%) - 22px); }
+  .hall[data-panorama] .pano-cap { top: calc(var(--pult-niz, 60%) + 6px); }
+  .hall[data-panorama] .pano-schet { position: static; translate: none; order: 5; align-self: flex-start; }
+}

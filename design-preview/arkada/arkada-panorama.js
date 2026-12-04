@@ -33,7 +33,9 @@
   const INERC = true; // инерция — выбор Сергея по превью 30.11 («с инерцией»), и для тачпада
   let kredity = 0;
   const start = () => { const a = items[mod(cur, N)]?.querySelector('a.cab-top'); if (a) a.click(); };
-  const info = () => { const d = cap.querySelector('details.cab-more'); if (d) d.open = !d.open; };
+  // ИНФО (I, кнопка пульта, «подробнее») — свернуть/развернуть описание; по умолчанию развёрнуто
+  let opisOtkr = true;
+  const info = () => { opisOtkr = !opisOtkr; cap.classList.toggle('is-opis', opisOtkr); vlezt(); };
   const sluchaynyy = () => { if (N > 1) go(cur + 1 + Math.floor(Math.random() * (N - 1))); };
   const monetka = () => { kredity++; const k = cap.querySelector('.pano-kredity'); if (k) { k.textContent = `кредитов: ${kredity} · бесплатно, как и всё здесь`; k.hidden = false; } };
   // ДЕМО: петля центрального автомата крупно поверх зала, без звука (звук — только динамиком в шапке); D / Esc / клик — закрыть
@@ -139,6 +141,7 @@
     const w = Math.min(((hH - pultH - (podNim ? capH + ar.offsetHeight : 0)) * AR) / srez, podNim ? vw * 0.96 : zonaW * 0.96);
     const kabH = (w / AR) * srez;
     hall.style.setProperty('--kab-niz', `${Math.round(4 + kabH - 6)}px`); hall.style.setProperty('--pult-h', `${Math.round(pultH)}px`);
+    hall.style.setProperty('--pult-niz', `${Math.round(4 + kabH - 6 + pultH)}px`); // телефон: название и описание — столбиком под пультом
     // Тачпад, колесо и мышь — прежняя чувствительность (слово Сергея: «слайд по тачпаду пусть работает как щас»):
     // px на шаг — по ширине автомата прежней дуги, а не нынешнего ряда
     // (замер живой дуги 30.11: ширина ≈ 0,5·высоты зала на 1280–1920, 0,62 на 1024×768, vw·1,12 на телефоне, не больше 520)
@@ -165,7 +168,7 @@
       c.style.setProperty('--pomehi', (Math.sin(Math.PI * Math.min(1, f)) * (f > 0.001 ? 1 : 0)).toFixed(3));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
-    [...ar.children].forEach((t, i) => { let d = i - p; if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const ad = Math.abs(d); const vis = ad < 2.5; t.style.display = vis ? '' : 'none'; if (!vis) return;
+    [...ar.children].forEach((t, i) => { let d = i - p; if (wrap) { d = ((d % N) + N) % N; if (d > N / 2) d -= N; } const ad = Math.abs(d); const niz = shagPx && d > 0 && (ar.offsetTop + d * shagPx + opisPx + (itemH * 0.58) / 2 > hall.clientHeight - 56); const vis = ad < 2.5 && !niz; t.style.display = vis ? '' : 'none'; if (!vis) return;
       t.style.transform = `translate(var(--ar-x, 0px), calc(${d.toFixed(3)} * var(--ar-shag, 40px) + ${Math.max(0, Math.min(1, d)).toFixed(3)} * var(--ar-opis, 0px))) scale(${ad < 1 ? (1 - ad * 0.42).toFixed(3) : 0.58})`; t.style.opacity = Math.max(0.6, 1 - ad * 0.1).toFixed(3); t.classList.toggle('is-tek', ad < 0.5); t.setAttribute('aria-selected', String(ad < 0.5)); });
   };
   const tick = () => {
@@ -176,21 +179,66 @@
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
-  // Подпись: табличка (слова владельца, как есть) и «подробнее» фронтального автомата — копией
+  // Подпись: табличка (слова владельца, как есть) и описание из «подробнее» — крупно, сразу видно.
+  // 04.12, Сергей: «описания не влезают и маленьким шрифтом» — абзац ≥17 px на 1512; не влезает — короче
+  // (отрезаем предложения с конца, vlezt), а не мельче. Список под текущей строкой раздвигается на высоту описания.
+  let abzPolny = '';
   const podpis = (c) => {
-    const pl = c.querySelector('.cab-plaque'); const more = c.querySelector('.cab-more');
+    const pl = c.querySelector('.cab-plaque'); const more = c.querySelector('.cab-more-in');
     cap.replaceChildren();
     // счётчик «7 / 24» и полоска положения — видно, далеко ли листаешь (слово Сергея 30.11)
     const schet = document.createElement('div'); schet.className = 'pano-schet';
     const idx = items.indexOf(c); const gotovyh = items.filter((x) => !x.classList.contains('is-pending')).length;
     const vr = c.classList.contains('is-pending');
     schet.innerHTML = `<span class="pano-schet-t">${vr ? `скоро · в разработке · ${idx - gotovyh + 1} / ${N - gotovyh}` : `${idx + 1} / ${gotovyh}`}</span><span class="pano-schet-p"><i style="width:${((idx + 1) / N) * 100}%"></i></span>`;
-    const p = document.createElement('p'); p.className = 'pano-plaque'; p.textContent = pl ? pl.textContent.trim() : '';
-    cap.append(schet, p);
+    const plT = pl ? pl.textContent.trim() : '';
+    const p = document.createElement('p'); p.className = 'pano-plaque'; p.textContent = plT;
+    const opis = document.createElement('div'); opis.className = 'pano-opis';
+    const kick = more?.querySelector('.cab-kicker');
+    if (kick) { const k = document.createElement('p'); k.className = 'pano-kicker'; k.textContent = kick.textContent.trim(); opis.append(k); }
+    // абзацы без повторов таблички: предложение, которое уже есть в табличке, не дублируем
+    const norm = (t) => t.toLowerCase().replace(/[^a-zа-яё0-9]+/g, '');
+    const predl = [...(more?.querySelectorAll('p:not(.cab-kicker)') || [])].flatMap((x) => x.textContent.trim().split(/(?<=[.!?…])\s+/))
+      .map((t) => t.trim()).filter((t) => t && !norm(plT).includes(norm(t)));
+    abzPolny = predl.join(' ');
+    if (abzPolny) { const a = document.createElement('p'); a.className = 'pano-abz'; a.textContent = abzPolny; opis.append(a); }
+    const est = opis.childElementCount > 0;
+    const tgl = document.createElement('button'); tgl.type = 'button'; tgl.className = 'pano-podrob'; tgl.hidden = !est;
+    tgl.addEventListener('click', info);
+    cap.append(schet, p, opis, tgl);
+    cap.classList.toggle('is-opis', opisOtkr && est);
     cap.classList.toggle('is-skoro', vr);
-    if (more) { const m = more.cloneNode(true); m.removeAttribute('open'); cap.append(m); }
     const kr = document.createElement('p'); kr.className = 'pano-kredity'; kr.hidden = !kredity; kr.textContent = `кредитов: ${kredity} · бесплатно, как и всё здесь`; cap.append(kr);
     cap.style.setProperty('--neon', getComputedStyle(c).getPropertyValue('--neon'));
+  };
+  // Подгонка: описание целиком в своё место. Компьютер — от текущей строки до низа зала, оставив место следующей
+  // строке списка; телефон — от пульта до «ещё N в работе». Не влезло — минус предложение с конца; потом без абзаца.
+  const mera = document.createElement('i'); mera.className = 'ar-mera'; ar.append(mera);
+  let opisPx = 0; let shagPx = 0; let itemH = 0;
+  const vlezt = () => {
+    const abz = cap.querySelector('.pano-abz'); const kick = cap.querySelector('.pano-kicker');
+    const tgl = cap.querySelector('.pano-podrob'); if (tgl) tgl.textContent = opisOtkr ? 'свернуть ▴' : 'подробнее ▾';
+    if (abz) { abz.textContent = abzPolny; abz.hidden = false; } if (kick) kick.hidden = false;
+    const hr = hall.getBoundingClientRect(); const telefon = innerWidth < 700 && innerHeight > innerWidth;
+    shagPx = mera.offsetHeight; const tek = ar.querySelector('.ar-i.is-tek') || ar.children[0]; itemH = tek ? tek.offsetHeight : 0;
+    const limit = telefon ? () => cap.scrollHeight > cap.clientHeight + 1
+      : () => cap.getBoundingClientRect().bottom > hr.bottom - 60 - itemH * 0.58;
+    if (cap.classList.contains('is-opis') && abz) {
+      let pr = abzPolny.split(/(?<=[.!?…])\s+/);
+      while (limit() && pr.length > 1) { pr = pr.slice(0, -1); abz.textContent = pr.join(' '); }
+      if (limit()) abz.hidden = true;
+      if (limit() && kick) kick.hidden = true;
+    }
+    // следующая строка списка — под описанием (на телефоне список из одной строки, раздвигать нечего)
+    if (telefon) opisPx = 0;
+    else {
+      const arTop = ar.getBoundingClientRect().top;
+      opisPx = Math.max(0, Math.ceil(cap.getBoundingClientRect().bottom + 10 - (arTop + shagPx - (itemH * 0.58) / 2)));
+    }
+    ar.style.setProperty('--ar-opis', `${opisPx}px`);
+    const vse = abzPolny ? abzPolny.split(/(?<=[.!?…])\s+/).length : 0; const vid = abz && !abz.hidden && cap.classList.contains('is-opis') ? abz.textContent.split(/(?<=[.!?…])\s+/).length : 0;
+    cap.dataset.predl = `${vid}/${vse}`; // сколько предложений описания влезло — для проверки
+    draw();
   };
   // Петли играют у всех видимых автоматов; порядок — от фронтального к краям (так их и грузит очередь)
   const petli = () => {
@@ -208,6 +256,7 @@
     if (!c) return;
     items.forEach((x, j) => x.classList.toggle('is-front', j === idx));
     if (live !== idx || liveN !== N) { live = idx; liveN = N; podpis(c); } // N меняется при «ещё N в работе» — счётчик заново
+    vlezt();
     hall.style.setProperty('--pano-c', getComputedStyle(c).getPropertyValue('--neon'));
     count.textContent = `${idx + 1} из ${N}`; // скрыт CSS при дуге, читается экранным диктором
     prevBtn.disabled = !wrap && idx === 0; nextBtn.disabled = !wrap && idx === N - 1;
