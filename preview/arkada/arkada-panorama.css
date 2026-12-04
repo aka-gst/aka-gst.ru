@@ -309,3 +309,20 @@
   .hall[data-panorama] .pano-cap { top: calc(var(--pult-niz, 60%) + 6px); }
   .hall[data-panorama] .pano-schet { position: static; translate: none; order: 5; align-self: flex-start; }
 }
+
+/* ══ 04.12: живой джойстик (Сергей: «рукоятка слева это картинка на неподвижной картинке») ══
+   Ручка (шар + стержень) вырезана из арта пульта в отдельный слой dzhoy-ruchka.webp (120×162, ось — низ стержня 62,155),
+   на плите — чистое основание с гнездом. Наклон: --tyaga (тянешь мышью/пальцем) или --nakl (листание: ← →, колесо, жест);
+   отпустил — пружинит назад (перелёт в cubic-bezier). Ось в px плиты 1506×282: (224, 155). */
+.hall[data-panorama] { --panel-img: url(/assets/zal/panel.webp?v=2fc72b46); }
+.kp-plita .kp-ruchka { position: absolute; left: calc(224 / 1506 * 100% - 62 / 120 * 7.968%); top: calc(155 / 282 * 100% - 155 / 162 * 57.447%);
+  width: 7.968%; height: 57.447%; background: url(/assets/zal/dzhoy-ruchka.webp?v=508f847c) 0 0 / 100% 100% no-repeat; pointer-events: none;
+  transform-origin: 51.667% 95.679%; transform: rotate(var(--tyaga, var(--nakl, 0deg))); transition: transform .45s cubic-bezier(.34, 1.9, .5, 1);
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .55)); }
+.kp-plita .kp-dzhoy.is-tyanut ~ .kp-ruchka, .kab-pult:has(.is-tyanut) .kp-ruchka { transition-duration: .08s; }
+.kp-plita .kp-dzhoy { top: 38%; width: 10%; height: 80%; aspect-ratio: auto; cursor: grab; }
+.kp-plita .kp-dzhoy:active { cursor: grabbing; }
+.kp-plita .kp-sterzhen { display: none; }
+@media (prefers-reduced-motion: reduce) { .kp-plita .kp-ruchka { transition: none; } }
+.kp-plita .kp-ruchka.is-pruzh { animation: dzh-pruzh .7s cubic-bezier(.2, .7, .3, 1); }
+@keyframes dzh-pruzh { 0% { rotate: 0deg; } 22% { rotate: calc(var(--ot, 14deg) * -1); } 48% { rotate: calc(var(--ot, 14deg) * .45); } 72% { rotate: calc(var(--ot, 14deg) * -.18); } 100% { rotate: 0deg; } }

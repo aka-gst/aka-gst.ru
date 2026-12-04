@@ -68,15 +68,15 @@
   // СТАРТ — отдельная большая кнопка справа (Сергей: «кнопку СТАРТ отдельно большой»), на месте щели; нарисованная зелёная в ряду закрыта заглушкой
   // каждая кнопка что-то делает (Сергей: ДЕМО не нужна — видео и так есть): голубая — ПОДРОБНЕЕ (страница игры), зелёная — СТАРТ-дубль; пустых гнёзд нет
   const KNOPKI = [['info', 'ИНФО', 29.2], ['podrobnee', 'ПОДРОБНЕЕ', 39], ['sluchaynyy', 'СЛУЧАЙНАЯ', 48.6], ['start', 'СТАРТ', 58.7], ['monetka', 'МОНЕТКА', 68.6], ['zvuk', 'ЗВУК', 78.6]];
-  pult.innerHTML = '<div class="kp-plita"><div class="kp-dzhoy" role="slider" aria-label="Джойстик: листать игры" tabindex="0"><span class="kp-sterzhen"><i></i></span></div>'
+  pult.innerHTML = '<div class="kp-plita"><span class="kp-ruchka" aria-hidden="true"></span><div class="kp-dzhoy" role="slider" aria-label="Джойстик: листать игры" tabindex="0"></div>'
     + KNOPKI.map(([d, t, x]) => `<button class="kp-k kp-${d}" type="button" data-d="${d}" aria-label="${t}" style="left:${x}%;top:46%"><span class="kp-sloy"></span><span class="kp-podp">${t}</span></button>`).join('')
     + '<button class="kp-k kp-start kp-bolshaya" type="button" data-d="start" aria-label="СТАРТ (Enter)" style="left:89.4%;top:44%"><span class="kp-sloy"></span><span class="kp-podp">СТАРТ</span></button></div>';
   hall.append(pult);
   pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, podrobnee: start, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
   const dzh = pult.querySelector('.kp-dzhoy'); let dzhT = null;
   dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
-  dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = Math.abs(e.clientY - dzhT.y) > Math.abs(e.clientX - dzhT.x) ? e.clientY - dzhT.y : e.clientX - dzhT.x; dzh.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 32}deg`); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; dzhT.y = e.clientY; } });
-  const dzhOtp = () => { dzhT = null; dzh.style.removeProperty('--tyaga'); };
+  dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = Math.abs(e.clientY - dzhT.y) > Math.abs(e.clientX - dzhT.x) ? e.clientY - dzhT.y : e.clientX - dzhT.x; pult.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 30}deg`); dzh.classList.add('is-tyanut'); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; dzhT.y = e.clientY; dzhT.bylo = true; } });
+  const dzhOtp = () => { const t = parseFloat(pult.style.getPropertyValue('--tyaga')) || 0; const bylo = dzhT?.bylo; dzhT = null; pult.style.removeProperty('--tyaga'); dzh.classList.remove('is-tyanut'); if (Math.abs(t) > 4 && !bylo) pruzhina(Math.sign(t)); }; // листнул — пружинит, когда зал встанет
   dzh.addEventListener('pointerup', dzhOtp); dzh.addEventListener('pointercancel', dzhOtp);
   dzh.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopPropagation(); go(cur + (e.key === 'ArrowLeft' ? -1 : 1)); } });
   ar.addEventListener('click', (e) => { const b = e.target.closest('.ar-i'); if (b) go(cur + rel(Number(b.dataset.i))); });
@@ -155,7 +155,7 @@
   // Превращение: на месте один автомат; между номерами A=floor(pos) и B=A+1 новый проявляется волной снизу вверх
   // (clip-path) с неоновой кромкой, экран обоих в помехах, сильнее всего на середине. Флик — серия превращений.
   const draw = () => {
-    const hod = target - ang; hall.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
+    const hod = target - ang; if (Math.abs(hod) > 0.3) pruzhSign = Math.sign(hod); hall.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
     const p = pos(); const a = Math.floor(p); const f = p - a; const ia = mod(a, N || 1); const ib = mod(a + 1, N || 1);
     items.forEach((c, i) => {
       const vid = (i === ia) || (i === ib && f > 0.001);
@@ -174,9 +174,12 @@
   const tick = () => {
     const d = target - ang;
     if (INERC && Math.abs(d) > 0.02 && !reduce.matches) { ang += d * 0.09; draw(); raf = requestAnimationFrame(tick); return; } // мягче торможение
-    if (Math.abs(d) < 0.02 || reduce.matches) { ang = target; draw(); raf = 0; return; }
+    if (Math.abs(d) < 0.02 || reduce.matches) { ang = target; draw(); raf = 0; if (pruzhSign) { pruzhina(pruzhSign); pruzhSign = 0; } return; }
     ang += d * 0.13; draw(); raf = requestAnimationFrame(tick);
   };
+  // Пружина: ручку отпустили или зал встал — перелёт за ноль и затухание (CSS rotate поверх transform, keyframes dzh-pruzh)
+  let pruzhSign = 0;
+  const pruzhina = (z) => { const r = pult.querySelector('.kp-ruchka'); if (!r || reduce.matches) return; pult.style.setProperty('--ot', `${z * 14}deg`); r.classList.remove('is-pruzh'); void r.offsetWidth; r.classList.add('is-pruzh'); };
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
   // Подпись: табличка (слова владельца, как есть) и описание из «подробнее» — крупно, сразу видно.
