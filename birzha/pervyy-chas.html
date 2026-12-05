@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Первый час · торговая игра</title>
-<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
 <style>
 :root{
   --фон:#0a0c11; --плитка:#131722; --кромка:#242a38; --текст:#e9ecf3; --тихий:#8b93a7;
@@ -74,6 +73,24 @@ dialog p{margin-bottom:10px;color:var(--тихий);font-size:14px}
 textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);border:1px solid var(--кромка);
   border-radius:10px;padding:10px;font:inherit;resize:vertical}
 .строка-итог{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--кромка)}
+.сейчас{border-color:#3a2f5c;background:linear-gradient(180deg,#1a1530,#131722)}
+.таймер{font-size:48px;font-weight:800;text-align:center;margin:6px 0 12px;font-variant-numeric:tabular-nums;color:var(--крас)}
+.выбор-давления{display:grid;grid-template-columns:1fr 1fr;gap:8px}.выбор-давления button{min-height:52px}
+.решение{color:var(--текст)}
+.сейчас .крупно{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.сейчас .шаг-текст{font-size:16px;font-weight:600}
+.сейчас p{color:var(--тихий);font-size:14px;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){.сейчас.новое{animation:всплыть .4s cubic-bezier(.2,1.3,.4,1)}}
+@keyframes всплыть{from{transform:scale(.96);opacity:.4}}
+.мнения{display:grid;gap:8px;margin-top:10px}
+.мнение{text-align:left;padding:10px 12px;display:grid;gap:2px;min-height:64px}
+.мнение small{color:var(--тихий);font-size:12px}
+.мнение .кнопка-текст{color:var(--лил);font-weight:700;font-size:13px;margin-top:2px}
+.суммы{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.суммы button{min-height:40px;padding:0 12px}
+.суммы button.выбрано{background:var(--лил);border-color:var(--лил);color:#160b33;font-weight:700}
+.счёт-советника{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--кромка);font-size:14px}
+.счёт-советника:first-child{border-top:0}
 
 @media (max-width:860px){
   main{grid-template-columns:1fr;padding:8px;gap:8px}
@@ -85,8 +102,19 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
   .совет{flex-direction:column;gap:2px}
   .совет b{color:var(--тихий);font-size:12px}
 }
-@media (min-width:861px){ .на-телефоне{display:none} }
+@media (min-width:861px){
+  .на-телефоне{display:none}
+  main{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);max-width:1500px;width:100%;margin:0 auto}
+  .центр{grid-column:1;grid-row:1/3}
+  #стена-п{grid-column:2;grid-row:1}
+  #стена-л{grid-column:2;grid-row:2}
+  #стена-л .вещи{display:none}
+  .активы{grid-template-columns:repeat(4,1fr)}
+}
+/* «Первый час» на широком экране: центр в две колонки, без внутренней прокрутки (приёмка 05.12) */
+@media(min-width:861px){.центр{display:grid;grid-template-columns:1fr 1fr;align-content:start}}
 </style>
+<link rel="stylesheet" href="src/zal.css?v=1">
 </head>
 <body>
 <header>
@@ -110,20 +138,23 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
   </aside>
 
   <div class="центр">
-    <div class="карта">
-      <div class="ярлык">Терминал · выбери, куда поставить</div>
+    <!-- Один выбор за раз (слово Сергея 2 октября; Krug, гл. 3 и 5; Sierra, с. 74): сверху — что делать сейчас и что вышло,
+         ниже — только то, что нужно на этом шаге. Остальное открывается по ходу часа. -->
+    <div class="карта сейчас" id="сейчас" aria-live="polite"></div>
+
+    <div class="карта" id="карта-терминал">
+      <div class="ярлык">Терминал · выбери компанию</div>
       <div class="активы" id="активы"></div>
-      <div id="позиция" style="margin-top:8px;color:var(--тихий);font-size:13px"></div>
     </div>
 
-    <div class="карта">
-      <div class="ярлык">Кому верить</div>
-      <div class="советы" id="советы"></div>
-    </div>
-
-    <div class="карта">
+    <div class="карта" id="карта-лента" hidden>
       <div class="ярлык">Новости и календарь</div>
       <div id="лента"></div>
+    </div>
+
+    <div class="карта" id="карта-советы" hidden>
+      <div class="ярлык">Кто из советников прав</div>
+      <div class="советы" id="советы"></div>
     </div>
 
     <div class="карта" id="карта-журнал" hidden>
@@ -142,6 +173,7 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
 <div class="низ">
   <button class="главная" id="кн-время">Промотать 5 минут</button>
   <button id="кн-подушка" hidden>Подняться на подушке</button>
+  <button id="кн-заново">Заново</button>
   <span class="подпись" id="подпись">Ставки в первый час маленькие: важно не сколько выиграл, а понял ли почему.</span>
 </div>
 
@@ -153,7 +185,7 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
   </div>
 </dialog>
 
-<script src="src/pervyy-chas.js"></script>
+<script src="src/pervyy-chas.js?v=2"></script>
 <script>
 (() => {
   'use strict';
@@ -162,12 +194,50 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
   const семя = Number(new URLSearchParams(location.search).get('семя')) || (Date.now() % 100000);
   let с = И.новая ? И.новая(семя) : И.novaya(семя);
   let показанныеФазы = new Set();
+  // Партию убивает не кнопка, а перезагрузка: звонок, смена вкладки, новая версия страницы (навык igry, п.1).
+  // Поэтому партия сохраняется после каждого хода и поднимается при загрузке — заметно, строкой внизу.
+  // Нажитое за прошлые часы (лента, подушка, комната) переходит в следующий час. 3 октября: «после каждого дня
+  // сбрасывалась лента новостей, я раза 3 покупал» — лента покупается один раз, а не каждый час.
+  const КЛЮЧ = 'pervyy-chas-partiya-v2', КЛЮЧ_НАЖИТОЕ = 'pervyy-chas-nazhitoe-v2';
+  const читать = к => { try { return JSON.parse(localStorage.getItem(к)); } catch { return null; } };
+  const писать = (к, з) => { try { localStorage.setItem(к, JSON.stringify(з)); } catch {} };
+  let продолжаем = false, перенос = null;
+  {
+    const п = читать(КЛЮЧ); // испорченная или чужая запись не роняет игру: проверяем форму, а не верим
+    if (п && typeof п === 'object' && п.seed && Array.isArray(п.aktivy) && п.aktivy.length === И.AKTIVY.length && Array.isArray(п.kupleno) && п.drozh && !п.konchilos && п.minuta < И.ЧАС) { с = п; продолжаем = true; }
+    else {
+      const н = читать(КЛЮЧ_НАЖИТОЕ);
+      if (н && Array.isArray(н.kupleno)) {
+        // деньги и цены идут дальше, а не «опять со 100 $» (3 октября). Меньше 20 $ — новый старт со 100.
+        if (Number.isFinite(н.dengi) && н.dengi !== 100) {
+          const хватает = н.dengi >= 20;
+          с = И.novaya(семя, хватает ? +н.dengi.toFixed(2) : 100, хватает && н.tseny ? н.tseny : null);
+          перенос = хватает ? 'дальше' : 'заново';
+        }
+        с.kupleno = н.kupleno.filter(k => И.TRATY[k]);
+        с.komnata = с.kupleno.includes('komnata') ? 1 : 0;
+        с.vstrecheno = [...new Set([...с.vstrecheno, ...с.kupleno])];
+      }
+    }
+  }
+  // использованная подушка в следующий час не переходит — она одноразовая
+  const сохранить = () => {
+    писать(КЛЮЧ, с);
+    const вДеле = с.pozitsiya ? с.pozitsiya.summa * И.tsena(с, с.pozitsiya.aktiv) / с.pozitsiya.tsena_vhoda : 0;
+    писать(КЛЮЧ_НАЖИТОЕ, { kupleno: с.kupleno.filter(k => !(k === 'podushka' && с.podushka_ispolzovana)), dengi: +(с.dengi + вДеле).toFixed(2), tseny: Object.fromEntries(с.aktivy.map(a => [a.id, И.tsena(с, a.id)])) });
+  };
 
   const деньги = x => (x < 0 ? '−$' : '$') + Math.abs(x).toFixed(2).replace(/\.00$/, '');
+  // Внутри «Биржи AK 21» игра сообщает главной странице, что произошло, — для заданий. Только числа и флаги,
+  // без слов человека (текст правила не уходит). Свой «НА САЙТ» прячем: он есть у главной, в двух касаниях (правило 29б).
+  const вложено = window.parent !== window;
+  const сообщить = тип => { if (!вложено) return; try { window.parent.postMessage({ ak21: 'chas', d: { tip: тип, minuta: с.minuta, kupleno: с.kupleno.slice(), konchilos: !!с.konchilos, razoren: !!с.razoren } }, '*'); } catch {} };
+  if (вложено) $('кн-выход').hidden = true;
   const времяСтрокой = м => `${Math.floor(м / 60)}:${String(м % 60).padStart(2, '0')}`;
 
   function окно(заголовок, тело) {
     $('окно-заголовок').textContent = заголовок;
+    $('окно-ок').hidden = false; $('окно-ок').textContent = 'Понял'; $('окно-ок').className = 'главная'; $('окно-ок').onclick = () => $('окно').close(); // каждое окно начинает с обычной кнопки
     $('окно-тело').innerHTML = тело;
     $('окно').showModal();
   }
@@ -175,8 +245,10 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
   function действие(д) {
     сбросВыход(); // передумал и продолжил играть — кнопка возвращается к обычному виду, иначе следующее
                   // одиночное нажатие вышибет из партии молча
+    if (д.tip !== 'derzhat') времяВышло = false;
     try { с = И.deystvie(с, д); }
     catch (e) { $('подпись').textContent = String(e.message).replace(/^!!\s*/, ''); return; }
+    сообщить(д.tip);
     нарисовать();
   }
 
@@ -194,39 +266,96 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
     }
   }
 
+  // Мнения трёх советников о выбранной компании. Слова — игровые персонажи, а не совет про настоящие деньги.
+  function мнения(а) {
+    const рост = И.tsena(с, а.id) >= 100;
+    return {
+      gromkiy: рост ? `${а.imya} растёт — бери, пока все не взяли!` : `${а.imya} подешевела — самое время, бери!`,
+      tihiy: рост ? `${а.imya} уже выросла: событие в цене. Я бы не спешил.` : `По ${а.imya} я бы подождал даты события.`,
+      analitik: `Фундаментально ${а.imya} в порядке. За час ничего не меняется.`,
+    };
+  }
+  // Окно ставки — один выбор: чьему совету следовать (или решить самому). Сумма — по умолчанию маленькая.
+  // Раньше любая ставка без ленты записывалась как совет «Громкого», хотя игрок его не выбирал.
   function поставить(а) {
     const макс = Math.max(1, Math.floor(с.dengi * 0.5));
-    const свояТрактовка = с.kupleno.includes('lenta');
-    окно(`Поставить на ${а.imya}?`, `
-      <p>${свояТрактовка ? 'У тебя есть лента: реши сам, что значит ближайшее событие — или послушай советчика.' : 'Ленты пока нет: решаешь вслепую или по совету.'}</p>
-      <p>Свободно ${деньги(с.dengi)}. Больше половины денег на одну ставку в первый час не ставим.</p>
-      <div style="display:grid;gap:8px">
-        ${[10, 25, макс].filter((v, i, m) => v <= с.dengi && m.indexOf(v) === i).map(v =>
-          `<button data-сумма="${v}" style="width:100%">Поставить ${деньги(v)}</button>`).join('')}
-      </div>`);
-    for (const b of $('окно-тело').querySelectorAll('[data-сумма]')) {
-      b.onclick = () => {
-        $('окно').close();
-        действие({ tip: 'stavka', aktiv: а.id, summa: Number(b.dataset.сумма), svoya_traktovka: свояТрактовка, sovetnik: свояТрактовка ? null : 'gromkiy' });
-      };
-    }
+    const суммы = [10, 25, макс].filter((v, i, m) => v <= с.dengi && m.indexOf(v) === i);
+    let сумма = суммы[0];
+    const лента = с.kupleno.includes('lenta');
+    const м = мнения(а);
+    окно(`Ставка на ${а.imya}`, `
+      <p>Кому из троих поверишь? Проверить совет можно только тем, что выйдет.</p>
+      <div class="мнения">
+        ${И.SOVETNIKI.map(х => `<button class="мнение" data-советник="${х.id}"><small>${х.imya}</small><span>«${м[х.id]}»</span><span class="кнопка-текст">Поставить по этому совету</span></button>`).join('')}
+        <button class="мнение" data-сам="1"><small>${лента ? 'У тебя есть лента новостей' : 'Без советов'}</small><span>${лента ? 'Решаю без совета — по календарю событий' : 'Решаю без совета — наугад'}</span><span class="кнопка-текст">Поставить без совета</span></button>
+      </div>
+      <p style="margin-top:10px">Сумма · свободно ${деньги(с.dengi)}, больше половины на одну ставку не ставим:</p>
+      <div class="суммы">${суммы.map((v, i) => `<button data-сумма="${v}" class="${i ? '' : 'выбрано'}">${деньги(v)}</button>`).join('')}</div>`);
+    $('окно-ок').textContent = 'Отмена'; $('окно-ок').className = ''; // отмена — не главное действие
+    for (const b of $('окно-тело').querySelectorAll('[data-сумма]')) b.onclick = () => {
+      сумма = Number(b.dataset.сумма);
+      for (const x of $('окно-тело').querySelectorAll('[data-сумма]')) x.classList.toggle('выбрано', x === b);
+    };
+    for (const b of $('окно-тело').querySelectorAll('.мнение')) b.onclick = () => {
+      $('окно').close();
+      const свой = !!b.dataset.сам;
+      действие({ tip: 'stavka', aktiv: а.id, summa: сумма, svoya_traktovka: свой && лента, sovetnik: свой ? null : b.dataset.советник });
+    };
   }
 
+  // «Сейчас»: одна строка — что делать на этом шаге; после перемотки — что вышло и чей совет сработал.
+  let последнийПоказанный = 0;
+  function нарисоватьСейчас() {
+    const э = $('сейчас'), посл = с.zhurnal[с.zhurnal.length - 1];
+    const имяАктива = id => с.aktivy.find(a => a.id === id).imya;
+    const имяСоветника = id => (И.SOVETNIKI.find(x => x.id === id) || {}).imya;
+    let html;
+    if (с.konchilos) html = `<div class="шаг-текст">Час прошёл.</div><p>Итог и твоё правило — в окне.</p>`;
+    else if (с.pozitsiya) {
+      const п = с.pozitsiya;
+      html = `<div class="крупно">${деньги(п.summa)} на ${имяАктива(п.aktiv)}</div><p>${п.doverilsya ? 'По совету: ' + имяСоветника(п.doverilsya) + '. ' : ''}Промотай время — увидишь, что вышло.</p>`;
+    } else if (посл) {
+      const и = исход(посл);
+      // шум — не тупик, а подсказка к следующему шагу: заметно цену двигают события (Rogers, Level 13: сначала слышишь о вещи, потом получаешь)
+      const кШуму = с.kupleno.includes('lenta') ? ' Смотри ленту: ставь на компанию, у которой скоро событие.' : с.minuta >= 10 ? ' Заметно цену двигают события — их показывает лента новостей ниже.' : ' Заметно цену двигают события — их покажет лента новостей с 10-й минуты.';
+      const кто = и === 'шум' && !посл.zakryl_v_padenii ? 'Почти ноль — это шум, а не совет: событий не было, цену двигал случай.' + кШуму : вердикт(посл);
+      const само = времяВышло ? '<p>Десять секунд прошли — не решил, значит держал. На бирже бездействие — тоже решение.</p>' : '';
+      html = `<div class="крупно ${посл.dohod >= 0 ? 'вверх' : 'вниз'}">${посл.dohod >= 0 ? '+' : '−'}${деньги(Math.abs(посл.dohod))} на ${имяАктива(посл.aktiv)}</div>${само}<p class="решение">${кто}</p><p>${и === 'шум' ? '' : посл.pochemu || ''}</p><p>Выбери следующую ставку — или промотай время, если хочешь подождать.</p>`;
+    } else html = `<div class="шаг-текст">Твой первый ход: выбери компанию.</div><p>Советники подскажут — но кто из них прав, покажет только исход.</p>`;
+    э.innerHTML = html;
+    if (с.zhurnal.length !== последнийПоказанный) { последнийПоказанный = с.zhurnal.length; э.classList.remove('новое'); void э.offsetWidth; э.classList.add('новое'); }
+  }
+
+  // Исход ставки: меньше 2% от суммы — шум, а не заслуга советника. «+$0.03 — совет сработал» учил бы неправильному.
+  const исход = r => (r.dohod > r.summa * 0.02 ? 'плюс' : r.dohod < -r.summa * 0.02 ? 'минус' : 'шум');
+  // Решение — отдельно от исхода (Dirksen, гл. 8; «да» Сергея 3 октября): плюс наугад — удача, а не умение; обдуманный
+  // минус — не ошибка. Рядом — что в то же время было с остальными бумагами: столько и давал жребий.
+  function вердикт(з) {
+    const и = исход(з), д = з.drugie, имяСов = (И.SOVETNIKI.find(x => x.id === з.doverilsya) || {}).imya;
+    if (з.zakryl_v_padenii) {
+      const разн = Math.round((з.bylo_by - з.dohod) * 100) / 100;
+      if (Math.abs(разн) < 0.01) return 'Закрыл в падении — дальше цена почти не изменилась бы: решение ничего не стоило и ничего не сберегло.';
+      return разн > 0 ? `Закрыл в падении — а дальше цена отыграла бы: страх стоил ${деньги(разн)}. Бывает и наоборот: судят по десятку таких решений.`
+        : `Закрыл в падении — и сберёг ${деньги(-разн)}: дальше было бы хуже.`;
+    }
+    const держал = з.derzhal_v_padenii ? (з.dohod >= 0 ? 'Держал, когда падало, — и дождался. ' : 'Держал, когда падало, — падение продолжилось. ') : '';
+    const ушли = n => (n === 1 ? 'ушла' : 'ушли');
+    const жребий = д ? ` В это же время в минус ${ушли(д.minus)} ${д.minus} из ${д.vsego} бумаг, в плюс — ${д.plyus || 'ни одна'}: столько и давал жребий.` : '';
+    if (з.reshenie === 'sobytie') return держал + (и === 'плюс' ? 'Плюс, и решение было с причиной: ты видел событие в календаре.' : 'Минус, но решение было обдуманным: ты видел событие. Верные решения тоже проигрывают — судят по десятку ставок, а не по одной.');
+    if (з.reshenie === 'sovet') return держал + `Совет «${имяСов}» ${и === 'плюс' ? 'сработал' : 'не сработал'}. Одна ставка совет не проверяет — смотри счёт советника ниже.`;
+    return держал + (и === 'плюс' ? 'В плюсе, но это удача: ставка была наугад.' : 'Минус, ставка наугад.') + жребий;
+  }
+  // Доверие проверяется исходом: по журналу — сколько раз ставили по совету каждого и чем кончилось.
   function нарисоватьСоветы() {
-    const ц = с.aktivy.map(а => ({ а, ц: И.tsena(с, а.id) })).sort((x, y) => y.ц - x.ц);
-    const верх = ц[0].а, низ = ц[ц.length - 1].а;
-    const советы = [
-      { кто: И.SOVETNIKI[0], текст: `Все берут ${верх.imya}! Не тормози, поезд уходит.` },
-      { кто: И.SOVETNIKI[1], текст: `${верх.imya} уже вырос — событие в цене. Я бы смотрел на ${низ.imya}.` },
-      { кто: И.SOVETNIKI[2], текст: `Фундаментально ${верх.imya} в порядке. Ничего не меняется за час.` },
-    ];
-    $('советы').innerHTML = советы.map(s => `<div class="совет"><b>${s.кто.imya}:</b><span>${s.текст}</span></div>`).join('')
-      + `<div style="color:var(--тихий);font-size:12px;margin-top:2px">Совет — не истина. Проверить его можно только исходом.</div>`;
+    const по = И.SOVETNIKI.map(х => { const з = с.zhurnal.filter(r => r.doverilsya === х.id); return { х, n: з.length, плюс: з.filter(r => исход(r) === 'плюс').length, минус: з.filter(r => исход(r) === 'минус').length }; });
+    $('карта-советы').hidden = !по.some(x => x.n);
+    $('советы').innerHTML = по.map(x => `<div class="счёт-советника"><span>${x.х.imya}</span><b>${x.n ? `плюс ${x.плюс} · минус ${x.минус}${x.n - x.плюс - x.минус ? ' · шум ' + (x.n - x.плюс - x.минус) : ''}` : 'ещё не проверен'}</b></div>`).join('');
   }
 
   function нарисоватьЛенту() {
+    $('карта-лента').hidden = !(с.minuta >= 10 || с.kupleno.includes('lenta')); // вторая фаза часа: «у события есть дата»
     if (!с.kupleno.includes('lenta')) {
-      $('лента').innerHTML = `<div class="закрыто">Ленты нет: ты видишь цену, но не знаешь, что её двигает.
+      $('лента').innerHTML = `<div class="закрыто">На бирже новости платные: кто раньше знает дату события, тот на ней зарабатывает. Лента — $${И.TRATY.lenta.tsena} из твоих $100, один раз на весь час: календарь событий с датами и объяснение, почему цена пошла.
         <button class="лента" id="кн-лента">Купить ленту за $${И.TRATY.lenta.tsena}</button></div>`;
       $('кн-лента').onclick = () => действие({ tip: 'kupit', chto: 'lenta' });
       return;
@@ -251,11 +380,11 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
   }
 
   function нарисоватьЖурнал() {
-    $('карта-журнал').hidden = !с.zhurnal.length;
+    $('карта-журнал').hidden = с.zhurnal.length < 2; // первый итог — крупно в «Сейчас», журнал нужен со второй ставки
     $('журнал').innerHTML = с.zhurnal.slice().reverse().map(з => {
       const имя = с.aktivy.find(a => a.id === з.aktiv).imya;
       return `<div class="запись"><span class="и ${з.dohod >= 0 ? 'вверх' : 'вниз'}">${з.dohod >= 0 ? '+' : ''}${деньги(з.dohod)}</span>
-        · ${имя}, ${деньги(з.summa)} ${з.doverilsya ? '· поверил советчику' : з.svoya_traktovka ? '· решил сам по календарю' : '· наугад'}
+        · ${имя}, ${деньги(з.summa)} ${з.reshenie === 'sobytie' ? '· по событию в календаре' : з.reshenie === 'sovet' ? '· поверил советчику' : '· наугад'}${з.zakryl_v_padenii ? ' · закрыл в падении' : з.derzhal_v_padenii ? ' · держал в падении' : ''}
         <div style="color:var(--тихий)">${з.pochemu}</div></div>`;
     }).join('');
   }
@@ -286,30 +415,68 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
       <div class="строка-итог"><span>Стало</span><b class="${о.itog >= 0 ? 'вверх' : 'вниз'}">${деньги(с.dengi)} (${(о.itog * 100).toFixed(1)}%)</b></div>
       <div class="строка-итог"><span>Где живёшь</span><b>${И.KOMNATY[с.komnata]}</b></div>
       <p style="margin-top:12px">Последнее за этот час: запиши правило, которое ты бы теперь себе сказал. Оно и есть капитал, который ты вынес.</p>
-      <textarea id="поле-правило" placeholder="Например: не ставить на событие, которого ждут все"></textarea>`);
+      <textarea id="поле-правило" placeholder="Например: не ставить на событие, которого ждут все"></textarea>
+      <div id="ошибка-правила" style="color:var(--крас);font-size:13px;margin-top:6px"></div>`);
     $('окно-ок').textContent = 'Записать правило';
     $('окно-ок').onclick = () => {
       const т = $('поле-правило') ? $('поле-правило').value : '';
-      try { с = И.deystvie(с, { tip: 'pravilo', text: т }); } catch (e) { return; }
+      try { с = И.deystvie(с, { tip: 'pravilo', text: т }); } catch (e) { $('ошибка-правила').textContent = String(e.message).replace(/^!!\s*/, ''); return; } // молчать нельзя: 3 октября кнопка «не нажималась»
+      сообщить('pravilo'); сохранить();
       $('окно').close();
-      окно('Правило записано', `<p>«${с.pravilo}»</p><p>Со следующего часа игра начнёт его проверять: событиями, которые ему соответствуют, и теми, что ему противоречат.</p>`);
-      $('окно-ок').onclick = () => $('окно').close();
+      // после часа — дальше, а не в тот же час снова (скрин Сергея 3 октября, 20:52: «почему первый час опять со 100 $?»)
+      окно('Правило записано', `<p>«${с.pravilo}»</p><p>Дальше — «Сто долларов»: две недели, настоящие компании, тактики Олега. Или ещё один час здесь — деньги и цены пойдут дальше, не со 100.</p>
+        <div class="выбор-давления"><button id="кн-ещё-час">Ещё час с ${деньги(с.dengi)}</button><button id="кн-дальше" class="главная">Дальше: «Сто долларов» →</button></div>`);
+      $('окно-ок').hidden = true;
+      const закрытьЧас = () => { сохранить(); try { localStorage.removeItem(КЛЮЧ); } catch {} };
+      $('кн-ещё-час').onclick = () => { закрытьЧас(); location.href = location.pathname; };
+      $('кн-дальше').onclick = () => { закрытьЧас(); if (вложено) { try { window.parent.postMessage({ ak21: 'dalshe', d: {} }, '*'); } catch {} } else location.href = 'igra.html'; };
     };
   }
 
+  // Давление (Dirksen, гл. 4; «да» Сергея 3 октября): цена ставки падает на глазах — 10 секунд решить.
+  // Не решил — держишь: на бирже бездействие тоже решение. Окно не закрывается мимо выбора.
+  let таймер = null, времяВышло = false;
+  function давление() {
+    if (!с.trevoga || таймер) return;
+    const п = с.pozitsiya, имя = с.aktivy.find(a => a.id === п.aktiv).imya;
+    const сейчас = Math.round((п.summa * И.tsena(с, п.aktiv) / п.tsena_vhoda - п.summa) * 100) / 100;
+    окно('Цена падает на глазах', `<p><b class="вниз">${имя}: ${(с.trevoga.padenie * 100).toFixed(1).replace('.', ',')}%</b> от твоего входа. По ставке сейчас ${деньги(сейчас)}.</p>
+      <p>Закрыть — забрать, что осталось. Держать — домотать до ${времяСтрокой(с.trevoga.do_minuty)} и узнать, чем кончится.</p>
+      <div class="таймер" id="таймер">10</div>
+      <div class="выбор-давления"><button id="кн-закрыть">Закрыть сейчас</button><button id="кн-держать" class="главная">Держать</button></div>`);
+    $('окно-ок').hidden = true;
+    let ост = 10;
+    const решить = (тип, само) => { clearInterval(таймер); таймер = null; времяВышло = !!само; $('окно').close(); действие({ tip: тип }); };
+    $('кн-закрыть').onclick = () => решить('zakryt');
+    $('кн-держать').onclick = () => решить('derzhat');
+    таймер = setInterval(() => { ост--; $('таймер').textContent = ост; if (ост <= 0) решить('derzhat', true); }, 1000);
+  }
+  $('окно').addEventListener('cancel', e => { if (с.trevoga) e.preventDefault(); });
+
   function нарисовать() {
     $('часы').textContent = времяСтрокой(с.minuta);
-    $('деньги').textContent = деньги(с.dengi);
-    $('деньги').className = 'деньги ' + (с.dengi >= с.nachalo ? 'вверх' : 'вниз');
+    // в шапке — всё, что есть, вместе со ставкой: «$90» красным при 10 $ в деле читалось как проигрыш, которого не было
+    const вДеле = с.pozitsiya ? с.pozitsiya.summa * И.tsena(с, с.pozitsiya.aktiv) / с.pozitsiya.tsena_vhoda : 0;
+    const всего = с.dengi + вДеле;
+    $('деньги').textContent = деньги(Math.round(всего * 100) / 100);
+    $('деньги').title = с.pozitsiya ? `${деньги(с.dengi)} свободно и ${деньги(Math.round(вДеле * 100) / 100)} в ставке` : 'все деньги свободны';
+    $('деньги').className = 'деньги ' + (всего >= с.nachalo ? 'вверх' : 'вниз');
     $('полоска').style.width = (с.minuta / И.ЧАС * 100) + '%';
-    $('позиция').textContent = с.pozitsiya
-      ? `В деле: ${деньги(с.pozitsiya.summa)} на ${с.aktivy.find(a => a.id === с.pozitsiya.aktiv).imya}. Промотай время, чтобы увидеть, что вышло.`
-      : с.konchilos ? 'Час закончился.' : '';
+    $('карта-терминал').hidden = !!с.pozitsiya || с.konchilos; // пока ставка в деле, выбирать нечего
+    // главное действие — то, что нужно сейчас: в начале выбрать компанию, со ставкой — мотать время
+    $('кн-время').classList.toggle('главная', !!с.pozitsiya || с.zhurnal.length > 0 || с.minuta > 0);
+    $('подпись').textContent = с.pozitsiya ? 'Время двигает цену. Промотай — и узнаешь, прав ли был совет.' : с.zhurnal.length || с.minuta ? 'Можно подождать события — или выбрать новую ставку.' : 'Сначала ставка — потом время.';
     $('кн-подушка').hidden = !(с.razoren && с.kupleno.includes('podushka') && !с.podushka_ispolzovana);
+    // лавка и комната — после первой закрытой ставки: первый экран — одна вещь (Sierra, PDF 74; Dirksen, PDF 143)
+    const рано = с.zhurnal.length === 0 && с.kupleno.length === 0;
+    $('стена-п').hidden = рано; $('стена-л').hidden = рано; $('кн-комната').hidden = рано;
+    document.querySelector('main').classList.toggle('без-стен', рано);
     $('кн-время').disabled = с.konchilos;
-    нарисоватьАктивы(); нарисоватьСоветы(); нарисоватьЛенту(); нарисоватьТраты(); нарисоватьЖурнал(); нарисоватьКомнату();
+    нарисоватьСейчас(); нарисоватьАктивы(); нарисоватьСоветы(); нарисоватьЛенту(); нарисоватьТраты(); нарисоватьЖурнал(); нарисоватьКомнату();
     фазаСменилась();
+    сохранить();
     if (с.konchilos && !с.pravilo) конец();
+    давление();
   }
 
   $('кн-время').onclick = () => действие({ tip: 'promotat', minut: 5 });
@@ -320,7 +487,16 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
   // системным окном: важен исход, а не механизм. Три исхода, и средний — главный: пока игрок не подтвердил,
   // адрес НЕ меняется. Кнопка, а не ссылка, именно поэтому: у ссылки браузер уходит раньше ответа.
   const партияИдёт = () => с.minuta > 0 || с.zhurnal.length > 0 || с.kupleno.length > 0;
-  const сбросВыход = () => { const к = $('кн-выход'); if (к.dataset.точно === 'да') { delete к.dataset.точно; к.textContent = 'НА САЙТ'; } };
+  const сбросВыход = () => {
+    const к = $('кн-выход'); if (к.dataset.точно === 'да') { delete к.dataset.точно; к.textContent = 'НА САЙТ'; }
+    const з = $('кн-заново'); if (з.dataset.точно === 'да') { delete з.dataset.точно; з.textContent = 'Заново'; }
+  };
+  // «Заново» — новый час с новым номером; нажитое (лента, комната) остаётся. При начатой партии спрашивает, как и выход.
+  $('кн-заново').onclick = () => {
+    if (партияИдёт() && !с.konchilos && $('кн-заново').dataset.точно !== 'да') { $('кн-заново').dataset.точно = 'да'; $('кн-заново').textContent = 'ТОЧНО? ЧАС ПРОПАДЁТ'; return; }
+    try { localStorage.removeItem(КЛЮЧ); } catch {}
+    location.href = location.pathname;
+  };
   $('кн-выход').onclick = () => {
     if (партияИдёт() && !с.konchilos && $('кн-выход').dataset.точно !== 'да') {
       $('кн-выход').dataset.точно = 'да';
@@ -330,6 +506,9 @@ textarea{width:100%;min-height:72px;background:#0f131c;color:var(--текст);b
     location.href = 'https://aka-gst.ru/';
   };
   нарисовать();
+  if (продолжаем) $('подпись').textContent = `Продолжаем прошлую партию с ${времяСтрокой(с.minuta)}. «Заново» — начать новый час.`;
+  else if (перенос === 'дальше') $('подпись').textContent = `Новый час: ${деньги(с.dengi)} и цены — с прошлого часа.`;
+  else if (перенос === 'заново') $('подпись').textContent = 'С прошлого часа денег не осталось — новый старт со $100.';
 })();
 </script>
 </body>

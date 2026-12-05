@@ -63,6 +63,13 @@
     // У каждого события есть дата (игровая минута) и горизонт — сколько минут оно действует.
     // Календарь виден только с купленной лентой; до того игрок видит лишь итог и не понимает, почему.
     const spisok = [
+      // Утро, 2-я минута: у каждой компании своя новость, две вверх и две вниз (слово Сергея «делай всё», 3 октября).
+      // Без них первая ставка давала «шум» в 793 случаях из 800 — первый ход ничему не учил (Sierra: первый успех — в
+      // первые минуты). Направления разные нарочно: заметно — да, гарантированно в плюс — нет.
+      { aktiv: 'ttwo', minuta: 2, gorizont: 3, zagolovok: 'Слух: дату GTA 6 не перенесут', ozhidanie: 'вверх', sdvig: 0.07, pochemu: 'Слух снял страх переноса — цену подняли за пару минут.' },
+      { aktiv: 'nvda', minuta: 2, gorizont: 3, zagolovok: 'Крупный клиент отложил заказ видеокарт', ozhidanie: 'вниз', sdvig: -0.06, pochemu: 'Отложенный заказ — меньше выручки в этом квартале, цену опустили сразу.' },
+      { aktiv: 'umg', minuta: 2, gorizont: 3, zagolovok: 'Альбом звезды лейбла побил рекорд прослушиваний', ozhidanie: 'вверх', sdvig: 0.05, pochemu: 'Рекорд прослушиваний — это деньги лейблу, и их никто не ждал так рано.' },
+      { aktiv: 'a24', minuta: 2, gorizont: 3, zagolovok: 'Фильм A24 провалился в первые выходные', ozhidanie: 'вниз', sdvig: -0.07, pochemu: 'Провал проката — студия вернёт меньше, чем вложила.' },
       { aktiv: 'ttwo', minuta: 22, gorizont: 6, zagolovok: 'Показ геймплея GTA 6', ozhidanie: 'вверх', sdvig: -0.12, pochemu: 'Все ждали роста и купили заранее — на самом показе продавали в эйфорию.' },
       { aktiv: 'nvda', minuta: 14, gorizont: 5, zagolovok: 'Отчёт Nvidia о прибыли', ozhidanie: 'вверх', sdvig: 0.14, pochemu: 'Отчёт вышел лучше даже завышенных ожиданий — редкий случай, когда событие отработало прямо.' },
       { aktiv: 'umg', minuta: 38, gorizont: 8, zagolovok: 'Суд по правам на каталог', ozhidanie: 'вниз', sdvig: -0.16, pochemu: 'Суд затянулся, а неопределённость дороже плохой новости.' },
@@ -73,7 +80,7 @@
     return spisok.map(s => ({ ...s, shum: (rnd() - 0.5) * 0.06 }));
   }
 
-  function novaya(seed = 1, dengi = 100) {
+  function novaya(seed = 1, dengi = 100, tseny = null) { // tseny — цены с прошлого часа, чтобы час шёл дальше, а не с 100.00
     const rnd = sluchay(seed);
     // Мелкий ход цены поминутно. Без него первые четырнадцать минут все четыре бумаги стоят ровно 100.00
     // и не шевелятся — терминал читается как сломанный, а первая ставка перестаёт быть выбором.
@@ -84,7 +91,7 @@
     return {
       drozh,
       seed, minuta: 0, dengi, nachalo: dengi, pik: dengi,
-      aktivy: AKTIVY.map(a => ({ ...a })),
+      aktivy: AKTIVY.map(a => ({ ...a, tsena: tseny && tseny[a.id] > 0 ? +tseny[a.id] : a.tsena })),
       sobytiya: sobytiya(rnd),
       pozitsiya: null,            // {aktiv, summa, tsena_vhoda, minuta, doverilsya}
       kupleno: [],                // не больше трёх за час
@@ -93,6 +100,7 @@
       razoren: false,
       zhurnal: [],                // решения игрока: во что верил и чем кончилось
       pravilo: null,              // исправленное правило, которое он записал сам
+      trevoga: null,              // {minuta, padenie, do_minuty}: цена ставки падает на глазах — 10 секунд решить
       vstrecheno: [],             // какие новые причины думать он уже увидел — по ним меряется «каждые 10–15 минут»
       konchilos: false,
     };
@@ -112,6 +120,47 @@
   }
 
   const kupleno = (s, chto) => s.kupleno.includes(chto);
+  const POROG_TREVOGI = -0.05, TREVOGA_S_MINUTY = 20; // давление — во второй половине часа, не на первом ходу
+
+  // Решение оценивается отдельно от исхода (Dirksen, гл. 8): с чем человек ставил в момент ставки.
+  // «sobytie» — видел в календаре событие этой бумаги впереди; «sovet» — поверил советнику; иначе — наугад.
+  function obosnovanie(s, aktiv) {
+    if (kupleno(s, 'lenta') && s.sobytiya.some(e => e.aktiv === aktiv && e.minuta >= s.minuta && e.minuta <= s.minuta + 15)) return 'sobytie';
+    return null;
+  }
+  // Что в то же время случилось с остальными бумагами: «в плюсе наугад» сравнивается с тем, что давал жребий.
+  function drugie(s, ot, do_) {
+    const at = (m, id) => tsena({ ...s, minuta: m }, id);
+    let plyus = 0, minus = 0;
+    for (const a of s.aktivy) { const r = at(do_, a.id) / at(ot, a.id) - 1; if (r > 0.02) plyus++; else if (r < -0.02) minus++; }
+    return { plyus, minus, vsego: s.aktivy.length };
+  }
+  function zakrytPozitsiyu(s, kak) {
+    const p = s.pozitsiya, t = tsena(s, p.aktiv);
+    const dohod = +(p.summa * (t / p.tsena_vhoda - 1)).toFixed(2);
+    s.dengi = +(s.dengi + p.summa + dohod).toFixed(2);
+    const sob = s.sobytiya.filter(e => e.aktiv === p.aktiv && e.minuta <= s.minuta).pop();
+    const zapis = {
+      minuta: s.minuta, aktiv: p.aktiv, summa: p.summa, dohod,
+      doverilsya: p.doverilsya, svoya_traktovka: p.svoya_traktovka,
+      reshenie: p.reshenie || (p.doverilsya ? 'sovet' : 'naugad'), drugie: drugie(s, p.minuta, s.minuta),
+      pochemu: sob ? sob.pochemu : 'Событий по этой бумаге не было — двигал только шум.',
+    };
+    if (kak) { // закрыл в падении: сколько было бы, если бы держал до конца перемотки
+      const bylo = tsena({ ...s, minuta: kak.do_minuty }, p.aktiv);
+      zapis.zakryl_v_padenii = true; zapis.bylo_by = +(p.summa * (bylo / p.tsena_vhoda - 1)).toFixed(2);
+    }
+    if (p.derzhal_v_padenii) zapis.derzhal_v_padenii = true;
+    s.zhurnal = [...s.zhurnal, zapis];
+    s.pozitsiya = null;
+    otmetit(s, 'posledstvie');
+  }
+  function posleShaga(s) {
+    s.pik = Math.max(s.pik, s.dengi);
+    if (s.dengi <= s.pik * 0.75 && !s.vstrecheno.includes('prosadka')) otmetit(s, 'prosadka');
+    if (s.dengi < s.nachalo * 0.2 && !s.razoren) s.razoren = true;
+    if (s.minuta >= ЧАС) s.konchilos = true;
+  }
 
   function otmetit(s, klyuch) { // «новая причина думать» засчитывается один раз и по факту, а не по времени
     if (!s.vstrecheno.includes(klyuch)) s.vstrecheno = [...s.vstrecheno, klyuch];
@@ -124,6 +173,7 @@
     const s = JSON.parse(JSON.stringify(sostoyanie));
     if (!d || typeof d.tip !== 'string') throw new Error('!! действие без вида');
     if (s.konchilos && d.tip !== 'pravilo') throw new Error('!! час кончился: осталось только записать правило');
+    if (s.trevoga && d.tip !== 'zakryt' && d.tip !== 'derzhat') throw new Error('!! цена падает — сначала реши: закрыть или держать');
 
     if (d.tip === 'stavka') {
       if (s.pozitsiya) throw new Error('!! ставка уже сделана — сначала промотай время и закрой её');
@@ -132,7 +182,9 @@
       if (summa > s.dengi) throw new Error('!! на это не хватает денег');
       const t = tsena(s, d.aktiv);
       s.dengi = +(s.dengi - summa).toFixed(2);
-      s.pozitsiya = { aktiv: d.aktiv, summa, tsena_vhoda: t, minuta: s.minuta, doverilsya: d.sovetnik || null, svoya_traktovka: !!d.svoya_traktovka };
+      const ob = obosnovanie(s, d.aktiv);
+      s.pozitsiya = { aktiv: d.aktiv, summa, tsena_vhoda: t, minuta: s.minuta, doverilsya: d.sovetnik || null, svoya_traktovka: !!d.svoya_traktovka,
+        reshenie: ob || (d.sovetnik ? 'sovet' : 'naugad') };
       otmetit(s, 'stavka');
       if (d.sovetnik) otmetit(s, 'sovet');
       if (d.svoya_traktovka) otmetit(s, 'spor');
@@ -155,28 +207,40 @@
     if (d.tip === 'promotat') {
       const na = Number(d.minut);
       if (!(na > 0)) throw new Error('!! проматывать можно только вперёд');
-      s.minuta = Math.min(ЧАС, s.minuta + na);
-      if (s.pozitsiya) { // позиция закрывается сама: первый час учит последствию, а не управлению позицией
-        const t = tsena(s, s.pozitsiya.aktiv);
-        const dohod = +(s.pozitsiya.summa * (t / s.pozitsiya.tsena_vhoda - 1)).toFixed(2);
-        s.dengi = +(s.dengi + s.pozitsiya.summa + dohod).toFixed(2);
-        const sob = s.sobytiya.find(e => e.aktiv === s.pozitsiya.aktiv && e.minuta <= s.minuta);
-        s.zhurnal = [...s.zhurnal, {
-          minuta: s.minuta, aktiv: s.pozitsiya.aktiv, summa: s.pozitsiya.summa, dohod,
-          doverilsya: s.pozitsiya.doverilsya, svoya_traktovka: s.pozitsiya.svoya_traktovka,
-          pochemu: sob ? sob.pochemu : 'Событий по этой бумаге не было — двигал только шум.',
-        }];
-        s.pozitsiya = null;
-        otmetit(s, 'posledstvie');
+      const do_ = Math.min(ЧАС, s.minuta + na);
+      // Поминутно: если цена ставки падает на 5% от входа во второй половине часа, время встаёт на этой минуте —
+      // игрок решает под давлением (Dirksen, гл. 4: выученное в покое под стрессом не вспоминается). Один раз на ставку.
+      while (s.minuta < do_) {
+        s.minuta++;
+        const p = s.pozitsiya;
+        if (p && !p.trevoga_byla && s.minuta >= TREVOGA_S_MINUTY && tsena(s, p.aktiv) / p.tsena_vhoda - 1 <= POROG_TREVOGI) {
+          p.trevoga_byla = true;
+          // «держать» всегда значит «смотреть дальше»: упали на последней минуте перемотки — ещё хотя бы 5 минут
+          s.trevoga = { minuta: s.minuta, padenie: +(tsena(s, p.aktiv) / p.tsena_vhoda - 1).toFixed(4), do_minuty: Math.min(ЧАС, Math.max(do_, s.minuta + 5)) };
+          otmetit(s, 'davlenie');
+          return s;
+        }
       }
+      if (s.pozitsiya) zakrytPozitsiyu(s, null); // позиция закрывается сама: первый час учит последствию, а не управлению позицией
       // Фаза 35–50 учит риску и восстановлению. Урок этой фазы — ПРОСАДКА, а не обязательно разорение:
-      // если засчитывать только разорение (ниже 20% от старта), большинство игроков урок не увидит вовсе,
-      // и обещание «одна новая причина думать каждые 10–15 минут» окажется невыполненным. Проверено тестом:
-      // на честном прогоне часа разорения не случилось, а просадка случилась.
-      s.pik = Math.max(s.pik, s.dengi);
-      if (s.dengi <= s.pik * 0.75 && !s.vstrecheno.includes('prosadka')) otmetit(s, 'prosadka');
-      if (s.dengi < s.nachalo * 0.2 && !s.razoren) s.razoren = true;
-      if (s.minuta >= ЧАС) s.konchilos = true;
+      // если засчитывать только разорение (ниже 20% от старта), большинство игроков урок не увидит вовсе.
+      posleShaga(s);
+      return s;
+    }
+
+    if (d.tip === 'zakryt') { // закрыть в падении — решение под давлением
+      if (!s.trevoga || !s.pozitsiya) throw new Error('!! закрывать нечего: цена не падает на глазах');
+      const kak = s.trevoga; s.trevoga = null;
+      zakrytPozitsiyu(s, kak);
+      posleShaga(s);
+      return s;
+    }
+
+    if (d.tip === 'derzhat') { // держать — и домотать до той минуты, куда игрок мотал
+      if (!s.trevoga || !s.pozitsiya) throw new Error('!! держать нечего: цена не падает на глазах');
+      const ost = s.trevoga.do_minuty - s.minuta; s.trevoga = null; s.pozitsiya.derzhal_v_padenii = true;
+      if (ost > 0) return deystvie(s, { tip: 'promotat', minut: ost });
+      zakrytPozitsiyu(s, null); posleShaga(s);
       return s;
     }
 
@@ -192,7 +256,7 @@
 
     if (d.tip === 'pravilo') {
       const t = String(d.text || '').trim();
-      if (t.length < 8) throw new Error('!! правило должно быть словами, а не пустой строкой');
+      if (!t) throw new Error('!! правило должно быть словами, а не пустой строкой'); // «не знаю» — тоже слова: 3 октября кнопка молчала на 7 буквах
       s.pravilo = t;
       otmetit(s, 'pravilo');
       return s;

@@ -27,7 +27,7 @@
   /* комната и старый монитор */
   .комната{background:radial-gradient(ellipse at 50% 0%,#1d1a2e 0,#0b0a12 60%,#050409 100%)}
   .комната .шапка{color:var(--тихий)}
-  .стол{display:flex;flex-direction:column;align-items:center;padding:6px 0 0}
+  .стол{display:flex;flex-direction:column;align-items:center;padding:6px 0 0;position:relative}
   .монитор{width:100%;max-width:980px}
   .рамка{background:linear-gradient(#3a3b40,#1f2024);border-radius:14px 14px 0 0;padding:10px 14px 0;display:flex;justify-content:space-between;align-items:center;border:1px solid #4a4b52;border-bottom:0}
   .лампочка{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
@@ -40,6 +40,15 @@
   .окно h1{font-size:22px;margin:6px 0 8px}
   #выбор .карточки{padding-bottom:4px;gap:8px}#выбор .карточка{padding:10px}#выбор .карточка .э{font-size:26px}#выбор .карточка b{font-size:15px;margin-top:4px}#выбор .карточка span{font-size:11.5px;margin-top:1px}#выбор .карточка .купить{margin-top:4px;font-size:12px}
   #выбор.экран{min-height:100dvh;height:100dvh;overflow:hidden;padding-bottom:0}
+  #выбор .стол{flex:1;min-height:0;width:100%;justify-content:center}
+  #выбор .монитор{display:flex;flex-direction:column;min-height:0}
+  #выбор .матрица{min-height:0;overflow:hidden}
+  #выбор .окно{display:flex;flex-direction:column;min-height:0;height:100%}
+  #выбор .сцена-текст{background:#101d2c;border-left:3px solid #58a6ff;padding:8px 10px;border-radius:5px;max-width:none}
+  #выбор .карточки{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:10px;padding:4px 2px 12px;scrollbar-color:#4ade80 #10131a}
+  #выбор .карточки .карточка{flex:0 0 min(220px,78vw);scroll-snap-align:start}
+  #выбор .карточки::after{content:'← листай компании →';position:sticky;right:0;align-self:center;color:var(--тихий);font-size:11px;white-space:nowrap;background:#0c0e13;padding:5px;border-radius:6px}
+  #выбор .кружка{display:none}
   .подставка{height:26px;width:160px;margin:auto;background:linear-gradient(#2b2c31,#15161a);border-radius:0 0 10px 10px}
   .стол-край{width:100%;max-width:1040px;height:34px;background:linear-gradient(#5a3b23,#3b2616);border-radius:6px;position:relative;margin-top:-2px}
   .кружка{position:absolute;right:8%;top:-16px;font-size:24px}.мышь{position:absolute;left:12%;top:-6px;width:34px;height:20px;border-radius:12px;background:#8d8f97}
@@ -105,7 +114,7 @@
   .лев,.прав{display:contents}
   .вар{cursor:pointer}.вар:hover{background:#1a1e29}.вар .с{color:var(--текст);font-size:14px}.вар .д{font-size:12px;color:var(--лиловый);font-weight:700}
   @media(min-width:760px){
-    .экран{max-width:1100px;display:grid;grid-template-columns:1.1fr .9fr;grid-template-rows:auto 1fr auto;column-gap:18px;padding:14px 24px 0;align-content:start}
+    .экран{max-width:1280px;display:grid;grid-template-columns:1.1fr .9fr;grid-template-rows:auto 1fr auto;column-gap:18px;padding:14px 24px 0;align-content:start}
     .экран>.шапка{grid-column:1/3}
     .лев{display:flex;flex-direction:column;gap:10px;grid-column:1;grid-row:2}
     .прав{display:flex;flex-direction:column;gap:10px;grid-column:2;grid-row:2;min-height:0}
@@ -114,9 +123,24 @@
     .экран>.низ{grid-column:1/3}
     .карточки{grid-template-columns:repeat(5,1fr)}
     #выбор.экран{display:flex;flex-direction:column}
+    #выбор .стол{max-width:1180px;margin:0 auto}
+    #выбор .монитор{width:min(100%,1180px)}
+    #выбор .карточки{gap:12px}
+    #выбор .карточки .карточка{flex-basis:220px}
+    #выбор .карточки::after{position:static;flex:0 0 auto}
+    #выбор .сцена-текст{font-size:15px}
+    #день.экран,#итог.экран,#вступление2.экран,#тактики.экран,#итог2.экран{height:100dvh;min-height:0;overflow:hidden}
+    #день .лев,#день .прав,#итог .лев,#итог .прав,#вступление2 .лев,#вступление2 .прав,#тактики .лев,#тактики .прав,#итог2 .лев,#итог2 .прав{min-height:0;overflow:hidden}
+    #день svg,#итог svg{height:clamp(140px,25vh,230px)}
+    #итог .итог{overflow:hidden}
+    #итог .лента{max-height:none;min-height:0}
     h1{font-size:40px}
   }
+  .вложено .насайт{display:none!important}
+/* телефон боком (844×390): карточки компаний обрезались .матрица{overflow:hidden} — «Купить» был за краем (приёмка 05.12) */
+@media(max-height:500px){#выбор .рамка,#выбор .подставка,#выбор .стол-край,#выбор .заголовок-окна,#выбор .сцена-текст+h1{display:none}#выбор .стол{padding:0}#выбор .матрица{border-width:3px 4px 4px;padding:3px}#выбор .сцена-текст{font-size:12px;line-height:1.25;padding:4px 8px}}
 </style>
+<link rel="stylesheet" href="src/zal.css?v=1">
 </head>
 <body>
 
@@ -124,7 +148,7 @@
   <div class="шапка" style="min-height:0;padding:0"><span></span><a class="насайт" href="https://aka-gst.ru/" target="_blank" rel="noopener">НА САЙТ</a></div>
   <div class="стол">
     <div class="монитор">
-      <div class="рамка"><div class="лампочка"></div><span class="марка">LG FLATRON · 2009</span></div>
+      <div class="рамка"><div class="лампочка"></div><span class="марка">AK · 21</span></div>
       <div class="матрица">
         <div class="окно">
           <div class="заголовок-окна"><span>● ● ●</span><span>brokerlite.exe — счёт 100 $ · рынок открыт</span><span class="мелко">игра · шаг 1 из 3</span></div>
@@ -192,10 +216,10 @@
     <h1 id="в2-заголовок">Та же история.<br>Четыре бота.</h1>
     <p class="под" id="в2-под">Каждый начинает со 100 $ и играет ту же историю, что ты только что видел. Разница только в правиле, по которому он действует. Комиссия за любую сделку 0.5 $.</p>
   </div>
-  <div class="прав"><div class="таблица" id="в2-тактики"></div></div>
+  <div class="прав"><div class="итог учитель" id="в2-письмо" hidden><h2 style="margin-top:0">НОВОЕ ПИСЬМО · БИРЖА AK 21</h2><p>Ты отказался от совета друга и оставил 91 $. Биржа предлагает четыре способа проверить, что было бы дальше: держать, выйти по стопу, забрать прибыль или оставить резерв.</p></div><div class="таблица" id="в2-тактики"></div></div>
   <div class="низ">
     <p class="мелко">Универсальной тактики не существует. Смысл уровня — увидеть, какая цена у защиты и какая у жадности.</p>
-    <div class="кнопки"><button class="кнопка главная" id="в2-поехали">Поехали →</button><button class="кнопка вторая" id="в2-назад">Назад</button></div>
+    <div class="кнопки"><button class="кнопка главная" id="в2-поехали">Открыть письмо →</button><button class="кнопка вторая" id="в2-назад">Назад</button></div>
   </div>
 </section>
 
@@ -252,7 +276,9 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const testRun = new URLSearchParams(location.search).has('test');
-  const track = (name, data) => { if (testRun) return false; try { const u = window.umami; if (typeof u?.track !== 'function') return false; u.track(name, data); return true; } catch { return false; } };
+  const вложено = window.parent !== window; // внутри «Биржи AK 21»: события — главной странице для заданий, свой «НА САЙТ» — прячем
+  if (вложено) document.documentElement.classList.add('вложено');
+  const track = (name, data) => { if (вложено) { try { window.parent.postMessage({ ak21: name, d: data || {} }, '*'); } catch {} } if (вложено) return true; /* внутри главной события шлёт общий модуль site-shell (glavnaya.html), не дублируем */ if (testRun) return false; try { const u = window.umami; if (typeof u?.track !== 'function') return false; u.track(name, data); return true; } catch { return false; } };
 
   const ОБЩИЕ = ['Курс доллара за день почти не изменился', 'Аналитики спорят, что будет с рынком', 'В Токио прошёл сильный дождь', 'Илон Маск написал что-то в X', 'Биткоин снова качнуло на 3%', 'Amazon открыл новый склад', 'Тейлор Свифт объявила ещё три концерта', 'Индекс S&P 500 закрылся без изменений', 'Центробанк оставил ставку на месте', 'В Калифорнии жара, кондиционеры нарасхват', 'Очередной стартап обещает заменить всех ИИ', 'Цены на нефть чуть подросли'];
   const КОМПАНИИ = [
@@ -400,7 +426,7 @@
       <div class="верх"><div class="э">${k.э}</div><svg class="искра" viewBox="0 0 120 34" preserveAspectRatio="none"></svg></div>
       <b>${k.имя} <i class="тик">+0.0%</i></b><span>${k.что}</span><span class="рейтинг">${k.рейтинг}</span>
       <div class="слухи"><button class="слух плюс" data-s="плюс" title="что говорят хорошего">+</button><button class="слух минус" data-s="минус" title="что говорят плохого">−</button><span class="слух-текст">наведи на + или −</span></div>
-      <button class="купить" data-kupit="${k.id}">Купить акции ${k.имя} на 100 $ →</button></div>`).join('');
+      <button class="купить" data-kupit="${k.id}">Купить на 100 $ →</button></div>`).join('');
   // подсказки площадки: наведение (компьютер) и нажатие (телефон)
   document.querySelectorAll('#карточки .слух').forEach(b => { const показ = () => { const к = КОМПАНИИ.find(x => x.id === b.closest('.карточка').dataset.id); const т = b.closest('.карточка').querySelector('.слух-текст'); т.textContent = к[b.dataset.s]; т.className = 'слух-текст ' + (b.dataset.s === 'плюс' ? 'цз' : 'цк'); }; b.onmouseenter = показ; b.onclick = e => { e.stopPropagation(); показ(); }; });
   // живая биржа: мини-графики дёргаются, тик меняется
@@ -477,11 +503,11 @@
     const x = i => 14 + i / n * (W - 28);
     const mn = Math.min(...цены) * 0.99, mx = Math.max(...цены) * 1.01;
     const y = v => H - 14 - (v - mn) / (mx - mn) * (H - 34);
-    let svg = `<line x1="14" y1="${y(100).toFixed(1)}" x2="${W - 14}" y2="${y(100).toFixed(1)}" stroke="#232733" stroke-dasharray="4 4"/><text x="16" y="${(y(100) - 4).toFixed(1)}" font-size="10" fill="#7e8598">твои 100 $</text>`;
+    let svg = `<line x1="14" y1="${y(100).toFixed(1)}" x2="${W - 14}" y2="${y(100).toFixed(1)}" stroke="#232733" stroke-dasharray="4 4"/><text x="16" y="${(y(100) + ((цены[1] ?? 100) >= 100 ? 12 : -4)).toFixed(1)}" font-size="10" fill="#7e8598">твои 100 $</text>`;
     let путь = ''; for (let i = 0; i <= доДня; i++) путь += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(цены[i]).toFixed(1);
     const цвет = цены[доДня] >= 100 ? '#4ade80' : '#f87171';
     if (доДня > 0) svg += `<path d="${путь}" stroke="${цвет}" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"${выведено && выведено.день < доДня ? ' opacity=".45"' : ''}/>`;
-    for (let i = 1; i <= доДня; i++) { const н = новости[i - 1]; if (!н.вид) continue; const c = н.вид.startsWith('мелко') ? (н.вид.endsWith('+') ? '#9fe3b6' : '#f5a3a3') : (н.вид === 'плохо' ? '#f87171' : '#4ade80'); svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(цены[i]).toFixed(1)}" r="${н.главное ? 6 : 4}" fill="${c}"/>`; if (н.главное) svg += `<text x="${x(i).toFixed(1)}" y="${(y(цены[i]) + (н.вид === 'плохо' ? 20 : -12)).toFixed(1)}" font-size="11" fill="${c}" text-anchor="middle" font-weight="700">новость</text>`; }
+    for (let i = 1; i <= доДня; i++) { const н = новости[i - 1]; if (!н.вид) continue; const c = н.вид.startsWith('мелко') ? (н.вид.endsWith('+') ? '#9fe3b6' : '#f5a3a3') : (н.вид === 'плохо' ? '#f87171' : '#4ade80'); svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(цены[i]).toFixed(1)}" r="${н.главное ? 6 : 4}" fill="${c}"/>`; if (н.главное) svg += `<text x="${(x(i) - 10).toFixed(1)}" y="${(y(цены[i]) + 4).toFixed(1)}" font-size="11" fill="${c}" text-anchor="end" font-weight="700">новость</text>`; }
     if (выведено && выведено.день <= доДня) { svg += `<line x1="${x(выведено.день).toFixed(1)}" y1="6" x2="${x(выведено.день).toFixed(1)}" y2="${H - 6}" stroke="#fbbf24" stroke-dasharray="3 3"/><text x="${(x(выведено.день) + 4).toFixed(1)}" y="16" font-size="10" fill="#fbbf24">вывел ${фмт(выведено.сумма)}</text>`; }
     const т = выбран != null ? выбран : доДня;
     svg += `<circle cx="${x(т).toFixed(1)}" cy="${y(цены[т]).toFixed(1)}" r="7" fill="none" stroke="#e8eaf0" stroke-width="2"/><circle cx="${x(т).toFixed(1)}" cy="${y(цены[т]).toFixed(1)}" r="3" fill="#e8eaf0"/>`;
@@ -503,6 +529,7 @@
     игра.день++; игра.выбран = null;
     const { день, новости } = игра;
     $('д-список').insertAdjacentHTML('afterbegin', строкаНовости(новости[день - 1]));
+    $('д-список').querySelector('.н')?.classList.add('выбрана');
     $('д-лента').scrollTop = 0;
     обновить();
     if (игра.день >= игра.сц.дней) стоп();
@@ -569,13 +596,13 @@
   function показатьВступление2() {
     const веришь = игра && игра.веришь;
     $('в2-заголовок').innerHTML = веришь ? `${ДРУГ.имя}: «Смотри. <br>Та же история, четыре способа».` : 'Та же история.<br>Четыре бота.';
-    $('в2-под').textContent = веришь ? `«Я в двадцать первом знал только первый. Возьми свои десять баксов обратно — здесь у каждого бота по сотне, и я расскажу, что каждый из них сделал бы со мной тогда. Комиссия за сделку 0.5 $, её никто не отменял.»` : 'Каждый начинает со 100 $ и играет ту же историю, что ты только что видел. Разница только в правиле, по которому он действует. Комиссия за любую сделку 0.5 $.';
+    $('в2-под').textContent = веришь ? `«Я в двадцать первом знал только первый. Возьми свои десять баксов обратно — здесь у каждого бота по сотне, и я расскажу, что каждый из них сделал бы со мной тогда. Комиссия за сделку 0.5 $, её никто не отменял.»` : 'Ты отказался от совета друга. У тебя осталось 91 $. Потом пришло письмо от биржи AK 21: четыре тактики, чтобы проверить историю самому.';
     $('в2-тактики').innerHTML = ТАКТИКИ.map(т => `<div class="т"><b>${т.имя}</b><div class="д"></div><div class="с">${т.что}${веришь ? `<br><span style="color:var(--лиловый)">${ДРУГ.имя}: ${ДРУГ.тактика[т.id]}</span>` : ''}</div></div>`).join('');
   }
   $('к-уровень2').onclick = () => { стоп(); игра.веришь = true; показатьВступление2(); экран('вступление2'); track('igra-drug', { verish: true }); };
   $('к-сам').onclick = () => { стоп(); игра.веришь = false; показатьВступление2(); экран('вступление2'); track('igra-drug', { verish: false }); };
   $('в2-назад').onclick = () => экран('итог');
-  $('в2-поехали').onclick = () => начатьУровень2(игра.сц, false);
+  $('в2-поехали').onclick = () => { const b = $('в2-поехали'); if (!игра.веришь && $('в2-письмо').hidden) { $('в2-письмо').hidden = false; b.textContent = 'Открыть четыре тактики →'; return; } начатьУровень2(игра.сц, false); };
 
   function ботСостояние(т, p0) {
     const б = { т, кэш: 100, акций: 0, сделок: 0, статус: 'в акциях', закрыт: false, p0 };

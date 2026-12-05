@@ -1,0 +1,63 @@
+/* «Биржевой зал» — общий вид «Биржи AK 21». Выбор Сергея 5 октября 2026: страница «Три вида», клик «zal», словом «по первому».
+   Одна копия на четыре страницы (ak21, pervyy-chas, igra, urok — правило 38а). Характер одним словом: терминал.
+   Подключается ПОСЛЕ своих стилей страницы: перекрывает их токены, а структуру правит только там, где токенов не хватает.
+   Проверочный список — otchyot/KNIGI-DLYA-IGRY.md, раздел «Интерфейс»: одно главное число, знак рядом с цветом,
+   рамки → разница фона или линия одного вида, табличные цифры, акцент на одном действии. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root{
+  --янтарь:#ffb000;
+  /* токены ak21 и pervyy-chas */
+  --фон:#000; --плитка:#0c0c0c; --кромка:#262626; --текст:#e6e1d3; --тихий:#9d978a;
+  --зел:#58d68d; --крас:#ff6b57; --жёлт:#ffb000; --лил:#ffb000; --лил-тёмный:#1a1200; --лента:#e6e1d3; --комната:#000;
+  /* токены igra и urok */
+  --зелёный:#58d68d; --красный:#ff6b57; --жёлтый:#ffb000; --лиловый:#ffb000;
+}
+html,body{background:#000;color:var(--текст);font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+body{font-size:13px}
+button,input,textarea,select{font-family:inherit}
+*{border-radius:0!important;box-shadow:none!important}
+[hidden]{display:none!important}
+b,strong{font-weight:600}
+
+/* одна линия одного вида вместо рамок и теней */
+.карта,.стена,.пузырь,.плитка,.итог,dialog,.шторка-тело,.график,.чип,.пилюля,.полоса-заданий,.шаг,.вкл,.актив,.совет,.новость,.запись,.сцена-текст{border-color:var(--кромка)}
+.карта,.стена{background:transparent;border:0;border-top:1px solid var(--кромка);padding:10px 0 4px}
+.пузырь{border:0;background:var(--плитка)}
+.пузырь.человек{background:#1a1200;color:var(--текст);border-left:2px solid var(--янтарь)}
+.полоса-заданий{background:transparent;border:0;border-bottom:1px solid var(--кромка);margin:0;padding:8px 12px}
+.шаги{border-bottom:1px solid var(--кромка)}
+.шаг,.вкл{border:1px solid transparent;background:transparent}
+.шаг.акт,.вкл.акт{background:transparent;color:var(--янтарь);border-color:var(--янтарь)}
+.тикер{background:#000}
+.тикер button{border-right:1px solid var(--кромка)}
+.живые{background:#000;box-shadow:none}
+dialog{background:var(--плитка);border:1px solid var(--кромка)}
+
+/* подписи — обычным строчным, без капса и разрядки */
+.ярлык,.стена h3,.шапка b,.график-шапка b,.метка,.шторка-тело h3,.источник,.оговорка,.подвал{text-transform:none;letter-spacing:0;color:var(--тихий);font-weight:400}
+
+/* цифры: табличные, по правому краю там, где колонка; цена — янтарём, ход — знаком и цветом */
+.деньги,.кошелёк b,.главное-число b,.актив .ц,.тикер button span,.цена,.моно,.счёт b,.строка-итог b,.запись .и,.сейчас .крупно,.таймер{font-variant-numeric:tabular-nums}
+.актив{border:0;background:var(--плитка)}
+.актив .ц{color:var(--янтарь)}
+.тикер button span:not(.вверх):not(.вниз){color:var(--янтарь)}
+.вверх,.плюс,.зелёный{color:var(--зел)}.вниз,.минус,.красный{color:var(--крас)}
+
+/* одно главное число: итог ставки крупнее всего, деньги в шапке — тише */
+.сейчас .крупно{font-size:32px;line-height:1.1}
+.деньги{font-size:16px;font-weight:600}
+.кошелёк b{color:var(--янтарь)}
+
+/* действия: главная — заливка янтарём, остальные — линия */
+button{border:1px solid var(--кромка);background:transparent;color:var(--текст)}
+button.главная,.спросить,.ставка,.купить,.кнопка.главная,.кнопка-главная,#окно-ок.главная{background:var(--янтарь);color:#000;border-color:var(--янтарь);font-weight:600}
+button.лента{background:transparent;color:var(--янтарь);border:1px solid var(--янтарь)}
+.чип{background:transparent;border:1px solid var(--кромка);color:var(--текст)}
+.шкала{background:#1a1a1a}.шкала i{background:var(--янтарь)}
+.звание{color:var(--янтарь)}
+.знак-уровня,.знак-счёта{background:#000;border:1px solid var(--янтарь);color:var(--янтарь)}
+.выход{border:1px solid var(--кромка);color:var(--текст)}
+
+/* «Первый час»: лавка и комната появляются после первой закрытой ставки (Sierra, PDF 74; Rogers, Level 8) */
+@media (min-width:861px){ main.без-стен{grid-template-columns:minmax(0,1fr)} }

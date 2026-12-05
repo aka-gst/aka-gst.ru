@@ -2,64 +2,109 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Биржа для начинающих · две игры</title>
-<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+<title>Биржа для начинающих</title>
 <style>
-:root{--фон:#0a0c11;--плитка:#131722;--кромка:#242a38;--текст:#e9ecf3;--тихий:#8b93a7;--зел:#4ade80;--лил:#a78bfa}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:var(--фон);color:var(--текст);font:15px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-nav{display:flex;gap:8px;padding:8px 10px;background:var(--плитка);border-bottom:1px solid var(--кромка);align-items:center;flex-wrap:wrap;flex:none}
-nav b{font-size:12px;letter-spacing:.08em;color:var(--тихий);margin-right:4px}
-.вкл{min-height:44px;padding:6px 14px;border-radius:11px;border:1px solid var(--кромка);background:transparent;color:var(--текст);font:inherit;font-weight:700;cursor:pointer;text-align:left}
-.вкл.акт{background:var(--зел);color:#06210f;border-color:var(--зел)}
-.вкл small{display:block;font-size:10px;font-weight:400;opacity:.8}
-.право{margin-left:auto;font-size:12px}
-.право a{color:var(--лил)}
-main{flex:1;min-height:0;position:relative}
-/* На телефоне меню не должно съедать первый экран: три вкладки в одну прокручиваемую строку,
-   подписи прячем — на 375 px они занимали треть высоты, и игра начиналась за сгибом. */
-@media (max-width:700px){
-  nav{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px 8px}
-  nav b{display:none}
-  .вкл{white-space:nowrap;padding:6px 12px;font-size:14px}
-  .вкл small{display:none}
-  .право{margin-left:6px;white-space:nowrap}
-}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--фон)}
-iframe[hidden]{display:none!important}
+  :root{--фон:#0c0e13;--плитка:#14171f;--кромка:#232733;--текст:#e8eaf0;--тихий:#7e8598;--зелёный:#4ade80;--лиловый:#a78bfa}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#05060a;color:var(--текст);font:15px/1.4 -apple-system,system-ui,sans-serif}
+  body{display:flex;flex-direction:column}
+  nav{display:flex;gap:6px;padding:8px 10px;background:var(--плитка);border-bottom:1px solid var(--кромка);align-items:center;flex-wrap:wrap}
+  nav b{font-size:12px;letter-spacing:.08em;color:var(--тихий);margin-right:6px}
+  .вкл{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--кромка);background:transparent;color:var(--текст);font:inherit;font-weight:700;cursor:pointer}
+  .вкл.акт{background:var(--зелёный);color:#06210f;border-color:var(--зелёный)}
+  .вкл small{display:block;font-size:10px;font-weight:400;color:inherit;opacity:.75}
+  .право{margin-left:auto;font-size:11px;color:var(--тихий)}
+  .право a{color:var(--лиловый)}
+  main{flex:1;min-height:0;position:relative}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--фон)}
+  iframe[hidden]{display:none}
+  nav b,.главная{white-space:nowrap}
+  @media(max-width:520px){nav b:first-child{font-size:10px;margin-right:0;white-space:normal;line-height:1.1}.главная{padding:0 14px}.ещё summary{padding:0 10px}}
+  .главная{min-height:44px;padding:0 22px;font-size:16px;background:var(--зелёный);color:#06210f;border-color:var(--зелёный)}
+  .главная:not(.акт){background:transparent;color:var(--зелёный)}
+  nav{position:relative;flex-wrap:nowrap}
+  .ещё summary{min-height:44px;display:block;line-height:42px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;padding:0 14px;border-radius:10px;border:1px solid var(--кромка);cursor:pointer;color:var(--тихий);font-weight:700;list-style:none;white-space:nowrap}
+  .ещё summary::-webkit-details-marker{display:none}
+  .ещё summary::after{content:" ▾"}
+  .ещё[open] summary::after{content:" ▴"}
+  .ещё .список{position:absolute;left:0;right:0;top:100%;z-index:5;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--плитка);border-bottom:1px solid var(--кромка);max-height:calc(100dvh - 60px);overflow:auto}
+  .ещё .список .вкл{text-align:left;padding:6px 14px}
+  .группа{font-size:12px;letter-spacing:.08em;color:var(--тихий);margin-top:6px}
+  .ещё .право{margin:4px 0 0}
+  #toSite{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--лиловый);color:var(--лиловый);font-weight:700;font-size:13px;letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+  #toSite.armed{position:absolute;right:10px;top:8px;z-index:9;background:#7a2a22;border-color:#ffb3a8;color:#fff}
+  @media(max-width:520px){nav b:first-child{display:none}#toSite{padding:0 10px;font-size:12px}}
 </style>
+<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
 </head>
 <body>
 <nav>
   <b>БИРЖА ДЛЯ НАЧИНАЮЩИХ</b>
-  <button class="вкл акт" data-v="chas">Первый час<small>с чего начать: пять шагов, три траты, комната растёт</small></button>
-  <button class="вкл" data-v="igra">Сто долларов и Олег<small>ставка на компанию, новости, учитель, четыре тактики</small></button>
-  <button class="вкл" data-v="lab">Почему бот проиграл<small>разбор на настоящих свечах</small></button>
-  <span class="право"><a href="https://aka-gst.ru/">на сайт</a></span>
+  <button class="вкл главная" data-v="igra">▶ Играть</button>
+  <details class="ещё" id="ещё">
+    <summary id="ещёИмя">Ещё разделы</summary>
+    <div class="список">
+      <button class="вкл" data-v="chas">Первый час<small>пять фаз · три траты · комната растёт</small></button>
+      <button class="вкл" data-v="lab">Урок 4: почему бот проиграл<small>учебный пример · настоящие свечи BTC · минус нарочно</small></button>
+    </div>
+  </details>
+  <a id="toSite" href="https://aka-gst.ru/" title="Вернуться на сайт">НА САЙТ</a>
 </nav>
 <main>
-  <iframe id="chas" data-src="pervyy-chas.html" title="Первый час"></iframe>
-  <iframe id="igra" data-src="igra.html" title="Сто долларов и Олег" hidden></iframe>
-  <iframe id="lab" data-src="index.html" title="Почему бот проиграл" hidden></iframe>
+  <iframe id="igra" data-src="igra.html" title="Игра"></iframe>
+  <iframe id="chas" data-src="pervyy-chas.html" title="Первый час" hidden></iframe>
+  <iframe id="lab" data-src="urok.html" title="Лаборатория" hidden></iframe>
 </main>
 <script>
-(() => {
-  const рамки = [...document.querySelectorAll('iframe')];
-  const открыть = имя => {
-    for (const р of рамки) {
-      const своя = р.id === имя;
-      if (своя && !р.src) р.src = р.dataset.src; // грузим только то, что открыли: телефон и трафик
-      р.hidden = !своя;
-    }
-    for (const к of document.querySelectorAll('.вкл')) к.classList.toggle('акт', к.dataset.v === имя);
-    location.hash = имя;
-  };
-  for (const к of document.querySelectorAll('.вкл')) к.onclick = () => открыть(к.dataset.v);
-  открыть(рамки.some(р => р.id === location.hash.slice(1)) ? location.hash.slice(1) : 'chas');
+(function(){
+  const кнопки = document.querySelectorAll('.вкл'), рамки = document.querySelectorAll('iframe');
+  function показать(id) {
+    кнопки.forEach(b => b.classList.toggle('акт', b.dataset.v === id));
+    рамки.forEach(f => { f.hidden = f.id !== id; if (!f.hidden && !f.getAttribute('src')) f.src = f.dataset.src + '?v=' + Date.now(); }); // без кэша: страницы правятся часто
+    const тек = document.querySelector('.ещё .вкл.акт'); document.getElementById('ещёИмя').textContent = тек ? тек.firstChild.textContent : 'Ещё разделы';
+    document.getElementById('ещё').open = false;
+    try { localStorage.setItem('vkladka', id); } catch {}
+    location.hash = id;
+  }
+  кнопки.forEach(b => b.onclick = () => показать(b.dataset.v));
+  // «Дальше» после «Первого часа» ведёт к следующей части; без этого кнопка в рамке ничего не делала (п.10)
+  const часРамка = document.getElementById('chas');
+  window.addEventListener('message', e => { if (e.source === часРамка.contentWindow && e.data && e.data.ak21 === 'dalshe') показать('igra'); });
+  let старт = location.hash.replace('#', ''); try { старт = старт || localStorage.getItem('vkladka'); } catch {}
+  показать(['igra', 'chas', 'lab'].includes(старт) ? старт : 'igra');
 })();
+</script>
+<script type="module">
+/* site-shell@v1.1.0 (п.29б, п.30). Партия начата = во вкладке «Играть» открыт игровой экран (день / тактики / новости). Остальные вкладки — не партия.
+   События игры приходят сообщениями из рамки (igra.html шлёт их родителю); внутри рамки свой счётчик отключён, чтобы не дублировать. */
+import { createPulse, attachExit } from './vendor/site-shell@v1.1.0/src/index.js';
+const pulse = createPulse({ game: 'laboratoriya-resheniy' });
+/* /pulse/script.js грузится с defer: события до появления window.umami кладём в очередь (не теряем). */
+const q = []; const ready = () => !!(window.umami && typeof window.umami.track === 'function');
+const send = (fn) => { if (ready()) { try { fn(); } catch {} } else if (q.length < 20) q.push(fn); };
+const flush = () => { if (!ready()) return false; while (q.length) { try { q.shift()(); } catch {} } return true; };
+addEventListener('load', () => { if (flush()) return; let n = 0; const t = setInterval(() => { if (flush() || ++n > 40) clearInterval(t); }, 250); });
+const рамка = document.getElementById('igra');
+const играет = () => { if (рамка.hidden) return false; try { const d = рамка.contentDocument; return ['день', 'тактики', 'новости3'].some((id) => { const e = d.getElementById(id); return !!e && !e.hidden; }); } catch { return false; } };
+attachExit(document.getElementById('toSite'), { started: играет, pulse });
+let attempt = 0, часИтог = '';
+window.addEventListener('message', (e) => {
+  const m0 = e.data; if (m0 && typeof m0.ak21 === 'string' && e.source !== рамка.contentWindow) {
+    /* урок и «Первый час» внутри главной шлют события родителю — раньше они терялись (приёмка 05.12) */
+    if (e.source === document.getElementById('lab').contentWindow && /zavershyon/.test(m0.ak21)) send(() => pulse.screen('lab-zavershyon'));
+    else if (e.source === document.getElementById('chas').contentWindow && m0.ak21 === 'chas' && m0.d && (m0.d.konchilos || m0.d.razoren)) { const k = m0.d.razoren ? 'chas-razoren' : 'chas-konchilsya'; if (часИтог !== k) { часИтог = k; send(() => pulse.screen(k)); } }
+    return;
+  }
+  if (e.source !== рамка.contentWindow) return;
+  const m = e.data; if (!m || typeof m.ak21 !== 'string') return; const d = m.d || {};
+  if (m.ak21 === 'igra-vybor') { const n = ++attempt; send(() => pulse.start(n)); }
+  else if (m.ak21 === 'igra-itog') send(() => (d.delta < 0 ? pulse.defeat : pulse.victory)({ delta: d.delta, vyvel: d.vyvel ? 1 : 0, attempt }));
+  else if (m.ak21 === 'igra-uroven2') send(() => pulse.screen('uroven2'));
+  else if (m.ak21 === 'igra-uroven3') send(() => pulse.screen('uroven3'));
+});
+document.querySelectorAll('.вкл').forEach((b) => b.addEventListener('click', () => send(() => pulse.screen('razdel-' + b.dataset.v))));
 </script>
 </body>
 </html>
