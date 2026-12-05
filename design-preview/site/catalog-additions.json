@@ -50,7 +50,7 @@
   "tagline": "Загрузи свой трек — музыка становится трассой. Название пока рабочее.",
   "preview": "afterflow-prism.png",
   "monogram": null,
-  "pending": true
+  "links": [{"type": "play", "label": "Играть", "url": "/afterflow/"}]
  },
  {
   "id": "pythonio",

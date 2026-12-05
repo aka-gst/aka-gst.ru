@@ -68,6 +68,7 @@ assets
 praktikum
 rasskazy
 technomagic
+afterflow
 qa-quest
 quequest
 psy-admin

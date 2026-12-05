@@ -1,0 +1,60 @@
+/* AFTERFLOW на сайте (/afterflow/): что человеку не нужно — прячем; телефон — без вылезания за край (стоп 30.11, п.1–6). */
+/* внутреннее: бейдж «локально + сверка», ЛОГ, плашка распознавания речи (на сайте Whisper нет — она видна каждому),
+   карточка «INTERNET FIRST / + LRC» (тексты из интернета на сайте выключены: помощник 8778 только локальный) */
+.local-badge,#logButton,#sttStatus,#lyricsSourceCard,#debugStatus,#lyricMissingHud,[data-game-mode="author"]{display:none!important}   /* + DIAG-метка, «нет текста песни» (у демо текста нет) и служебный режим РАЗМЕТКА */
+/* демо — главная кнопка первого экрана */
+.site-demo{display:block!important;margin-top:18px}
+.site-demo .launch-demo{width:100%;min-height:52px;font-size:15px!important;letter-spacing:.06em;font-weight:700;
+  background:linear-gradient(90deg,#4cefe1,#de73ff);color:#071018;border:0;border-radius:12px;cursor:pointer}
+#startButton.start-pick{opacity:.9}
+/* телефон: панель — только НА САЙТ, Как играть, настройки, полный экран */
+@media(max-width:700px){
+  .brand small{display:none}
+  #lyricsButton{display:none!important}
+  .toolbar{gap:4px;flex-wrap:nowrap;min-width:0}
+  .toolbar .text-button{padding:0 8px;font-size:11px}
+}
+/* низкий экран (телефон лёжа): старт в один экран — заголовок меньше, лишние подписи вниз */
+@media(max-height:500px){
+  .home-content{top:50px!important;bottom:6px!important;justify-content:flex-start!important;overflow:hidden}
+  .hero-title,.hero-description,.eyebrow,.scene-coordinate,.scene-caption,.home-footer,.privacy-note,.difficulty-note,.game-mode-note,#gameModeNote{display:none!important}
+  .game-mode-card span,.difficulty-card span{display:none!important}
+  .game-mode-card,.difficulty-card{padding:6px 10px!important;min-height:0!important}
+  .game-mode-kicker,.difficulty-kicker{margin-bottom:3px!important;font-size:9px!important}
+  #startButton{min-height:36px!important;margin-top:4px!important;padding-top:0!important;padding-bottom:0!important}
+  .game-mode-wrap,.difficulty-wrap{margin-top:6px!important}
+  .site-demo{margin-top:4px!important;padding:6px!important}.site-demo .launch-demo{min-height:44px;font-size:13px!important}
+  .game-mode-wrap,.difficulty-wrap{margin-top:4px!important}
+}
+@media(max-height:760px){.privacy-note{margin-top:6px!important}}
+
+/* ---- починка по приёмке reshatel 05.12 ---- */
+/* п.10: «ТЕКСТ ПЕСНИ» — окно загрузки LRC для авторской разметки, на сайте её нет; у демо слов нет */
+#lyricsButton{display:none!important}
+/* п.10: кнопки шапки и «?» на телефоне — не меньше 44 точек */
+.toolbar .icon-button,#helpButton{min-width:44px!important;min-height:44px!important}
+#toSite{flex:0 0 auto}
+/* п.1: телефон стоя во время игры — без надписи логотипа, чтобы «ТОЧНО? ПРОГРЕСС ПРОПАДЁТ» поместилось в свою кнопку */
+@media(max-width:700px){
+  body[data-state=countdown] .brand span,body[data-state=playing] .brand span,body[data-state=paused] .brand span{display:none!important}
+  #modeInstruction{display:none!important}   /* п.3: строка управления лезла на «×1 ПОДРЯД»; подсказка с кнопками остаётся */
+}
+/* п.2: «N ОЧИЩЕНО» лежало на счёте и на «ЛИЧНЫЙ РЕКОРД» — ниже рекорда */
+.deck-label{transform:translateY(16px)}
+@media(max-width:700px){.deck-label{transform:translateY(40px)}#timelineStatus{display:none!important}
+  #controlHint{transform:none!important;max-width:min(230px,calc(100vw - 130px));white-space:normal}#controlAction{white-space:normal!important}}   /* телефон стоя: множитель левее, сдвиг не нужен; длинная подсказка — переносом */
+/* п.3: подсказка «← → …» и строка управления лезли на «×1 / N ПОДРЯД» — правее множителя */
+#controlHint,#modeInstruction{transform:translateX(96px)}
+/* п.4: полоса прогресса лежала под кнопками шапки на 1280 — уже; в низком альбоме — вниз экрана */
+@media(max-width:1400px) and (min-width:701px){.timeline-area{width:300px!important;max-width:300px!important;margin-left:auto;margin-right:auto}}
+@media(max-height:500px){
+  .timeline-area{display:none!important}   /* сверху ему места нет (кнопки шапки), снизу — множитель и подсказка */
+  #surfBoardHud,#modeInstruction{display:none!important}   /* п.5: «СТАКАН» закрывал название трека и множитель */
+  .brand small{display:none!important}                     /* п.5: «ритм из твоей музыки» под кнопкой демо */
+}
+/* п.6: всплывашка «СВЕТОВАЯ ВОЛНА …» резалась правым краем на телефоне */
+#callout{max-width:calc(100vw - 24px)!important;box-sizing:border-box}
+#controlHint[data-obuchenie=ok] #controlAction{color:#8cf3dc;font-weight:700}
+#controlHint[data-obuchenie=zhdu] #controlAction{color:#ffd27a}
+/* вопрос выхода — в ширину своей кнопки, двумя строками: не растягивает панель на полосу прогресса и не выталкивает настройки */
+#toSite.armed{max-width:104px;white-space:normal!important;font-size:9px;line-height:1.1;text-align:center;padding:0 6px}
