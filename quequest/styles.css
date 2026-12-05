@@ -591,7 +591,7 @@ textarea:focus-visible {
 #chatOutput { white-space: pre-line; padding: 12px; border-left: 3px solid #68eeb8; background: #16352a55; }
 .channel-choices { display: flex; gap: 12px; }
 .channel-choices button { flex: 1; min-height: 56px; background: #c1f7eb; color: #092d32; border-radius: 8px; font-weight: 800; }
-#chatStage:not([data-step="intercept"]) #interceptPacket, #chatStage:not([data-step="route"]) .channel-choices, #chatStage:not([data-step="joined"]) #chatContinue { display: none; }
+#chatStage:not([data-step="intercept"]) #interceptPacket, #chatStage:not([data-step="route"]) .channel-choices, #chatStage:not([data-step="won"]) #chatContinue { display: none; }   /* 27.11 Fable: the last step is «won» (friend-sandbox.js:150); «joined» left ДАЛЬШЕ hidden for good */
 .comic-order, .comic-hello { display: none; position: absolute; z-index: 2; padding: 12px 18px; border-radius: 10px; background: #052319ed; color: #a2ffc7; font: 700 14px ui-monospace, monospace; }
 .comic-order { top: 18%; right: 8%; }
 .comic-order b { display: block; font-size: 32px; margin-top: 5px; }
@@ -1534,3 +1534,8 @@ body:has(#fpWorld[data-screen="crt-green"]) .career-worlds[data-dive="true"] .co
 .fp-world__ar{top:calc(var(--below-corner) + 48px)}
 @media(max-width:760px){.fp-world__ar{top:auto}}
 .touch .touch__look{top:max(18%,calc(var(--corner-clear,max(14px,env(safe-area-inset-top)) + 54px) + 48px))}   /* the look strip must not lie over the world's ВЫЙТИ (it ends 48 px below the corner row) */
+/* 29.11 (docs/ZAMYSEL.md): while the arm works by the player's line, the centre is the arm and the crates —
+   «+20 ₽ · Рука заработала» goes to the left column under «ЯЩИКОВ НА ЛЕНТЕ», not onto the arm. */
+.game[data-scene="automation"] .income-toast{left:clamp(16px,5vw,76px);top:236px;transform:none;transform-origin:left top;width:auto;padding:8px 14px;text-align:left}
+.game[data-scene="automation"] .income-toast b{font-size:clamp(28px,3.4vw,40px)}
+@media (max-width:759px){.game[data-scene="automation"] .income-toast{top:auto;bottom:calc(30% + 70px)}}

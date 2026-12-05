@@ -174,7 +174,15 @@ else
         reason = 'JSON для внешнего сервиса собираем только после Проверки.'; if (n.type === 'mail' && !p.checked)
         reason = 'Письмо отправляем только после Проверки.'; if (n.type === 'photo')
         cost = 2; if (['writer','check','template','table','summary','schedule','csv','api','retry','idempotency','monitor','folder','json','mail'].includes(n.type))
-        cost = 1; if (reason) {
+        cost = 1; if (reason && ((n.type === 'photo' && p.type !== 'image') || (n.type === 'writer' && p.type !== 'text'))) {
+        // QueQuest 27.11 (Fable): a file of the wrong kind used to stand at the head of the queue forever and
+        // jam the machine; it goes back to the input, the log says why, the player repairs the rule.
+        n.queue.shift(); returnJobs(s, [p]);
+        const why = (p.type === 'image' ? 'Фото' : 'Текст') + ' приехал в «' + D.machines[n.type].name + '» — вернул на вход. Поправь правило или линию.';
+        if (n.status !== why) note(s, why);
+        n.status = why;
+        return;
+    } if (reason) {
         n.status = reason;
         return;
     } if (s.coins < cost) {

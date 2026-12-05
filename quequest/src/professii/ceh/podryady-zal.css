@@ -53,3 +53,19 @@
 .pd-say[data-ok="true"]{color:#b8f5c8;border-left:4px solid #3fbf6f;padding-left:8px}
 .pd-say[data-ok="false"]{color:#ffd0d0;border-left:4px solid #ff5a5a;padding-left:8px}
 .pd-yashik.neizv{background:#6b7280;color:#fff}   /* the scanner could not read the colour (smena.js) */
+/* 27.11 (свод п.7ф): on a wide window the contract is two columns — the hall and its trays on the left, the task,
+   the ways, the buttons and the field on the right — so ПУСТИТЬ ПАРТИЮ is not below the edge (it lay at y 845–889 of 860). */
+@media (min-width:1100px){
+  #factoryContract .pd-play:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start;
+    grid-template-areas:"hall task" "hall liniya" "hall ways" "hall foot" "hall work" "lanes ruki" "lanes pravila";grid-template-rows:auto auto auto auto 1fr auto auto}
+  #factoryContract .pd-task{grid-area:task}
+  #factoryContract .pd-liniya{grid-area:liniya}
+  #factoryContract .pd-ways{grid-area:ways}
+  #factoryContract .pd-foot{grid-area:foot}
+  #factoryContract .pd-hall{grid-area:hall;width:100%;height:auto}
+  #factoryContract .pd-lanes{grid-area:lanes}
+  #factoryContract .pd-kod{grid-area:work}
+  #factoryContract .pd-ruki{grid-area:ruki}
+  #factoryContract .pd-pravila{grid-area:pravila}
+}
+.pd-kor{margin:2px 0;font:700 12px Menlo,Consolas,monospace;color:#9fb0ab}.pd-kor[data-zvezda="true"]{color:#ffc857}

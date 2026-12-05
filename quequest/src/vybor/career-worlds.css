@@ -84,7 +84,7 @@ body .career-worlds .career-pitch__keys{font:700 12px ui-monospace,monospace!imp
 /* --------------------------------------------- the garage (inside the laptop) */
 body .career-worlds[data-realm="vehicle"][data-inside="vehicle"]{padding:10px;overflow:hidden}
 body .career-worlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage{
-  position:relative;box-sizing:border-box;height:calc(100dvh - 20px);max-width:1760px;margin:0 auto;padding:10px 14px;
+  position:relative;box-sizing:border-box;height:calc(100dvh - var(--corner-top,0px) - 10px);max-width:1760px;margin:0 auto;padding:10px 14px;
   display:grid;grid-template-columns:minmax(0,1.3fr) minmax(380px,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;
   grid-template-areas:"surface head" "visual controls" "visual run" "visual result";gap:8px 16px;align-items:stretch;overflow:hidden}
 body .career-worlds[data-realm="vehicle"][data-inside="vehicle"]:not([data-dive="true"]) .career-stage{grid-template-areas:"back head" "visual controls" "visual run" "visual result"}
@@ -182,7 +182,7 @@ body .pyio-dive__surface{font-size:14px}
 /* ----------------------------------------- 19.0 C · a taster inside the stage */
 body .career-worlds[data-taster="true"]{padding:10px;overflow:hidden}
 body .career-worlds[data-taster="true"] .career-stage{
-  position:relative;box-sizing:border-box;height:calc(100dvh - 20px);max-width:1760px;margin:0 auto;padding:10px 14px;
+  position:relative;box-sizing:border-box;height:calc(100dvh - var(--corner-top,0px) - 10px);max-width:1760px;margin:0 auto;padding:10px 14px;
   display:grid;grid-template-columns:minmax(0,1.2fr) minmax(380px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
   grid-template-areas:"back head" "visual controls" "result controls" "result run";gap:8px 16px;overflow:hidden}
 body .career-worlds[data-taster="true"] #careerBack{grid-area:back;align-self:center;justify-self:start;min-height:40px;font-size:14px}
@@ -245,7 +245,7 @@ body .taster-end__note{color:#9fb0ab;font-size:14px}
 
 @media(max-width:760px){
   body .career-worlds[data-taster="true"]{padding:6px}
-  body .career-worlds[data-taster="true"] .career-stage{height:calc(100dvh - 12px);padding:8px 10px;gap:6px;
+  body .career-worlds[data-taster="true"] .career-stage{height:calc(100dvh - var(--corner-top,0px) - 6px);padding:8px 10px;gap:6px;
     grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
     grid-template-areas:"back" "head" "visual" "controls" "run" "result"}
   body .career-worlds[data-taster="true"] #careerBack{min-height:36px;padding:0 12px}
@@ -306,3 +306,80 @@ body .career-worlds .career-sheet__skills b{white-space:nowrap}
 
 /* Demo20: the editor language badge is instructional text too. */
 body .career-worlds[data-realm="vehicle"][data-inside="vehicle"] .garage-code .code-editor>span{font-size:14px}
+/* 27.11 (свод п.7ф): the professions screen fits a desktop window — the doors are one line high, a locked quest
+   is a single line (title · «откроется после…»), so ДЕРЖАТЬ НОЧЬ and the last doors are not below the edge. */
+@media (min-width:760px){
+  body .career-worlds .career-realm-grid{gap:4px}
+  body .career-worlds .career-realm-grid button{min-height:44px;padding:3px 10px}
+  body .career-worlds .career-realm-grid b{flex:0 0 30px;width:30px;height:30px;font-size:15px}
+  body .career-worlds .career-realm-grid em{margin-top:0;font-size:12px}
+  body .career-quests{gap:3px}
+  body .career-quests li{padding:2px 10px;align-items:center}
+  body .career-quests li[data-status="locked"]>span{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  body .career-quests li[data-status="locked"] em{font-size:12px}
+}
+@media (min-width:760px){
+  body .career-worlds .career-realm-grid button[data-vetka] strong{white-space:nowrap;font-size:13px;letter-spacing:0}   /* whole, not clipped (telefon.e2e) */
+  body .career-worlds .career-realm-grid button[data-vetka]{min-height:44px}
+}
+/* A low desktop window (1280×720): the head's long sentence gives its lines to the list. */
+@media (min-width:760px) and (max-height:780px){
+  body .career-worlds .career-head p{display:none}
+  body .career-worlds .career-head h2,body .career-worlds .career-head h1{font-size:26px;line-height:1.1;margin:2px 0}
+  body .career-worlds .career-foundation{padding-top:6px;padding-bottom:6px}
+}
+/* 28.11 (Рот: «20 профессий — сетка плиток на один экран, подробности по касанию; главная кнопка закреплена»):
+   on a phone the doors are small tiles three in a row (glyph + name), and the picked profession is a panel pinned to
+   the bottom with its title, two lines and ВОЙТИ — the demo and the quest list stay on the desktop. A phone on its
+   side (max-height 500) gets the same, six tiles in a row. */
+@media (max-width:759px),(max-height:500px){
+  body .career-worlds .career-realm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  body .career-worlds .career-realm-grid button{min-height:48px;padding:4px 6px;gap:6px}
+  body .career-worlds .career-realm-grid b{flex:0 0 24px;width:24px;height:24px;font-size:13px}
+  body .career-worlds .career-realm-grid strong{font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+  body .career-worlds .career-realm-grid button[data-vetka] strong{font-size:12px;white-space:normal}
+  body .career-worlds .career-realm-grid :is(em,.career-kind){display:none}
+  body .career-worlds .career-showcase{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:6;margin:0;padding:8px 10px;border:1px solid #ffc85766;border-radius:12px;background:#0b0f11f2;box-shadow:0 -10px 24px #000c}
+  body .career-worlds .career-showcase :is(#careerPreview,#careerPickVerbs,#careerPickLabel,.career-pitch__life,.career-pitch__keys){display:none}
+  body .career-worlds .career-showcase h3{margin:0;font-size:18px}
+  body .career-worlds .career-showcase #careerPickFantasy{margin:2px 0 6px;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body .career-worlds .career-showcase #careerEnter{width:100%;min-height:48px;margin:0}
+}
+@media (max-height:500px){
+  body .career-worlds .career-select{grid-template-columns:1fr}
+  body .career-worlds .career-realm-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  body .career-worlds .career-showcase{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;left:auto;width:min(560px,calc(100% - 16px))}
+  body .career-worlds .career-showcase #careerPickFantasy{-webkit-line-clamp:1}
+  body .career-worlds .career-showcase #careerEnter{width:auto;padding:0 16px}
+  body .career-worlds .career-head p{display:none}
+}
+/* A low desktop window (1280×720): the doors two to a row in the left column, glyph and name — the state is in the panel. */
+@media (min-width:760px) and (max-height:780px) and (min-height:501px){
+  body .career-worlds .career-realm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body .career-worlds .career-realm-grid :is(em,.career-kind){display:none}
+  body .career-worlds .career-realm-grid strong{font-size:13px;white-space:normal}
+}
+@media (max-height:500px){
+  body .career-worlds{--corner-top:56px}
+  body .career-worlds .career-foundation{display:none}
+  body .career-worlds .career-showcase :is(#careerPickSub,#careerPickFantasy,#careerPickDeep){display:none}
+  body .career-worlds .career-showcase{padding:6px 8px}
+}
+@media (min-width:760px) and (max-height:780px) and (min-height:501px){
+  body .career-worlds .career-realm-grid button{min-height:44px;padding:2px 8px}
+  body .career-worlds .career-realm-grid b{display:none}
+  body .career-worlds .career-realm-grid strong{white-space:nowrap;font-size:13px}
+}
+@media (min-width:760px) and (max-height:780px) and (min-height:501px){
+  body .career-worlds .career-realm-grid button[data-kind="full"]{grid-column:auto}   /* Хакер and Инженер two to a row like the rest */
+}
+@media (max-height:500px){
+  body .career-worlds .career-realm-grid button[data-kind="full"]{grid-column:auto}
+  body .career-worlds .career-realm-grid button{min-height:44px;padding:2px 6px}
+  body .career-worlds .career-realm-grid b{display:none}
+  body .career-worlds .career-realm-grid strong{white-space:nowrap;font-size:12px}
+}
+/* A branch door opens its branch at once (no panel), so its own count stays on the tile: «засчитано: 1». */
+@media (max-width:759px),(max-height:500px){
+  body .career-worlds .career-realm-grid button[data-vetka] em{display:block;margin:0;font-size:12px}
+}

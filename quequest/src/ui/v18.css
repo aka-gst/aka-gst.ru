@@ -363,8 +363,8 @@
   html[data-day1-done] .game #gameHud, html.tester .game #gameHud { top: 118px !important; }   /* beats .game[data-touch] #gameHud (56px) */
 }
 /* 27.11: the corner tools now stay on top of every scene; full-screen screens start below them. */
-.career-worlds { padding-top: 76px !important; }
-@media (max-width: 759px) { .career-worlds { padding-top: 128px !important; } }
+.career-worlds { --corner-top: 76px; padding-top: var(--corner-top) !important; }   /* the taster's stage subtracts the same (career-worlds.css) */
+@media (max-width: 759px) { .career-worlds { --corner-top: 128px; } }
 /* 27.11 (Fable: one card over the world at a time): the rotate hint is a slim strip above the picture,
    not a card over its middle — the controls hint and the world stay visible under it. */
 .rotate-hint { top: calc(22vh + 4px); bottom: auto; transform: none; grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; gap: 10px; padding: 6px 10px; }

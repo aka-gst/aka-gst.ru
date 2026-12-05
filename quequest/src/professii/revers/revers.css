@@ -44,3 +44,4 @@
 .rv-say[data-ok="false"]{border-color:#ff6b6b;color:#ffd0d0}
 .rv-foot{display:flex;gap:8px}
 .rv-foot button{border-color:#8ff0a688;color:#c9f7d4}
+.rv-call{display:block;margin-top:6px;min-height:44px;max-width:min(560px,92vw);font:700 15px/1.35 Menlo,Consolas,monospace;color:#d7efe6;overflow-wrap:anywhere}.rv-call b{display:block;color:#70ff9b;font-size:17px}

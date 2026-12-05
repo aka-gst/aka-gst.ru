@@ -52,3 +52,11 @@
   .game:has(#firstShift:not([hidden])) .touch__punch { left: calc(100% - 184px); }
   .game:has(#firstShift:not([hidden])) .touch__jump { width: 70px; height: 70px; right: auto; left: 132px; bottom: max(16px, env(safe-area-inset-bottom)); }
 }
+/* 28.11 (dym v1.7.0 --telefon, 844×390: HUD over the frame's centre 52%): a phone on its side keeps the centre for
+   the world — ЗЛОСТЬ goes to the top right under the corner row, the controls hint is one short line above the bar. */
+@media (pointer:coarse) and (max-height:500px){
+  .first-shift .first-shift__anger{left:auto;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 52px);bottom:auto;transform:none}
+  .first-shift .first-shift__prompt{font-size:12px !important;line-height:1.2;max-width:min(52%,440px);padding:4px 10px;bottom:calc(var(--fs-ctl,0px) + var(--fs-bar) + 4px) !important}
+}
+/* The hall's HUD under Shift 1 (skill recorder, the hall message) is not in play while the shift covers it. */
+body:has(.first-shift:not([hidden])) :is(#skillRecorder,#gameMessage){visibility:hidden}

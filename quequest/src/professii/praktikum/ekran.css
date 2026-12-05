@@ -56,3 +56,6 @@
   .pv-card{grid-template-columns:1fr}
   .pv-side{position:static}
 }
+.pv-pages{margin-left:auto;display:flex;gap:6px;align-items:center;flex:0 0 auto}.pv-pages[hidden]{display:none}.pv-pages button{min-width:48px;min-height:48px;border:1px solid #ffc85766;border-radius:10px;background:#11161a;color:#ffc857;font:900 22px system-ui}.pv-pages button:disabled{opacity:.35}.pv-pages b{font:800 15px Menlo,Consolas,monospace;color:#ffc857;min-width:44px;text-align:center}
+/* the head (back, title, pages) stays at the top of the paged card */
+.pv-head{position:sticky;top:0;z-index:2;background:#07090b;padding-bottom:8px}
