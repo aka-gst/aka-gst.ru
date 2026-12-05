@@ -26,6 +26,8 @@
   const ar = document.createElement('div'); ar.className = 'ws-spisok'; ar.setAttribute('role', 'listbox'); ar.setAttribute('aria-label', 'Кейсы');
   ar.append(...titry.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ws-i'; b.textContent = imya(t); b.style.setProperty('--c', getComputedStyle(t).getPropertyValue('--c')); b.addEventListener('click', () => show(i)); return b; }));
   hall.append(ar);
+  // Название строчными (логотип «хочу», Сергей 05.12) — без заглавных: в титре и в списке
+  titry.forEach((t, i) => { if (/^[^A-ZА-ЯЁ]*$/.test(imya(t))) { t.querySelector('.tr-t')?.classList.add('is-strochnye'); ar.children[i]?.classList.add('is-strochnye'); } });
   const klava = document.createElement('div'); klava.className = 'ws-klava';
   klava.innerHTML = [['prev', '←'], ['next', '→'], ['info', 'I'], ['open', 'Enter']].map(([d, t]) => `<button class="ws-key ws-${d}" type="button" data-d="${d}">${t}</button>`).join('')
     + '<span class="ws-klava-ryad"></span>';

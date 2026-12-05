@@ -324,3 +324,4 @@
 @media (prefers-reduced-motion: reduce) { .ws-klavy i { transition: none; } }
 .ws-podr-pl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .ws-podr-pl span { padding: 2px 10px; border-radius: 999px; background: #ffffff10; border: 1px solid #ffffff22; font: calc(var(--podr-f) - 2px)/1.35 var(--font-tekst); font-style: normal; }
+.tr-t.is-strochnye, .ws-i.is-strochnye { text-transform: none; }
