@@ -122,6 +122,11 @@
     });
   });
   mesto.append(klavy);
+  // VitalSchool (Сергей 05.12): рамка с кадром игры стоит на столе у левой колонки — клик открывает разбор «какой я был геймдизайнер»
+  const ramka = document.createElement('a'); ramka.className = 'ws-ramka'; ramka.href = '/game-design/';
+  ramka.setAttribute('aria-label', 'VitalSchool — геймдизайн, разбор проекта');
+  ramka.innerHTML = '<img src="/game-design/assets/teaser.jpg" alt="" loading="lazy" decoding="async"><span class="ws-ramka-p">VitalSchool · геймдизайн</span>';
+  mesto.append(ramka);
   const zazhech = (code, on) => { const el = KLAV[code]; if (!el) return; el.classList.toggle('is-gorit', on); if (on) { clearTimeout(el.tik); el.tik = setTimeout(() => el.classList.remove('is-gorit'), 1600); } };
   addEventListener('keydown', (e) => { if (hall.offsetParent && !e.target.closest('input, textarea')) zazhech(e.code, true); });
   addEventListener('keyup', (e) => { zazhech(e.code, false); if (e.key === 'Meta') Object.values(KLAV).forEach((el) => el.classList.remove('is-gorit')); });
