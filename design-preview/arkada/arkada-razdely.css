@@ -339,3 +339,43 @@
 .ws-ramka:hover .ws-ramka-p, .ws-ramka:focus-visible .ws-ramka-p { opacity: 1; }
 @media (hover: none) { .ws-ramka-p { opacity: .92; font-size: 11px; padding: 4px 8px; } }
 @media (prefers-reduced-motion: reduce) { .ws-ramka, .ws-ramka img { transition: none; } }
+
+/* 05.12 — смена кейса по горизонтали, туда же, куда листают (data-napr ставит arkada-trejler.js) */
+.tr.ws { --napr: 1; } .tr.ws[data-napr="-1"] { --napr: -1; }
+@keyframes ws-vezd { from { transform: translateX(calc(var(--napr) * 38%)); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ws-uezd { to { transform: translateX(calc(var(--napr) * -38%)); opacity: 0; } }
+.tr.ws .tr-plast.is-in { animation: ws-vezd .5s cubic-bezier(.2, .9, .2, 1) both; }
+.tr.ws .tr-plast.is-out { animation: ws-uezd .45s cubic-bezier(.6, 0, .8, .4) both; }
+.ws-nav { display: none; }
+
+/* 05.12 — «Работа» на телефоне (Сергей: «выглядит ебано»): крупно экран ноутбука (кадрирует arkada-trejler.js, --ws-niz — его низ),
+   под ним название, суть, ОТКРЫТЬ/ПОДРОБНЕЕ и «n / N» со стрелками; клавиатура, список и рамка — только на десктопе */
+@media (max-width: 699px) and (orientation: portrait) {
+  .ws-klava, .ws-klavy, .ws-ramka, .ws-spisok, .tr-lenta { display: none !important; }
+  .stage[data-active="rabota"] #zal-rabota.ws::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--ws-niz, 50%) + 4px); bottom: 0;
+    background: linear-gradient(180deg, rgba(7, 6, 10, .55), #07060a 70px); pointer-events: none; }
+  .ws-mesto .ws-term { display: none; } /* суть кейса — строкой под экраном, второй раз в терминале не нужна */
+  .tr.ws .ws-mesto .tr-plast { inset: 3% 2.5% 3% 2.5%; }
+  .tr.ws .tr-info { top: calc(var(--ws-niz, 50%) + 14px) !important; bottom: 76px !important; height: auto !important; left: 16px; right: 16px; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 0; }
+  .tr.ws .tr-keys:not([hidden]) { display: grid; gap: 12px; justify-items: center; }
+  .tr.ws .tr-keys .tr-t { display: block; margin: 0; font-size: clamp(28px, 9vw, 40px); white-space: normal; overflow-wrap: anywhere; }
+  .tr.ws .tr-keys .tr-tag { font-size: 16px; line-height: 1.35; }
+  .ws-nav { position: absolute; z-index: 7; left: 16px; right: 16px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .ws-nav-b { width: 52px; height: 52px; border-radius: 50%; border: 1px solid #ffffff33; background: rgba(7, 6, 10, .7); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+  .ws-nav-b:active { background: color-mix(in srgb, var(--ws-c, #3cebff) 30%, transparent); }
+  .ws-nav-n { font: 600 15px/1 var(--mono); color: #c8cede; letter-spacing: .06em; }
+}
+/* терминал: на десктопе переносится на вторую строку вместо «…»; лёжа на телефоне — убран (суть и так в подписи рядом) */
+.ws-mesto .ws-term { white-space: normal; height: auto; min-height: 13%; align-items: flex-start; padding-top: 6px; padding-bottom: 6px; line-height: 1.3; }
+.ws-mesto .ws-term-t { overflow: visible; text-overflow: clip; }
+@media (orientation: landscape) and (max-height: 599px) { .ws-mesto .ws-term { display: none; } }
+/* маленький iPhone (видимая высота ≤ 640): стрелки — по бокам экрана кейса, счётчик — строкой под экраном; низ целиком под подпись */
+@media (max-width: 699px) and (orientation: portrait) and (max-height: 640px) {
+  .ws-nav { top: 10px; bottom: auto; height: calc(var(--ws-niz, 50%) - 10px); left: 4px; right: 4px; }
+  .ws-nav-b { width: 44px; height: 44px; font-size: 22px; }
+  .ws-nav-n { position: absolute; left: 0; right: 0; top: calc(100% + 6px); text-align: center; font-size: 12px; pointer-events: none; }
+  .tr.ws .tr-info { top: calc(var(--ws-niz, 50%) + 28px) !important; bottom: 10px !important; }
+  .tr.ws .tr-keys:not([hidden]) { gap: 8px; }
+  .tr.ws .tr-keys .tr-t { font-size: 26px; }
+  .tr.ws .tr-keys .tr-tag { font-size: 15px; }
+}

@@ -26,6 +26,10 @@
   const ar = document.createElement('div'); ar.className = 'ws-spisok'; ar.setAttribute('role', 'listbox'); ar.setAttribute('aria-label', 'Кейсы');
   ar.append(...titry.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ws-i'; b.textContent = imya(t); b.style.setProperty('--c', getComputedStyle(t).getPropertyValue('--c')); b.addEventListener('click', () => show(i)); return b; }));
   hall.append(ar);
+  const nav = document.createElement('div'); nav.className = 'ws-nav';
+  nav.innerHTML = '<button type="button" class="ws-nav-b" data-d="-1" aria-label="Предыдущий кейс">‹</button><span class="ws-nav-n"></span><button type="button" class="ws-nav-b" data-d="1" aria-label="Следующий кейс">›</button>';
+  nav.addEventListener('click', (e) => { const b = e.target.closest('.ws-nav-b'); if (b) show(cur + Number(b.dataset.d)); });
+  hall.append(nav);
   // Название строчными (логотип «хочу», Сергей 05.12) — без заглавных: в титре и в списке
   titry.forEach((t, i) => { if (/^[^A-ZА-ЯЁ]*$/.test(imya(t))) { t.querySelector('.tr-t')?.classList.add('is-strochnye'); ar.children[i]?.classList.add('is-strochnye'); } });
   const klava = document.createElement('div'); klava.className = 'ws-klava';
@@ -42,10 +46,15 @@
   const kadrirovat = () => {
     const W0 = hall.clientWidth; const H0 = hall.clientHeight; if (!W0 || !H0) return;
     const tel = W0 < 700 && H0 > W0;
-    let W = tel ? W0 * 1.6 : Math.max(W0 * 1.3, H0 * 2000 / 1125); const H = W * 1125 / 2000;
-    let L = (tel ? 0.5 : 0.36) * W0 - 0.5515 * W; let T = (tel ? 0.3 : 0.47) * H0 - 0.635 * H;
-    L = Math.min(0, Math.max(W0 - W, L)); T = Math.min(0, Math.max(H0 - H, T));
+    // телефон (Сергей 05.12: «ноутбук мелкий, экран нечитаем»): кадр — экран ноутбука на 94% ширины, комната только краем;
+    // экран в арте: левый край 40,4%, верх 47,2%, ширина 29,5%, высота 32,6% сцены
+    // экран не выше, чем оставляет место под название, суть, кнопки и стрелки (≈250 px); на маленьком iPhone — уже, по центру
+    const ekW = tel ? Math.min(W0 * 0.94, (H0 - (innerHeight <= 640 ? 200 : 250)) * 1.61, W0 - (innerHeight <= 640 ? 104 : 0)) : 0;
+    let W = tel ? ekW / 0.295 : Math.max(W0 * 1.3, H0 * 2000 / 1125); const H = W * 1125 / 2000;
+    let L = tel ? (W0 - ekW) / 2 - 0.404 * W : 0.36 * W0 - 0.5515 * W; let T = tel ? 10 - 0.472 * H : 0.47 * H0 - 0.635 * H;
+    L = Math.min(0, Math.max(W0 - W, L)); if (!tel) T = Math.min(0, Math.max(H0 - H, T));
     Object.assign(mesto.style, { width: `${W}px`, height: `${H}px`, left: `${L}px`, top: `${T}px` });
+    hall.style.setProperty('--ws-niz', tel ? `${Math.round(T + 0.798 * H)}px` : '');
   };
   addEventListener('resize', kadrirovat); hall.addEventListener('pano-pokaz', () => requestAnimationFrame(kadrirovat));
   const otkryt = () => { const a = titry[cur]?.querySelector('.tr-go'); if (a) a.click(); };
@@ -167,6 +176,9 @@
     });
     if (!first && old >= 0 && !reduce.matches) { plasty[old].classList.add('is-out'); zagr.classList.remove('is-idet'); void zagr.offsetWidth; zagr.classList.add('is-idet'); }
     pechat((titry[k]?.querySelector('.tr-tag')?.textContent || '').trim()); arPostavit();
+    nav.querySelector('.ws-nav-n').textContent = `${k + 1} / ${N}`;
+    // направление смены — как палец/стрелка: вперёд — новый въезжает справа, назад — слева
+    hall.dataset.napr = old < 0 ? '1' : String(((k - old + N) % N) <= N / 2 ? 1 : -1);
     hall.style.setProperty('--ws-c', getComputedStyle(titry[k]).getPropertyValue('--c'));
     if (!first && !reduce.matches) { void plasty[k].offsetWidth; plasty[k].classList.add('is-in'); }
     setTimeout(() => { if (cur === k) plasty.forEach((p, i) => { if (i !== k) p.classList.remove('is-on'); }); }, first ? 0 : 900);
