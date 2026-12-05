@@ -152,7 +152,8 @@
     draw();
     void hall.offsetWidth; hall.classList.remove('is-raschet');
   };
-  // Превращение: на месте один автомат; между номерами A=floor(pos) и B=A+1 новый проявляется волной снизу вверх
+  // Превращение: на месте один автомат; между номерами A=floor(pos) и B=A+1 новый проявляется волной по горизонтали — туда же,
+  // куда идёт палец (Сергей 05.12: «анимация сверху вниз, а листаю вбок»): вперёд — справа налево, назад — слева направо
   // (clip-path) с неоновой кромкой, экран обоих в помехах, сильнее всего на середине. Флик — серия превращений.
   const draw = () => {
     const hod = target - ang; if (Math.abs(hod) > 0.3) pruzhSign = Math.sign(hod); hall.style.setProperty('--nakl', `${Math.max(-1, Math.min(1, hod)) * 28}deg`);
@@ -162,9 +163,9 @@
       if (c.classList.contains('pano-skryt') === vid) c.classList.toggle('pano-skryt', !vid);
       if (!vid) return;
       c.style.transform = 'none';
-      if (i === ib && i !== ia) { c.style.zIndex = '3'; c.style.clipPath = `inset(${((1 - f) * 100).toFixed(2)}% -20% -10% -20%)`; c.style.setProperty('--kromka', `${((1 - f) * 100).toFixed(2)}%`); }
-      // старый гаснет там же, где проявляется новый: снизу вверх, без торчащих краёв разной формы корпусов
-      else { c.style.zIndex = '2'; c.style.clipPath = f > 0.001 ? `inset(-20% -20% ${(f * 100).toFixed(2)}% -20%)` : ''; c.style.opacity = f > 0.001 ? (1 - f * 0.5).toFixed(3) : ''; c.style.setProperty('--kromka', '-10%'); }
+      if (i === ib && i !== ia) { c.style.zIndex = '3'; c.style.clipPath = `inset(-20% -20% -10% ${((1 - f) * 100).toFixed(2)}%)`; c.style.setProperty('--kromka', `${((1 - f) * 100).toFixed(2)}%`); }
+      // старый гаснет там же, где проявляется новый, — по той же вертикальной кромке
+      else { c.style.zIndex = '2'; c.style.clipPath = f > 0.001 ? `inset(-20% ${(f * 100).toFixed(2)}% -10% -20%)` : ''; c.style.opacity = f > 0.001 ? (1 - f * 0.5).toFixed(3) : ''; c.style.setProperty('--kromka', '-999%'); }
       c.style.setProperty('--pomehi', (Math.sin(Math.PI * Math.min(1, f)) * (f > 0.001 ? 1 : 0)).toFixed(3));
       c.querySelectorAll('video[data-poster-mini]:not([poster])').forEach((v) => { v.poster = v.dataset.posterMini; });
     });
@@ -222,6 +223,7 @@
     const abz = cap.querySelector('.pano-abz'); const kick = cap.querySelector('.pano-kicker');
     const tgl = cap.querySelector('.pano-podrob'); if (tgl) tgl.textContent = opisOtkr ? 'свернуть ▴' : 'подробнее ▾';
     if (abz) { abz.textContent = abzPolny; abz.hidden = false; } if (kick) kick.hidden = false;
+    const sch = cap.querySelector('.pano-schet'); if (sch) sch.hidden = false; if (tgl) tgl.hidden = false;
     const hr = hall.getBoundingClientRect(); const telefon = innerWidth < 700 && innerHeight > innerWidth;
     shagPx = mera.offsetHeight; const tek = ar.querySelector('.ar-i.is-tek') || ar.children[0]; itemH = tek ? tek.offsetHeight : 0;
     const limit = telefon ? () => cap.scrollHeight > cap.clientHeight + 1
@@ -232,6 +234,9 @@
       if (limit()) abz.hidden = true;
       if (limit() && kick) kick.hidden = true;
     }
+    // совсем тесно (маленький iPhone с панелями, телефон лёжа) — последним уходит счётчик «7 / 24», а не текст под край
+    if (limit() && sch) sch.hidden = true;
+    if (limit() && tgl && (!abz || abz.hidden)) tgl.hidden = true; // описания уже не видно — кнопке «подробнее» нечего раскрывать
     // следующая строка списка — под описанием (на телефоне список из одной строки, раздвигать нечего)
     if (telefon) opisPx = 0;
     else {

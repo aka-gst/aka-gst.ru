@@ -74,7 +74,7 @@
 .hall[data-panorama] .hall-track { z-index: 1; left: calc(var(--pad) + var(--pano-w) / 2 + 2vw); }
 .hall[data-panorama] .hall-track > * { transition: none; }
 /* волна превращения: неоновая кромка по границе проявления нового корпуса (--kromka ставит arkada-panorama.js) */
-.hall[data-panorama] .hall-track > .cab::before { content: ""; position: absolute; z-index: 5; left: -4%; right: -4%; top: var(--kromka, -10%); height: 3px; pointer-events: none;
+.hall[data-panorama] .hall-track > .cab::before { content: ""; position: absolute; z-index: 5; top: -4%; bottom: -4%; left: var(--kromka, -10%); width: 3px; pointer-events: none;
   background: var(--neon); box-shadow: 0 0 12px var(--neon), 0 0 30px var(--neon); }
 /* помехи CRT на экране во время превращения */
 .hall[data-panorama] .cab-art .cab-ekran::before { opacity: calc(.4 + var(--pomehi, 0) * .6);
@@ -326,3 +326,7 @@
 @media (prefers-reduced-motion: reduce) { .kp-plita .kp-ruchka { transition: none; } }
 .kp-plita .kp-ruchka.is-pruzh { animation: dzh-pruzh .7s cubic-bezier(.2, .7, .3, 1); }
 @keyframes dzh-pruzh { 0% { rotate: 0deg; } 22% { rotate: calc(var(--ot, 14deg) * -1); } 48% { rotate: calc(var(--ot, 14deg) * .45); } 72% { rotate: calc(var(--ot, 14deg) * -.18); } 100% { rotate: 0deg; } }
+
+/* 05.12 — iPhone (скрины Сергея): блоки подписи не сжимаются — иначе вторая строка слогана ложится на «ИГРА · …» (Safari, мало места) */
+@media (max-width: 699px) and (orientation: portrait) { .hall[data-panorama] .pano-cap > * { flex-shrink: 0; } }
+.hall[data-panorama] .pano-cap [hidden] { display: none !important; }
