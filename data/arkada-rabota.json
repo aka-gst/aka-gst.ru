@@ -1,18 +1,18 @@
 {
   "_о_файле": "Зал «Работа» макета /preview/arkada/ (tools/sobrat-arkadu.mjs): порядок автоматов, кейсы вне projects.json, v_rabote — под раскрытием «ещё N в работе». Тексты побуквенно по слову владельца/координатора 28.11.2026; source — откуда число. Воки-Токи и Макетчик вернулись 28.11 — у них петли оператора",
   "poryadok": [
-    "orion-sait",
-    "hochu",
-    "local-agent-gateway",
-    "psy-ai-admin",
-    "photo-meta-editor",
-    "dukh-pisatelya",
     "ashennote",
-    "praktikum-testing",
-    "ai-agent-service-lab",
+    "hochu",
+    "photo-meta-editor",
+    "psy-ai-admin",
+    "dukh-pisatelya",
+    "local-agent-gateway",
+    "orion-sait",
     "maketchik",
     "voki-toki",
-    "dharma-ai"
+    "dharma-ai",
+    "praktikum-testing",
+    "ai-agent-service-lab"
   ],
   "keysy": {
     "orion-sait": {

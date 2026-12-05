@@ -48,11 +48,88 @@
   addEventListener('resize', kadrirovat); hall.addEventListener('pano-pokaz', () => requestAnimationFrame(kadrirovat));
   const otkryt = () => { const a = titry[cur]?.querySelector('.tr-go'); if (a) a.click(); };
   const podrobnee = () => { const d = titry[cur]?.querySelector('details.cab-more'); if (d) d.open = !d.open; };
+  // «Подробнее» (Сергей 05.12: «мелко, криво, нечитабельно»): своя панель — текст от 17 px, пункт = одно предложение,
+  // без прокрутки: не влезло — 16 px, потом последние пункты уходят (число — в data-punktov)
+  const podr = document.createElement('div'); podr.className = 'ws-podr'; podr.hidden = true; podr.setAttribute('role', 'dialog');
+  podr.innerHTML = '<button class="ws-podr-x" type="button" aria-label="Закрыть">✕</button><h3 class="ws-podr-t"></h3><p class="ws-podr-k"></p><ul class="ws-podr-s"></ul>';
+  hall.append(podr);
+  const predlozheniya = (t) => t.split(/(?<=[.!?…])\s+(?=[А-ЯЁA-Z«0-9])/).map((x) => x.trim().replace(/(?<![.…])\.$/, '')).filter(Boolean);
+  const zakrytPodr = () => { document.querySelectorAll('#zal-rabota details.cab-more[open]').forEach((d) => { d.open = false; }); };
+  const pokazPodr = (d) => {
+    const vnutri = d.querySelector('.cab-more-in'); if (!vnutri) return;
+    podr.querySelector('.ws-podr-t').textContent = imya(titry[cur]);
+    const k = vnutri.querySelector('.cab-kicker'); podr.querySelector('.ws-podr-k').textContent = k ? k.textContent : '';
+    const ul = podr.querySelector('.ws-podr-s'); ul.textContent = '';
+    vnutri.querySelectorAll('p:not(.cab-kicker)').forEach((pp) => {
+      const b = pp.querySelector('b'); const a = pp.querySelector('a');
+      if (b && /·/.test(pp.textContent) && !a) {
+        const li = document.createElement('li'); li.append(b.cloneNode(true)); const pl = document.createElement('span'); pl.className = 'ws-podr-pl';
+        pp.textContent.replace(b.textContent, '').split('·').map((x) => x.trim()).filter(Boolean).forEach((c) => { const x = document.createElement('span'); x.textContent = c; pl.append(x); });
+        li.append(pl); ul.append(li); return;
+      }
+      if (a || b) { const li = document.createElement('li'); li.innerHTML = pp.innerHTML; ul.append(li); return; }
+      predlozheniya(pp.textContent).forEach((t) => {
+        const li = document.createElement('li');
+        // перечисление после двоеточия («…: A, B, C, D») — плашками: слова те же, пункт короче
+        const m = t.match(/^([^:]{3,80}):\s+(.+)$/); const chasti = m ? m[2].split(/,\s+(?![^()]*\))/) : [];
+        if (chasti.length >= 3) {
+          li.append(m[1]); const pl = document.createElement('span'); pl.className = 'ws-podr-pl';
+          chasti.forEach((c) => { const x = document.createElement('span'); x.textContent = c.trim(); pl.append(x); });
+          li.append(pl);
+        } else li.textContent = t;
+        ul.append(li);
+      });
+    });
+    podr.hidden = false; podr.style.removeProperty('--podr-f');
+    const vse = [...ul.children]; vse.forEach((li) => { li.hidden = false; });
+    if (podr.scrollHeight > podr.clientHeight + 1) podr.style.setProperty('--podr-f', '16px');
+    for (let i = vse.length - 1; i > 0 && podr.scrollHeight > podr.clientHeight + 1; i -= 1) vse[i].hidden = true;
+    podr.dataset.punktov = `${vse.filter((li) => !li.hidden).length}/${vse.length}`;
+    podr.querySelector('.ws-podr-x').focus({ preventScroll: true });
+  };
+  podr.querySelector('.ws-podr-x').addEventListener('click', zakrytPodr);
+  hall.addEventListener('toggle', (e) => { if (!e.target.matches?.('details.cab-more')) return; if (e.target.open) pokazPodr(e.target); else if (!hall.querySelector('details.cab-more[open]')) podr.hidden = true; }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !podr.hidden) zakrytPodr(); });
+  // ── Клавиши Мака горят на нарисованном ноутбуке (Сергей 05.12). Клавиатура в арте rabota-stol.webp (2000×1125) —
+  // трапеция: верх 827…1382 px на y 925, низ 800…1410 px на y 991; ряды и ширины — раскладка MacBook Air ──
+  const KL = [[827, 925], [1382, 925], [800, 991], [1410, 991]];
+  const RYADY = [0, 0.13, 0.3, 0.47, 0.64, 0.81, 1];
+  const RASKL = [
+    [['Escape', 1.5], ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => [`F${n}`, 1]), ['', 1.5]],
+    [['Backquote', 1], ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => [`Digit${n}`, 1]), ['Minus', 1], ['Equal', 1], ['Backspace', 1.5]],
+    [['Tab', 1.5], ...'QWERTYUIOP'.split('').map((c) => [`Key${c}`, 1]), ['BracketLeft', 1], ['BracketRight', 1], ['Backslash', 1]],
+    [['CapsLock', 1.75], ...'ASDFGHJKL'.split('').map((c) => [`Key${c}`, 1]), ['Semicolon', 1], ['Quote', 1], ['Enter', 1.75]],
+    [['ShiftLeft', 2.25], ...'ZXCVBNM'.split('').map((c) => [`Key${c}`, 1]), ['Comma', 1], ['Period', 1], ['Slash', 1], ['ShiftRight', 2.25]],
+    [['Fn', 1], ['ControlLeft', 1], ['AltLeft', 1], ['MetaLeft', 1.25], ['Space', 5], ['MetaRight', 1.25], ['AltRight', 1], ['ArrowLeft', 1], ['ArrowUpDown', 1], ['ArrowRight', 1]],
+  ];
+  const tochka = (u, v) => { const x = (1 - v) * (KL[0][0] + u * (KL[1][0] - KL[0][0])) + v * (KL[2][0] + u * (KL[3][0] - KL[2][0])); const y = KL[0][1] + v * (KL[2][1] - KL[0][1]); return [x / 20, y / 11.25]; };
+  const klavy = document.createElement('div'); klavy.className = 'ws-klavy'; klavy.setAttribute('aria-hidden', 'true');
+  const KLAV = {};
+  const klavisha = (code, u0, u1, v0, v1) => {
+    const [x0, y0] = tochka(u0, v0); const [x1] = tochka(u1, v0); const [x2, y2] = tochka(u0, v1); const [x3] = tochka(u1, v1);
+    const L = Math.min(x0, x2); const R = Math.max(x1, x3);
+    const el = document.createElement('i'); Object.assign(el.style, { left: `${L}%`, top: `${y0}%`, width: `${R - L}%`, height: `${y2 - y0}%` });
+    klavy.append(el); if (code) KLAV[code] = el;
+  };
+  RASKL.forEach((ryad, r) => {
+    const vsego = ryad.reduce((s2, [, w]) => s2 + w, 0); let u = 0; const zazor = 0.08;
+    ryad.forEach(([code, w]) => {
+      const u0 = (u + zazor) / vsego; const u1 = (u + w - zazor) / vsego; const v0 = RYADY[r] + 0.02; const v1 = RYADY[r + 1] - 0.02;
+      if (code === 'ArrowUpDown') { const m = (v0 + v1) / 2; klavisha('ArrowUp', u0, u1, v0, m - 0.01); klavisha('ArrowDown', u0, u1, m + 0.01, v1); } else klavisha(code, u0, u1, v0, v1);
+      u += w;
+    });
+  });
+  mesto.append(klavy);
+  const zazhech = (code, on) => { const el = KLAV[code]; if (!el) return; el.classList.toggle('is-gorit', on); if (on) { clearTimeout(el.tik); el.tik = setTimeout(() => el.classList.remove('is-gorit'), 1600); } };
+  addEventListener('keydown', (e) => { if (hall.offsetParent && !e.target.closest('input, textarea')) zazhech(e.code, true); });
+  addEventListener('keyup', (e) => { zazhech(e.code, false); if (e.key === 'Meta') Object.values(KLAV).forEach((el) => el.classList.remove('is-gorit')); });
+  addEventListener('blur', () => Object.values(KLAV).forEach((el) => el.classList.remove('is-gorit')));
   klava.addEventListener('click', (e) => { const k = e.target.closest('.ws-key'); if (!k) return; k.classList.remove('is-nazh'); void k.offsetWidth; k.classList.add('is-nazh');
     ({ prev: () => show(cur - 1), next: () => show(cur + 1), info: podrobnee, open: otkryt })[k.dataset.d](); });
   addEventListener('keydown', (e) => { if (!hall.offsetParent || e.target.closest('input, textarea')) return;
     if (e.key === 'Enter' && !e.target.closest('a, button, summary')) { e.preventDefault(); otkryt(); } else if (e.key.toUpperCase() === 'I' && !e.ctrlKey && !e.metaKey) podrobnee(); });
-  const arPostavit = () => { [...ar.children].forEach((b, i) => { const d = i - cur; const ad = Math.abs(d); b.hidden = ad > 2; b.classList.toggle('is-tek', d === 0); b.style.transform = `translateY(calc(${d} * var(--ws-shag) + ${d > 0 ? 'var(--ws-opis)' : '0px'})) scale(${d === 0 ? 1 : 0.58})`; b.style.opacity = d === 0 ? 1 : 0.62; }); };
+  const krug = (i) => { let d = i - cur; if (d > N / 2) d -= N; if (d < -N / 2) d += N; return d; };
+  const arPostavit = () => { [...ar.children].forEach((b, i) => { const d = krug(i); const ad = Math.abs(d); b.hidden = ad > 2; b.classList.toggle('is-tek', d === 0); b.style.transform = `translateY(calc(${d} * var(--ws-shag) + ${d > 0 ? 'var(--ws-opis)' : '0px'})) scale(${d === 0 ? 1 : 0.58})`; b.style.opacity = d === 0 ? 1 : 0.62; }); };
 
   // Лента своей строкой: кадр кончается над ней (высота — в --lenta-h)
   const razmer = () => { if (lenta.offsetHeight) hall.style.setProperty('--lenta-h', `${lenta.offsetHeight + 10}px`); };
@@ -73,7 +150,7 @@
     dispatchEvent(new CustomEvent('arkada-petli', { detail: { on, off } }));
   };
   const show = (k, first = false) => {
-    k = Math.max(0, Math.min(N - 1, k));
+    k = ((k % N) + N) % N; // по кругу, как зал «Игры» (Сергей 05.12: «такое же бесконечное»)
     if (k === cur) return;
     const old = cur; cur = k;
     zagruzit(k); zagruzit(k + 1);
