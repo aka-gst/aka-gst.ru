@@ -17,7 +17,7 @@
   hall.classList.add('ws');
   const scena = hall.querySelector('.tr-scena');
   const imya = (t) => (t.querySelector('.tr-t')?.textContent || '').trim();
-  plasty.forEach((p, i) => { p.dataset.t = `${imya(titry[i] || p)}.app`; });
+  plasty.forEach((p, i) => { p.dataset.t = `${imya(titry[i] || p).replace(/\.+$/, '')}.app`; });
   const term = document.createElement('div'); term.className = 'ws-term'; term.innerHTML = '<span class="ws-prompt">gostov@ночь:~$</span> <span class="ws-term-t"></span><i class="ws-kursor"></i>';
   scena.append(term);
   const termT = term.querySelector('.ws-term-t'); let termTik = 0;
