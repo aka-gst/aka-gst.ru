@@ -352,6 +352,14 @@ aka-gst.ru, www.aka-gst.ru {
   }
   # <<< oblako
 
+  # >>> hochu (вишлист «Хочу.», Рот, «ставь» Сергея 05.12.2026)
+  # Контейнер hochu (/opt/zakriva/hochu, сеть zakriva-net), портов наружу нет.
+  redir /hochu /hochu/ 308
+  handle_path /hochu/* {
+    reverse_proxy hochu:8787
+  }
+  # <<< hochu
+
   handle_path /api/leaderboard/* {
     reverse_proxy leaderboard:8080
   }
