@@ -8,6 +8,11 @@
     "psy-ai-admin",
     "dukh-pisatelya",
     "local-agent-gateway",
+    "forgelm",
+    "capatrail",
+    "llm-agent-qa-demo",
+    "negative-control",
+    "sherlock-web",
     "orion-sait",
     "maketchik",
     "voki-toki",
@@ -59,6 +64,102 @@
         "Ключи рождаются и остаются на вашем устройстве и никогда не уходят на сервер"
       ],
       "source": "тексты — побуквенно со страницы https://aka-gst.ru/sikretiki/ (05.12.2026); место — слово Сергея через Рота 05.12: «сразу под одноразовыми заметками»"
+    },
+    "local-agent-gateway": {
+      "vyveska": "Local Agent Gateway",
+      "fraza": "Шлюз между приложением и локальной моделью — с тестами, которые ловят утечки и зависания",
+      "poster": "assets/shots/kejs-local-agent-gateway.webp",
+      "knopka": {
+        "label": "GitHub",
+        "url": "https://github.com/aka-gst/local-agent-gateway"
+      },
+      "podrobnee": [
+        "Стоит между OpenAI-совместимым клиентом и локальной моделью (Ollama или MLX-LM): пропускает только по токену и только разрешённые модели",
+        "Отдаёт ответ целиком или потоком (SSE), пробрасывает Request ID, не выпускает секреты и ошибки upstream в ответы и логи",
+        "Набор проверок: контракт API, браузерный e2e QA-консоли, детерминированная оценка ответов LLM; отчёт Allure и метрики публикуются из CI",
+        "Роль: Архитектура, код, тестовый набор, CI",
+        "Стек: Python 3.11+ · FastAPI, httpx · pytest, Playwright (Chromium) · Allure, GitHub Actions · Docker, Ollama / MLX-LM",
+        "Как попробовать: uv sync --extra test && uv run pytest — фейковый upstream, модель и ключи не нужны. Живой отчёт: https://aka-gst.github.io/local-agent-gateway/"
+      ],
+      "source": "~/dev/_progs/local-agent-gateway/docs/kejs/kejs.json (сессия «Кейсы для Работы», 05.12.2026); поле proverka не выводится"
+    },
+    "forgelm": {
+      "vyveska": "ForgeLM Studio",
+      "fraza": "Своя маленькая языковая модель с нуля — и честная ручная проверка её ответов",
+      "poster": "assets/shots/kejs-forgelm.webp",
+      "plashka": "код закрыт",
+      "poyasn": "Репозиторий закрыт — кадр с живого запуска",
+      "podrobnee": [
+        "Собственный decoder-only Transformer (≈0,9 млн параметров, свой ByteBPE) обучен с нуля извлекать из английской заявки пять полей JSON",
+        "Studio — локальный интерфейс проверки: исходный ответ модели, правка полей, подтверждение конкретной ревизии; без подтверждения экспорт закрыт",
+        "Честные числа: 85,4% точного JSON на новых формулировках, 77,1% на исправлениях; правила дают 100%, порог 80% модель не прошла — это сказано прямо",
+        "Роль: Модель, обучение, оценка, Studio — разработка с ИИ-помощью",
+        "Стек: Python 3.11+ · PyTorch (тензоры и autograd; архитектура своя) · RMSNorm, RoPE, SwiGLU, KV-cache · SQLite, свой HTTP API · pytest"
+      ],
+      "source": "~/dev/_progs/forgelm/docs/kejs/kejs.json (сессия «Кейсы для Работы», 05.12.2026); поле proverka не выводится"
+    },
+    "capatrail": {
+      "vyveska": "CapaTrail",
+      "fraza": "Что умеет ваш ИИ-агент — до того, как вы ему доверились",
+      "poster": "assets/shots/kejs-capatrail.webp",
+      "plashka": "код закрыт",
+      "poyasn": "Репозиторий закрыт — кадр с живого запуска",
+      "podrobnee": [
+        "Офлайн-сканер навыков, MCP-серверов и расширений: находит, может ли код запускать shell, читать ключи SSH и облака, отправлять данные, удалять файлы",
+        "Каждая находка — способность с правилом, файлом и строкой; политика в CI отдаёт код 2 при нарушении",
+        "Сравнивает два релиза и блокирует новую опасную способность; вывод в JSON, Markdown и SARIF для GitHub",
+        "Роль: Идея, правила, код, CI-интеграция",
+        "Стек: Python 3.11+ без сторонних зависимостей · AST-анализ и правила · SARIF, GitHub Action · pytest"
+      ],
+      "source": "~/dev/_progs/capatrail/docs/kejs/kejs.json (сессия «Кейсы для Работы», 05.12.2026); поле proverka не выводится"
+    },
+    "llm-agent-qa-demo": {
+      "vyveska": "LLM Agent QA Demo",
+      "fraza": "Как проверять LLM-агента до подключения настоящей модели",
+      "poster": "assets/shots/kejs-llm-agent-qa-demo.webp",
+      "knopka": {
+        "label": "GitHub",
+        "url": "https://github.com/aka-gst/llm-agent-qa-demo"
+      },
+      "podrobnee": [
+        "Демо-агент на FastAPI с детерминированными ответами: проверки воспроизводимы, ключ API и модель не нужны",
+        "Тесты фиксируют контракт: обычный запрос, пустое сообщение, вопрос вне сценария, неизменная структура ответа",
+        "Одна точка замены — build_answer: сюда подключается реальный провайдер, тесты остаются",
+        "Роль: Код и QA-сценарии",
+        "Стек: Python 3.11+ · FastAPI, uvicorn · pytest, httpx",
+        "Как попробовать: python -m venv .venv && source .venv/bin/activate && pip install -e \".[dev]\" && pytest; сервер: uvicorn app.main:app → POST /answer"
+      ],
+      "source": "~/dev/_progs/llm-agent-qa-demo/docs/kejs/kejs.json (сессия «Кейсы для Работы», 05.12.2026); поле proverka не выводится"
+    },
+    "negative-control": {
+      "vyveska": "Negative Control",
+      "fraza": "Измеритель, который ни разу не сказал «нет», — украшение",
+      "poster": "assets/shots/kejs-negative-control.webp",
+      "plashka": "код закрыт",
+      "poyasn": "Репозиторий закрыт — кадр с живого запуска",
+      "podrobnee": [
+        "Методика в коде: показать измерителю заведомо плохой ответ в натуральную величину и убедиться, что он говорит «нет»; затем заведомо хороший — «да»",
+        "Случай 1: живая оценка LLM пропускала выдуманный ответ 3 из 3; контроли нашли четыре причины, исправление влито в local-agent-gateway",
+        "tools/sabotage.py по очереди ломает каждый измеритель — каждая поломка обязана сделать набор красным",
+        "Роль: Методика, код, разбор случаев",
+        "Стек: Python · pytest · uv"
+      ],
+      "source": "~/dev/_progs/negative-control/docs/kejs/kejs.json (сессия «Кейсы для Работы», 05.12.2026); поле proverka не выводится"
+    },
+    "sherlock-web": {
+      "vyveska": "Sherlock Web",
+      "fraza": "Поиск открытых профилей по никнейму — приложение для Mac без терминала",
+      "poster": "assets/shots/kejs-sherlock-web.webp",
+      "plashka": "код закрыт",
+      "poyasn": "Репозиторий закрыт — кадр с живого запуска",
+      "podrobnee": [
+        "Двойной щелчок по .app поднимает локальный сервер на 127.0.0.1 и открывает интерфейс в браузере; терминал не нужен",
+        "Проверяет никнейм по базе сайтов Sherlock 0.16.2: быстро (28 популярных), все или свой список; результат выгружается в CSV",
+        "Защита локального сервера: проверка Origin против DNS-rebinding, сервер сам выключается после 40 минут простоя",
+        "Роль: Веб-движок, интерфейс, упаковка под Mac",
+        "Стек: Python 3.9+ (stdlib, без пакетов) · HTML/CSS/JS · macOS .app-обёртка"
+      ],
+      "source": "~/dev/_progs/sherlock-web/docs/kejs/kejs.json (сессия «Кейсы для Работы», 05.12.2026); поле proverka не выводится"
     }
   },
   "v_rabote": [

@@ -122,7 +122,9 @@ const RAB = readJSON('data/arkada-rabota.json');
 for (const [id, k] of Object.entries(RAB.keysy)) {
   if (!k.vyveska || !k.fraza) fail(`кейс ${id}: нужны vyveska и fraza`);
   if (k.poster) ver(k.poster);
-  projects.push({ id, kind: 'keys', keys: k });
+  // кейс с тем же id, что в projects.json (Agent Gateway из docs/kejs), заменяет карточку, а не дублирует
+  const j = projects.findIndex((p) => p.id === id);
+  if (j >= 0) projects.splice(j, 1, { id, kind: 'keys', keys: k }); else projects.push({ id, kind: 'keys', keys: k });
 }
 const gotovye = projects.filter((p) => p.tracks?.includes('play') || p.id === 'beatdancer');
 const igry = IGR.poryadok.map(byId);
@@ -156,7 +158,7 @@ const rabotaKeys = (p, i, vRabote = false) => {
     const k = p.keys;
     // Плашка без кнопки (например, «у клиента») — с пояснением; пояснение — подпись интерфейса, не слова владельца
     return { id: p.id, title: k.vyveska, tag: k.fraza, href: k.knopka?.url, label: k.knopka?.label || '', plashka: k.plashka,
-      poyasn: k.knopka ? '' : 'Закрытый проект: работает у заказчика, показать снаружи нельзя', poster: k.poster, th: TH(p.id) || k.poster, neon: neon(p.id, i), more: podrobnee((k.podrobnee || []).map((t) => `<p>${esc(t)}</p>`)) };
+      poyasn: k.knopka ? '' : (k.poyasn ?? 'Закрытый проект: работает у заказчика, показать снаружи нельзя'), poster: k.poster, th: TH(p.id) || k.poster, neon: neon(p.id, i), more: podrobnee((k.podrobnee || []).map((t) => { const m = t.match(/^(Роль|Стек|Как попробовать): (.+)$/); return m ? `<p><b>${m[1]}</b> ${esc(m[2])}</p>` : `<p>${esc(t)}</p>`; })) };
   }
   const demo = p.links?.find((l) => l.type === 'demo' && l.url !== glavnaya(p));
   const extra = demo ? [`<p><a href="${esc(demo.url)}">${esc(demo.label || 'Демо')}</a></p>`] : [];
