@@ -1,0 +1,129 @@
+{
+  "_о_файле": "Английская страница /en/ (Сергей 05.12 через Рота: «такая же маленькая одна страница, только красивее»). Тексты — перевод с сайта; ru — оригинал, с которого переведено (п.35а). Сборка — build.mjs, enPage. Подписи сжаты до одной мысли, чтобы плитка не обрезала текст; смысл ru не меняли",
+  "imya": "Sergey Gostov",
+  "rol": "Head of AI · game developer",
+  "lid": {
+    "en": "I build AI products that pass their checks — and browser games you can play on your phone right now",
+    "ru": "свёрнуто из шапки сайта «Head of AI / разработчик игр» и прежней /en/; новой мысли не добавлено"
+  },
+  "igry_zagolovok": "Games",
+  "igry_pod": "Playable in the browser, no install",
+  "igry": [
+    {
+      "id": "muha",
+      "title": "Muha",
+      "url": "/muha/",
+      "kadr": "assets/shots/arena-muh.jpg",
+      "en": "3D dogfight arena: up to four players against four fly pilots",
+      "ru": "Сетевая 3D-арена воздушного боя: до 4 людей против 4 мух-пилотов"
+    },
+    {
+      "id": "technomagic",
+      "title": "TechnoMagic",
+      "url": "/technomagic/",
+      "kadr": "assets/shots/petlya-technomagic.jpg",
+      "en": "Five elements that mix. Burn, flood, blow it up — see what's left",
+      "ru": "Пять стихий, и они смешиваются. Жги, топи, взрывай — и смотри, что осталось на полу"
+    },
+    {
+      "id": "qa-quest",
+      "title": "QueQuest",
+      "url": "/quequest/",
+      "kadr": "assets/shots/petlya-quequest.jpg",
+      "en": "Trapped inside a computer's defences — win your skills back with real Python",
+      "ru": "Вирусы лезут в компьютер, а ты оказываешься внутри защиты. Потом возвращаешь способности через настоящий Python"
+    },
+    {
+      "id": "snos",
+      "title": "SNOS!",
+      "url": "/snos/",
+      "kadr": "assets/shots/petlya-snos.jpg",
+      "en": "Knock out supports. Stick on charges. Set off chain reactions",
+      "ru": "Выбивай опоры. Клей заряды. Запускай цепные реакции"
+    },
+    {
+      "id": "odin-udar",
+      "title": "Hotline Abakan",
+      "url": "/hotline-abakan/",
+      "kadr": "assets/shots/petlya-odin-udar.jpg",
+      "en": "Hit on the beat and enemies drop in one blow instead of two",
+      "ru": "Бей в долю музыки, и враг падает с одного касания вместо двух. Промахнулся по такту — дерись как все"
+    },
+    {
+      "id": "tetcolor",
+      "title": "Tetcolor",
+      "url": "/tetcolor/",
+      "kadr": "assets/shots/petlya-tetcolor.jpg",
+      "en": "The 90s colour puzzle, with a new set of pieces every game",
+      "ru": "Та самая цветная головоломка из 90-х, только фишки каждую партию другие. Складывай, пока поле не съело тебя"
+    }
+  ],
+  "rabota_zagolovok": "Work",
+  "rabota_pod": "Tools that run today",
+  "rabota": [
+    {
+      "id": "ashennote",
+      "title": "AshenNote",
+      "url": "/ashennote/",
+      "kadr": "assets/shots/petlya-ashennote.jpg",
+      "en": "One-time notes: the link opens once, then the note burns",
+      "ru": "Пишешь записку — получаешь ссылку. Она открывается один раз, потом записка сгорает. Текст шифруется прямо в браузере"
+    },
+    {
+      "id": "hochu",
+      "title": "hochu",
+      "url": "/hochu/",
+      "kadr": "assets/shots/hochu.webp",
+      "en": "Type a wish, pick a picture — share the list with one link",
+      "ru": "Напиши, что хочешь, — выбери картинку, и вишлист готов. Делишься одной ссылкой, без регистрации"
+    },
+    {
+      "id": "photo-meta-editor",
+      "title": "PhotoData",
+      "url": "/photodata/",
+      "kadr": "assets/shots/petlya-photo-meta-editor.jpg",
+      "en": "Batch-edit capture dates in the browser; files never leave the device",
+      "ru": "Меняет дату съёмки сразу у пачки фотографий и видео. Работает в браузере: файлы никуда не уходят с вашего устройства"
+    },
+    {
+      "id": "local-agent-gateway",
+      "title": "Local Agent Gateway",
+      "url": "https://github.com/aka-gst/local-agent-gateway",
+      "kadr": "assets/shots/kejs-local-agent-gateway.webp",
+      "en": "A gateway to a local model, with tests that catch leaks and hangs",
+      "ru": "Шлюз между приложением и локальной моделью — с тестами, которые ловят утечки и зависания"
+    },
+    {
+      "id": "forgelm",
+      "title": "ForgeLM Studio",
+      "kadr": "assets/shots/kejs-forgelm.webp",
+      "metka": "private repo",
+      "en": "My own small language model, trained from scratch, with human review",
+      "ru": "Своя маленькая языковая модель с нуля — и честная ручная проверка её ответов"
+    },
+    {
+      "id": "sikretiki",
+      "title": "Sikretiki",
+      "url": "/sikretiki/",
+      "kadr": "assets/shots/sikretiki.webp",
+      "en": "Two-person chat encrypted in the browser; the server sees only ciphertext",
+      "ru": "Тайная переписка на двоих. Сообщения шифруются прямо в браузере… Сервер видит только зашифрованные байты"
+    }
+  ],
+  "kontakty_zagolovok": "Get in touch",
+  "kontakty": [
+    {
+      "label": "Telegram",
+      "url": "https://t.me/gostinka27"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/aka_gst"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/aka-gst"
+    }
+  ],
+  "po_russki": "RU"
+}

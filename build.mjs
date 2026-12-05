@@ -1480,132 +1480,80 @@ const praktikumPage = `<!doctype html>
 
 writeFileSync(join(root, 'praktikum', 'index.html'), praktikumPage);
 
-// ── Страница для иностранного работодателя ───────────────────────────
-// Просьба Сергея: «я ориентируюсь на то, чтобы потом работать на
-// иностранцев». Это не перевод сайта: рассказы, «Юрта» и хакасский текст
-// работают на другую аудиторию, и переводить их незачем. Одна короткая
-// страница — кто он, что умеет, чем это доказано.
-//
-// Все числа берутся ИЗ ТЕХ ЖЕ данных, что и русская страница. Если писать
-// их руками, через месяц английская версия начнёт врать, и заметит это
-// работодатель, а не мы.
-//
-// Место работы названо прямо. Для удалённой работы первое, что смотрят, —
-// право на работу и часовой пояс; умолчание читается хуже прямого ответа.
-const en = (id) => db.projects.find((p) => p.id === id);
-const enProof = (items) =>
-  `<ul class="chips">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
-
-const enCard = (title, url, lead, proof, repo) => `
-        <article class="card">
-          <h3><a class="card-title" href="${esc(url)}"${
-  url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''
-}>${esc(title)}</a></h3>
-          <p class="tagline">${esc(lead)}</p>
-          ${enProof(proof)}
-          <p class="card-links"><a class="link" href="${esc(url)}"${
-  url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''
-}>Open <b>→</b></a>${
-  repo
-    ? ` <a class="link" href="${esc(repo)}" target="_blank" rel="noopener">Source <b>↗</b></a>`
-    : ''
-}</p>
-        </article>`;
-
+// ── /en/ ─────────────────────────────────────────────────────────────
+// /en/ — одна маленькая страница (Сергей 05.12: «такую же маленькую одну страницу, только красивее»):
+// кто он, две ленты кадров (игры, работа), контакты; тексты — data/en-vitrina.json (рядом русский оригинал)
+const EN = JSON.parse(readFileSync(join(root, 'data', 'en-vitrina.json'), 'utf8'));
+const enImg = (rel) => `/${rel}?v=${assetVersion(rel)}`;
+const enTile = (t) => {
+  const vnesh = t.url && t.url.startsWith('http');
+  const tag = t.url ? 'a' : 'div';
+  const attr = t.url ? ` href="${esc(t.url)}"${vnesh ? ' target="_blank" rel="noopener"' : ''}` : '';
+  return `<${tag} class="en-t"${attr}><span class="en-k"><img src="${enImg(t.kadr)}" alt="" loading="lazy" decoding="async"></span>`
+    + `<span class="en-n">${esc(t.title)}${t.metka ? ` <i>${esc(t.metka)}</i>` : ''}${vnesh ? ' <b>↗</b>' : ''}</span><span class="en-d">${esc(t.en)}</span></${tag}>`;
+};
+const enLenta = (id, h, pod, items) => `<section class="en-r" aria-labelledby="${id}"><h2 id="${id}">${esc(h)} <small>${esc(pod)}</small></h2><div class="en-l">${items.map(enTile).join('')}</div></section>`;
 const enPage = `<!doctype html>
-<html lang="en" data-track="work">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Hands-on AI Product &amp; Agentic Systems Architect. I build AI products end to end — from scenario and model to secure remote delivery and verification.">
+    <meta name="description" content="${esc(EN.imya)} — ${esc(EN.rol)}. ${esc(EN.lid.en)}.">
     <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="${esc(site.themeColor)}">
-    <title>${esc(site.handle)} — Hands-on AI Product &amp; Agentic Systems Architect</title>
-    <link rel="canonical" href="${esc(site.url)}/en/">
-    <link rel="alternate" hreflang="ru" href="${esc(site.url)}/">
-    <link rel="alternate" hreflang="en" href="${esc(site.url)}/en/">
+    <meta name="theme-color" content="#07070c">
+    <title>${esc(EN.imya)} — ${esc(EN.rol)}</title>
+    <link rel="canonical" href="https://aka-gst.ru/en/">
+    <link rel="alternate" hreflang="ru" href="https://aka-gst.ru/">
+    <link rel="alternate" hreflang="en" href="https://aka-gst.ru/en/">
     <link rel="icon" href="/assets/favicon-32.png?v=${assetVersion('assets/favicon-32.png')}" type="image/png" sizes="32x32">
-    <link rel="icon" href="/assets/favicon-64.png?v=${assetVersion('assets/favicon-64.png')}" type="image/png" sizes="64x64">
-    <style>${анимТокены}</style>
-    <link rel="stylesheet" href="/assets/site.css?v=${cssVersion}">
-    <script defer src="/pulse/script.js" data-website-id="${esc(site.umamiId)}"></script>
+    <link rel="stylesheet" href="/arkada/arkada-shrifty.css?v=${assetVersion('arkada/arkada-shrifty.css')}">
+    <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+    <style>
+:root{--bg:#07070c;--ink:#f1f2f8;--dim:#a9afc4;--c1:#3cebff;--c2:#ff2a8a;--c3:#b47cff;--disp:'Unbounded',system-ui,sans-serif;--tx:system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:radial-gradient(60% 50% at 85% 0%,#3a1466 0%,transparent 70%),radial-gradient(50% 40% at 0% 100%,#0b3a4a 0%,transparent 70%),var(--bg);color:var(--ink);font:16px/1.4 var(--tx);
+  height:100dvh;display:grid;grid-template-rows:auto auto 1fr 1fr auto;gap:clamp(8px,1.6vh,18px);padding:clamp(12px,2vh,24px) clamp(16px,3vw,48px);overflow:hidden}
+::selection{background:var(--c2);color:#fff}a{color:inherit}a:focus-visible{outline:2px solid var(--c1);outline-offset:3px;border-radius:8px}
+.en-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.en-who{display:flex;align-items:center;gap:14px;text-decoration:none}
+.en-who img{width:clamp(44px,5.2vh,60px);height:auto;filter:drop-shadow(0 0 12px #b47cff88)}
+.en-who b{font:800 clamp(18px,2.4vh,24px)/1 var(--disp);letter-spacing:-.01em}
+.en-ru{font:700 14px/1 var(--disp);text-decoration:none;padding:10px 14px;border:1px solid #ffffff33;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.en-ru:hover{border-color:var(--c1);box-shadow:0 0 14px #3cebff66}
+.en-hero h1{margin:0;font:800 clamp(26px,4.6vh,52px)/1.05 var(--disp);letter-spacing:-.02em;text-shadow:0 0 18px #b47cff66}
+.en-hero h1 span{display:block;color:var(--c1);font-size:.5em;letter-spacing:.02em;margin-top:.35em;text-shadow:0 0 14px #3cebff88}
+.en-hero p{margin:.6em 0 0;max-width:62ch;font-size:clamp(16px,2vh,19px);color:var(--dim)}
+.en-r{min-height:0;display:grid;grid-template-rows:auto 1fr;gap:8px}
+.en-r h2{margin:0;font:800 clamp(16px,2.2vh,22px)/1 var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.en-r h2 small{font:400 15px/1 var(--tx);text-transform:none;letter-spacing:0;color:var(--dim);margin-left:10px}
+.en-l{min-height:0;display:flex;gap:clamp(10px,1.2vw,18px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b47cff66 transparent;padding-bottom:6px}
+.en-t{flex:0 0 auto;width:calc((100% - 4 * clamp(10px,1.2vw,18px)) / 4.4);min-width:230px;scroll-snap-align:start;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:6px;text-decoration:none;
+  padding:8px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff14;transition:border-color .2s,box-shadow .2s,transform .2s}
+a.en-t:hover,a.en-t:focus-visible{border-color:var(--c1);box-shadow:0 0 22px -4px #3cebffaa;transform:translateY(-2px);outline:none}
+.en-k{min-height:0;border-radius:9px;overflow:hidden;background:#000}
+.en-k img{display:block;width:100%;height:100%;object-fit:cover}
+.en-n{font:700 clamp(14px,1.8vh,17px)/1.15 var(--disp)}.en-n i{font:400 12px/1 var(--tx);font-style:normal;color:var(--dim);border:1px solid #ffffff33;border-radius:999px;padding:2px 7px;vertical-align:2px}.en-n b{color:var(--c1);font-weight:400}
+.en-d{font-size:clamp(14px,1.7vh,16px);line-height:1.3;color:var(--dim)}
+.en-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.en-foot h2{margin:0 6px 0 0;font:800 15px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.en-foot a{font:700 14px/1 var(--disp);text-decoration:none;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;background:linear-gradient(90deg,var(--c2),var(--c3));box-shadow:0 0 16px #ff2a8a55}
+.en-foot a:hover{filter:brightness(1.15)}
+@media (max-width:699px){.en-t{width:62vw;min-width:0}.en-r h2 small{display:none}.en-hero p{font-size:16px}}
+@media (orientation:landscape) and (max-height:500px){body{grid-template-rows:auto 1fr 1fr auto}.en-hero,.en-d{display:none}.en-t{width:30vw}}
+@media (max-height:760px) and (min-width:700px){.en-hero p{display:none}}
+@media (prefers-reduced-motion:reduce){a.en-t{transition:none}}
+    </style>
   </head>
   <body>
-    <header class="topbar">
-      ${brand()}
-      <a class="link" href="/">По-русски <b>→</b></a>
+    <header class="en-top">
+      <a class="en-who" href="/" aria-label="aka-gst.ru"><img src="${enImg('assets/zal/logo-sayt.webp')}" alt="" width="60" height="60">
+        <b>aka-gst</b></a>
+      <a class="en-ru" href="/" hreflang="ru" lang="ru">${esc(EN.po_russki)}</a>
     </header>
-    <main id="main">
-      <section class="block" style="margin-top:34px">
-        <div class="block-head">
-          <p class="kicker">Hands-on AI Product &amp; Agentic Systems Architect</p>
-          <h1>I build AI products end to end — from scenario and model to secure remote delivery and verification.</h1>
-          <p>I define safe boundaries for agent actions and prove the result with
-             scenarios, evaluations and automated checks.
-             Every claim below opens in one click.</p>
-          <p class="muted">Saint Petersburg, Russia · UTC+3 · remote · Russian native, English working</p>
-        </div>
-      </section>
-
-      <section class="block" aria-labelledby="en-work">
-        <div class="block-head">
-          <h2 id="en-work">Selected work</h2>
-          <p>Four projects, each with the number that backs it. The numbers come
-             from the same data the Russian pages use, so they cannot drift apart.</p>
-        </div>
-        <div class="grid">${[
-          enCard(
-            'Local Agent Gateway',
-            '/#p-local-agent-gateway',
-            'A loopback gateway between an OpenAI-compatible client and a local Ollama model, with the whole test rig around it.',
-            [
-              `${qa.headline[0].display} ${qa.headline[0].label.en.toLowerCase()}`,
-              `${qa.coverage.percent}% coverage, CI threshold ${qa.coverage.threshold}%`,
-              ...qa.tests.suites.map((x) => `${x.name} ${x.passed}/${x.total}`),
-            ],
-            'https://github.com/aka-gst/local-agent-gateway'
-          ),
-          enCard(
-            'Psy AI Admin',
-            '/psy-admin/',
-            'A site assistant for a psychology centre that answers only from an approved knowledge base — and says so when a live person is needed.',
-            ['8 safety tests', '38 scenarios', 'boundaries fixed before the build, not after'],
-            'https://github.com/aka-gst/psy-ai-admin'
-          ),
-          enCard(
-            'Photo Meta Editor',
-            '/photodata/',
-            'Batch-edits the capture date of photos and video in the browser. Files never leave the device.',
-            ['19 automated tests', '0 network requests', "enforced by the page's own CSP, not by a promise"],
-            'https://github.com/aka-gst/photo_meta_editer'
-          ),
-          enCard(
-            'Agent-driven storefront',
-            '/#p-dharma-ai',
-            'An assistant takes a shopper from question to a finished cart; three service agents sit behind it. Built with a co-founder, in progress.',
-            ['12 mechanical scenarios', '8/8 and 4/4 on the current run', 'checkable assertions, not model-judges-model'],
-            null
-          ),
-        ].join('')}
-        </div>
-      </section>
-
-      <section class="block" aria-labelledby="en-games">
-        <div class="block-head">
-          <h2 id="en-games">And eleven browser games</h2>
-          <p>Not the main thing, but the proof that things reach real people:
-             they are playable right now, on a phone, with no install. Source is
-             open for all of them.</p>
-        </div>
-        <p class="card-links">
-          <a class="link" href="/#games">Play <b>→</b></a>
-          <a class="link" href="https://github.com/aka-gst?tab=repositories" target="_blank" rel="noopener">All repositories <b>↗</b></a>
-        </p>
-      </section>
-    </main>
-    <footer class="sitefoot">
-      <span><a href="/" style="text-decoration:none">← aka-gst.ru</a></span>
-    </footer>
+    <section class="en-hero"><h1>${esc(EN.imya)}<span>${esc(EN.rol)}</span></h1><p>${esc(EN.lid.en)}</p></section>
+    ${enLenta('en-games', EN.igry_zagolovok, EN.igry_pod, EN.igry)}
+    ${enLenta('en-work', EN.rabota_zagolovok, EN.rabota_pod, EN.rabota)}
+    <footer class="en-foot"><h2>${esc(EN.kontakty_zagolovok)}</h2>${EN.kontakty.map((k) => `<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.label)}</a>`).join('')}</footer>
   </body>
 </html>
 `;
