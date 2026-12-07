@@ -159,8 +159,9 @@ footer { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; padding: 18p
 .video-frame { width: 100%; aspect-ratio: 16/9; }
 .video-frame iframe { width: 100%; height: 100%; border: 0; }
 
-.reveal { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
-.reveal.in { opacity: 1; transform: none; }
+/* С5: без скрипта всё видно — прячем только под html.js (класс ставит script.js), первый экран показывается сразу */
+.js .reveal:not(.in) { opacity: 0; transform: translateY(10px); }
+.reveal { transition: opacity .45s ease, transform .45s ease; }
 
 @media (max-width: 980px) {
   .topbar nav { display: none; }
