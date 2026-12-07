@@ -129,6 +129,8 @@
   addEventListener('blur', () => Object.values(KLAV).forEach((el) => el.classList.remove('is-gorit')));
   klava.addEventListener('click', (e) => { const k = e.target.closest('.ws-key'); if (!k) return; k.classList.remove('is-nazh'); void k.offsetWidth; k.classList.add('is-nazh');
     ({ prev: () => show(cur - 1), next: () => show(cur + 1), info: podrobnee, open: otkryt })[k.dataset.d](); });
+  // список кейсов вертикальный: ↑/↓ листают его (← → листает arkada.js через pano-shag)
+  addEventListener('keydown', (e) => { if (!hall.offsetParent || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target.closest('input, textarea, select') || !podrApi.el.hidden) return; e.preventDefault(); if (e.target.closest('.tabs')) e.target.blur(); show(cur + (e.key === 'ArrowDown' ? 1 : -1)); });
   addEventListener('keydown', (e) => { if (!hall.offsetParent || e.target.closest('input, textarea')) return;
     if (e.key === 'Enter' && !e.target.closest('a, button, summary')) { e.preventDefault(); otkryt(); } else if (e.key.toUpperCase() === 'I' && !e.ctrlKey && !e.metaKey) podrobnee(); });
   const krug = (i) => { let d = i - cur; if (d > N / 2) d -= N; if (d < -N / 2) d += N; return d; };

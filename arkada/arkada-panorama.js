@@ -93,7 +93,7 @@
   dzh.addEventListener('pointerup', dzhOtp); dzh.addEventListener('pointercancel', dzhOtp);
   dzh.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopPropagation(); go(cur + (e.key === 'ArrowLeft' ? -1 : 1)); } });
   ar.addEventListener('click', (e) => { const b = e.target.closest('.ar-i'); if (b) go(cur + rel(Number(b.dataset.i))); });
-  addEventListener('keydown', (e) => { if (!hall.offsetParent || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target.closest('input, textarea, select')) return; e.preventDefault(); go(cur + (e.key === 'ArrowDown' ? 1 : -1)); });
+  addEventListener('keydown', (e) => { if (!hall.offsetParent || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target.closest('input, textarea, select') || document.documentElement.classList.contains('is-podr')) return; if (e.target.closest('.tabs')) e.target.blur(); e.preventDefault(); go(cur + (e.key === 'ArrowDown' ? 1 : -1)); });
   const DEYSTVIYA = [['info', 'I', 'Описание игры', info, 'ИНФО'], ['sluchaynyy', 'R', 'Случайный автомат', sluchaynyy, 'СЛУЧАЙНАЯ'], ['monetka', 'C', 'Вставить монету', monetka, 'МОНЕТКА']];
   // зоны на нарисованных кнопках: блик джойстика — ручка, прочие блики по порядку — действия
   ring.querySelectorAll('.cab').forEach((c) => {

@@ -58,6 +58,8 @@
     r.addEventListener('click', (e) => { if (palec && bylo !== i) { e.preventDefault(); show(i); } palec = false; });
   });
   hall.addEventListener('pano-shag', (e) => show(cur + e.detail));
+  // список рассказов вертикальный — ↑/↓ листают его так же, как ← → (Сергей 07.12)
+  addEventListener('keydown', (e) => { if (!hall.offsetParent || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target.closest('input, textarea, select')) return; e.preventDefault(); if (e.target.closest('.tabs')) e.target.blur(); show(cur + (e.key === 'ArrowDown' ? 1 : -1)); });
   // ‹ › у списка — на страницу назад/вперёд (показывается первый рассказ страницы)
   hall.querySelectorAll('[data-og]').forEach((b) => b.addEventListener('click', () => {
     const s = Math.floor(cur / per) * per + Number(b.dataset.og) * per;

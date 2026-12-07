@@ -120,7 +120,7 @@ export const avtomat = ({ asset, id, title, href, label, fraza, poster, posterMi
 // «ещё N в работе» — кнопка; в панораме — маленькая ссылка под стеной, в плоской ленте — плитка в конце ряда.
 // Текст — первым узлом кнопки (его меняют arkada.js и панорама).
 export const vRaboteTile = (n) => `
-<div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё ${n} в работе <b aria-hidden="true">›</b></button></div>`;
+<div class="cab-tile" data-tile><button class="vrabote-btn" type="button" aria-expanded="false" data-vrabote>ещё ${n} в работе <b class="vrabote-z" aria-hidden="true">›</b></button></div>`;
 
 // «Написать» — форма связи (светлая панель по «Оглавлению» Fable); открывается кнопкой «Написать» в шапке.
 // Отправку перехватывает arkada.js: fetch POST JSON на /api/contact/submit, данных в адресе нет.

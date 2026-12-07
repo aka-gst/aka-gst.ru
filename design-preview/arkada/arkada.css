@@ -256,3 +256,13 @@ button { font: inherit; color: inherit; }
 @media (min-width: 900px) { .who-logo { width: 52px; height: 52px; } }
 @media (max-width: 479px) { .who-logo { width: 30px; height: 30px; } .who { column-gap: 6px; } .who h1 { font-size: clamp(15px, 4.5vw, 24px); } }
 @media (prefers-reduced-motion: reduce) { .who-logo .wl { transition: none; } }
+/* 07.12 — список справа вертикальный (Сергей: «почему стрелка вправо, когда всё листается вверх-вниз»): на десктопе и лёжа
+   кнопки листания стоят рядом, у списка, и смотрят вверх/вниз; на телефоне стоя листание вбок — остаются ‹ › */
+@media (min-width: 700px), (orientation: landscape) {
+  .stage[data-active="igry"] .ctrl { justify-content: flex-end; gap: 10px; padding-right: max(var(--pad), 2vw); }
+  .ctrl-btn[data-step] { font-size: 0; display: grid; place-items: center; }
+  .ctrl-btn[data-step]::before { content: ""; width: 10px; height: 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  .ctrl-btn[data-step="-1"]::before { transform: translateY(2px) rotate(-135deg); }
+  .hall[data-panorama] .pano-vrabote { right: calc(max(var(--pad), 2vw) + 146px) !important; }
+  .vrabote-z { font-size: 0; display: inline-block; width: 7px; height: 7px; margin: 0 2px 4px 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+}

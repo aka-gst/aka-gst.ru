@@ -283,9 +283,11 @@
   nextBtn.addEventListener('click', () => step(1));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    if (e.target.closest('input, textarea, select')) return;
+    if (e.target.closest('input, textarea, select') || document.documentElement.classList.contains('is-podr')) return; // открыта панель «Подробнее» — под ней не листаем
     const d = e.key === 'ArrowRight' ? 1 : -1;
-    if (e.target.closest('.tabs')) {
+    // вкладки — стрелками, только когда на них фокус с клавиатуры (Tab); после клика мышью или пальцем стрелки листают зал
+    // (Сергей 07.12: «стрелки не листают меню, а листают вкладки работа-игры-рассказы»)
+    if (e.target.closest('.tabs') && e.target.matches(':focus-visible')) {
       const k = tabs.indexOf(e.target);
       if (k < 0) return;
       const t = tabs[(k + d + tabs.length) % tabs.length];
@@ -293,6 +295,7 @@
       select(t.dataset.tab);
       return;
     }
+    if (e.target.closest('.tabs')) e.target.blur();
     e.preventDefault();
     step(d);
   });
