@@ -9,7 +9,7 @@
 //         node tools/sobrat-arkadu.mjs --glavnaya  → главная aka-gst.ru: страница в корневой index.html,
 //           стили и скрипты в arkada/, для поисковиков открыта, со счётчиком /pulse и превью для соцсетей
 //           (слово Сергея 29.11 через Рта, кнопка «Новый сайт на главную» в чате сайта). Вызывает build.mjs последним шагом.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -206,9 +206,23 @@ mkdirSync(out, { recursive: true });
 writeFileSync(path.join(out, 'arkada-frazy-data.js'), `window.arkadaFrazy = ${JSON.stringify(чистые)};\n`);
 const vFrazy = createHash('sha256').update(readFileSync(path.join(out, 'arkada-frazy-data.js'))).digest('hex').slice(0, 10);
 
+// «Подробнее» игр (Сергей 07.12): тексты — из паспортов (data/arkada-igry-podrobno.json), кадры — только с живой версии
+// (assets/shots/podrobno/<id>-N.webp, нарезаны из петель не старше выкладки игры); нет записи — панель берёт текст подписи
+const PODR_FAYL = path.join(root, 'data/arkada-igry-podrobno.json');
+const PODR = existsSync(PODR_FAYL) ? (readJSON('data/arkada-igry-podrobno.json').igry || {}) : {};
+const KADRY_DIR = path.join(root, 'assets/shots/podrobno');
+const kadryIgry = (id) => (existsSync(KADRY_DIR) ? readdirSync(KADRY_DIR) : []).filter((f) => f.startsWith(`${id}-`) && /^.+-\d\.webp$/.test(f) && f.slice(id.length + 1).match(/^\d\.webp$/)).sort().map((f) => asset(`assets/shots/podrobno/${f}`));
+const podrobno = {};
+for (const id of ['muha', ...IGR.poryadok]) {
+  const d = PODR[id] || {};
+  podrobno[id] = { sut: d.sut || '', punkty: d.punkty || [], upravlenie: d.upravlenie || '', kadry: kadryIgry(id) };
+}
+writeFileSync(path.join(out, 'arkada-podrobno-data.js'), `window.arkadaPodrobno = ${JSON.stringify(podrobno)};\n`);
+const vPodr = createHash('sha256').update(readFileSync(path.join(out, 'arkada-podrobno-data.js'))).digest('hex').slice(0, 10);
+
 const html = readFileSync(path.join(src, 'index.html'), 'utf8');
 const site = readJSON('data/site.json');
-const files = ['arkada-shrifty.css', 'arkada.css', 'arkada-art.css', 'arkada-panorama.css', 'arkada-razdely.css', 'arkada.js', 'arkada-ekran.js', 'arkada-panorama.js', 'arkada-trejler.js', 'arkada-oglavlenie.js', 'arkada-zvuk.js', 'arkada-frazy.js'];
+const files = ['arkada-shrifty.css', 'arkada.css', 'arkada-art.css', 'arkada-panorama.css', 'arkada-razdely.css', 'arkada.js', 'arkada-ekran.js', 'arkada-panorama.js', 'arkada-trejler.js', 'arkada-oglavlenie.js', 'arkada-zvuk.js', 'arkada-frazy.js', 'arkada-podrobnee.js'];
 const v = (f) => `${BAZA}${f}?v=${ver(`design-preview/arkada/${f}`)}`;
 const vstavki = {
   IGRY: zal('igry', [
@@ -223,11 +237,11 @@ const vstavki = {
   ROL: esc(SLOVA.rol.tekst),
   SOCSETI: socseti(site.socials),
   CSS: v('arkada.css'), CSS_ART: v('arkada-art.css'), CSS_PANO: v('arkada-panorama.css'), CSS_RAZDELY: v('arkada-razdely.css'),
-  JS_PANO: v('arkada-panorama.js'), JS_TREJLER: v('arkada-trejler.js'), JS_OGLAV: v('arkada-oglavlenie.js'),
+  JS_PANO: v('arkada-panorama.js'), JS_PODR: v('arkada-podrobnee.js'), JS_TREJLER: v('arkada-trejler.js'), JS_OGLAV: v('arkada-oglavlenie.js'),
   JS: v('arkada.js'), JS_EKRAN: v('arkada-ekran.js'), JS_ZVUK: v('arkada-zvuk.js'),
   MARK: asset('assets/mark-games.svg'),
   CSS_SHRIFTY: v('arkada-shrifty.css'),
-  JS_FRAZY: v('arkada-frazy.js'), JS_FRAZY_DATA: `${BAZA}arkada-frazy-data.js?v=${vFrazy}`,
+  JS_FRAZY: v('arkada-frazy.js'), JS_FRAZY_DATA: `${BAZA}arkada-frazy-data.js?v=${vFrazy}`, JS_PODR_DATA: `${BAZA}arkada-podrobno-data.js?v=${vPodr}`,
 };
 let page = html;
 for (const [k, val] of Object.entries(vstavki)) {

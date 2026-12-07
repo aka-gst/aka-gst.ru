@@ -59,18 +59,12 @@
   addEventListener('resize', kadrirovat); hall.addEventListener('pano-pokaz', () => requestAnimationFrame(kadrirovat));
   const otkryt = () => { const a = titry[cur]?.querySelector('.tr-go'); if (a) a.click(); };
   const podrobnee = () => { const d = titry[cur]?.querySelector('details.cab-more'); if (d) d.open = !d.open; };
-  // «Подробнее» (Сергей 05.12: «мелко, криво, нечитабельно»): своя панель — текст от 17 px, пункт = одно предложение,
-  // без прокрутки: не влезло — 16 px, потом последние пункты уходят (число — в data-punktov)
-  const podr = document.createElement('div'); podr.className = 'ws-podr'; podr.hidden = true; podr.setAttribute('role', 'dialog');
-  podr.innerHTML = '<button class="ws-podr-x" type="button" aria-label="Закрыть">✕</button><h3 class="ws-podr-t"></h3><p class="ws-podr-k"></p><ul class="ws-podr-s"></ul>';
-  hall.append(podr);
+  // «Подробнее» — общая панель arkada-podrobnee.js; пункт = одно предложение, перечисления — плашками
+  const podrApi = window.arkadaPodr(hall, { onClose: () => { document.querySelectorAll('#zal-rabota details.cab-more[open]').forEach((d) => { d.open = false; }); } });
   const predlozheniya = (t) => t.split(/(?<=[.!?…])\s+(?=[А-ЯЁA-Z«0-9])/).map((x) => x.trim().replace(/(?<![.…])\.$/, '')).filter(Boolean);
-  const zakrytPodr = () => { document.querySelectorAll('#zal-rabota details.cab-more[open]').forEach((d) => { d.open = false; }); };
   const pokazPodr = (d) => {
     const vnutri = d.querySelector('.cab-more-in'); if (!vnutri) return;
-    podr.querySelector('.ws-podr-t').textContent = imya(titry[cur]);
-    const k = vnutri.querySelector('.cab-kicker'); podr.querySelector('.ws-podr-k').textContent = k ? k.textContent : '';
-    const ul = podr.querySelector('.ws-podr-s'); ul.textContent = '';
+    const k = vnutri.querySelector('.cab-kicker'); const ul = document.createDocumentFragment();
     vnutri.querySelectorAll('p:not(.cab-kicker)').forEach((pp) => {
       const b = pp.querySelector('b'); const a = pp.querySelector('a');
       if (b && /·/.test(pp.textContent) && !a) {
@@ -91,16 +85,9 @@
         ul.append(li);
       });
     });
-    podr.hidden = false; podr.style.removeProperty('--podr-f');
-    const vse = [...ul.children]; vse.forEach((li) => { li.hidden = false; });
-    if (podr.scrollHeight > podr.clientHeight + 1) podr.style.setProperty('--podr-f', '16px');
-    for (let i = vse.length - 1; i > 0 && podr.scrollHeight > podr.clientHeight + 1; i -= 1) vse[i].hidden = true;
-    podr.dataset.punktov = `${vse.filter((li) => !li.hidden).length}/${vse.length}`;
-    podr.querySelector('.ws-podr-x').focus({ preventScroll: true });
+    podrApi.open({ title: imya(titry[cur]), kicker: k ? k.textContent : '', items: [...ul.children], cvet: getComputedStyle(titry[cur]).getPropertyValue('--c') });
   };
-  podr.querySelector('.ws-podr-x').addEventListener('click', zakrytPodr);
-  hall.addEventListener('toggle', (e) => { if (!e.target.matches?.('details.cab-more')) return; if (e.target.open) pokazPodr(e.target); else if (!hall.querySelector('details.cab-more[open]')) podr.hidden = true; }, true);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !podr.hidden) zakrytPodr(); });
+  hall.addEventListener('toggle', (e) => { if (!e.target.matches?.('details.cab-more')) return; if (e.target.open) pokazPodr(e.target); else if (!hall.querySelector('details.cab-more[open]')) podrApi.close(); }, true);
   // ── Клавиши Мака горят на нарисованном ноутбуке (Сергей 05.12). Клавиатура в арте rabota-stol.webp (2000×1125) —
   // трапеция: верх 827…1382 px на y 925, низ 800…1410 px на y 991; ряды и ширины — раскладка MacBook Air ──
   const KL = [[827, 925], [1382, 925], [800, 991], [1410, 991]];

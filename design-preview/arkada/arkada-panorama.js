@@ -36,6 +36,19 @@
   // ИНФО (I, кнопка пульта, «подробнее») — свернуть/развернуть описание; по умолчанию развёрнуто
   let opisOtkr = true;
   const info = () => { opisOtkr = !opisOtkr; cap.classList.toggle('is-opis', opisOtkr); vlezt(); };
+  // ПОДРОБНЕЕ (пульт и ссылка в подписи) — большая панель, как в «Работе» (Сергей 07.12): суть, что делаешь, управление, кадры с живой версии
+  const podrApi = window.arkadaPodr ? window.arkadaPodr(hall) : null;
+  const podrobnee = () => {
+    const c = items[mod(cur, N)]; if (!c) return;
+    if (!podrApi) { start(); return; }
+    const d = (window.arkadaPodrobno || {})[c.dataset.id] || {};
+    const imyaIgry = ar.querySelector('.ar-i.is-tek')?.textContent || c.dataset.id;
+    const plaque = cap.querySelector('.pano-plaque')?.textContent || '';
+    let punkty = d.punkty && d.punkty.length ? [...d.punkty] : (cap.querySelector('.pano-abz') ? abzPolny.split(/(?<=[.!?…])\s+/).map((x) => x.replace(/(?<![.…])\.$/, '')).filter(Boolean) : []);
+    const items2 = punkty.map((x) => x);
+    if (d.upravlenie) { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = 'Управление'; li.append(b, ' ', d.upravlenie); items2.push(li); }
+    podrApi.open({ title: imyaIgry, kicker: d.sut || plaque, items: items2, kadry: d.kadry || [], cvet: getComputedStyle(c).getPropertyValue('--neon') });
+  };
   const sluchaynyy = () => { if (N > 1) go(cur + 1 + Math.floor(Math.random() * (N - 1))); };
   const monetka = () => { kredity++; const k = cap.querySelector('.pano-kredity'); if (k) { k.textContent = `кредитов: ${kredity} · бесплатно, как и всё здесь`; k.hidden = false; } };
   // ДЕМО: петля центрального автомата крупно поверх зала, без звука (звук — только динамиком в шапке); D / Esc / клик — закрыть
@@ -72,7 +85,7 @@
     + KNOPKI.map(([d, t, x]) => `<button class="kp-k kp-${d}" type="button" data-d="${d}" aria-label="${t}" style="left:${x}%;top:46%"><span class="kp-sloy"></span><span class="kp-podp">${t}</span></button>`).join('')
     + '<button class="kp-k kp-start kp-bolshaya" type="button" data-d="start" aria-label="СТАРТ (Enter)" style="left:89.4%;top:44%"><span class="kp-sloy"></span><span class="kp-podp">СТАРТ</span></button></div>';
   hall.append(pult);
-  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, podrobnee: start, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
+  pult.addEventListener('click', (e) => { const b = e.target.closest('.kp-k'); if (!b) return; b.classList.remove('is-nazh'); void b.offsetWidth; b.classList.add('is-nazh'); setTimeout(() => b.classList.remove('is-nazh'), 160); ({ start, podrobnee, info, demo, sluchaynyy, monetka, zvuk: () => document.querySelector('[data-zvuk]')?.click() })[b.dataset.d]?.(); });
   const dzh = pult.querySelector('.kp-dzhoy'); let dzhT = null;
   dzh.addEventListener('pointerdown', (e) => { dzhT = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { dzh.setPointerCapture(e.pointerId); } catch (er) { /* */ } e.preventDefault(); });
   dzh.addEventListener('pointermove', (e) => { if (!dzhT || e.pointerId !== dzhT.id) return; const dx = Math.abs(e.clientY - dzhT.y) > Math.abs(e.clientX - dzhT.x) ? e.clientY - dzhT.y : e.clientX - dzhT.x; pult.style.setProperty('--tyaga', `${Math.max(-1, Math.min(1, dx / 50)) * 30}deg`); dzh.classList.add('is-tyanut'); if (Math.abs(dx) >= 36) { go(cur + Math.sign(dx)); dzhT.x = e.clientX; dzhT.y = e.clientY; dzhT.bylo = true; } });
@@ -207,8 +220,8 @@
     abzPolny = predl.join(' ');
     if (abzPolny) { const a = document.createElement('p'); a.className = 'pano-abz'; a.textContent = abzPolny; opis.append(a); }
     const est = opis.childElementCount > 0;
-    const tgl = document.createElement('button'); tgl.type = 'button'; tgl.className = 'pano-podrob'; tgl.hidden = !est;
-    tgl.addEventListener('click', info);
+    const tgl = document.createElement('button'); tgl.type = 'button'; tgl.className = 'pano-podrob'; tgl.hidden = false;
+    tgl.addEventListener('click', podrobnee);
     cap.append(schet, p, opis, tgl);
     cap.classList.toggle('is-opis', opisOtkr && est);
     cap.classList.toggle('is-skoro', vr);
@@ -221,7 +234,7 @@
   let opisPx = 0; let shagPx = 0; let itemH = 0;
   const vlezt = () => {
     const abz = cap.querySelector('.pano-abz'); const kick = cap.querySelector('.pano-kicker');
-    const tgl = cap.querySelector('.pano-podrob'); if (tgl) tgl.textContent = opisOtkr ? 'свернуть ▴' : 'подробнее ▾';
+    const tgl = cap.querySelector('.pano-podrob'); if (tgl) tgl.textContent = 'подробнее ›';
     if (abz) { abz.textContent = abzPolny; abz.hidden = false; } if (kick) kick.hidden = false;
     const sch = cap.querySelector('.pano-schet'); if (sch) sch.hidden = false; if (tgl) tgl.hidden = false;
     const hr = hall.getBoundingClientRect(); const telefon = innerWidth < 700 && innerHeight > innerWidth;

@@ -1,0 +1,499 @@
+{
+  "_о_файле": "Тексты панели «Подробнее» для 24 игр зала «Игры» (/preview/arkada/). Только выписка из паспортов, README и текстов самих игр, ничего не выдумано. sut — табличка из data/arkada-slova.json (или первая фраза tagline) побуквенно; punkty — 3–5 пунктов «что делаешь», сокращены из источника без новых смыслов; upravlenie — из README/кода/экрана игры, пусто если не нашли; istochnik — путь:строка (для выложенных игр — адрес и цитата с экрана игры). Пункты о будущем и «в планах» не брались. Собрано 07.12.2026.",
+  "igry": {
+    "muha": {
+      "sut": "Муха — ты против мозга мухи",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.muha)",
+      "punkty": [
+        "Арена: сетевой воздушный бой — до 4 людей против 4 мух-пилотов",
+        "Слева играешь ты, справа — мозг мухи-дрозофилы; кто больше очков, тот победил",
+        "Играете на настоящих играх Сергея: Неон Линии и Тетколор",
+        "Перед стартом выбираешь игру и муху: новорождённую (тренировка) или обученную",
+        "В итоге видишь «ты : муха» и сколько не хватило; «Ещё раз» — реванш одним нажатием"
+      ],
+      "upravlenie": "",
+      "istochnik": [
+        "~/dev/_games/muha/README.md:3",
+        "~/dev/_games/muha/README.md:3",
+        "~/dev/_games/muha/README.md:7",
+        "~/dev/_games/muha/README.md:9",
+        "~/dev/_games/muha/README.md:9",
+        "табличка автомата Мухи на витрине (утверждённый текст сайта): «Сетевая 3D-арена воздушного боя: до 4 людей против 4 мух-пилотов»"
+      ],
+      "probel": false
+    },
+    "qa-quest": {
+      "sut": "Таскаешь ящики за бабки. Мож научишься прогать, чтоб tаskали за тебя?",
+      "sut_istochnik": "data/fraza-quequest.txt:1",
+      "punkty": [
+        "Сначала сам, от первого лица, носишь три ящика на палету и возвращаешься к начальнику",
+        "Находишь сервисный Python-чип у сломанной руки и вставляешь его в разъём",
+        "Рука сама переносит остальные ящики; получаешь оплату в рублях и идёшь домой",
+        "Потом пишешь строки Python: сначала print, затем то же правило на if",
+        "Ошибки Python объясняются как в IDE: строка, символ, как исправить"
+      ],
+      "upravlenie": "WASD — движение, мышь — взгляд, E или Пробел — действие",
+      "istochnik": [
+        "~/dev/_games/QueQuest/README.md:45",
+        "~/dev/_games/QueQuest/README.md:46",
+        "~/dev/_games/QueQuest/README.md:48",
+        "~/dev/_games/QueQuest/README.md:19",
+        "~/dev/_games/QueQuest/README.md:21",
+        "управление: ~/dev/_games/QueQuest/README.md:43"
+      ],
+      "probel": false
+    },
+    "technomagic": {
+      "sut": "Жги, топи, взрывай — и смотри, что осталось на полу",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.technomagic), data/projects.json:859",
+      "punkty": [
+        "Оружия нет: всё, что умеешь, — очередь из пяти стихий",
+        "Состав очереди решает вещество, порядок — форму заклинания",
+        "Вещество живёт после попадания: лужа, пожар, лёд, грязь, пар",
+        "Разряд идёт по воде: налитая заранее лужа делает его оружием по площади",
+        "Враги видят сектором, слышат шум и сбегаются на крик"
+      ],
+      "upravlenie": "WASD — идти; стрелки — набрать стихию (или 1–5); пробел, Enter, J или ЛКМ — выпустить; Q — сбросить; Tab — сменить цель; B — книга заклинаний; Esc — пауза",
+      "istochnik": [
+        "~/dev/_games/technomagic/README.md:98",
+        "~/dev/_games/technomagic/README.md:43",
+        "~/dev/_games/technomagic/README.md:100",
+        "~/dev/_games/technomagic/README.md:101",
+        "~/dev/_games/technomagic/README.md:105",
+        "управление: ~/dev/_games/technomagic/README.md:180"
+      ],
+      "probel": false
+    },
+    "beatdancer": {
+      "sut": "Ритм-игра для веб-камеры",
+      "sut_istochnik": "design-preview/site/catalog-additions.json:6 (tagline, первая фраза)",
+      "punkty": [
+        "Открываешь сайт, даёшь доступ к вебке — и камера служит контроллером",
+        "Режешь кубы под музыку мечом-катаной в руке: режет только кончик меча",
+        "Колдуешь жестами: ладонь растит шар, две руки — шар между ладонями",
+        "Ловишь 24 жеста; найденные записываются в коллекцию",
+        "Играешь под один из трёх треков или под свой файл"
+      ],
+      "upravlenie": "Веб-камера: руки в кадре, без контроллеров",
+      "istochnik": [
+        "~/dev/_games/beatdancer-camera-lab/docs/GDD.md:7",
+        "~/dev/_games/beatdancer-camera-lab/docs/GDD.md:29",
+        "~/dev/_games/beatdancer-camera-lab/docs/GDD.md:32",
+        "~/dev/_games/beatdancer-camera-lab/docs/GDD.md:33",
+        "~/dev/_games/beatdancer-camera-lab/docs/GDD.md:42",
+        "управление: ~/dev/_games/beatdancer-camera-lab/docs/GDD.md:8"
+      ],
+      "probel": false
+    },
+    "fight-body": {
+      "sut": "Выбери пару и выходи на ринг",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.fight-body)",
+      "punkty": [
+        "Раунд на груше: 60 секунд, бей в цель, уходи, когда груша летит в тебя",
+        "Карьера: единый прогресс, победы и следующий соперник",
+        "Быстрый бой: сразу на ринг, три раунда",
+        "Свободный комплекс: ходишь по залу, бьёшь мешки и манекены, спарринг по E",
+        "Выбираешь своего бойца, соперника и арену"
+      ],
+      "upravlenie": "WASD — шаги, J — джеб, K — кросс, L — хук, U — апперкот, Space — блок, Q/E — уклон, V — камера",
+      "istochnik": [
+        "https://aka-gst.ru/fight-body/ (текст игры: «РАУНД НА ГРУШЕ»)",
+        "https://aka-gst.ru/fight-body/ (текст игры: «Единый прогресс»)",
+        "https://aka-gst.ru/fight-body/ (текст игры: «БЫСТРЫЙ БОЙ»)",
+        "https://aka-gst.ru/fight-body/ (текст игры: «СВОБОДНЫЙ КОМПЛЕКС»)",
+        "https://aka-gst.ru/fight-body/ (текст игры: «ТВОЙ БОЕЦ»)",
+        "управление: https://aka-gst.ru/fight-body/ (текст игры: «ШАГИ»)"
+      ],
+      "probel": false
+    },
+    "pauk": {
+      "sut": "Петербург · На паутине",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.pauk)",
+      "punkty": [
+        "Летаешь над Петербургом на паутине: E — трос, F — два троса, Q — инерционный крюк",
+        "Стартуешь с выбранного места: Невский, Казанский, Дворцовая, Исаакиевская, Ладожская",
+        "Можно найти место по названию и телепортироваться в него",
+        "Задания: спасти у канала, помеха на Невском, доставка, сбой у курьера"
+      ],
+      "upravlenie": "WASD — движение; E — держать трос, отпустить для выпуска; Q / F — крюк / два троса; Shift — крыло; Пробел / Ctrl — прыжок / сложить крыло; Esc / R — пауза / на старт",
+      "istochnik": [
+        "https://aka-gst.ru/pauk/ (текст игры: «E — swing»)",
+        "https://aka-gst.ru/pauk/ (текст игры: «Место старта»)",
+        "https://aka-gst.ru/pauk/ (текст игры: «НАЙТИ МЕСТО В ПЕТЕРБУРГЕ»)",
+        "https://aka-gst.ru/pauk/ (текст игры: «Спасти у канала»)",
+        "управление: https://aka-gst.ru/pauk/ (текст игры: «Держать трос»)"
+      ],
+      "probel": false
+    },
+    "noxi": {
+      "sut": "Потраченная жизнь останется потраченной",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.noxi)",
+      "punkty": [
+        "Маг: ЛКМ — пара осколков, ПКМ — ближняя шрапнель, R — тяжёлый луч",
+        "Воин: ЛКМ — цепочка из трёх ударов: разрез, широкий удар, удар с отбрасыванием",
+        "Школьный двор: бой с тремя стражами и обход через два прохода",
+        "Из долины идёшь через южные ворота замка, парадный и служебный дворы к восточному выходу",
+        "Поручение у лекаря: найти в лесной пещере пропавший запас и вернуть его"
+      ],
+      "upravlenie": "WASD — движение, Space — стрейф, ЛКМ / ПКМ / R — атаки, E — действие, M — карта, H — помощь",
+      "istochnik": [
+        "~/dev/_games/noxi/README.md:5",
+        "~/dev/_games/noxi/README.md:59",
+        "~/dev/_games/noxi/README.md:43",
+        "~/dev/_games/noxi/README.md:45",
+        "~/dev/_games/noxi/README.md:63",
+        "управление: ~/dev/_games/noxi/README.md:5"
+      ],
+      "probel": false
+    },
+    "gromolesye": {
+      "sut": "Школа магии на краю грозового леса",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.gromolesye)",
+      "punkty": [
+        "Говоришь с Аглаей и Варварой: Варвара объясняет, что без Левитации лесной проход закрыт",
+        "Двор — хаб: книга реестра, лавка, печать сверки",
+        "Башня — первый уровень: Огонь, затем Левитация, затем Щит",
+        "Левитация открывает во дворе проход к Старому бору",
+        "Щепка подскажет, в чём твоя роль, если спросить её по O"
+      ],
+      "upravlenie": "Мышь — взгляд и направление, W/S — вперёд/назад, A/D или стрелки — камера, E — разговор/осмотр, M — журнал, O — спросить Щепку, Esc — пауза",
+      "istochnik": [
+        "~/dev/_games/gromolesye-perunoff/Game/README.md:14",
+        "~/dev/_games/gromolesye-perunoff/docs/PASPORT.md:27",
+        "~/dev/_games/gromolesye-perunoff/docs/PASPORT.md:28",
+        "~/dev/_games/gromolesye-perunoff/docs/PASPORT.md:28",
+        "~/dev/_games/gromolesye-perunoff/Game/README.md:14",
+        "управление: ~/dev/_games/gromolesye-perunoff/Game/README.md:7"
+      ],
+      "probel": false
+    },
+    "voidwing": {
+      "sut": "Космос, загадки и производство — основной путь VOIDWING",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.voidwing)",
+      "punkty": [
+        "Летишь к четырём планетам и ищешь неизвестные сигналы и месторождения",
+        "Добываешь руду и налаживаешь переработку",
+        "Первый вылет: освой управление и собери руду",
+        "Есть короткие режимы: «Неоновый спринт» — два круга с развилкой, «Неоновый забег» — три волны"
+      ],
+      "upravlenie": "WASD — полёт, Space — огонь, B — сбор руды, J — маяк, V — камера",
+      "istochnik": [
+        "https://aka-gst.ru/voidwing/ (текст игры: «Лети к четырём планетам»)",
+        "https://aka-gst.ru/voidwing/ (текст игры: «добывай руду и налаживай переработку»)",
+        "https://aka-gst.ru/voidwing/ (текст игры: «Освой управление и собери руду»)",
+        "https://aka-gst.ru/voidwing/ (текст игры: «НЕОНОВЫЙ СПРИНТ»)",
+        "управление: https://aka-gst.ru/voidwing/ (текст игры: «[WASD] полёт»)"
+      ],
+      "probel": false
+    },
+    "puzzle-quest": {
+      "sut": "Три-в-ряд с боем как в Puzzle Quest, картой, сюжетом и героем",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.puzzle-quest)",
+      "punkty": [
+        "Меняешь камни три-в-ряд: каждый убранный камень капает ману пяти цветов",
+        "Копишь ману на заклинания: огненный шар, оковы, живица, молния, хаос",
+        "Заклинания и черепа бьют врага, а враг бьёт раз в несколько ходов",
+        "Между боями ходишь по карте мира: кладбище, жаба, дом Зины, колодец, разбойник, ворота",
+        "Есть уровень без врага — колодец Зины: набрать 24 синих за 20 ходов"
+      ],
+      "upravlenie": "Тап по точке на карте; в бою меняешь камни три-в-ряд",
+      "istochnik": [
+        "~/dev/_games/match-kvest/docs/GDD.md:20",
+        "~/dev/_games/match-kvest/docs/GDD.md:20",
+        "~/dev/_games/match-kvest/docs/GDD.md:17",
+        "~/dev/_games/match-kvest/docs/GDD.md:22",
+        "~/dev/_games/match-kvest/docs/GDD.md:23",
+        "управление: ~/dev/_games/match-kvest/docs/GDD.md:8"
+      ],
+      "probel": false
+    },
+    "acid-uno": {
+      "sut": "Упоротое уно без доната",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.acid-uno), data/projects.json:650",
+      "punkty": [
+        "Мобильная UNO: карты перетаскиваешь на стол, на телефоне ход — тапом",
+        "Кампания «Ночной район»: 12 столов, 12 арен и 12 боссов",
+        "Между партиями ходишь по карте РАЙОН, копишь респект улиц и рискуешь криптой на дорогих столах",
+        "После поражения работает камбэк-ставка",
+        "Можно играть по ссылке: комната с четырёхбуквенным кодом, на свободные места садятся боты"
+      ],
+      "upravlenie": "Перетаскивай карту на стол; на телефоне — тап, дикую выбирай касанием",
+      "istochnik": [
+        "~/dev/_data/pasporta/acid-uno.md:23",
+        "~/dev/_games/acid-uno/README.md:30",
+        "~/dev/_games/acid-uno/README.md:30",
+        "~/dev/_games/acid-uno/README.md:30",
+        "~/dev/_games/acid-uno/README.md:39",
+        "управление: ~/dev/_data/pasporta/acid-uno.md:23"
+      ],
+      "probel": false
+    },
+    "tetcolor": {
+      "sut": "Складывай, пока поле не съело тебя",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.tetcolor), data/projects.json:707",
+      "punkty": [
+        "Колонка из трёх кубиков падает в стакан; тап по стакану сдвигает цвета по кругу",
+        "Следующая колонка видна заранее",
+        "Три одинаковых цвета в ряд — по вертикали, горизонтали или диагонали — сгорают",
+        "Чем выше уровень, тем быстрее падает",
+        "Каждую партию набор фишек другой: их одиннадцать"
+      ],
+      "upravlenie": "Тащи в сторону — колонка едет по клеткам, вниз — падает быстрее, тап — цвета по кругу; на компьютере — стрелки и пробел",
+      "istochnik": [
+        "~/dev/_games/tetcolor-columns/app/page.tsx:52",
+        "~/dev/_games/tetcolor-columns/app/page.tsx:53",
+        "~/dev/_games/tetcolor-columns/app/page.tsx:55",
+        "~/dev/_games/tetcolor-columns/app/page.tsx:55",
+        "~/dev/_sites/aka-gst.ru/.claude/worktrees/website-chat-1a8dbc/data/projects.json:707",
+        "управление: ~/dev/_games/tetcolor-columns/app/page.tsx:54"
+      ],
+      "probel": false
+    },
+    "neon-lines": {
+      "sut": "Выстраивай пять конфет в линию на поле 9×9",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.neon-lines), ~/dev/_games/neon-lines/index.html:14",
+      "punkty": [
+        "Нажимаешь на конфету, потом на свободную клетку — она едет туда, если есть дорога",
+        "Три следующие конфеты лягут на поле после твоего хода",
+        "Пять одинаковых в ряд — по горизонтали, вертикали или диагонали — сгорают и дают очки",
+        "Волшебный шар подходит к любому цвету, но живёт считанные ходы",
+        "Ежедневный расклад и глобальный рекорд"
+      ],
+      "upravlenie": "Нажми на конфету, потом на свободную клетку (мышь или тап)",
+      "istochnik": [
+        "~/dev/_games/neon-lines/game.js:93",
+        "~/dev/_games/neon-lines/game.js:94",
+        "~/dev/_games/neon-lines/game.js:95",
+        "~/dev/_games/neon-lines/game.js:19",
+        "~/dev/_data/pasporta/neon-lines.md:22",
+        "управление: ~/dev/_games/neon-lines/game.js:93"
+      ],
+      "probel": false
+    },
+    "black-ice": {
+      "sut": "Рельсы, прыжки и бой на скорости: движение помогает выживать",
+      "sut_istochnik": "design-preview/site/catalog-additions.json (tagline black-ice), data/arkada-slova.json (tablichki.black-ice)",
+      "punkty": [
+        "Приземляйся на светящееся перило, удерживая Space; отпусти — отскок по касательной",
+        "Щит в такт: F отбивает пулю или ракету, если нажать в момент попадания",
+        "Связывай рельсы, воздух, парирование и хедшот; стиль D–SSS растёт за разнообразие приёмов",
+        "Семь видов оружия: импульс, разлом, рельса, ракеты, плазма, молния, рикошет",
+        "Режимы: сюжет «Лабиринт» на 14 этажей, арена с ботами, тренировка"
+      ],
+      "upravlenie": "WASD — шаг, Space — прыжок (повторно — двойной), Shift / Q — рывок, C / Ctrl — подкат, F — пинок и парирование, ЛКМ — огонь, ПКМ — прицел, 1–7 — оружие",
+      "istochnik": [
+        "https://aka-gst.ru/black-ice/ (текст игры: «Приземлись на светящееся перило»)",
+        "https://aka-gst.ru/black-ice/ (текст игры: «отбивает пулю или ракету»)",
+        "https://aka-gst.ru/black-ice/ (текст игры: «Связывай GRIND»)",
+        "https://aka-gst.ru/black-ice/ (текст игры: «РИКОШЕТ»)",
+        "https://aka-gst.ru/black-ice/ (текст игры: «ЛАБИРИНТ»)",
+        "управление: https://aka-gst.ru/black-ice/ (текст игры: «Shift / Q — рывок»)"
+      ],
+      "probel": false
+    },
+    "kick-boom": {
+      "sut": "Двор, толпа и ты один. Бей туда, куда смотришь",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.kick-boom)",
+      "punkty": [
+        "Цель — вычистить двор: 26 врагов, бьют по двое, во второй волне — тяжи",
+        "Уходи из-под замаха и бей первым",
+        "Бей туда, куда смотришь; в долю — сильнее",
+        "В «Обучении» собираешь деку из звуков: пэды KICK, SNARE, AIR, BASS, добивание — BOOM"
+      ],
+      "upravlenie": "WASD или стрелки — ходьба, J / Z — рука, K / X — нога, I / C / L — подбросить, Space / Shift — кувырок",
+      "istochnik": [
+        "https://aka-gst.ru/kick-boom/ (текст игры: «Цель: вычисти двор»)",
+        "https://aka-gst.ru/kick-boom/ (текст игры: «Уходи из-под замаха»)",
+        "https://aka-gst.ru/kick-boom/ (текст игры: «В долю — сильнее»)",
+        "~/dev/_games/kick-boom/GDD.md:38",
+        "управление: ~/dev/_games/kick-boom/Game/releases/v0.60/Game/dvor/vvod.js:6"
+      ],
+      "probel": false
+    },
+    "odin-udar": {
+      "sut": "Заходишь в бар и убираешь всех, кто внутри",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.odin-udar), data/projects.json:1106",
+      "punkty": [
+        "Забираешь кассету, разбираешься с гостиной и возвращаешься на лестничную площадку",
+        "Быстрый и тяжёлый удары; рядом стена, стол, дверь, окно или бутылка — приём окружения",
+        "Блок, а в последний момент — парирование; короткий уклон; тихий шаг",
+        "Трубу можно поднять, положить и метнуть"
+      ],
+      "upravlenie": "WASD — движение, J — быстрый удар, K — тяжёлый, L — блок (в последний момент — парирование), Space — уклон, Shift — тихий шаг, F — контекст, E — метнуть трубу",
+      "istochnik": [
+        "~/dev/_games/hotline-abakan/README-FIRST.txt:5",
+        "~/dev/_games/hotline-abakan/README-FIRST.txt:9",
+        "~/dev/_games/hotline-abakan/README-FIRST.txt:12",
+        "~/dev/_games/hotline-abakan/README-FIRST.txt:15",
+        "управление: ~/dev/_games/hotline-abakan/README-FIRST.txt:14"
+      ],
+      "probel": false
+    },
+    "stealth": {
+      "sut": "Холодная ночь в Сибири",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.stealth), data/projects.json:809",
+      "punkty": [
+        "Восемь комнат от камеры до внешних ворот; на последней надо забрать ключ",
+        "Переждать: между часовым и патрулём есть окно, его видно глазами",
+        "Отвлечь: монета падает и шумит, страж идёт на звук",
+        "Обойти: в восточной траве тебя не замечают",
+        "Убрать со спины удушением или ножом; тело надо спрятать, иначе найдут"
+      ],
+      "upravlenie": "WASD — идти, C — красться, Z — лечь, Shift — бежать, мышь — смотреть, E — снять со спины / взять тело, F — нож, B — коробка, Q или ПКМ — монета, пробел или ЛКМ — выстрел, R — заново",
+      "istochnik": [
+        "~/dev/_games/stealth/README.md:57",
+        "~/dev/_games/stealth/README.md:60",
+        "~/dev/_games/stealth/README.md:62",
+        "~/dev/_games/stealth/README.md:64",
+        "~/dev/_games/stealth/README.md:66",
+        "управление: https://aka-gst.ru/stealth/ (текст игры: «идти»)"
+      ],
+      "probel": false
+    },
+    "sdvig-21": {
+      "sut": "Собирай строки и столбцы с суммой 21",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.sdvig-21)",
+      "punkty": [
+        "Поле одно для всех; после твоего хода отвечают три соперника, каждый со своего фронта",
+        "Любые три числа подряд с суммой 21 — по горизонтали, вертикали или диагонали — взрываются",
+        "Чужие карты можно использовать — за это больше очков",
+        "Две и больше 21-линий за ход — взрыв расширяется вокруг пересечения"
+      ],
+      "upravlenie": "Мышь или касание: выбери карту в руке, потом пустое место; карту можно перетащить",
+      "istochnik": [
+        "https://aka-gst.ru/sdvig/ (текст игры: «отвечают три соперника»)",
+        "https://aka-gst.ru/sdvig/ (текст игры: «с суммой 21 взрываются»)",
+        "https://aka-gst.ru/sdvig/ (текст игры: «Чужие карты можно использовать»)",
+        "https://aka-gst.ru/sdvig/ (текст игры: «взрыв расширяется вокруг пересечения»)",
+        "управление: ~/dev/_games/sdvig-21/Исходники/README.md:19"
+      ],
+      "probel": false
+    },
+    "worm": {
+      "sut": "Слева ворота, за ними твой замок",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.worm)",
+      "punkty": [
+        "Ведёшь руку пальцем: оружие висит на руке, урон считается по скорости того, что коснулось",
+        "Уведёшь руку дальше плеча — викинг пойдёт следом",
+        "Второй палец подбирает цепь: теряешь треть скорости, получаешь управляемость",
+        "Точный сильный удар по голове отрывает её; кусок вешается на конец оружия",
+        "Одиннадцать железяк, от цепа до копья; новое оружие и усиления подбираешь на бегу"
+      ],
+      "upravlenie": "Один палец: ведёшь руку и бьёшь, и идёшь; кнопки атаки нет; второй палец подтягивает цепь",
+      "istochnik": [
+        "~/dev/_games/naotmash/README.md:15",
+        "~/dev/_games/naotmash/README.md:21",
+        "~/dev/_games/naotmash/README.md:23",
+        "~/dev/_games/naotmash/README.md:25",
+        "~/dev/_games/naotmash/README.md:3",
+        "управление: ~/dev/_games/naotmash/README.md:16"
+      ],
+      "probel": false
+    },
+    "knb": {
+      "sut": "Огонь, Вода, Ветер",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.knb)",
+      "punkty": [
+        "Собираешь заранее цепочку из пяти заклинаний и запускаешь бой",
+        "Огонь, вода, ветер: выбираешь ту стихию, которая бьёт стихию мага",
+        "Три одинаковых подряд — ВАЛ, бьёт на 3; четвёртая такая же в пятёрке — отдача по тебе",
+        "СУПЕР усиливает первый удар цепочки и бьёт вдвое",
+        "Проходишь Башню Трёх Стихий"
+      ],
+      "upravlenie": "1 или Q — огонь, 2 или W — вода, 3 или E — ветер, Space — СУПЕР, Backspace — убрать, Enter — бой",
+      "istochnik": [
+        "~/dev/_games/bitva-stihiy/index.html:7",
+        "~/dev/_games/bitva-stihiy/src/guide.js:48",
+        "~/dev/_games/bitva-stihiy/src/guide.js:54",
+        "~/dev/_games/bitva-stihiy/src/guide.js:42",
+        "~/dev/_games/bitva-stihiy/index.html:7",
+        "управление: ~/dev/_games/bitva-stihiy/src/main.js:986"
+      ],
+      "probel": false
+    },
+    "neon-claw": {
+      "sut": "Неоновый платформер про кибер-ниндзя",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.neon-claw), ~/dev/_games/neon-claw/README.md:3",
+      "punkty": [
+        "Паркуришь по ночным крышам: прыжок берёт два тайла вверх, когти за кромку — три",
+        "Бьёшь катаной стражей, которые умеют блокировать",
+        "Рывок — ещё и перекат: первые 110 мс из 140 неуязвим",
+        "Стреляешь из лука: зажал мышь и ведёшь — угол и сила сразу",
+        "Подкат проходит щель в один тайл; к стене прижался — висишь"
+      ],
+      "upravlenie": "A/D или стрелки — бег, Space/↑ — прыжок, J/X — катана, Shift/K — рывок, ↓+рывок — подкат, мышь — лук, F/E — лук с клавиатуры, R — заново, Esc — пауза",
+      "istochnik": [
+        "~/dev/_games/neon-claw/README.md:101",
+        "~/dev/_games/neon-claw/README.md:4",
+        "~/dev/_games/neon-claw/README.md:109",
+        "~/dev/_games/neon-claw/README.md:62",
+        "~/dev/_games/neon-claw/README.md:101",
+        "управление: ~/dev/_games/neon-claw/README.md:60"
+      ],
+      "probel": false
+    },
+    "nochnaya-smena": {
+      "sut": "Три вызова за ночь",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.nochnaya-smena)",
+      "punkty": [
+        "Три вызова за ночь: первый — двое заперты водой на Садовой",
+        "На первый вызов 2:30, на каждый следующий +1:30, остаток переходит",
+        "Стрелка вверху ведёт к дому",
+        "На месте держи E — выводим людей",
+        "Нитро копится за риск: «почти задел», таран, дрифт"
+      ],
+      "upravlenie": "W — газ, A/D — руль, S — тормоз, Shift — нитро, F — прыжок, E — вывести людей",
+      "istochnik": [
+        "~/dev/___trash/nochnaya-smena-6c45d49/Smena/index.html:29",
+        "~/dev/___trash/nochnaya-smena-6c45d49/Smena/index.html:30",
+        "~/dev/___trash/nochnaya-smena-6c45d49/Smena/index.html:30",
+        "~/dev/___trash/nochnaya-smena-6c45d49/Smena/index.html:24",
+        "~/dev/___trash/nochnaya-smena-6c45d49/Smena/index.html:32",
+        "управление: ~/dev/___trash/nochnaya-smena-6c45d49/Smena/smena.js:97"
+      ],
+      "probel": false
+    },
+    "snos": {
+      "sut": "Выбивай опоры. Клей заряды. Запускай цепные реакции",
+      "sut_istochnik": "data/arkada-slova.json (tablichki.snos)",
+      "punkty": [
+        "Разрушаешь воксельные сооружения: без опоры они обваливаются",
+        "Три инструмента: кувалда, липкие заряды, гранатомёт",
+        "Заряды подрываешь по E, время замедляешь на Q",
+        "Стиль разрушения оценивается от D до SSS, комбо — по числу разрушенных блоков",
+        "Цепные реакции бочек; R — восстановить полигон"
+      ],
+      "upravlenie": "WASD — движение, Shift — бег, мышь — камера, Space — прыжок, 1 / 2 / 3 — кувалда / липкие заряды / гранатомёт, ЛКМ — применить, E — подорвать, Q — замедление, R — восстановить полигон",
+      "istochnik": [
+        "~/dev/_games/snos-god-mode/Game/README_RU.txt:30",
+        "~/dev/_games/snos-god-mode/Game/README_RU.txt:15",
+        "~/dev/_games/snos-god-mode/Game/README_RU.txt:19",
+        "~/dev/_games/snos-god-mode/Game/README_RU.txt:26",
+        "~/dev/_games/snos-god-mode/Game/README_RU.txt:31",
+        "управление: ~/dev/_games/snos-god-mode/Game/README_RU.txt:10"
+      ],
+      "probel": false
+    },
+    "afterflow-prism": {
+      "sut": "Загрузи свой трек — музыка становится трассой",
+      "sut_istochnik": "design-preview/site/catalog-additions.json:49 (tagline, первая фраза)",
+      "punkty": [
+        "Загружаешь свою музыку (mp3, wav…) — по ней строится трасса; есть и демо-трек",
+        "SURF: три полосы, собираешь цвет в кластеры",
+        "FRET / HERO: четыре лада, ноты и удержания",
+        "Сложность — плотность потока: от двух до пяти цветов",
+        "Можно загрузить текст песни (.lrc или .txt) — слова летят в игре"
+      ],
+      "upravlenie": "← → или A / D, мышь или касание — в SURF; в режиме FRET дорожки на A/S, D/F, H/J, K/L; P — продолжить, Esc — меню, R — заново",
+      "istochnik": [
+        "https://aka-gst.ru/afterflow/ (текст игры: «Своя музыка (mp3, wav…)»)",
+        "https://aka-gst.ru/afterflow/ (текст игры: «собирай цвет»)",
+        "https://aka-gst.ru/afterflow/ (текст игры: «taps · удержания»)",
+        "https://aka-gst.ru/afterflow/ (текст игры: «5 цветов · плотные дробления»)",
+        "https://aka-gst.ru/afterflow/ (текст игры: «Слова для полёта»)",
+        "управление: https://aka-gst.ru/afterflow/ (текст игры: «мышь / касание»)"
+      ],
+      "probel": false
+    }
+  }
+}

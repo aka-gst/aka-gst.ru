@@ -379,3 +379,17 @@
   .tr.ws .tr-keys .tr-t { font-size: 26px; }
   .tr.ws .tr-keys .tr-tag { font-size: 15px; }
 }
+/* 07.12 — кадры в «Подробнее» (игры): с живой версии, до трёх в ряд; панель общая с «Работой» (arkada-podrobnee.js) */
+.ws-podr-kadry { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.ws-podr-kadry[hidden] { display: none; }
+.ws-podr-kadry img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; border: 1px solid #ffffff22; background: #000; }
+.ws-podr-kadry img[hidden] { display: none; }
+.hall[data-panorama] .ws-podr { z-index: 90; }
+/* лёжа на телефоне: текст слева, кадры колонкой справа — иначе кадры не влезают по высоте */
+@media (orientation: landscape) and (max-height: 599px) {
+  .ws-podr:has(.ws-podr-kadry:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 36%; grid-template-rows: auto auto minmax(0, 1fr); column-gap: 16px; align-content: center; }
+  .ws-podr:has(.ws-podr-kadry:not([hidden])) > .ws-podr-t, .ws-podr:has(.ws-podr-kadry:not([hidden])) > .ws-podr-k, .ws-podr:has(.ws-podr-kadry:not([hidden])) > .ws-podr-s { grid-column: 1; }
+  .ws-podr-kadry { grid-column: 2; grid-row: 1 / -1; grid-template-columns: 1fr; align-content: center; margin: 0; gap: 6px; }
+}
+/* панель открыта — стрелки зала (они в слое сцены, вне зала) не лежат поверх неё */
+.is-podr .ctrl { visibility: hidden; }
