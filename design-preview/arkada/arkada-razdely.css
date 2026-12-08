@@ -315,6 +315,10 @@
 .ws-podr-s li { position: relative; padding-left: 20px; font: var(--podr-f)/1.45 var(--font-tekst); }
 .ws-podr-s li::before { content: ''; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--ws-c, #3cebff); }
 .ws-podr-s li[hidden] { display: none; }
+.ws-podr.is-2k .ws-podr-s { display: block; columns: 2; column-gap: 26px; }
+.ws-podr.is-2k .ws-podr-s li { break-inside: avoid; margin-bottom: 8px; }
+/* телефон: панель во весь экран поверх шапки — места на все пункты (08.12, Рот: «все 7 видны», внутренний скролл нельзя) */
+@media (max-width: 699px) and (orientation: portrait), (orientation: landscape) and (max-height: 599px) { .is-podr .ws-podr { position: fixed; z-index: 1000; } }
 .ws-podr-s b { font-family: var(--font-akcent); font-size: .8em; margin-right: 6px; color: var(--ws-c, #3cebff); }
 .ws-podr-s a { color: var(--ws-c, #3cebff); }
 .ws-podr-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: #ffffff14; color: #fff; font-size: 18px; cursor: pointer; }

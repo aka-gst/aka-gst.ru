@@ -1,5 +1,5 @@
 // Большая панель «Подробнее» — одна на «Работу» и «Игры» (Сергей 05.12: «мелко, криво»; 07.12: «для игр — такое же большое
-// красивое описание, мб со скринами»). Название, строка сути, пункты, кадры; без прокрутки: не влезло — 16 px, потом меньше
+// красивое описание, мб со скринами»). Название, строка сути, пункты, кадры; без прокрутки: не влезло — 16 px, две колонки, 15–14 px, потом меньше
 // кадров, потом последние пункты (сколько показано — в data-punktov / data-kadrov, для проверки). Закрытие — ✕ и Esc.
 (() => {
   window.arkadaPodr = (hall, { onClose } = {}) => {
@@ -15,7 +15,11 @@
       el.style.removeProperty('--podr-f');
       const li = [...ul.children]; const im = [...kd.children];
       li.forEach((x) => { x.hidden = false; }); im.forEach((x) => { x.hidden = false; }); kd.hidden = !im.length;
+      el.classList.remove('is-2k');
       if (lishnee()) el.style.setProperty('--podr-f', '16px');
+      // 08.12 (Рот): все пункты обязаны быть видны — сперва две колонки (если панель широкая), потом шрифт до 14 px, и только потом резать
+      if (lishnee() && el.clientWidth >= 560) el.classList.add('is-2k');
+      for (const f of [15, 14]) if (lishnee()) el.style.setProperty('--podr-f', `${f}px`);
       for (let i = im.length - 1; i > 0 && lishnee(); i -= 1) im[i].hidden = true; // кадров — до одного
       for (let i = li.length - 1; i > 0 && lishnee(); i -= 1) li[i].hidden = true; // пунктов — до одного
       if (lishnee() && im.length) { im[0].hidden = true; kd.hidden = true; }
