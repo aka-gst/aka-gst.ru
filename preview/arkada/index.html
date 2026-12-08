@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/preview/arkada/arkada.css?v=3aa5447dfb">
 <link rel="stylesheet" href="/preview/arkada/arkada-art.css?v=6404b3b8da">
 <link rel="stylesheet" href="/preview/arkada/arkada-panorama.css?v=006a33a8a3">
-<link rel="stylesheet" href="/preview/arkada/arkada-razdely.css?v=179a861a87">
+<link rel="stylesheet" href="/preview/arkada/arkada-razdely.css?v=0f4bb4be11">
 <link rel="icon" href="/assets/mark-games.svg?v=1be8f5a157" type="image/svg+xml">
 </head>
 <!-- Собрано tools/sobrat-arkadu.mjs из design-preview/arkada/index.html — руками не править -->
@@ -290,7 +290,7 @@
     <figure class="tr-plast" data-i="5" style="--c:#b47cff"><span class="tr-pusto" aria-hidden="true"></span></figure>
     <figure class="tr-plast" data-i="6" style="--c:#3cebff"><img class="tr-kadr" data-src="/assets/shots/kejs-local-agent-gateway.webp?v=eca79353ae" alt="Кадр: Local Agent Gateway" decoding="async" draggable="false"></figure>
     <figure class="tr-plast" data-i="7" style="--c:#ff2a8a"><img class="tr-kadr" data-src="/assets/shots/kejs-forgelm.webp?v=aa9d049775" alt="Кадр: ForgeLM Studio" decoding="async" draggable="false"></figure>
-    <figure class="tr-plast" data-i="8" style="--c:#c6ff3d"><img class="tr-kadr" data-src="/assets/shots/kejs-capatrail.webp?v=fdc0843e1c" alt="Кадр: CapaTrail" decoding="async" draggable="false"></figure>
+    <figure class="tr-plast" data-i="8" style="--c:#c6ff3d"><img class="tr-kadr" data-src="/assets/shots/petlya-capatrail.jpg?v=bcc3d7e42a" alt="Кадр: CapaTrail" decoding="async" draggable="false"><video class="tr-video" muted loop playsinline preload="none" data-src="sources" aria-label="Петля: CapaTrail"><source data-src="/assets/clips/petlya-capatrail.mp4?v=7aede4cba5" type="video/mp4"></video></figure>
     <figure class="tr-plast" data-i="9" style="--c:#ffb020"><img class="tr-kadr" data-src="/assets/shots/kejs-llm-agent-qa-demo.webp?v=cdb535b50d" alt="Кадр: LLM Agent QA Demo" decoding="async" draggable="false"></figure>
     <figure class="tr-plast" data-i="10" style="--c:#b47cff"><img class="tr-kadr" data-src="/assets/shots/kejs-negative-control.webp?v=1042048706" alt="Кадр: Negative Control" decoding="async" draggable="false"></figure>
     <figure class="tr-plast" data-i="11" style="--c:#3dffb0"><img class="tr-kadr" data-src="/assets/shots/kejs-sherlock-web.webp?v=b57de90399" alt="Кадр: Sherlock Web" decoding="async" draggable="false"></figure>
@@ -352,8 +352,8 @@
     <article class="tr-keys" data-i="8" style="--c:#c6ff3d" hidden>
       <p class="tr-cnt"><em>09</em><i></i>16</p>
       <h2 class="tr-t">CapaTrail</h2>
-      <p class="tr-tag">Что умеет ваш ИИ-агент — до того, как вы ему доверились</p>
-      <div class="tr-cta"><span class="tr-off">код закрыт</span><details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p>Офлайн-сканер навыков, MCP-серверов и расширений: находит, может ли код запускать shell, читать ключи SSH и облака, отправлять данные, удалять файлы</p><p>Каждая находка — способность с правилом, файлом и строкой; политика в CI отдаёт код 2 при нарушении</p><p>Сравнивает два релиза и блокирует новую опасную способность; вывод в JSON, Markdown и SARIF для GitHub</p><p><b>Роль</b> Идея, правила, код, CI-интеграция</p><p><b>Стек</b> Python 3.11+ без сторонних зависимостей · AST-анализ и правила · SARIF, GitHub Action · pytest</p></div></details><p class="tr-poyasn">Репозиторий закрыт — кадр с живого запуска</p></div>
+      <p class="tr-tag">Что умеет чужой MCP-сервер — без запуска: 9 из 21 популярных запускают команды</p>
+      <div class="tr-cta"><a class="tr-go" href="#napisat">Доступ к коду по запросу</a><details class="cab-more"><summary>подробнее</summary><div class="cab-more-in"><p>Подключаете агенту чужой MCP-сервер — CapaTrail без запуска показывает, может ли он запускать команды, читать ключи, слать данные и удалять файлы: из 21 популярного открытого сервера 9 запускают команды, 10 удаляют файлы, ни один не трогает ключи SSH и облака — для команд, которые пускают агентов к рабочему коду</p><p>Проверено на чужом материале 08.12.2026: 1271 находка с файлом и строкой; контроль — заведомо чистый сервер даёт 0, заведомо злой — 14 находок по всем пяти способностям; ложные срабатывания разобраны руками и подавлены с причиной. Названия проектов не раскрываем</p><p>Каждая находка — способность с правилом, файлом и строкой; политика в CI отдаёт код 2 при нарушении</p><p>Сравнивает два релиза и блокирует новую опасную способность; вывод в JSON, Markdown и SARIF для GitHub</p><p><b>Роль</b> Идея, правила, код, CI-интеграция</p><p><b>Стек</b> Python 3.11+ без сторонних зависимостей · AST-анализ и правила · SARIF, GitHub Action · pytest</p></div></details></div>
     </article>
     <article class="tr-keys" data-i="9" style="--c:#ffb020" hidden>
       <p class="tr-cnt"><em>10</em><i></i>16</p>
@@ -618,7 +618,7 @@
 <script src="/preview/arkada/arkada-panorama.js?v=057c1f249f" defer></script>
 <script src="/preview/arkada/arkada-trejler.js?v=2fc942be42" defer></script>
 <script src="/preview/arkada/arkada-oglavlenie.js?v=75122ae004" defer></script>
-<script src="/preview/arkada/arkada.js?v=789dfcc80d" defer></script>
+<script src="/preview/arkada/arkada.js?v=05e66a861b" defer></script>
 <script src="/preview/arkada/arkada-zvuk.js?v=b5fb192b51" defer></script>
 </body>
 </html>

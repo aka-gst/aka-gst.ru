@@ -158,7 +158,7 @@ const rabotaKeys = (p, i, vRabote = false) => {
     const k = p.keys;
     // Плашка без кнопки (например, «у клиента») — с пояснением; пояснение — подпись интерфейса, не слова владельца
     return { id: p.id, title: k.vyveska, tag: k.fraza, href: k.knopka?.url, label: k.knopka?.label || '', plashka: k.plashka,
-      poyasn: k.knopka ? '' : (k.poyasn ?? 'Закрытый проект: работает у заказчика, показать снаружи нельзя'), poster: k.poster, th: TH(p.id) || k.poster, neon: neon(p.id, i), more: podrobnee((k.podrobnee || []).map((t) => { const m = t.match(/^(Роль|Стек|Как попробовать): (.+)$/); return m ? `<p><b>${m[1]}</b> ${esc(m[2])}</p>` : `<p>${esc(t)}</p>`; })) };
+      poyasn: k.knopka ? '' : (k.poyasn ?? 'Закрытый проект: работает у заказчика, показать снаружи нельзя'), poster: k.poster, video: k.petlya && petlyaOp(p.id).length ? petlyaOp(p.id) : null, th: TH(p.id) || k.poster, neon: neon(p.id, i), more: podrobnee((k.podrobnee || []).map((t) => { const m = t.match(/^(Роль|Стек|Как попробовать): (.+)$/); return m ? `<p><b>${m[1]}</b> ${esc(m[2])}</p>` : `<p>${esc(t)}</p>`; })) };
   }
   const demo = p.links?.find((l) => l.type === 'demo' && l.url !== glavnaya(p));
   const extra = demo ? [`<p><a href="${esc(demo.url)}">${esc(demo.label || 'Демо')}</a></p>`] : [];

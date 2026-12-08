@@ -279,6 +279,17 @@
     select(stage.dataset.active === 'napisat' ? 'igry' : 'napisat');
     if (stage.dataset.active === 'napisat') { const f = document.querySelector('#zal-napisat input[name="name"]'); if (f) f.focus(); }
   });
+  // Кнопка кейса «#napisat» (например, «Доступ к коду по запросу») — открывает «Написать» с готовой строкой про кейс
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href="#napisat"]');
+    if (!a) return;
+    e.preventDefault();
+    select('napisat');
+    const t = document.querySelector('#zal-napisat textarea[name="message"]');
+    const nazv = a.closest('.tr-keys')?.querySelector('.tr-t')?.textContent.trim();
+    if (t && !t.value && nazv) t.value = `Доступ к коду ${nazv}`;
+    const f = document.querySelector('#zal-napisat input[name="name"]'); if (f) f.focus();
+  });
   prevBtn.addEventListener('click', () => step(-1));
   nextBtn.addEventListener('click', () => step(1));
   document.addEventListener('keydown', (e) => {
