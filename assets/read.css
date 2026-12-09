@@ -53,11 +53,14 @@ html[data-size="xl"] .reader { --read-size: 24px; }
 
 /* Тонкая полоса прочитанного. Не индикатор загрузки, а ответ на вопрос
    «сколько ещё» — единственное, что читатель спрашивает у длинного текста. */
+/* 10.12 (Сергей, iPhone 17 Pro: полоса висела поверх букв): полоса лежит на непрозрачной подложке цвета бумаги
+   от верхнего края экрана (включая вырез/остров) — текст уходит под подложку, а не перечёркивается линией. */
 .reader-progress {
-  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 30;
-  background: transparent;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  height: calc(env(safe-area-inset-top, 0px) + 5px);
+  background: var(--ground);
 }
-.reader-progress i { display: block; height: 100%; width: 0; background: var(--accent-read); }
+.reader-progress i { position: absolute; left: 0; bottom: 0; display: block; height: 3px; width: 0; background: var(--accent-read); }
 
 /* Единственная плавающая навигация текста: круг означает только «вверх».
    Без подписи он не спорит с рассказом, а у цели остаётся честные 44 px. */
