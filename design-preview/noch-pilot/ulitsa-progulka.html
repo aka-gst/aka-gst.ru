@@ -11,12 +11,61 @@
   :root { --rozov:#ff3fa4; --goluboy:#3fe6ff; --zhyolt:#ffd23f; --zel:#5dff8a; --fiol:#b66bff; --lampa:#ffa04a; }
   html, body { margin:0; height:100%; overflow:hidden; background:#07040d; font-family:"Inter", system-ui, -apple-system, sans-serif; color:#eee; }
   body { touch-action: pan-y; user-select:none; -webkit-user-select:none; }
-  .scena { position:fixed; inset:0; overflow:hidden; perspective-origin:50% 40%;
+  .scena { position:fixed; inset:0; overflow:hidden; perspective-origin:50% var(--gor, 40%);
     background: linear-gradient(#1a0c2e 0%, #2a1240 30%, #3a1a50 40%, #07040d 41%); }
-  .mir { position:absolute; left:50%; top:40%; width:0; height:0; transform-style:preserve-3d; will-change:transform; }
+  .mir { position:absolute; left:50%; top:var(--gor, 40%); width:0; height:0; transform-style:preserve-3d; will-change:transform; }
   .mir.edem { transition: transform .8s cubic-bezier(.45,.05,.3,1); }
   .mir > * { position:absolute; left:0; top:0; transform-origin:0 0; backface-visibility:hidden; }
   .stena { background:#0d0f14 url(ulitsa2-media/stena.jpg) 0 0 / auto 100% repeat-x; }
+  /* дом: фасад над и вокруг заведения (строится кодом, масштаб ×2) */
+  .dom { width:750px; height:850px; overflow:hidden;
+    background: linear-gradient(#0000 0 66%, #000a 68.2%, #0000 69%), url(ulitsa2-media/stena.jpg) 0 0 / auto 100% repeat-x, #0d0f14; }
+  .dom > * { position:absolute; }
+  .dom .karniz { left:0; right:0; height:6px; background:linear-gradient(#2b2d35,#0a0b0f); box-shadow:0 4px 8px #000a; }
+  .dom .okno { width:44px; height:66px; background:#07090d; box-shadow: inset 0 0 0 3px #1c1f27, 0 3px 0 #23262e; }
+  .dom .okno.t { background:linear-gradient(#ffd79a, #e9944a); box-shadow: inset 0 0 0 3px #3a2a1c, 0 0 18px #ffb05a88; }
+  .dom .okno.h { background:linear-gradient(#a9e6ff, #4f8fd8); box-shadow: inset 0 0 0 3px #1c2a3a, 0 0 18px #6fc6ff77; }
+  .dom .okno.sh::after { content:""; position:absolute; inset:3px 3px 50% 3px; background:#1a1310d0; } /* штора */
+  .dom .proyom { top:575px; height:275px; background:linear-gradient(#030205,#0c0a10); box-shadow: inset 0 0 0 6px #1a1820, inset 0 18px 30px #000; }
+  .dom .dverka { top:700px; width:62px; height:142px; background:linear-gradient(#211c26,#120f15); box-shadow: inset 0 0 0 3px #2e2a34, inset 0 0 0 6px #0b090d; }
+  .dom .dverka::before { content:""; position:absolute; left:8px; right:8px; top:10px; height:40px; background:linear-gradient(#ffd79a55,#ffb05a22); box-shadow: inset 0 0 0 2px #2e2a34; }
+  .dom .stupen { top:842px; width:86px; height:8px; background:#3a3a42; }
+  .dom .kozyr { top:684px; width:92px; height:12px; background:linear-gradient(#3a3d47,#17181d); box-shadow:0 10px 14px #000c; border-radius:2px; }
+  .dom .fonarik { top:670px; width:10px; height:10px; border-radius:50%; background:#ffe2b0; box-shadow:0 0 14px 6px #ffb05a88; }
+  .dom .adres { top:640px; padding:3px 7px; background:#1d4fa8; color:#fff; font:700 11px/1.1 Inter, system-ui, sans-serif; border:2px solid #fff; border-radius:3px; white-space:nowrap; }
+  .dom .truba { top:0; bottom:0; width:12px; background:linear-gradient(90deg,#23252b,#4a4d56 45%,#1b1c21); }
+  .dom .truba::before { content:""; position:absolute; left:-4px; right:-4px; top:0; bottom:0; background:repeating-linear-gradient(#0000 0 160px, #33363e 160px 168px); }
+  .dom .konder { width:46px; height:32px; background:linear-gradient(#b9bcc4,#7d8089); border-radius:3px; box-shadow:0 4px 6px #000a; }
+  .dom .konder::after { content:""; position:absolute; right:5px; top:5px; width:22px; height:22px; border-radius:50%; background:repeating-radial-gradient(#444 0 2px, #888 2px 4px); }
+  .dom .lestnitsa { width:200px; background:
+      repeating-linear-gradient(#0000 0 100px, #1b1c21 100px 106px, #0000 106px 110px),
+      repeating-linear-gradient(90deg, #26282e 0 3px, #0000 3px 18px); opacity:.95; }
+  .dom .lestnitsa::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(-58deg, #0000 0 60px, #2c2e34 60px 64px, #0000 64px 110px); clip-path:inset(0 0 0 55%); }
+  .dom .neonm { padding:2px 8px; border:2px solid var(--c); border-radius:6px; color:#fff; font:800 15px/1.2 Inter, system-ui, sans-serif; letter-spacing:.06em; white-space:nowrap;
+    text-shadow:0 0 4px #fff, 0 0 10px var(--c), 0 0 20px var(--c); box-shadow:0 0 12px var(--c), inset 0 0 10px color-mix(in srgb, var(--c) 40%, transparent); background:#0b0711cc; }
+  .dom .neonm.vert { writing-mode:vertical-rl; text-orientation:upright; padding:8px 2px; letter-spacing:0; }
+  .dom .neonm.migaet { animation: migaet 4.3s steps(1) infinite; }
+  @keyframes migaet { 0%,100%{opacity:1} 8%{opacity:.25} 10%{opacity:1} 12%{opacity:.35} 14%{opacity:1} 61%{opacity:1} 62%{opacity:.3} 63%{opacity:1} }
+  .dom .graffiti { font:900 52px/1 "Marker Felt", "Comic Sans MS", fantasy; color:var(--c); opacity:.55; transform:rotate(-7deg); letter-spacing:-.02em;
+    text-shadow: 0 0 2px var(--c), 3px 3px 0 #0008; white-space:nowrap; }
+  .kryshaerkera { background:linear-gradient(90deg,#1b1a22,#2d2b36); clip-path:polygon(0 0, 100% 0, 0 100%); backface-visibility:visible !important; }
+  .trotuar { background: repeating-linear-gradient(90deg, #0000 0 59px, #0006 59px 60px), repeating-linear-gradient(#0000 0 59px, #0006 59px 60px), #23232b; }
+  .bordyur { background:linear-gradient(#8a8c96, #3b3c44); }
+  .razmetka { background:#d8d6cf8c; }
+  .lyuk { border-radius:50%; background: repeating-radial-gradient(circle, #2c2d33 0 5px, #18191d 5px 9px); box-shadow: 0 0 0 4px #121216, 0 0 0 6px #3a3b42; }
+  .otrazh { background:repeating-linear-gradient(#0000 0 14px, var(--c) 14px 40px, #0000 40px 52px, var(--c) 52px 66px); opacity:.2; border-radius:40%;
+    -webkit-mask-image:linear-gradient(#000, #0000 85%), linear-gradient(90deg,#0000,#000 30%,#000 70%,#0000); -webkit-mask-composite:source-in; mask-image:linear-gradient(#000, #0000 85%), linear-gradient(90deg,#0000,#000 30%,#000 70%,#0000); mask-composite:intersect; }
+  .reshetka { background:repeating-linear-gradient(90deg,#2a2b31 0 6px, #08080a 6px 12px); }
+  .par { width:260px; height:360px; }
+  .par i { position:absolute; left:50%; bottom:0; width:200px; height:200px; margin-left:-100px; border-radius:50%;
+    background:radial-gradient(closest-side, #c9d2e033, #c9d2e000); animation: par 3.6s linear infinite; will-change:transform, opacity; }
+  .par i:nth-child(2) { animation-delay:-1.2s; } .par i:nth-child(3) { animation-delay:-2.4s; }
+  @keyframes par { 0% { transform:translateY(0) scale(.5); opacity:0 } 15% { opacity:1 } 100% { transform:translateY(-190px) scale(1.4); opacity:0 } }
+  .dozhd { position:fixed; inset:-100% 0 0 0; z-index:3; pointer-events:none; opacity:.22;
+    background: repeating-linear-gradient(103deg, #0000 0 22px, #cfe3ff 22px 23px, #0000 23px 61px),
+                repeating-linear-gradient(98deg, #0000 0 37px, #cfe3ffaa 37px 38px, #0000 38px 89px);
+    animation: dozhd .55s linear infinite; will-change:transform; }
+  @keyframes dozhd { from { transform:translate3d(0,0,0) } to { transform:translate3d(-14px,50%,0) } }
   .neonpolosa { width:14px; border-radius:7px; background:#fff; box-shadow:0 0 6px #fff, 0 0 18px var(--c), 0 0 40px var(--c); }
   .plashka { border:4px solid var(--c); border-radius:10px; background:color-mix(in srgb, var(--c) 18%, #0b0711); box-shadow:0 0 24px var(--c), inset 0 0 24px color-mix(in srgb, var(--c) 50%, transparent); }
   .zemlya { background: linear-gradient(90deg, #ff3fa422, #0000 30%, #0000 70%, #3fe6ff22), url(ulitsa2-media/asfalt.jpg) 0 0 / 80px 80px, #0a0a0e; }
@@ -82,6 +131,7 @@
 </style>
 </head>
 <body>
+<div class="dozhd" aria-hidden="true"></div>
 <div class="scena" id="scena"><div class="mir" id="mir"></div></div>
 <a class="knopka" id="naSayt" href="/">← на сайт</a>
 <button class="knopka" id="nazad" type="button" aria-label="назад по улице">‹ назад</button>
@@ -117,10 +167,59 @@ const T = (x,y,z,rest='') => `transform:translate3d(${x}px,${y}px,${z}px) ${rest
 // Конец улицы: горизонт картинки на 73% высоты — на уровень глаз.
 { const w = 15000, h = w*864/1536; el('konets', `width:${w}px;height:${h}px;`+T(-w/2, -h*0.73, KONETS_Z)); }
 // Мостовая и стены — кусками, растянутыми scale(), чтобы не растрировать огромные плоскости.
-for (let k=0;k<8;k++){ const d=1300, z1=900-k*d, h=1700;
+const TROT = 300; // тротуар; эркер выступает на SHIR*KX ≈ 263
+for (let k=0;k<8;k++){ const d=1300, z1=900-k*d;
   el('zemlya', `width:${2*POL/4}px;height:${d/4+1}px;`+T(-POL, ZEMLYA_Y, z1-d,'rotateX(90deg) scale(4)'));
-  el('stena', `width:${d/3+1}px;height:${h/3}px;`+T(-POL, ZEMLYA_Y-h, z1,'rotateY(90deg) scale(3)'));
-  el('stena', `width:${d/3+1}px;height:${h/3}px;`+T(POL, ZEMLYA_Y-h, z1-d,'rotateY(-90deg) scale(3)')); }
+  for (const s of [-1,1]) {
+    el('trotuar', `width:${TROT/4}px;height:${d/4+1}px;background-size:15px 15px;`+T(s<0?-POL:POL-TROT, ZEMLYA_Y-14, z1-d,'rotateX(90deg) scale(4)'));
+    el('bordyur', `width:${d/4+1}px;height:4px;`+T(s*(POL-TROT), ZEMLYA_Y-14, s<0?z1:z1-d, `rotateY(${s<0?-90:90}deg) scale(4)`)); }
+  for (let m=0;m<2;m++) el('razmetka', `width:14px;height:320px;`+T(-7, ZEMLYA_Y-1, z1-260-m*650, 'rotateX(90deg)'));
+}
+// Дома: на каждую пару — секция фасада длиной SHAG_Z с обеих сторон (до и после улицы — без заведений).
+const rnd = (seed => () => (seed = (seed*16807) % 2147483647) / 2147483647)(20261212);
+const VYV_MEL = ['ЛАПША','РЕМОНТ','24 ЧАСА','АПТЕКА','КАРАОКЕ','ХОСТЕЛ','ШАУРМА','ТАТУ','КОПИ-ЦЕНТР','БАР «ЛУЖА»','ПЕЛЬМЕНИ','ОБМЕН','ГОСТИНИЦА','КЛУБ'];
+const NEON_C = ['--rozov','--goluboy','--fiol','--zhyolt','--zel','--lampa'];
+let nVyv = 0, nMig = 0;
+function dom(j, levo){
+  const W = 750, zav = j>=0 && j<ZAVEDENIYA.length/2;
+  const blizh = levo ? 0 : W-251;           // ближняя к камере часть секции (с дверью)
+  const dal = levo ? W-251 : 0;             // дальняя часть (лестница, неон, граффити)
+  let h = '';
+  for (const y of [148, 258, 368, 478]) h += `<div class="karniz" style="top:${y+72}px"></div>`;
+  for (const y of [148, 258, 368, 478]) for (let x=22; x<W-40; x+=74) {
+    const r = rnd(); const c = r<0.22 ? 't' : r<0.34 ? 'h' : ''; const sh = c && rnd()<0.35 ? ' sh' : '';
+    h += `<div class="okno ${c}${sh}" style="left:${x}px;top:${y}px"></div>`; }
+  if (zav) h += `<div class="proyom" style="left:244px;width:262px"></div>`;
+  // дверь со ступенькой, козырьком, фонариком и адресной табличкой
+  const dx = blizh + 95;
+  h += `<div class="kozyr" style="left:${dx-15}px"></div><div class="fonarik" style="left:${dx+26}px"></div><div class="dverka" style="left:${dx}px"></div><div class="stupen" style="left:${dx-12}px"></div>`
+     + `<div class="adres" style="left:${dx+72}px">ул. Ночная, ${(j+2)*2+(levo?1:2)}</div>`;
+  // водосточные трубы по краям секции, кондиционеры
+  h += `<div class="truba" style="left:4px"></div><div class="truba" style="left:${W-16}px"></div>`;
+  for (let n=0;n<3;n++) h += `<div class="konder" style="left:${(dal+30+rnd()*170)|0}px;top:${[205,315,425][n]}px"></div>`;
+  // пожарная лестница — через секцию
+  if ((j+(levo?0:1))%2===0) h += `<div class="lestnitsa" style="left:${dal+20}px;top:130px;height:440px"></div>`;
+  // мелкий неон: вертикальный флажок на этажах и табличка у входа, кириллица — кодом
+  const c1 = NEON_C[(nVyv)%6], c2 = NEON_C[(nVyv+3)%6];
+  const mig1 = nMig++ % 5 === 1 ? ' migaet' : '';
+  h += `<div class="neonm vert${mig1}" style="--c:var(${c1});left:${dal+(levo?210:20)}px;top:180px">${VYV_MEL[nVyv++%VYV_MEL.length].replace(/[^А-ЯЁ0-9]/g,'').slice(0,7)}</div>`;
+  h += `<div class="neonm" style="--c:var(${c2});left:${dal+30}px;top:600px">${VYV_MEL[nVyv++%VYV_MEL.length]}</div>`;
+  if ((j+(levo?1:0))%3===0) h += `<div class="graffiti" style="--c:var(${NEON_C[(j+4)%6]});left:${dal+20}px;top:700px">${['ИГРАЙ','НЕ СПИ','ДЫШИ','ЕЩЁ РАЗ'][(j+8)%4]}</div>`;
+  return h;
+}
+const H_DOM = 1700;
+for (let j=-1;j<=6;j++){
+  const a = zPary(j), z1 = a + (SHAG_Z - SHIR*KZ)/2;   // ближний край секции
+  el('dom', `width:750px;height:850px;`+T(-POL, ZEMLYA_Y-H_DOM, z1, 'rotateY(90deg) scale(2)'), dom(j,true));
+  el('dom', `width:750px;height:850px;`+T(POL, ZEMLYA_Y-H_DOM, z1-SHAG_Z, 'rotateY(-90deg) scale(2)'), dom(j,false));
+  // решётка с паром у стены и люк на мостовой
+  if (j>=0 && j<5) {
+    const s = j%2 ? 1 : -1, zg = z1 - 120;
+    el('reshetka', `width:120px;height:160px;`+T(s<0?-POL+130:POL-250, ZEMLYA_Y-15, zg-160, 'rotateX(90deg)'));
+    el('par', T(s<0?-POL+60:POL-320, ZEMLYA_Y-15-360, zg-80, `rotateY(${s<0?40:-40}deg)`), '<i></i><i></i><i></i>');
+    el('lyuk', `width:110px;height:110px;`+T(-180+j*70, ZEMLYA_Y-2, z1-700, 'rotateX(90deg)'));
+  }
+}
 // Флаг «ИГРЫ» над началом улицы, слева.
 el('flag', T(-POL+20, -520, Z0+420), '<span>ИГРЫ</span>');
 
@@ -136,23 +235,24 @@ ZAVEDENIYA.forEach((z,i)=>{
                   : T(POL - SHIR*KX, ZEMLYA_Y-VYS, a - SHIR*KZ, `rotateY(${-(90-UGOL)}deg)`);
   const e = el('zav', `--c:var(${z.c});`+tr, `<div class="vyv">${z.t}</div><div class="markiza"></div>${steklo}<div class="tsokol"></div>`);
   e.dataset.storona = levo ? 'L' : 'R'; VITRINY.push(e);
+  // крыша эркера: треугольник между стеной и выступающим краем — витрина встроена в дом, а не стоит ларьком
+  el('kryshaerkera', `width:${SHIR*KX}px;height:${SHIR*KZ}px;`+(levo
+     ? T(-POL, ZEMLYA_Y-VYS+80, a-SHIR*KZ, 'rotateX(90deg)')
+     : T(POL, ZEMLYA_Y-VYS+80, a-SHIR*KZ, 'rotateX(90deg) scaleX(-1)')));
+  // отражение вывески и витрины в мокром асфальте — полосы к прохожему
+  for (const [dx,w] of [[-60,140],[90,90]])
+    el('otrazh', `--c:var(${z.c});width:${w}px;height:900px;`+T((levo?-POL+TROT:POL-TROT-w) + (levo?dx+60:-dx-60), ZEMLYA_Y-1, a-200, 'rotateX(90deg)'));
   // отсвет на мокром асфальте перед витриной
   el('blik', `width:520px;height:${SHIR*KZ}px;background:linear-gradient(${levo?90:270}deg, color-mix(in srgb, var(${z.c}) 50%, transparent), transparent 85%);`
     + T(levo ? -POL : POL-520, ZEMLYA_Y-1, a - SHIR*KZ, 'rotateX(90deg)'));
   if (levo) { // между парами: двери в стенах, фонари с обеих сторон, провод через улицу
     const g = a - SHIR*KZ - (SHAG_Z - SHIR*KZ)/2;
     for (const s of [-1,1]) {
-      el('dver', `--c:var(${z.c});`+T(s*POL, ZEMLYA_Y-300, g + (s<0?60:-60), `rotateY(${-s*90}deg)`));
       el('stolb', T(s*(POL-90), ZEMLYA_Y-560, g-200));
       el('lampa', T(s*(POL-90)-18, ZEMLYA_Y-590, g-200));
       el('blik', `width:460px;height:460px;background:radial-gradient(closest-side,#ffb07038,transparent);`+T(s*(POL-90)-230, ZEMLYA_Y-1, g+30,'rotateX(90deg)'));
     }
     el('provod', `width:${2*POL}px;`+T(-POL, -760 - (j%2)*70, g));
-    const C=['--rozov','--goluboy','--fiol','--zhyolt','--zel'];
-    el('neonpolosa', `--c:var(${C[j%5]});height:420px;`+T(-POL+3, -620, g+150, 'rotateY(90deg)'));
-    el('plashka', `--c:var(${C[(j+2)%5]});width:260px;height:120px;`+T(-POL+3, -900, g+40, 'rotateY(90deg)'));
-    el('neonpolosa', `--c:var(${C[(j+1)%5]});height:420px;`+T(POL-3, -620, g-150, 'rotateY(-90deg)'));
-    el('plashka', `--c:var(${C[(j+3)%5]});width:200px;height:200px;`+T(POL-3, -980, g+260, 'rotateY(-90deg)'));
     el('luzha', `width:${300+(j%3)*120}px;height:${500+(j%2)*300}px;`+T(-120+(j%3)*90, ZEMLYA_Y-1, g-150, 'rotateX(90deg)'));
   }
 });
@@ -164,6 +264,7 @@ function nastroit(){
   REZHIM = portret ? 'odin' : 'para';
   SHAGI = portret ? ZAVEDENIYA.map((_,i)=>[i]) : ZAVEDENIYA.map((_,i)=>i).filter(i=>i%2===0).map(i=>[i,i+1]);
   P = portret ? H*0.62 : Math.min(W*0.55, H*0.98);
+  document.documentElement.style.setProperty('--gor', portret ? '52%' : '40%');
   document.getElementById('scena').style.perspective = P+'px';
 }
 function kamera(k){
