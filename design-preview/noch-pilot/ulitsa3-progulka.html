@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Игры — ночная улица</title>
+<!-- Улица v3, 12.12.2026: выбор Сергея «B, вдоль улицы». Каждый шаг — генерация Codex (gpt-6-astra) в одном ракурсе вдоль той же улицы,
+     лавки за стеклом — часть картинки; кодом только петли на чёрных экранах (гомография по 4 углам, найденным по пикселям, tools: ugly.py),
+     стекло (блик, отражение, капли), карточки и прогулка: наезд с растворением. Телефон — свои вертикальные кадры, одна лавка на шаг.
+     Координаты экранов — в пикселях своего фона. Не для боя. -->
+<style>
+  :root { --fiol:#c06bff; --zel:#4dff7a; --rozov:#ff5fb4; --goluboy:#4fe0ff; --lampa:#ffab3d; --zhyolt:#ffe14d; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#07060a; font-family:"Inter", system-ui, -apple-system, sans-serif; touch-action:pan-y; -webkit-tap-highlight-color:transparent; }
+  #scena { position:fixed; inset:0; overflow:hidden; }
+  .sloy { position:absolute; left:0; top:0; transform-origin:0 0; opacity:0; visibility:hidden; will-change:transform,opacity; }
+  .sloy.vidim { visibility:visible; }
+  .sloy.tek { opacity:1; }
+  .sloy.uhod { transition: transform .8s cubic-bezier(.45,0,.3,1), opacity .8s ease-in; }
+  .sloy.prihod { transition: transform .8s cubic-bezier(.2,.6,.3,1), opacity .55s ease-out .15s; }
+  .fon { position:absolute; left:0; top:0; display:block; }
+  .kv { position:absolute; left:0; top:0; transform-origin:0 0; }
+  .ekran { width:560px; height:400px; overflow:hidden; background:#000; display:block; cursor:pointer; }
+  .ekran video, .ekran img { width:100%; height:100%; object-fit:cover; filter:brightness(.82) saturate(.9) contrast(.95); display:block; }
+  .ekran.celikom video { object-fit:contain; }
+  .ekran::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background: linear-gradient(115deg, #fff0 0 28%, #ffffff17 34%, #fff0 42%, #fff0 74%, #ffffff0d 79%, #fff0 84%), linear-gradient(#0000 75%, #0006);
+    box-shadow: inset 0 0 40px #000a; }
+  .avtomaty { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:6px; box-sizing:border-box; background:#050507; }
+  .avtomaty a { position:relative; overflow:hidden; border-radius:3px; display:block; }
+  .avtomaty a img { width:100%; height:100%; object-fit:cover; display:block; filter:brightness(.85); }
+  .avtomaty a span { position:absolute; left:0; right:0; bottom:0; padding:2px 4px; font-size:22px; font-weight:800; color:#fff; background:#000a; text-align:center; }
+  .avtomaty::after { display:none; }
+  .steklo { position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:none; overflow:hidden; width:1000px; height:1000px;
+    background:
+      linear-gradient(108deg, #fff0 0 18%, #ffffff16 24%, #fff0 31%, #fff0 62%, #ffe2b00f 68%, #fff0 74%),
+      radial-gradient(circle at 30% 40%, #ffffff2e 0 1.2px, #0000 2.2px) 0 0 / 37px 53px,
+      radial-gradient(circle at 60% 70%, #ffffff1f 0 .9px, #0000 1.8px) 11px 7px / 29px 43px,
+      radial-gradient(circle at 50% 50%, #ffffff1c 0 1.8px, #0000 3.2px) 5px 19px / 67px 59px; }
+  .steklo::before { content:""; position:absolute; inset:-10px; background:var(--fon) 100% 55% / cover; transform:scaleX(-1);
+    filter:blur(9px); opacity:.16; mix-blend-mode:screen; }
+  /* карточки — интерфейс, не сцена: внизу справа, над проезжей частью, отражения вывесок на тротуаре открыты */
+  .kartochki { position:fixed; z-index:5; right:max(14px, env(safe-area-inset-right)); bottom:max(14px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; width:min(430px, calc(100vw - 28px)); }
+  .kartochka { display:flex; align-items:center; gap:12px; min-height:56px; padding:6px 8px 6px 16px; border-radius:12px; box-sizing:border-box;
+    background:#120c0ae6; border:1px solid #ffffff1f; color:#ece6dc; font-size:15px; line-height:1.25; }
+  .kartochka b { font-size:15px; letter-spacing:.08em; color:var(--c); text-shadow:0 0 10px var(--c); white-space:nowrap; }
+  .kartochka div { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .kartochka span { font-size:14px; opacity:.9; }
+  .kartochka a, .kartochka i { flex:none; min-height:44px; display:inline-flex; align-items:center; padding:0 18px; border-radius:999px; background:var(--c); color:#0a0610; font-weight:800; font-size:14px; letter-spacing:.1em; text-decoration:none; font-style:normal; }
+  .kartochka i { background:#ffffff1f; color:#ece6dc; letter-spacing:.04em; font-weight:700; }
+  .nav { position:fixed; z-index:6; left:max(14px, env(safe-area-inset-left)); top:max(14px, env(safe-area-inset-top)); min-height:44px; display:flex; align-items:center; padding:0 16px; box-sizing:border-box;
+    border-radius:999px; border:1px solid #ffffff40; background:#07060dcc; color:#fff; font-weight:700; font-size:15px; text-decoration:none; }
+  .shagi { position:fixed; z-index:6; right:max(14px, env(safe-area-inset-right)); top:max(14px, env(safe-area-inset-top)); display:flex; gap:8px; align-items:center; }
+  .shagi button { min-width:44px; min-height:44px; border-radius:999px; border:1px solid #ffffff40; background:#07060dcc; color:#fff; font:700 15px/1 inherit; padding:0 16px; cursor:pointer; white-space:nowrap; }
+  .shagi button:disabled { opacity:.35; cursor:default; }
+  .tochki { display:flex; gap:6px; padding:0 6px; }
+  .tochki b { width:8px; height:8px; border-radius:50%; background:#ffffff40; }
+  .tochki b.tek { background:#ffd9a0; }
+  .dozhd { position:fixed; inset:-100% 0 0 0; z-index:3; pointer-events:none; opacity:.07;
+    background: repeating-linear-gradient(103deg, #0000 0 22px, #cfe3ff 22px 23px, #0000 23px 61px),
+                repeating-linear-gradient(98deg, #0000 0 37px, #cfe3ffaa 37px 38px, #0000 38px 89px);
+    animation: dozhd .55s linear infinite; will-change:transform; }
+  @keyframes dozhd { from { transform:translate3d(0,0,0) } to { transform:translate3d(-14px,50%,0) } }
+  @media (max-width:600px) and (min-height:501px) { .shagi { top:auto; right:auto; left:50%; transform:translateX(-50%); bottom:max(14px, env(safe-area-inset-bottom)); } }
+  @media (max-height:500px) { .kartochki { flex-direction:row; width:auto; gap:6px; bottom:max(8px, env(safe-area-inset-bottom)); } .kartochka { min-height:44px; padding:0 0 0 12px; gap:8px; } .kartochka span { display:none; } .kartochka b { font-size:13px; } .kartochka a, .kartochka i { padding:0 12px; font-size:13px; } }
+</style>
+</head>
+<body>
+<div id="scena"></div>
+<div class="dozhd" aria-hidden="true"></div>
+<a class="nav" href="/">← на сайт</a>
+<div class="shagi"><button id="nazad" aria-label="назад">←</button><div class="tochki" id="tochki"></div><button id="dalshe">дальше →</button></div>
+<div class="kartochki" id="kartochki"></div>
+<script>
+const A='https://aka-gst.ru', M='vitrina-ulitsa-pilot-media/';
+// Порядок заведений — константа прогулки v2 (ulitsa-progulka.html), пары по шагам.
+const ZAVEDENIYA = {
+  muha:   { t:'МУХА',        c:'--fiol',    v:'muha-rost',  g:'Вырасти свою муху — и сразись с ней',   url:A+'/muha/', celikom:1 },
+  qq:     { t:'QUEQUEST',    c:'--zel',     v:'quequest',   g:'Таскай ящики — потом научи склад сам',  url:A+'/quequest/' },
+  fight:  { t:'FIGHT BODY',  c:'--rozov',   v:'fight-body', g:'Подойди к груше и бей: она даёт сдачи', url:A+'/fight-body/' },
+  pulse:  { t:'PULSE ARENA', c:'--goluboy', v:'pulse-boy',  g:'Бой с ботами, у которых мозг мухи',     url:A+'/pulse-arena/' },
+  grom:   { t:'ГРОМОЛЕСЬЕ',  c:'--lampa',   v:'gromolesye', g:'Школа магии, чудо, тайна',              url:A+'/gromolesye/' },
+  znaki:  { t:'ЗНАКИ',       c:'--zhyolt',  v:'znaki',      g:'Глазами ребёнка забор — не помеха' },
+  arkada: { t:'АРКАДА',      c:'--goluboy', g:'Девять автоматов — каждый открывает свою игру', arkada:[
+      ['Арена мух','muha','/muha/'],['Техномагия','m-technomagic','/technomagic/'],['Claw','m-neon-claw','/claw/'],
+      ['Один удар','m-odin-udar','/hotline-abakan/'],['Стелс','m-stealth','/stealth/'],['Наотмашь','m-worm','/naotmash/'],
+      ['Стихии','m-knb','/stihii/'],['Тетколор','m-tetcolor','/tetcolor/'],['Линии','m-neon-lines','/lines/']] },
+  master: { t:'МАСТЕРСКАЯ',  c:'--rozov',   g:'Kinetic · Паук · Noxi · Voidwing · Снос · Black Ice — собираются', stroyka:1 },
+};
+// Кадры: фон, его размер, экраны {z: заведение, q: 4 угла чёрного экрана}, стекло {q: 4 угла стекла витрины}, точка наезда (куда идём).
+const KADRY = /*KADRY*/{"pk":[{"fon":"ulitsa3-media/pk1.jpg","w":1672,"h":941,"k":[1180,545],"e":[{"z":"muha","q":[[183,379],[565,419],[563,589],[183,601]],"s":[[92,290],[636,355],[636,675],[92,715]]},{"z":"qq","q":[[719,429],[951,451],[943,581],[717,583]],"s":[[684,365],[1016,405],[1016,640],[684,662]]}]},{"fon":"ulitsa3-media/pk2.jpg","w":1672,"h":941,"k":[1180,545],"e":[{"z":"fight","q":[[183,379],[563,415],[563,591],[183,601]],"s":[[92,290],[636,355],[636,675],[92,715]]},{"z":"pulse","q":[[719,427],[951,449],[949,575],[715,585]],"s":[[684,365],[1016,405],[1016,640],[684,662]]}]},{"fon":"ulitsa3-media/pk3.jpg","w":1672,"h":941,"k":[1180,545],"e":[{"z":"grom","q":[[185,379],[563,417],[563,591],[183,603]],"s":[[92,290],[636,355],[636,675],[92,715]]},{"z":"znaki","q":[[719,429],[949,451],[945,579],[715,587]],"s":[[684,365],[1016,405],[1016,640],[684,662]]}]},{"fon":"ulitsa3-media/pk4.jpg","w":1672,"h":941,"k":[1180,545],"e":[{"z":"arkada","q":[[187,379],[557,415],[557,595],[187,603]],"s":[[92,290],[636,355],[636,675],[92,715]]},{"z":"master","q":null,"s":[[684,365],[1016,405],[1016,640],[684,662]]}]}],"tel":[{"fon":"ulitsa3-media/tel-muha.jpg","w":1064,"h":1478,"k":[532,739],"e":[{"z":"muha","q":[[267,593],[795,591],[795,871],[265,871]],"s":[[236,562],[826,560],[826,902],[234,902]]}],"kart":[532,1066]},{"fon":"ulitsa3-media/tel-qq.jpg","w":941,"h":1672,"k":[470,836],"e":[{"z":"qq","q":[[251,675],[681,677],[683,921],[249,921]],"s":[[220,644],[712,646],[714,952],[218,952]]}],"kart":[470,1141]},{"fon":"ulitsa3-media/tel-fight.jpg","w":941,"h":1672,"k":[470,836],"e":[{"z":"fight","q":[[239,687],[657,691],[661,911],[241,909]],"s":[[208,656],[688,660],[692,942],[210,940]]}],"kart":[470,1131]},{"fon":"ulitsa3-media/tel-pulse.jpg","w":941,"h":1672,"k":[470,836],"e":[{"z":"pulse","q":[[241,603],[701,605],[701,853],[241,853]],"s":[[210,572],[732,574],[732,884],[210,884]]}],"kart":[470,1073]},{"fon":"ulitsa3-media/tel-grom.jpg","w":941,"h":1672,"k":[470,836],"e":[{"z":"grom","q":[[245,679],[693,679],[693,929],[245,929]],"s":[[214,648],[724,648],[724,960],[214,960]]}],"kart":[470,1149]},{"fon":"ulitsa3-media/tel-znaki.jpg","w":1064,"h":1478,"k":[532,739],"e":[{"z":"znaki","q":[[287,611],[771,609],[771,875],[285,875]],"s":[[256,580],[802,578],[802,906],[254,906]]}],"kart":[532,1070]},{"fon":"ulitsa3-media/tel-arkada.jpg","w":941,"h":1672,"k":[470,836],"e":[{"z":"arkada","q":[[245,617],[685,617],[681,863],[247,863]],"s":[[214,586],[716,586],[712,894],[216,894]]}],"kart":[470,1083]},{"fon":"ulitsa3-media/tel-master.jpg","w":941,"h":1672,"k":[470,836],"e":[{"z":"master","q":null,"s":null}],"kart":[470,1136]}]}/*/KADRY*/;
+const telefon = () => innerWidth/innerHeight < 0.8;
+let rezhim = null, shag = 0, edem = false, sloi = [];
+
+function vpisat(el, q){
+  const w=el.offsetWidth, h=el.offsetHeight;
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q; const dx1=x1-x2, dx2=x3-x2, dy1=y1-y2, dy2=y3-y2, sx=x0-x1+x2-x3, sy=y0-y1+y2-y3;
+  let g=0, hh=0; if (sx||sy){ const den=dx1*dy2-dx2*dy1; g=(sx*dy2-dx2*sy)/den; hh=(dx1*sy-sx*dy1)/den; }
+  const a=x1-x0+g*x1, b=x3-x0+hh*x3, d=y1-y0+g*y1, e=y3-y0+hh*y3;
+  el.style.transform=`matrix3d(${a/w},${d/w},0,${g/w},${b/h},${e/h},0,${hh/h},0,0,1,0,${x0},${y0},0,1)`;
+}
+function ekran(z, q){
+  const Z=ZAVEDENIYA[z]; let el;
+  if (Z.arkada){ el=document.createElement('div'); el.className='kv ekran avtomaty';
+    el.innerHTML=Z.arkada.map(([n,v,u])=>`<a href="${A+u}"><img loading="lazy" src="${M+v}.jpg" alt=""><span>${n}</span></a>`).join(''); }
+  else { el=document.createElement(Z.url?'a':'div'); el.className='kv ekran'+(Z.celikom?' celikom':''); if (Z.url) el.href=Z.url;
+    el.innerHTML=`<video muted loop playsinline preload="none" poster="${M+Z.v}.jpg" data-src="${M+Z.v}.mp4"></video>`; }
+  el.dataset.z=z; requestAnimationFrame(()=>vpisat(el,q)); vpisat(el,q); return el;
+}
+function sobrat(){
+  const R=telefon()?'tel':'pk'; if (R===rezhim) return razmer(); rezhim=R; shag=Math.min(shag, KADRY[R].length-1);
+  const sc=document.getElementById('scena'); sc.innerHTML=''; sloi=KADRY[R].map((K,i)=>{
+    const s=document.createElement('div'); s.className='sloy'; s.style.width=K.w+'px'; s.style.height=K.h+'px';
+    s.style.setProperty('--fon',`url(${K.fon})`); 
+    s.innerHTML=`<img class="fon" src="${K.fon}" width="${K.w}" height="${K.h}" alt="" decoding="async">`;
+    sc.appendChild(s);
+    K.e.forEach(e=>{ if (e.q) s.appendChild(ekran(e.z, e.q)); });
+    K.e.forEach(e=>{ if(!e.s) return; const st=document.createElement('div'); st.className='steklo'; s.appendChild(st); vpisat(st,e.s); });
+    return s; });
+  const t=document.getElementById('tochki'); t.innerHTML=KADRY[R].map(()=>'<b></b>').join('');
+  razmer(); pokazat(shag, 0);
+}
+function razmer(){
+  sloi.forEach((s,i)=>{ const K=KADRY[rezhim][i]; s._m=Math.max(innerWidth/K.w, innerHeight/K.h); s._K=K;
+    if (!s.classList.contains('uhod')&&!s.classList.contains('prihod')) s.style.transform=poza(s,1); });
+  mestoKart(shag);
+}
+// Наезд к точке схода улицы K.k: экранная точка p = Vs(1-k) + k·(центр + (p-w/2)·m).
+const poza=(s,k)=>{ const K=s._K, m=s._m, W=innerWidth, H=innerHeight;
+  const vx=W/2+(K.k[0]-K.w/2)*m, vy=H/2+(K.k[1]-K.h/2)*m;
+  return `translate(${vx*(1-k)+k*(W/2-K.w*m/2)}px,${vy*(1-k)+k*(H/2-K.h*m/2)}px) scale(${m*k})`; };
+// Следующий и предыдущий шаги готовятся заранее: картинка раскодирована, петли загружены — смена шага не платит за них в первом кадре.
+function prigotovit(i){ [i+1,i-1].forEach(j=>{ const s=sloi[j]; if(!s||s._gotov) return; s._gotov=1;
+  s.querySelector('.fon').decode?.().catch(()=>{}); s.querySelectorAll('video').forEach(v=>{ if(!v.src){ v.preload='auto'; v.src=v.dataset.src; } }); }); }
+function video(i, igraet){
+  sloi[i]?.querySelectorAll('video').forEach(v=>{ if (igraet){ if(!v.src) v.src=v.dataset.src; v.play().catch(()=>{}); } else v.pause(); });
+}
+function kartochki(i){
+  const K=KADRY[rezhim][i]; document.getElementById('kartochki').innerHTML=K.e.map(e=>{ const Z=ZAVEDENIYA[e.z];
+    const knopka=Z.url?`<a href="${Z.url}">ИГРАТЬ</a>`:Z.arkada?'':`<i>${Z.stroyka?'СТРОИТСЯ':'СКОРО'}</i>`;
+    return `<div class="kartochka" style="--c:var(${Z.c})"><div><b>${Z.t}</b><span>${Z.g}</span></div>${knopka}</div>`; }).join('');
+  mestoKart(i);
+  document.querySelectorAll('#tochki b').forEach((b,j)=>b.classList.toggle('tek',j===i));
+  document.getElementById('nazad').disabled=i===0; document.getElementById('dalshe').disabled=i===sloi.length-1;
+}
+// Телефон: карточка на цоколе под витриной (точка кадра kart), чтобы не закрывать отражение вывески на тротуаре.
+function mestoKart(i){
+  const K=KADRY[rezhim]?.[i], s=sloi[i], el=document.getElementById('kartochki'); if (!K||!s) return;
+  if (K.kart){ const y=innerHeight/2+(K.kart[1]-K.h/2)*s._m; el.style.bottom='auto'; el.style.top=Math.min(y, innerHeight-el.offsetHeight-72)+'px';
+    el.style.right='auto'; el.style.left='50%'; el.style.transform='translateX(-50%)'; }
+  else { el.style.top=el.style.left=el.style.transform=''; el.style.bottom=''; el.style.right=''; }
+}
+function pokazat(i){
+  sloi.forEach((s,j)=>{ s.className='sloy'+(j===i?' vidim tek':''); s.style.transform=poza(s,1); });
+  video(i,true); kartochki(i); setTimeout(()=>prigotovit(i), 300);
+}
+function idti(d){
+  const n=shag+d; if (edem||n<0||n>=sloi.length) return false; edem=true;
+  const st=sloi[shag], nv=sloi[n];
+  // вперёд: старый кадр наезжает к точке и тает, новый проявляется из чуть уменьшенного; назад — наоборот
+  nv.className='sloy vidim'; nv.style.transform=poza(nv, d>0?.86:1.22); nv.style.opacity=0; video(shag,false);
+  st.className='sloy vidim tek';
+  nv.offsetWidth;
+  st.classList.add('uhod'); nv.classList.add('prihod');
+  st.style.transform=poza(st, d>0?1.35:.88); st.style.opacity=0;
+  nv.style.transform=poza(nv,1); nv.style.opacity=1;
+  kartochki(n);
+  setTimeout(()=>{ st.className='sloy'; st.style.opacity=''; nv.className='sloy vidim tek'; nv.style.opacity=''; shag=n; edem=false; video(n,true); prigotovit(n); }, 820);
+  return true;
+}
+document.getElementById('dalshe').onclick=()=>idti(1);
+document.getElementById('nazad').onclick=()=>idti(-1);
+addEventListener('keydown',e=>{ if(e.key==='ArrowRight') idti(1); if(e.key==='ArrowLeft') idti(-1); });
+let tx=null, ty=0;
+addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; },{passive:true});
+addEventListener('touchend',e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty; tx=null;
+  if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.3) idti(dx<0?1:-1); },{passive:true});
+addEventListener('resize', sobrat);
+sobrat();
+window.__ulitsa = { idti, get shag(){return shag}, get shagov(){return sloi.length}, get edem(){return edem}, get rezhim(){return rezhim} };
+</script>
+</body>
+</html>
