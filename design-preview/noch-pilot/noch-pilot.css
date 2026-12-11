@@ -1,0 +1,87 @@
+/* Общий стиль пилотов «Ночная улица» (Игры) и «Ночной стол» (Работа), 11.12.2026. Не для боя.
+   Правила: первый экран — ≥5 окон, окно ≥10% кадра; без вертикального скролла; дальше — листание вбок
+   (scroll-snap, точки, кнопка «дальше»); телефон стоя — 3 крупных окна на экран, лёжа — 3 в ряд. */
+:root { --tekst: #f2eefb; --tusk: #b3abc9; --rozov: #ff3fa4; --goluboy: #35e4ff; --zhyolt: #ffd23f; --zel: #4dff9a; --fiol: #a66bff; --lampa: #ffb45c; --stena: #0b0a12; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07060d; color: var(--tekst); font: 16px/1.35 "Manrope", system-ui, sans-serif; }
+.ulitsa { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); background: var(--fon) center bottom / cover no-repeat, #07060d; }
+.shapka { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.shapka h1 { margin: 0; font: 800 clamp(18px, 2vw, 26px)/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 0 12px var(--fiol), 0 2px 8px #000; }
+.shapka span { color: var(--tusk); font-size: 13px; text-shadow: 0 1px 4px #000; }
+
+/* Лента страниц: листается вбок, вертикали нет */
+.doma { display: flex; min-height: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.doma::-webkit-scrollbar { display: none; }
+.stranitsa { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: grid; gap: clamp(10px, 1.3vw, 20px); align-content: stretch; padding: 8px 2px 4px; min-height: 0; }
+.s1 { grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1fr; }
+.s1 > .okno { grid-column: span 2; }
+.s1.pyat > .okno:nth-of-type(n+4) { grid-column: span 3; }
+.s2, .s3 { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto 1fr 1fr; }
+.zagolovok-str { grid-column: 1 / -1; margin: 0; font: 800 15px/1 system-ui; letter-spacing: .14em; text-transform: uppercase; color: var(--zhyolt); text-shadow: 0 0 10px var(--zhyolt), 0 1px 4px #000; }
+.zagolovok-str small { color: var(--tusk); font-weight: 400; letter-spacing: 0; text-transform: none; text-shadow: 0 1px 4px #000; }
+
+.okno { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 0; }
+.okno > .vyveska, .okno > .niz, .okno > .korpus { flex: none; }
+.okno > .steklo { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; max-height: none; }
+.vyveska { font: 800 clamp(12px, 1.1vw, 16px)/1.1 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--c); text-shadow: 0 0 6px var(--c), 0 0 18px var(--c), 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Окно врезано в стену: тёмный откос, неоновая рама, свет падает вниз наружу */
+.steklo { position: relative; width: 100%; border-radius: 4px; overflow: hidden; background: #000; aspect-ratio: 16 / 10; max-height: var(--vys, calc((100dvh - 255px) / 2));
+  border: 2px solid var(--c); box-shadow: 0 0 0 5px var(--stena), 0 0 0 6px #ffffff14, inset 0 0 24px #000c, 0 0 22px -4px var(--c), 0 26px 40px -24px var(--c); }
+.s1.pyat > .okno:nth-of-type(n+4) .steklo { aspect-ratio: 16 / 8; }
+.s2 .steklo, .s3 .steklo { max-height: var(--vys2, calc((100dvh - 300px) / 2)); }
+.steklo video, .steklo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.steklo .vzglyad { position: absolute; inset: 0; pointer-events: none; } /* этап 2: «предметы-входы» сцены */
+.naezd { animation: naezd 9s ease-in-out infinite alternate; } @keyframes naezd { to { transform: scale(1.1); } }
+.stroyka { position: absolute; left: 8px; top: 8px; z-index: 1; padding: 2px 8px; border-radius: 4px; background: #000c; color: var(--zhyolt); font: 700 11px/1.4 system-ui; letter-spacing: .08em; text-transform: uppercase; }
+.s3 .steklo video { filter: saturate(.55) brightness(.8); }
+.fakt { position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 10px; border-radius: 4px; background: #000d; color: var(--c); font: 800 clamp(15px, 1.4vw, 21px)/1.1 system-ui; text-shadow: 0 0 10px var(--c); max-width: calc(100% - 16px); }
+/* Окно-число: результат крупно, читается на 10%-окне */
+.chislo { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; padding: 8px; background: radial-gradient(80% 80% at 50% 45%, #0000 0, #000c 100%), var(--kadr) center / cover; }
+.chislo b { font: 900 clamp(34px, 4.4vw, 70px)/.95 system-ui; color: var(--c); text-shadow: 0 0 18px var(--c), 0 2px 6px #000; }
+.chislo i { font: 700 clamp(12px, 1.05vw, 15px)/1.25 system-ui; font-style: normal; color: #fff; text-shadow: 0 1px 4px #000; max-width: 26ch; margin: 0 auto; }
+
+.niz { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.glagol { flex: 1; min-width: 0; margin: 0; font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; text-shadow: 0 1px 4px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.glagol small { display: block; font-weight: 400; color: var(--tusk); font-size: .84em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.glagol small a { color: var(--tusk); }
+.igrat { flex: none; min-height: 44px; min-width: 92px; display: inline-grid; place-items: center; padding: 0 14px; border-radius: 999px; background: var(--c); color: #07060d; font: 800 13px/1 system-ui; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; box-shadow: 0 0 18px -2px var(--c); }
+.igrat[aria-disabled=true] { background: #000a; color: var(--c); border: 1px dashed var(--c); box-shadow: none; }
+.s2 .igrat, .s3 .igrat { min-width: 72px; padding: 0 10px; font-size: 12px; }
+
+/* Ноутбук — один из предметов стола: экран с петлёй, корпус и клавиатура снизу */
+.noutbuk .steklo { border: 10px solid #1c1b22; border-bottom-width: 14px; border-radius: 10px 10px 2px 2px; box-shadow: 0 0 0 1px #3a3742, 0 0 40px -6px var(--lampa), inset 0 0 0 1px #000; }
+.noutbuk .korpus { height: 9px; margin: -10px -6% -9px; border-radius: 0 0 12px 12px; background: linear-gradient(#55525e, #2a2830 60%, #121117); box-shadow: 0 10px 24px -6px #000, 0 -1px 0 #77737f inset; position: relative; }
+.noutbuk .korpus::after { content: ''; position: absolute; left: 42%; right: 42%; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: #1a191f; }
+
+.dalshe { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding-top: 4px; min-width: 0; }
+.tochki { display: flex; gap: 8px; }
+.tochki i { width: 8px; height: 8px; border-radius: 50%; background: #ffffff40; }
+.tochki i.on { background: var(--tekst); box-shadow: 0 0 8px var(--tekst); }
+.dalshe button { min-height: 44px; padding: 0 16px; border: 1px solid #ffffff40; border-radius: 999px; background: #000a; color: var(--tekst); font: 600 14px/1 system-ui; cursor: pointer; }
+
+/* Телефон стоя: страницы растворяются, окна идут колонками по 3 — листание вбок по 3 окна */
+@media (max-width: 699px) and (orientation: portrait) {
+  .doma { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: 100%; column-gap: 12px; row-gap: 12px; align-content: start; padding-top: 8px; }
+  .stranitsa { display: contents; }
+  .zagolovok-str { display: none; }
+  .okno, .s1 > .okno, .s1.pyat > .okno:nth-of-type(n+4) { grid-column: auto; scroll-snap-align: start; }
+  .okno .steklo, .s1.pyat > .okno:nth-of-type(n+4) .steklo, .s2 .steklo, .s3 .steklo { aspect-ratio: auto; max-height: none; height: calc((100dvh - 350px) / 3); }
+  .glagol { white-space: normal; }
+  .glagol small { display: none; }
+  .shapka span { display: none; }
+  .fakt { font-size: 14px; }
+}
+/* Телефон лёжа: три окна в ряд, листание вбок */
+@media (orientation: landscape) and (max-height: 599px) {
+  .ulitsa { padding-top: max(6px, env(safe-area-inset-top)); }
+  .doma { display: grid; grid-auto-flow: column; grid-template-rows: 1fr; grid-auto-columns: calc((100% - 20px) / 3); column-gap: 10px; align-content: start; padding-top: 6px; }
+  .stranitsa { display: contents; }
+  .zagolovok-str { display: none; }
+  .okno, .s1 > .okno, .s1.pyat > .okno:nth-of-type(n+4) { grid-column: auto; scroll-snap-align: start; }
+  .okno .steklo, .s1.pyat > .okno:nth-of-type(n+4) .steklo, .s2 .steklo, .s3 .steklo { aspect-ratio: auto; max-height: none; height: calc(100dvh - 170px); }
+  .glagol { font-size: 12px; white-space: normal; } .glagol small { display: none; }
+  .igrat { min-width: 64px; padding: 0 10px; font-size: 11px; }
+  .shapka span { display: none; }
+  .fakt { font-size: 12px; } .chislo b { font-size: 30px; } .chislo i { font-size: 11px; }
+  .dalshe button { min-height: 44px; }
+}
