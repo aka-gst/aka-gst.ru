@@ -85,3 +85,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060d; col
   .fakt { font-size: 12px; } .chislo b { font-size: 30px; } .chislo i { font-size: 11px; }
   .dalshe button { min-height: 44px; }
 }
+
+/* Улица дышит (правка Рота 11.12): вывеска «ИГРЫ» неоном на стене, листалка на той же полосе фасада,
+   окна одного размера с широкими простенками — стена видна между ними. Только на компьютере; стол не трогаем. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .ulica .ulitsa { grid-template-rows: auto 1fr; }
+  .ulica .shapka { height: 52px; align-items: center; padding: 0 4px; }
+  .ulica .shapka h1 { padding: 6px 18px 7px; border: 2px solid var(--rozov); border-radius: 10px; color: #fff4fb; background: #0a061299;
+    text-shadow: 0 0 6px var(--rozov), 0 0 16px var(--rozov), 0 0 30px var(--rozov); box-shadow: 0 0 14px var(--rozov), inset 0 0 12px #ff3fa455; letter-spacing: .22em; }
+  .ulica .dalshe { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); height: 52px; padding: 0; gap: 16px; }
+  .ulica .stranitsa { column-gap: clamp(22px, 2.6vw, 56px); row-gap: clamp(14px, 2.4vh, 34px); padding: 4px 10px 4px; }
+  .ulica .s1.pyat > .okno:nth-of-type(4) { grid-column: 2 / span 2; }
+  .ulica .s1.pyat > .okno:nth-of-type(5) { grid-column: 4 / span 2; }
+  .ulica .s2 { grid-template-columns: repeat(5, 1fr); }
+}

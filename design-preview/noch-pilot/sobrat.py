@@ -34,7 +34,7 @@ def okno(o,media,pervyy):
         <div class="steklo">{vnutri}</div>{korpus}
         <div class="niz"><p class="glagol">{o["g"]}{small}</p>{kn}</div>
       </article>'''
-def stranica(fajl,title,h1,pod,fon,media,strs,dalshe,kommentarij,ten='#07060dcc 0%, #07060d99 55%, #07060d33 100%'):
+def stranica(fajl,title,h1,pod,fon,media,strs,dalshe,kommentarij,ten='#07060dcc 0%, #07060d99 55%, #07060d33 100%',klass=''):
     sek=[]
     for j,(cls,zag,items) in enumerate(strs):
         z=f'      <h2 class="zagolovok-str">{zag}</h2>\n' if zag else ''
@@ -48,7 +48,7 @@ def stranica(fajl,title,h1,pod,fon,media,strs,dalshe,kommentarij,ten='#07060dcc 
 <!-- {kommentarij} -->
 <link rel="stylesheet" href="noch-pilot.css">
 </head>
-<body>
+<body class="{klass}">
 <main class="ulitsa" style="--fon: linear-gradient(180deg, {ten}), url({media}/{fon})">
   <header class="shapka"><h1>{h1}</h1><span>{pod}</span></header>
   <div class="doma" id="doma">
@@ -68,9 +68,10 @@ igry1=[
  dict(t='Pulse Arena',c='--goluboy',v='pulse-boy',g='Бой с ботами, у которых мозг мухи',url=A+'/pulse-arena/'),
  dict(t='Знаки',c='--zhyolt',v='znaki',g='Глазами ребёнка забор — не помеха'),
  dict(t='QueQuest',c='--zel',v='quequest',g='Таскай ящики — потом научи склад сам',url=A+'/quequest/'),
- dict(t='Муха',c='--fiol',v='muha',g='Научи муху драться — и сразись с ней',url=A+'/muha/'),
+ dict(t='Муха',c='--fiol',v='muha-rost',g='Вырасти свою муху — и сразись с ней',url=A+'/muha/'),
 ]
 igry2=[
+ dict(t='Арена мух',c='--fiol',v='muha',g='Воздушный бой мух и пилотов',url=A+'/muha/'),
  dict(t='Техномагия',c='--lampa',v='m-technomagic',g='Смешивай стихии: жги, топи, взрывай',url=A+'/technomagic/'),
  dict(t='Claw',c='--goluboy',v='m-neon-claw',g='Крыши, катана и стражи',url=A+'/claw/'),
  dict(t='Один удар',c='--rozov',v='m-odin-udar',g='Бей в долю музыки',url=A+'/hotline-abakan/'),
@@ -86,7 +87,8 @@ igry3=[dict(t=t,c=c,v='m-'+v,g='Строится — играть пока не�
  ('Снос','--lampa','snos','Ломай здание по кускам'),('Black Ice','--goluboy','black-ice','Взлом на льду')]]
 stranica('vitrina-ulitsa-pilot.html','Ночная улица — пилот витрины игр','Игры','ночная улица · окна живые — заходи в любое','fon-ulitsa.jpg','vitrina-ulitsa-pilot-media',
  [('s1 pyat','',igry1),('s2','Дальше по улице <small>— ещё игры</small>',igry2),('s3','Мастерская <small>— строится, честно</small>',igry3)],'дальше по улице',
- 'Пилот 11.12.2026 (Рот → сайт), правка по слову Сергея «делай и почини слабые места». Не для боя. Окно ≥10% кадра; петли 4 с; .vzglyad — место под этап 2.')
+ 'Пилот 11.12.2026 (Рот → сайт), правка по слову Сергея «делай и почини слабые места». Не для боя. Окно ≥10% кадра; петли 4 с; .vzglyad — место под этап 2.',
+ ten='#07060d55 0%, #07060d99 30%, #07060d66 70%, #07060d22 100%', klass='ulica')
 D='rabota-stol-pilot-media'
 stol1=[
  dict(t='Сикретики',c='--rozov',chislo=('0 слов','видит сервер из вашей переписки'),kadr='kadr-sikretiki.jpg',g='Тайная переписка на двоих',dlya='для тех, кому не всё равно, кто читает',url=A+'/sikretiki/',kn='Открыть'),
