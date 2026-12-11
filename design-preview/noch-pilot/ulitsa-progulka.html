@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Игры — ночная улица</title>
+<!-- «Ночная улица», живая версия 12.12.2026 по слову Сергея «Да, с прогулкой» (через Рота). Не для боя до «готово к первому показу».
+     Улица — CSS 3D: стена с заведениями, мостовая, стена напротив, конец улицы. Камера шагает вдоль витрин (0,8 с).
+     Порядок заведений — только в константе ZAVEDENIYA ниже. Фоны — генерация на ПК (DreamShaperXL Turbo). -->
+<style>
+  :root { --rozov:#ff3fa4; --goluboy:#3fe6ff; --zhyolt:#ffd23f; --zel:#5dff8a; --fiol:#b66bff; --lampa:#ffa04a; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#07040d; font-family:"Inter", system-ui, -apple-system, sans-serif; color:#eee; }
+  body { touch-action: pan-y; user-select:none; -webkit-user-select:none; }
+  .scena { position:fixed; inset:0; overflow:hidden; perspective-origin:50% 40%;
+    background: linear-gradient(#1a0c2e 0%, #2a1240 30%, #3a1a50 40%, #07040d 41%); }
+  .mir { position:absolute; left:50%; top:40%; width:0; height:0; transform-style:preserve-3d; will-change:transform; }
+  .mir.edem { transition: transform .8s cubic-bezier(.45,.05,.3,1); }
+  .mir > * { position:absolute; left:0; top:0; transform-origin:0 0; backface-visibility:hidden; }
+  .stena { background:#0d0f14 url(ulitsa2-media/stena.jpg) 0 0 / auto 100% repeat-x; }
+  .neonpolosa { width:14px; border-radius:7px; background:#fff; box-shadow:0 0 6px #fff, 0 0 18px var(--c), 0 0 40px var(--c); }
+  .plashka { border:4px solid var(--c); border-radius:10px; background:color-mix(in srgb, var(--c) 18%, #0b0711); box-shadow:0 0 24px var(--c), inset 0 0 24px color-mix(in srgb, var(--c) 50%, transparent); }
+  .zemlya { background: linear-gradient(90deg, #ff3fa422, #0000 30%, #0000 70%, #3fe6ff22), url(ulitsa2-media/asfalt.jpg) 0 0 / 80px 80px, #0a0a0e; }
+  .luzha { border-radius:50%; background:radial-gradient(closest-side, #6a5cff30, #3fe6ff14 60%, transparent); }
+  .konets { background:url(ulitsa2-media/konets.jpg) center / 100% 100%; }
+  .blik { border-radius:50%; }
+  /* заведение: вывеска, маркиза, витрина, цоколь */
+  .zav { width:560px; height:540px; }
+  .zav .vyv { position:absolute; left:40px; right:40px; top:0; height:78px; display:flex; align-items:center; justify-content:center;
+    background:#0b0711; border-radius:12px; box-shadow:0 0 0 4px var(--c), 0 0 30px var(--c), inset 0 0 26px color-mix(in srgb, var(--c) 45%, transparent);
+    font-weight:900; font-size:48px; letter-spacing:.08em; color:#fff; white-space:nowrap;
+    text-shadow:0 0 4px #fff, 0 0 12px var(--c), 0 0 30px var(--c), 0 0 60px var(--c); }
+  .zav .markiza { position:absolute; left:6px; right:6px; top:88px; height:30px; border-radius:4px 4px 14px 14px;
+    background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #000) 0 28px, #120c18 28px 56px); box-shadow:0 10px 18px #000a; }
+  .zav .steklo { position:absolute; left:20px; top:126px; width:520px; height:330px; overflow:hidden; background:#000; display:block;
+    box-shadow:0 0 0 6px #050407, 0 0 0 9px var(--c), 0 0 40px color-mix(in srgb, var(--c) 60%, transparent); }
+  .zav .steklo > img, .zav .steklo > video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .zav .steklo::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background: linear-gradient(112deg, #fff0 0 30%, #ffffff1f 36%, #fff0 44%, #fff0 72%, #ffffff12 77%, #fff0 82%); box-shadow: inset 0 0 50px #000b; }
+  .zav .tsokol { position:absolute; left:0; right:0; top:462px; bottom:0; background:linear-gradient(#141018, #07060a); border-top:3px solid var(--c); }
+  .zav .steklo::before { content:""; position:absolute; inset:0; z-index:1; background:#05030a; opacity:0; transition:opacity .4s; pointer-events:none; }
+  .zav.dal .steklo::before { opacity:.45; }
+  /* аркада: 9 автоматов */
+  .arkada { display:grid !important; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:6px; padding:6px; background:#120818 !important; }
+  .arkada a { position:relative; overflow:hidden; border-radius:4px; box-shadow:0 0 0 2px var(--c), 0 0 10px var(--c); }
+  .arkada img { width:100%; height:100%; object-fit:cover; }
+  .arkada span { position:absolute; left:0; right:0; bottom:0; padding:2px 4px; font-size:13px; font-weight:800; background:#000b; color:#fff; letter-spacing:.04em; }
+  /* мастерская: роллета и лента */
+  .rolleta { background: repeating-linear-gradient(#2a2a32 0 10px, #17171d 10px 13px) !important; display:flex !important; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  .rolleta .lenta { transform:rotate(-6deg); padding:8px 30px; font-weight:900; font-size:30px; letter-spacing:.2em; color:#111;
+    background: repeating-linear-gradient(45deg, #ffd23f 0 20px, #111 20px 40px); }
+  .rolleta .lenta b { background:#ffd23f; padding:0 10px; }
+  .rolleta .spisok { font-size:20px; color:#ddd; background:#000a; padding:6px 14px; border-radius:6px; }
+  .dver { width:120px; height:300px; background:linear-gradient(#16131c,#0b0a0f); box-shadow: inset 0 0 0 3px #222; }
+  .dver::before { content:""; position:absolute; left:20px; right:20px; top:-26px; height:8px; border-radius:4px; background:var(--c); box-shadow:0 0 18px var(--c); }
+  .stolb { width:10px; height:560px; background:linear-gradient(90deg,#222,#444,#222); }
+  .lampa { width:46px; height:46px; border-radius:50%; background:radial-gradient(#fff6e0 0 30%, #ffb070 45%, #ffb07000 70%); }
+  .provod { height:80px; border-bottom:2px solid #050308; border-radius:0 0 50% 50%; }
+  .flag { width:90px; height:300px; display:flex; align-items:center; justify-content:center; background:#0b0711; border-radius:12px;
+    box-shadow:0 0 0 4px var(--rozov), 0 0 30px var(--rozov), inset 0 0 20px #ff3fa466; }
+  .flag span { writing-mode:vertical-rl; text-orientation:upright; font-weight:900; font-size:56px; color:#fff; text-shadow:0 0 6px #fff, 0 0 18px var(--rozov), 0 0 40px var(--rozov); }
+  /* интерфейс поверх */
+  .kartochka { position:fixed; z-index:5; display:flex; flex-direction:column; gap:4px; padding:10px 13px 11px; border-radius:12px; width:min(300px, 44vw);
+    background:#07060de0; border:1px solid #ffffff22; font-size:14px; line-height:1.3; opacity:0; transition:opacity .25s; pointer-events:none; box-sizing:border-box; }
+  .kartochka.vidna { opacity:1; pointer-events:auto; }
+  .kartochka b { font-size:15px; letter-spacing:.06em; color:var(--c); text-shadow:0 0 10px var(--c); }
+  .kartochka .ryad { display:flex; justify-content:flex-end; margin-top:4px; }
+  .kartochka a, .kartochka .skoro { min-height:36px; display:inline-flex; align-items:center; font-weight:800; font-size:13px; letter-spacing:.1em; padding:0 16px; border-radius:999px; background:var(--c); color:#0a0610; text-decoration:none; }
+  .kartochka .skoro { background:none; color:var(--c); border:1px dashed var(--c); }
+  .knopka { position:fixed; z-index:6; display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; min-width:44px; padding:0 16px; box-sizing:border-box;
+    border-radius:999px; border:1px solid #ffffff40; background:#07060dcc; color:#fff; font:700 15px/1 inherit; font-family:inherit; text-decoration:none; cursor:pointer; }
+  .knopka[disabled] { opacity:.3; cursor:default; }
+  #nazad { left:max(14px, env(safe-area-inset-left)); bottom:max(14px, env(safe-area-inset-bottom)); }
+  #dalshe { right:max(14px, env(safe-area-inset-right)); bottom:max(14px, env(safe-area-inset-bottom)); }
+  #naSayt { left:max(14px, env(safe-area-inset-left)); top:max(14px, env(safe-area-inset-top)); }
+  .gde { position:fixed; z-index:6; left:50%; transform:translateX(-50%); bottom:max(22px, calc(env(safe-area-inset-bottom) + 8px)); display:flex; align-items:center; gap:6px; }
+  .gde i { display:block; width:22px; height:6px; border-radius:3px; background:#ffffff30; transition:background .3s, width .3s; }
+  .gde i.tut { width:40px; background:var(--rozov); box-shadow:0 0 10px var(--rozov); }
+  .gde span { font-size:12px; color:#c9c3d8; margin-left:6px; white-space:nowrap; }
+  @media (max-height:500px) { .kartochka { display:grid; grid-template-columns:1fr auto; column-gap:10px; align-items:center; font-size:12.5px; padding:7px 10px; width:min(330px, 42vw); }
+    .kartochka b { grid-column:1; font-size:13px; } .kartochka .ryad { grid-column:2; grid-row:1 / span 2; margin:0; } .kartochka a, .kartochka .skoro { min-height:36px; padding:0 12px; } }
+  @media (max-width:520px) { .knopka { font-size:14px; padding:0 13px; } .gde span { display:none; } .gde { bottom:calc(max(14px, env(safe-area-inset-bottom)) + 58px); } .kartochka { width:min(340px, calc(100vw - 28px)); } }
+</style>
+</head>
+<body>
+<div class="scena" id="scena"><div class="mir" id="mir"></div></div>
+<a class="knopka" id="naSayt" href="/">← на сайт</a>
+<button class="knopka" id="nazad" type="button" aria-label="назад по улице">‹ назад</button>
+<button class="knopka" id="dalshe" type="button">дальше по улице ›</button>
+<div class="gde" id="gde" aria-hidden="true"></div>
+<script>
+const A = 'https://aka-gst.ru', MED = 'vitrina-ulitsa-pilot-media/';
+// ── Порядок заведений: ТОЛЬКО здесь. Первыми ближними — Муха и QueQuest (слово Сергея через Рота, 12.12). ──
+const ZAVEDENIYA = [
+  { t:'МУХА',       c:'--fiol',    v:'muha-rost',   g:'Вырасти свою муху — и сразись с ней',  url:A+'/muha/' },
+  { t:'QUEQUEST',   c:'--zel',     v:'quequest',    g:'Таскай ящики — потом научи склад сам', url:A+'/quequest/' },
+  { t:'FIGHT BODY', c:'--rozov',   v:'fight-body',  g:'Подойди к груше и бей: она даёт сдачи', url:A+'/fight-body/' },
+  { t:'PULSE ARENA',c:'--goluboy', v:'pulse-boy',   g:'Бой с ботами, у которых мозг мухи',    url:A+'/pulse-arena/' },
+  { t:'ГРОМОЛЕСЬЕ', c:'--lampa',   v:'gromolesye',  g:'Школа магии, чудо, тайна',             url:A+'/gromolesye/' },
+  { t:'ЗНАКИ',      c:'--zhyolt',  v:'znaki',       g:'Глазами ребёнка забор — не помеха' },
+  { t:'АРКАДА',     c:'--goluboy', arkada:[
+      ['Арена мух','muha','/muha/'],['Техномагия','m-technomagic','/technomagic/'],['Claw','m-neon-claw','/claw/'],
+      ['Один удар','m-odin-udar','/hotline-abakan/'],['Стелс','m-stealth','/stealth/'],['Наотмашь','m-worm','/naotmash/'],
+      ['Стихии','m-knb','/stihii/'],['Тетколор','m-tetcolor','/tetcolor/'],['Линии','m-neon-lines','/lines/']],
+    g:'Девять автоматов — каждый открывает свою игру' },
+  { t:'МАСТЕРСКАЯ', c:'--rozov', stroyka:'Kinetic · Паук · Noxi · Voidwing · Снос · Black Ice', g:'Шесть игр собираются — играть пока нельзя' },
+];
+
+// ── Геометрия улицы (мировые единицы). Глаз на высоте 0, ось улицы x=0, вперёд — минус z. ──
+// Заведения парами: чётное — левая сторона, нечётное — правая, на одной глубине. Витрина-эркер развёрнута к прохожему на UGOL°.
+const POL = 600, ZEMLYA_Y = 250, SHIR = 560, VYS = 540, UGOL = 28, SHAG_Z = 1500, Z0 = -700, KONETS_Z = -9000;
+const RAD = Math.PI/180, KX = Math.sin(UGOL*RAD), KZ = Math.cos(UGOL*RAD); // проекции ширины эркера: поперёк и вдоль улицы
+const zPary = j => Z0 - j*SHAG_Z;            // ближний край пары
+const mir = document.getElementById('mir');
+function el(cls, css, html){ const e=document.createElement('div'); e.className=cls; if(css) e.style.cssText=css; if(html) e.innerHTML=html; mir.appendChild(e); return e; }
+const T = (x,y,z,rest='') => `transform:translate3d(${x}px,${y}px,${z}px) ${rest};`;
+
+// Конец улицы: горизонт картинки на 73% высоты — на уровень глаз.
+{ const w = 15000, h = w*864/1536; el('konets', `width:${w}px;height:${h}px;`+T(-w/2, -h*0.73, KONETS_Z)); }
+// Мостовая и стены — кусками, растянутыми scale(), чтобы не растрировать огромные плоскости.
+for (let k=0;k<8;k++){ const d=1300, z1=900-k*d, h=1700;
+  el('zemlya', `width:${2*POL/4}px;height:${d/4+1}px;`+T(-POL, ZEMLYA_Y, z1-d,'rotateX(90deg) scale(4)'));
+  el('stena', `width:${d/3+1}px;height:${h/3}px;`+T(-POL, ZEMLYA_Y-h, z1,'rotateY(90deg) scale(3)'));
+  el('stena', `width:${d/3+1}px;height:${h/3}px;`+T(POL, ZEMLYA_Y-h, z1-d,'rotateY(-90deg) scale(3)')); }
+// Флаг «ИГРЫ» над началом улицы, слева.
+el('flag', T(-POL+20, -520, Z0+420), '<span>ИГРЫ</span>');
+
+const VITRINY = [];
+ZAVEDENIYA.forEach((z,i)=>{
+  const j = i>>1, levo = i%2===0, a = zPary(j);
+  let steklo;
+  if (z.arkada) steklo = `<div class="steklo arkada">${z.arkada.map(([t,v,u])=>`<a href="${A+u}" style="--c:var(--goluboy)"><img src="${MED+v}.jpg" alt="" loading="lazy"><span>${t}</span></a>`).join('')}</div>`;
+  else if (z.stroyka) steklo = `<div class="steklo rolleta"><div class="lenta"><b>СТРОИТСЯ</b></div><div class="spisok">${z.stroyka}</div></div>`;
+  else steklo = `<${z.url?'a href="'+z.url+'"':'div'} class="steklo"><video muted loop playsinline preload="none" poster="${MED+z.v}.jpg" src="${MED+z.v}.mp4"></video></${z.url?'a':'div'}>`;
+  // левая: от стены (ближний край) вглубь и к оси; правая — зеркально, начало в дальней внутренней точке
+  const tr = levo ? T(-POL, ZEMLYA_Y-VYS, a, `rotateY(${90-UGOL}deg)`)
+                  : T(POL - SHIR*KX, ZEMLYA_Y-VYS, a - SHIR*KZ, `rotateY(${-(90-UGOL)}deg)`);
+  const e = el('zav', `--c:var(${z.c});`+tr, `<div class="vyv">${z.t}</div><div class="markiza"></div>${steklo}<div class="tsokol"></div>`);
+  e.dataset.storona = levo ? 'L' : 'R'; VITRINY.push(e);
+  // отсвет на мокром асфальте перед витриной
+  el('blik', `width:520px;height:${SHIR*KZ}px;background:linear-gradient(${levo?90:270}deg, color-mix(in srgb, var(${z.c}) 50%, transparent), transparent 85%);`
+    + T(levo ? -POL : POL-520, ZEMLYA_Y-1, a - SHIR*KZ, 'rotateX(90deg)'));
+  if (levo) { // между парами: двери в стенах, фонари с обеих сторон, провод через улицу
+    const g = a - SHIR*KZ - (SHAG_Z - SHIR*KZ)/2;
+    for (const s of [-1,1]) {
+      el('dver', `--c:var(${z.c});`+T(s*POL, ZEMLYA_Y-300, g + (s<0?60:-60), `rotateY(${-s*90}deg)`));
+      el('stolb', T(s*(POL-90), ZEMLYA_Y-560, g-200));
+      el('lampa', T(s*(POL-90)-18, ZEMLYA_Y-590, g-200));
+      el('blik', `width:460px;height:460px;background:radial-gradient(closest-side,#ffb07038,transparent);`+T(s*(POL-90)-230, ZEMLYA_Y-1, g+30,'rotateX(90deg)'));
+    }
+    el('provod', `width:${2*POL}px;`+T(-POL, -760 - (j%2)*70, g));
+    const C=['--rozov','--goluboy','--fiol','--zhyolt','--zel'];
+    el('neonpolosa', `--c:var(${C[j%5]});height:420px;`+T(-POL+3, -620, g+150, 'rotateY(90deg)'));
+    el('plashka', `--c:var(${C[(j+2)%5]});width:260px;height:120px;`+T(-POL+3, -900, g+40, 'rotateY(90deg)'));
+    el('neonpolosa', `--c:var(${C[(j+1)%5]});height:420px;`+T(POL-3, -620, g-150, 'rotateY(-90deg)'));
+    el('plashka', `--c:var(${C[(j+3)%5]});width:200px;height:200px;`+T(POL-3, -980, g+260, 'rotateY(-90deg)'));
+    el('luzha', `width:${300+(j%3)*120}px;height:${500+(j%2)*300}px;`+T(-120+(j%3)*90, ZEMLYA_Y-1, g-150, 'rotateX(90deg)'));
+  }
+});
+
+// ── Шаги прогулки ──
+let REZHIM, SHAGI, P;
+function nastroit(){
+  const W=innerWidth, H=innerHeight, portret = W < H && W < 700;
+  REZHIM = portret ? 'odin' : 'para';
+  SHAGI = portret ? ZAVEDENIYA.map((_,i)=>[i]) : ZAVEDENIYA.map((_,i)=>i).filter(i=>i%2===0).map(i=>[i,i+1]);
+  P = portret ? H*0.62 : Math.min(W*0.55, H*0.98);
+  document.getElementById('scena').style.perspective = P+'px';
+}
+function kamera(k){
+  const ids=SHAGI[k], j = ids[0]>>1, c = zPary(j) - SHIR*KZ/2;
+  if (REZHIM==='para') return `translateZ(${P}px) rotateY(0deg) translate3d(0px,0px,${-(c + DAL_PARA)}px)`;
+  const levo = ids[0]%2===0; // телефон: поворот головы к своей витрине
+  return `translateZ(${P}px) rotateY(${levo ? -POVOROT : POVOROT}deg) translate3d(0px,0px,${-(c + DAL_ODIN)}px)`;
+}
+const DAL_PARA = 940, DAL_ODIN = 700, POVOROT = 34;
+let shag = 0, edem = false;
+const gde = document.getElementById('gde');
+function risovatGde(){
+  gde.innerHTML = SHAGI.map((_,k)=>`<i class="${k===shag?'tut':''}"></i>`).join('') + `<span>${shag+1} из ${SHAGI.length}</span>`;
+  document.getElementById('nazad').disabled = shag===0;
+  document.getElementById('dalshe').disabled = shag===SHAGI.length-1;
+}
+const KART = [];
+function kartochki(){
+  KART.forEach(k=>k.remove()); KART.length=0;
+  const W=innerWidth, H=innerHeight;
+  SHAGI[shag].forEach(i=>{
+    const z=ZAVEDENIYA[i], r=VITRINY[i].querySelector('.steklo').getBoundingClientRect();
+    const k=document.createElement('div'); k.className='kartochka'; k.style.setProperty('--c', `var(${z.c})`);
+    const knop = z.url ? `<a href="${z.url}">ИГРАТЬ</a>` : z.arkada ? '' : `<span class="skoro">${z.stroyka?'СТРОИТСЯ':'СКОРО'}</span>`;
+    k.innerHTML = `<b>${z.t}</b>${z.g}${knop?`<div class="ryad">${knop}</div>`:''}`;
+    document.body.appendChild(k); KART.push(k);
+    const w=k.offsetWidth, h=k.offsetHeight, niz = H - 70;  // ниже — кнопки и указатель
+    let x = Math.max(14, Math.min(W-w-14, r.left + (r.width-w)/2));
+    let y = Math.min(r.bottom + 12, niz - h);
+    k.style.left = x+'px'; k.style.top = y+'px';
+    requestAnimationFrame(()=>k.classList.add('vidna'));
+  });
+}
+function video(){
+  const blizko = new Set(SHAGI[shag]);
+  VITRINY.forEach((v,i)=>{ v.classList.toggle('dal', !blizko.has(i)); const vid=v.querySelector('video'); if(!vid) return;
+    if (blizko.has(i)) { vid.preload='auto'; vid.play().catch(()=>{}); } else vid.pause(); });
+}
+function idti(k, plavno=true){
+  k = Math.max(0, Math.min(SHAGI.length-1, k)); if (k===shag && plavno) return;
+  shag = k; KART.forEach(c=>c.classList.remove('vidna'));
+  mir.classList.toggle('edem', plavno); edem = plavno;
+  mir.style.transform = kamera(shag); risovatGde();
+  if (!plavno) { video(); kartochki(); }
+}
+mir.addEventListener('transitionend', e=>{ if (e.target!==mir) return; edem=false; video(); kartochki(); });
+document.getElementById('dalshe').onclick = ()=>idti(shag+1);
+document.getElementById('nazad').onclick = ()=>idti(shag-1);
+addEventListener('keydown', e=>{ if (e.key==='ArrowRight') idti(shag+1); if (e.key==='ArrowLeft') idti(shag-1); });
+let x0=null; const sc=document.getElementById('scena');
+sc.addEventListener('pointerdown', e=>{ x0=e.clientX; });
+sc.addEventListener('pointerup', e=>{ if (x0===null) return; const dx=e.clientX-x0; x0=null; if (Math.abs(dx)>40) idti(shag + (dx<0?1:-1)); });
+// пересчёт при смене размера/ориентации: на тот же участок улицы
+function zanovo(){ const vid = SHAGI ? SHAGI[shag][0] : 0; nastroit(); shag = SHAGI.findIndex(s=>s.includes(vid)); if (shag<0) shag=0; idti(shag,false); }
+addEventListener('resize', ()=>{ clearTimeout(zanovo.t); zanovo.t=setTimeout(zanovo,150); });
+zanovo();
+window.__ulitsa = { idti, get shag(){return shag}, get shagov(){return SHAGI.length}, get edem(){return edem}, SHAGI:()=>SHAGI };
+</script>
+</body>
+</html>
