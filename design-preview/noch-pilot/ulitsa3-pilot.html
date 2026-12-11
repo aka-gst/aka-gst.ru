@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Игры — ночная улица (пилот v3, шаг 1)</title>
 <!-- Пилот v3, 12.12.2026: слово Сергея «сделай красиво… юзай кодекс». Фон шага 1 — генерация Codex (gpt-6-astra, image_gen),
-     витрины — часть картинки; кодом только петли в стёклах (гомография по 4 углам, найденным по пикселям), неон-названия, дождь, мерцание.
+     витрины — часть картинки; кодом только петли в стёклах (гомография по 4 углам, найденным по пикселям), дождь. Вывески с названиями — тоже генерация (правка 12.12: «вывески наклеены»).
      Координаты — в пикселях фона 1672×941. Не для боя. -->
 <style>
   :root { --fiol:#c06bff; --zel:#4dff7a; }
@@ -18,10 +18,6 @@
   .ekran::after { content:""; position:absolute; inset:0; pointer-events:none;
     background: linear-gradient(115deg, #fff0 0 28%, #ffffff17 34%, #fff0 42%, #fff0 74%, #ffffff0d 79%, #fff0 84%), linear-gradient(#0000 75%, #0006);
     box-shadow: inset 0 0 40px #000a; }
-  .nazv { width:600px; height:110px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:78px; letter-spacing:.1em; color:#fff; white-space:nowrap;
-    text-shadow: 0 0 4px #fff, 0 0 14px var(--c), 0 0 34px var(--c), 0 0 70px var(--c); }
-  .nazv.migaet span { animation: migaet 7s steps(1) infinite; }
-  @keyframes migaet { 0%,100%{opacity:1} 41%{opacity:.35} 42%{opacity:1} 43.5%{opacity:.5} 44.5%{opacity:1} }
   .kartochka { position:absolute; display:flex; flex-direction:column; gap:5px; padding:12px 16px 13px; border-radius:14px; width:360px; box-sizing:border-box;
     background:#07060de0; border:1px solid #ffffff22; color:#ece8f5; font-size:17px; line-height:1.3; backdrop-filter: blur(4px); }
   .kartochka b { font-size:18px; letter-spacing:.07em; color:var(--c); text-shadow:0 0 12px var(--c); }
@@ -40,13 +36,11 @@
 <div class="kadr" id="kadr">
   <img class="fon" src="ulitsa3-media/shag1.jpg" alt="">
   <!-- стёкла: углы чёрных экранов, найденные по пикселям (порог яркости 14), с запасом 2 px внутрь -->
-  <a class="kv ekran" href="https://aka-gst.ru/muha/" data-q="76,292 629,361 629,652 76,723"><video muted loop playsinline autoplay preload="auto" poster="vitrina-ulitsa-pilot-media/muha-rost.jpg" src="vitrina-ulitsa-pilot-media/muha-rost.mp4"></video></a>
-  <a class="kv ekran" href="https://aka-gst.ru/quequest/" data-q="1046,371 1599,302 1599,723 1046,649"><video muted loop playsinline autoplay preload="auto" poster="vitrina-ulitsa-pilot-media/quequest.jpg" src="vitrina-ulitsa-pilot-media/quequest.mp4"></video></a>
-  <!-- названия неоном на пустых вывесках -->
-  <div class="kv nazv" data-q="110,120 628,253 628,309 110,200" style="--c:var(--fiol)"><span>МУХА</span></div>
-  <div class="kv nazv migaet" data-q="1048,284 1580,160 1580,228 1048,324" style="--c:var(--zel)"><span>QUEQUEST</span></div>
-  <div class="kartochka" style="--c:var(--fiol);left:92px;top:756px"><b>МУХА</b>Вырасти свою муху — и сразись с ней<div class="ryad"><a href="https://aka-gst.ru/muha/">ИГРАТЬ</a></div></div>
-  <div class="kartochka" style="--c:var(--zel);left:1222px;top:756px"><b>QUEQUEST</b>Таскай ящики — потом научи склад сам<div class="ryad"><a href="https://aka-gst.ru/quequest/">ИГРАТЬ</a></div></div>
+  <a class="kv ekran" href="https://aka-gst.ru/muha/" data-q="77,292 629,361 629,654 77,722"><video style="object-fit:contain" muted loop playsinline autoplay preload="auto" poster="vitrina-ulitsa-pilot-media/muha-rost.jpg" src="vitrina-ulitsa-pilot-media/muha-rost.mp4"></video></a>
+  <a class="kv ekran" href="https://aka-gst.ru/quequest/" data-q="1047,369 1600,300 1600,723 1047,651"><video muted loop playsinline autoplay preload="auto" poster="vitrina-ulitsa-pilot-media/quequest.jpg" src="vitrina-ulitsa-pilot-media/quequest.mp4"></video></a>
+  <!-- названия — неоновые трубки на коробах с кронштейнами: часть генерации Codex (кириллица проверена глазами) -->
+  <div class="kartochka" style="--c:var(--fiol);left:452px;top:796px"><b>МУХА</b>Вырасти свою муху — и сразись с ней<div class="ryad"><a href="https://aka-gst.ru/muha/">ИГРАТЬ</a></div></div>
+  <div class="kartochka" style="--c:var(--zel);left:860px;top:796px"><b>QUEQUEST</b>Таскай ящики — потом научи склад сам<div class="ryad"><a href="https://aka-gst.ru/quequest/">ИГРАТЬ</a></div></div>
 </div>
 <div class="dozhd" aria-hidden="true"></div>
 <a class="nav" href="/">← на сайт</a>
