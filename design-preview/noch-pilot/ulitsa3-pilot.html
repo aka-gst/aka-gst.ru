@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Игры — ночная улица (пилот v3, шаг 1)</title>
+<!-- Пилот v3, 12.12.2026: слово Сергея «сделай красиво… юзай кодекс». Фон шага 1 — генерация Codex (gpt-6-astra, image_gen),
+     витрины — часть картинки; кодом только петли в стёклах (гомография по 4 углам, найденным по пикселям), неон-названия, дождь, мерцание.
+     Координаты — в пикселях фона 1672×941. Не для боя. -->
+<style>
+  :root { --fiol:#c06bff; --zel:#4dff7a; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#05040a; font-family:"Inter", system-ui, -apple-system, sans-serif; }
+  .kadr { position:absolute; left:50%; top:50%; width:1672px; height:941px; }
+  .fon { position:absolute; inset:0; width:1672px; height:941px; }
+  .kv { position:absolute; left:0; top:0; transform-origin:0 0; }
+  .ekran { width:560px; height:400px; overflow:hidden; background:#000; display:block; cursor:pointer; }
+  .ekran video { width:100%; height:100%; object-fit:cover; }
+  .ekran::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background: linear-gradient(115deg, #fff0 0 28%, #ffffff17 34%, #fff0 42%, #fff0 74%, #ffffff0d 79%, #fff0 84%), linear-gradient(#0000 75%, #0006);
+    box-shadow: inset 0 0 40px #000a; }
+  .nazv { width:600px; height:110px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:78px; letter-spacing:.1em; color:#fff; white-space:nowrap;
+    text-shadow: 0 0 4px #fff, 0 0 14px var(--c), 0 0 34px var(--c), 0 0 70px var(--c); }
+  .nazv.migaet span { animation: migaet 7s steps(1) infinite; }
+  @keyframes migaet { 0%,100%{opacity:1} 41%{opacity:.35} 42%{opacity:1} 43.5%{opacity:.5} 44.5%{opacity:1} }
+  .kartochka { position:absolute; display:flex; flex-direction:column; gap:5px; padding:12px 16px 13px; border-radius:14px; width:360px; box-sizing:border-box;
+    background:#07060de0; border:1px solid #ffffff22; color:#ece8f5; font-size:17px; line-height:1.3; backdrop-filter: blur(4px); }
+  .kartochka b { font-size:18px; letter-spacing:.07em; color:var(--c); text-shadow:0 0 12px var(--c); }
+  .kartochka .ryad { display:flex; justify-content:flex-end; }
+  .kartochka a { min-height:44px; display:inline-flex; align-items:center; padding:0 20px; border-radius:999px; background:var(--c); color:#0a0610; font-weight:800; font-size:15px; letter-spacing:.1em; text-decoration:none; }
+  .nav { position:fixed; z-index:6; left:max(14px, env(safe-area-inset-left)); top:max(14px, env(safe-area-inset-top)); min-height:44px; display:flex; align-items:center; padding:0 16px; box-sizing:border-box;
+    border-radius:999px; border:1px solid #ffffff40; background:#07060dcc; color:#fff; font-weight:700; font-size:15px; text-decoration:none; }
+  .dozhd { position:fixed; inset:-100% 0 0 0; z-index:3; pointer-events:none; opacity:.16;
+    background: repeating-linear-gradient(103deg, #0000 0 22px, #cfe3ff 22px 23px, #0000 23px 61px),
+                repeating-linear-gradient(98deg, #0000 0 37px, #cfe3ffaa 37px 38px, #0000 38px 89px);
+    animation: dozhd .55s linear infinite; will-change:transform; }
+  @keyframes dozhd { from { transform:translate3d(0,0,0) } to { transform:translate3d(-14px,50%,0) } }
+</style>
+</head>
+<body>
+<div class="kadr" id="kadr">
+  <img class="fon" src="ulitsa3-media/shag1.jpg" alt="">
+  <!-- стёкла: углы чёрных экранов, найденные по пикселям (порог яркости 14), с запасом 2 px внутрь -->
+  <a class="kv ekran" href="https://aka-gst.ru/muha/" data-q="76,292 629,361 629,652 76,723"><video muted loop playsinline autoplay preload="auto" poster="vitrina-ulitsa-pilot-media/muha-rost.jpg" src="vitrina-ulitsa-pilot-media/muha-rost.mp4"></video></a>
+  <a class="kv ekran" href="https://aka-gst.ru/quequest/" data-q="1046,371 1599,302 1599,723 1046,649"><video muted loop playsinline autoplay preload="auto" poster="vitrina-ulitsa-pilot-media/quequest.jpg" src="vitrina-ulitsa-pilot-media/quequest.mp4"></video></a>
+  <!-- названия неоном на пустых вывесках -->
+  <div class="kv nazv" data-q="110,120 628,253 628,309 110,200" style="--c:var(--fiol)"><span>МУХА</span></div>
+  <div class="kv nazv migaet" data-q="1048,284 1580,160 1580,228 1048,324" style="--c:var(--zel)"><span>QUEQUEST</span></div>
+  <div class="kartochka" style="--c:var(--fiol);left:92px;top:756px"><b>МУХА</b>Вырасти свою муху — и сразись с ней<div class="ryad"><a href="https://aka-gst.ru/muha/">ИГРАТЬ</a></div></div>
+  <div class="kartochka" style="--c:var(--zel);left:1222px;top:756px"><b>QUEQUEST</b>Таскай ящики — потом научи склад сам<div class="ryad"><a href="https://aka-gst.ru/quequest/">ИГРАТЬ</a></div></div>
+</div>
+<div class="dozhd" aria-hidden="true"></div>
+<a class="nav" href="/">← на сайт</a>
+<script>
+// Гомография «прямоугольник → четырёхугольник фона» (Heckbert), как в пилоте 2.
+function vpisat(el, q){
+  const p=q.trim().split(/\s+/).map(s=>s.split(',').map(Number)); const w=el.offsetWidth, h=el.offsetHeight;
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p; const dx1=x1-x2, dx2=x3-x2, dy1=y1-y2, dy2=y3-y2, sx=x0-x1+x2-x3, sy=y0-y1+y2-y3;
+  let g=0, hh=0; if (sx||sy){ const den=dx1*dy2-dx2*dy1; g=(sx*dy2-dx2*sy)/den; hh=(dx1*sy-sx*dy1)/den; }
+  const a=x1-x0+g*x1, b=x3-x0+hh*x3, d=y1-y0+g*y1, e=y3-y0+hh*y3;
+  el.style.transform=`matrix3d(${a/w},${d/w},0,${g/w},${b/h},${e/h},0,${hh/h},0,0,1,0,${x0},${y0},0,1)`;
+}
+document.querySelectorAll('[data-q]').forEach(el=>vpisat(el, el.dataset.q));
+function masshtab(){ const k=document.getElementById('kadr'), s=Math.max(innerWidth/1672, innerHeight/941);
+  k.style.transform=`translate(-50%,-50%) scale(${s})`; k.style.transformOrigin='50% 50%'; }
+masshtab(); addEventListener('resize', masshtab);
+</script>
+</body>
+</html>
