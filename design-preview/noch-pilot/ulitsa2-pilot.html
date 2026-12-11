@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Игры — ночная улица (пилот-кадр)</title>
+<!-- Пилот-кадр 11.12.2026 (Рот → сайт): статичная улица в перспективе, витрины — заведения, без петель.
+     Фон — генерация на ПК (DreamShaperXL Turbo, сид 1792582786). Все точки — в координатах фона 1536×864. Не для боя. -->
+<style>
+  :root { --rozov:#ff3fa4; --goluboy:#3fe6ff; --zhyolt:#ffd23f; --zel:#5dff8a; --fiol:#b66bff; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#05060a; font-family: "Inter", system-ui, -apple-system, sans-serif; }
+  .kadr { position:absolute; left:50%; top:50%; width:1536px; height:864px; transform-origin:0 0; }
+  .fon { position:absolute; inset:0; width:1536px; height:864px; }
+  .kv { position:absolute; left:0; top:0; transform-origin:0 0; }
+  /* витрина: экран игры за стеклом */
+  .ekran { width:400px; height:400px; overflow:hidden; background:#000; cursor:pointer; }
+  .ekran img { width:100%; height:100%; object-fit:cover; filter: saturate(1.15) brightness(.95); }
+  .ekran::after { content:""; position:absolute; inset:0;
+    background: linear-gradient(112deg, #ffffff00 0 30%, #ffffff26 36%, #ffffff00 44%, #ffffff00 70%, #ffffff14 76%, #ffffff00 82%),
+                linear-gradient(#0000 70%, #0008); box-shadow: inset 0 0 40px #000c; }
+  /* вывеска-трубка */
+  .vyv { display:flex; align-items:center; justify-content:center; background:#0a0810f2; border-radius:10px;
+    font-weight:800; letter-spacing:.08em; color:#fff; white-space:nowrap; }
+  .vyv.lyuminestsent { border-radius:4px; }
+  .neon { text-shadow: 0 0 4px currentColor, 0 0 12px var(--c), 0 0 28px var(--c), 0 0 50px var(--c); color:#fff; }
+  .rama { box-shadow: 0 0 0 4px var(--c), 0 0 22px var(--c), inset 0 0 22px var(--c); }
+  /* подпись под витриной — плашка на тротуаре */
+  .ekran.dal img { filter: saturate(.8) brightness(.62) contrast(.9); }
+  .ekran.dal::after { background: linear-gradient(#2a4a5566,#2a4a5544); box-shadow: inset 0 0 10px #000c, 0 0 0 1px #000; }
+  .podp { position:absolute; display:flex; flex-direction:column; gap:4px; padding:9px 12px 10px; border-radius:10px;
+    background:#07060dd9; border:1px solid #ffffff1f; color:#e9e6f2; font-size:14px; line-height:1.25; backdrop-filter: blur(3px); }
+  .podp b { font-size:15px; letter-spacing:.06em; color:var(--c); text-shadow:0 0 10px var(--c); }
+  .podp .ryad { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:3px; }
+  .podp a, .podp span.skoro { font-weight:800; font-size:13px; letter-spacing:.1em; padding:6px 14px; border-radius:999px;
+    background:var(--c); color:#0a0610; text-decoration:none; }
+  .podp span.skoro { background:none; color:var(--c); border:1px dashed var(--c); }
+  .podp.mal { font-size:12.5px; padding:7px 10px 8px; }
+  .podp.mal b { font-size:13px; }
+  .podp .pod { font-size:12px; color:#a9a3bb; }
+  .nitka { position:absolute; left:0; top:0; pointer-events:none; }
+  .nav { position:absolute; display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:999px;
+    border:1px solid #ffffff40; background:#07060dcc; color:#fff; font-weight:700; font-size:15px; text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="kadr" id="kadr">
+  <img class="fon" src="ulitsa2-media/fon.jpg" alt="">
+
+  <!-- конус фонаря и отражения вывесок на мокром асфальте -->
+  <svg class="nitka" width="1536" height="864" viewBox="0 0 1536 864">
+    <defs>
+      <linearGradient id="konus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb070" stop-opacity=".38"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></linearGradient>
+      <linearGradient id="otrR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3fa4" stop-opacity=".45"/><stop offset="1" stop-color="#ff3fa4" stop-opacity="0"/></linearGradient>
+      <linearGradient id="otrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fe6ff" stop-opacity=".35"/><stop offset="1" stop-color="#3fe6ff" stop-opacity="0"/></linearGradient>
+      <filter id="razm"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <polygon points="1286,272 1298,272 1370,520 1220,520" fill="url(#konus)" opacity=".45" filter="url(#razm)"/>
+    <g filter="url(#razm)">
+      <rect x="150" y="640" width="150" height="200" fill="url(#otrR)"/>
+      <rect x="480" y="600" width="160" height="170" fill="url(#otrG)"/>
+      <rect x="1440" y="560" width="50" height="220" fill="url(#otrR)"/>
+    </g>
+  </svg>
+
+  <!-- 1. Fight Body — ближняя большая витрина, вывеска на фризе под маркизой -->
+  <a href="/fight-body/" class="kv ekran" data-q="0,300 200,316 200,597 0,607"><img src="vitrina-ulitsa-pilot-media/fight-body.jpg" alt="Fight Body"></a>
+  <div class="kv vyv" data-q="96,186 398,214 398,282 96,266" style="--c:var(--rozov);width:600px;height:130px;font-size:74px"><span class="neon">FIGHT BODY</span></div>
+
+  <!-- 2. Pulse Arena — витрина под маркизой, надпись на маркизе + лайтбокс -->
+  <a href="/pulse-arena/" class="kv ekran" data-q="402,322 658,358 658,540 402,566"><img src="vitrina-ulitsa-pilot-media/pulse-boy.jpg" alt="Pulse Arena"></a>
+  <div class="kv" data-q="418,232 640,288 640,326 418,286" style="--c:var(--goluboy);width:600px;height:110px;font-size:70px;font-weight:800;letter-spacing:.06em;display:flex;align-items:center;justify-content:center"><span class="neon">PULSE ARENA</span></div>
+  <div class="kv vyv lyuminestsent rama" data-q="642,260 700,268 700,312 642,306" style="--c:var(--goluboy);width:200px;height:160px;font-size:110px"><span class="neon">▶</span></div>
+  <!-- прохожий с зонтом перед витриной -->
+  <svg class="nitka" width="1536" height="864" viewBox="0 0 1536 864">
+    <path d="M492 461 Q525 430 558 461 Z" fill="#06070b"/>
+    <line x1="525" y1="458" x2="525" y2="476" stroke="#06070b" stroke-width="2"/>
+    <circle cx="527" cy="474" r="7.5" fill="#06070b"/>
+    <path d="M513 482 Q528 476 545 483 L550 540 L541 542 L540 596 L532 596 L529 548 L524 596 L516 596 L515 542 L507 540 Z" fill="#06070b"/>
+  </svg>
+
+  <!-- 3. Муха — розовый лайтбокс с боковиной -->
+  <a href="/muha/" class="kv ekran dal" data-q="872,370 950,360 950,482 872,486"><img src="vitrina-ulitsa-pilot-media/muha-rost.jpg" alt="Муха"></a>
+  <div class="kv vyv lyuminestsent" data-q="871,246 941,261 941,297 871,284" style="--c:var(--fiol);width:300px;height:150px;font-size:96px;background:#2a0a3a"><span class="neon">МУХА</span></div>
+  <div class="kv" data-q="941,261 986,277 986,313 941,297" style="width:100px;height:100px;background:linear-gradient(90deg,#7a2bb0,#3b1060)"></div>
+
+  <!-- 4. QueQuest — узкая витрина-проход, вертикальный лайтбокс -->
+  <a href="/quequest/" class="kv ekran dal" data-q="974,343 1006,342 1006,482 974,483"><img src="vitrina-ulitsa-pilot-media/quequest.jpg" alt="QueQuest"></a>
+  <div class="kv vyv lyuminestsent" data-q="1058,285 1085,289 1085,328 1058,327" style="--c:var(--zel);width:120px;height:180px;font-size:56px;flex-direction:column;line-height:.95"><span class="neon">Q<br>Q</span></div>
+
+  <!-- 5. Знаки — дальняя, скоро -->
+  <div class="kv ekran dal" data-q="1022,386 1050,384 1050,470 1022,471"><img src="vitrina-ulitsa-pilot-media/znaki.jpg" alt="Знаки"></div>
+  <div class="kv vyv lyuminestsent" data-q="1133,324 1157,327 1157,357 1133,356" style="--c:var(--zhyolt);width:120px;height:150px;font-size:60px"><span class="neon">ЗН</span></div>
+
+  <!-- Мастерская — дом на той стороне, строится -->
+  <div class="kv vyv lyuminestsent" data-q="1454,314 1500,308 1500,368 1454,370" style="--c:var(--rozov);width:150px;height:200px;font-size:30px;flex-direction:column;letter-spacing:.02em;line-height:1.1;background:#1a0710"><span class="neon">МАСТЕР-<br>СКАЯ</span><span style="font-size:20px;color:#ffb3d6;margin-top:6px">строится</span></div>
+
+  <!-- «ИГРЫ» — вертикальная вывеска-флаг на кронштейне -->
+  <svg class="nitka" width="1536" height="864" viewBox="0 0 1536 864"><line x1="736" y1="96" x2="790" y2="96" stroke="#222" stroke-width="4"/><line x1="736" y1="250" x2="790" y2="250" stroke="#222" stroke-width="4"/></svg>
+  <div style="position:absolute;left:760px;top:84px;width:54px;height:182px;--c:var(--rozov);transform:skewY(6deg)" class="vyv rama"><span class="neon" style="writing-mode:vertical-rl;text-orientation:upright;font-size:36px;letter-spacing:.02em">ИГРЫ</span></div>
+
+  <!-- нитки от дальних заведений к их подписям -->
+  <svg class="nitka" width="1536" height="864" viewBox="0 0 1536 864" stroke-width="1.5" fill="none" stroke-dasharray="3 4">
+    <path d="M911 488 L820 690" stroke="#b66bffaa"/>
+    <path d="M990 484 L1030 690" stroke="#5dff8aaa"/>
+    <path d="M1036 472 L1240 690" stroke="#ffd23faa"/>
+    <path d="M1476 372 L1430 560" stroke="#ff3fa4aa"/>
+  </svg>
+
+  <div class="podp" style="--c:var(--rozov);left:14px;top:622px;width:300px"><b>FIGHT BODY</b>Подойди к груше и бей: она даёт сдачи<div class="ryad"><span class="pod">подробнее</span><a href="/fight-body/">ИГРАТЬ</a></div></div>
+  <div class="podp" style="--c:var(--goluboy);left:356px;top:612px;width:290px"><b>PULSE ARENA</b>Бой с ботами, у которых мозг мухи<div class="ryad"><span class="pod">подробнее</span><a href="/pulse-arena/">ИГРАТЬ</a></div></div>
+  <div class="podp mal" style="--c:var(--fiol);left:712px;top:690px;width:216px"><b>МУХА</b>Вырасти свою муху — и сразись с ней<div class="ryad"><span class="pod">подробнее</span><a href="/muha/">ИГРАТЬ</a></div></div>
+  <div class="podp mal" style="--c:var(--zel);left:944px;top:690px;width:200px"><b>QUEQUEST</b>Таскай ящики — потом научи склад сам<div class="ryad"><span class="pod">подробнее</span><a href="/quequest/">ИГРАТЬ</a></div></div>
+  <div class="podp mal" style="--c:var(--zhyolt);left:1160px;top:690px;width:200px"><b>ЗНАКИ</b>Глазами ребёнка забор — не помеха<div class="ryad"><span class="pod">подробнее</span><span class="skoro">СКОРО</span></div></div>
+  <div class="podp mal" style="--c:var(--rozov);left:1296px;top:560px;width:176px"><b>МАСТЕРСКАЯ</b>Шесть игр собираются<div class="ryad"><span class="pod">строится</span></div></div>
+
+  <a class="nav" href="/" style="left:18px;top:18px">← на сайт</a>
+  <a class="nav" href="#dalshe" style="left:1306px;top:800px">дальше по улице ›</a>
+</div>
+<script>
+// Перспектива без 3D-сцены: каждый элемент вписывается в четырёхугольник фона гомографией (Heckbert, квадрат → четырёхугольник).
+function vpisat(el, q){
+  const p=q.trim().split(/\s+/).map(s=>s.split(',').map(Number));
+  const w=el.offsetWidth, h=el.offsetHeight;
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p;
+  const dx1=x1-x2, dx2=x3-x2, dy1=y1-y2, dy2=y3-y2, sx=x0-x1+x2-x3, sy=y0-y1+y2-y3;
+  let g=0, hh=0; if (sx||sy){ const den=dx1*dy2-dx2*dy1; g=(sx*dy2-dx2*sy)/den; hh=(dx1*sy-sx*dy1)/den; }
+  const a=x1-x0+g*x1, b=x3-x0+hh*x3, d=y1-y0+g*y1, e=y3-y0+hh*y3;
+  el.style.transform=`matrix3d(${a/w},${d/w},0,${g/w},${b/h},${e/h},0,${hh/h},0,0,1,0,${x0},${y0},0,1)`;
+}
+document.querySelectorAll('[data-q]').forEach(el=>vpisat(el, el.dataset.q));
+// Кадр 1536×864 накрывает окно целиком (cover), центр по горизонтали, по вертикали прижат к низу горизонта.
+function masshtab(){ const k=document.getElementById('kadr'); const s=Math.max(innerWidth/1536, innerHeight/864);
+  k.style.transform=`translate(-50%,-50%) scale(${s})`; k.style.transformOrigin='50% 50%'; }
+masshtab(); addEventListener('resize', masshtab);
+</script>
+</body>
+</html>
