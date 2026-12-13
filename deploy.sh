@@ -79,6 +79,9 @@ way
 torgash-gnjeev4lb7
 flow
 birzha
+samoe-krutoe
+ps5-media
+krutoe-media
 "
 
 echo "== незакоммиченное в выкладке =="

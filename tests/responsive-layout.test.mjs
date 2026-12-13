@@ -72,7 +72,8 @@ test('шапка не расходует место на тестовый пул
   assert.doesNotMatch(js, /api\/leaderboard\/scores/);
   // С 29.11.2026 на главной «Аркадный зал» без ссылки на английскую версию (вид принят как есть);
   // /en/ доступна со «Рассказов», куда главная ведёт оглавлением.
-  assert.match(html, /href="\/stories\.html"/);
+  // С 14.12.2026 главная — подача PS5: ссылки строятся в скрипте (плитка «Все рассказы» в конце ряда «Рассказы»).
+  assert.match(html, /href="\/stories\.html"|ssylka\('\/stories\.html'\)|u:'\/stories\.html'/);
   assert.match(site('stories.html'), /href="\/en\/"/);
 });
 
