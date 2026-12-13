@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Лавка — все игры на одной витрине (пилот)</title>
+<style>
+  html,body { margin:0; height:100%; background:#0b0806; overflow:hidden; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:#f3e9dc; }
+  #scena { position:fixed; inset:0; overflow:hidden; }
+  #mir { position:absolute; left:0; top:0; width:1672px; height:941px; transform-origin:0 0; background:url(lavka-media/fon.jpg) 0 0/100% 100%; }
+  .predmet { position:absolute; cursor:pointer; }
+  .ves { position:absolute; left:0; bottom:0; width:calc(100% - 166px); height:100%; display:flex; justify-content:center; align-items:flex-end; }
+  .predmet img.vesch { height:150px; max-width:100%; object-fit:contain; object-position:50% 100%; transition:transform .25s cubic-bezier(.2,.8,.3,1.3), filter .25s;
+    filter: drop-shadow(0 6px 6px #0009) brightness(.92); transform-origin:50% 100%; }
+  .birka { position:absolute; bottom:4px; width:158px; transition:opacity .2s; }
+  .birka b { display:block; font:800 19px/1.05 system-ui,sans-serif; letter-spacing:.04em; color:#fff; white-space:nowrap; margin:0 0 6px 2px;
+    text-shadow:0 0 3px var(--c), 0 0 10px var(--c), 0 0 22px var(--c); }
+  .mini { width:158px; height:89px; border:3px solid #2a2118; border-radius:4px; background:#000 center/cover; box-shadow:0 0 0 1px #000, 0 6px 10px #0008, 0 0 14px color-mix(in srgb, var(--c) 35%, transparent); }
+  .predmet.akt img.vesch { transform:translateY(-16px) scale(1.07); filter: drop-shadow(0 0 14px var(--c)) drop-shadow(0 16px 10px #000a) brightness(1.12); }
+  #mir.est-akt .predmet:not(.akt) { filter:brightness(.55) saturate(.7); transition:filter .25s; }
+  #mir.est-akt .predmet.akt .birka { opacity:0; }
+  /* стекло витрины поверх всего мира */
+  #steklo { position:absolute; left:40px; top:78px; width:1595px; height:640px; pointer-events:none;
+    background: linear-gradient(112deg, #fff0 0 18%, #ffffff10 24%, #fff0 31%, #fff0 68%, #ffffff0a 74%, #fff0 80%); }
+  /* раскрытая карточка — в экранных координатах */
+  #pokaz { position:fixed; width:380px; background:#0d0a08ee; border:1px solid color-mix(in srgb, var(--c) 60%, #000); border-radius:10px; padding:10px;
+    box-shadow:0 0 30px color-mix(in srgb, var(--c) 40%, transparent), 0 20px 40px #000c; opacity:0; transform:scale(.6); transform-origin:var(--ox,50%) var(--oy,50%);
+    transition:opacity .18s, transform .22s cubic-bezier(.2,.8,.3,1.2); pointer-events:none; z-index:5; }
+  #pokaz.vidim { opacity:1; transform:none; pointer-events:auto; }
+  #pokaz video, #pokaz .kadr { width:100%; aspect-ratio:16/9; display:block; border-radius:6px; background:#000 center/cover; object-fit:cover; }
+  #pokaz h2 { margin:10px 2px 2px; font:800 24px/1 system-ui,sans-serif; letter-spacing:.04em; color:#fff; text-shadow:0 0 4px var(--c), 0 0 14px var(--c); }
+  #pokaz p { margin:6px 2px 10px; font-size:15px; line-height:1.3; color:#e9dccb; }
+  #pokaz a, #pokaz i { display:inline-block; padding:10px 22px; border-radius:22px; font:800 15px/1 system-ui,sans-serif; letter-spacing:.06em; text-decoration:none; font-style:normal; }
+  #pokaz a { background:var(--c); color:#100c08; } #pokaz i { background:#2b241d; color:#b9ab98; }
+  .nav { position:fixed; left:14px; top:12px; z-index:6; color:#f3e9dc; text-decoration:none; font:600 14px system-ui; background:#000a; padding:8px 14px; border-radius:18px; }
+</style></head><body>
+<a class="nav" href="https://aka-gst.ru/">← на сайт</a>
+<div id="scena"><div id="mir"><div id="steklo"></div></div></div>
+<div id="pokaz"><video muted loop playsinline preload="none"></video><div class="kadr" hidden></div><h2></h2><p></p><span id="knopka"></span></div>
+<script>
+const A='https://aka-gst.ru', V='vitrina-ulitsa-pilot-media/', L='lavka-media/';
+// Порядок — по ячейкам: 3 полки × 4. v — петля (без .mp4), p — кадр, u — адрес (нет — «скоро»).
+const IGRY = [
+  {k:'muha',    t:'МУХА',        c:'#c46bff', v:V+'muha-rost',     p:V+'muha-rost.jpg',     u:'/muha/',        g:'Вырасти свою муху — и сразись с ней'},
+  {k:'qq',      t:'QUEQUEST',    c:'#3dff8a', v:V+'quequest',      p:V+'quequest.jpg',      u:'/quequest/',    g:'Таскай ящики — потом научи склад сам'},
+  {k:'fight',   t:'FIGHT BODY',  c:'#ff4fa8', v:V+'fight-body',    p:V+'fight-body.jpg',    u:'/fight-body/',  g:'Подойди к груше и бей: она даёт сдачи'},
+  {k:'pulse',   t:'PULSE ARENA', c:'#3fd8ff', v:V+'pulse-boy',     p:V+'pulse-boy.jpg',     u:'/pulse-arena/', g:'Бой с ботами, у которых мозг мухи'},
+  {k:'grom',    t:'ГРОМОЛЕСЬЕ',  c:'#ff9a3c', v:V+'gromolesye',    p:V+'gromolesye.jpg',    u:'/gromolesye/',  g:'Школа магии, чудо, тайна'},
+  {k:'znaki',   t:'ЗНАКИ',       c:'#ffe14a', v:V+'znaki',         p:V+'znaki.jpg',                            g:'Глазами ребёнка забор — не помеха'},
+  {k:'uno',     t:'УНО',         c:'#ff5a4a', v:L+'uno',           p:L+'uno.jpg',           u:'/acid/',        g:'Карты, ставки и сюжет за столом'},
+  {k:'match',   t:'МАТЧ РПГ',    c:'#9d7bff', v:L+'match',         p:L+'match.jpg',         u:'/puzzle-quest/',g:'Три в ряд — и камни бьют за тебя'},
+  {k:'kinetic', t:'KINETIC',     c:'#ff8a1f', v:V+'m-kinetic',     p:V+'m-kinetic.jpg',                        g:'Мотоцикл, трамплины и соперники на хвосте'},
+  {k:'voidwing',t:'VOIDWING',    c:'#7fb8ff', v:V+'m-voidwing',    p:V+'m-voidwing.jpg',    u:'/voidwing/',    g:'Маленький корабль и большой космос'},
+  {k:'rifm',    t:'РИФМАНТИЯ',   c:'#4fe0d0',                      p:L+'rifm.jpg',                             g:'Скажи слово — и стена станет водой'},
+  {k:'tehno',   t:'ТЕХНОМАГИЯ',  c:'#5dff6a', v:V+'m-technomagic', p:V+'m-technomagic.jpg', u:'/technomagic/',  g:'Огонь и химия против двери'},
+];
+// Ячейки фона (px картинки 1672×941): колонки по x, полы полок по y.
+const KOL=[[62,468],[484,850],[866,1232],[1250,1620]], POL=[292,492,690];
+const mir=document.getElementById('mir'), pokaz=document.getElementById('pokaz'), pv=pokaz.querySelector('video'), pk=pokaz.querySelector('.kadr');
+IGRY.forEach((g,i)=>{
+  const [x0,x1]=KOL[i%4], y=POL[Math.floor(i/4)];
+  const d=document.createElement('div'); d.className='predmet'; d.style.cssText=`left:${x0+14}px;top:${y-190}px;width:${x1-x0-28}px;height:190px;--c:${g.c}`;
+  d.innerHTML=`<div class="ves"><img class="vesch" src="${L}pr-${g.k}.png" alt=""></div><div class="birka" style="right:6px"><b>${g.t}</b><div class="mini" style="background-image:url(${g.p})"></div></div>`;
+  d.dataset.i=i; mir.appendChild(d);
+});
+let m=1, ox=0, oy=0;
+function razmer(){ const W=innerWidth,H=innerHeight; m=Math.max(W/1672,H/941); ox=(W-1672*m)/2; oy=(H-941*m)/2;
+  mir.style.transform=`translate(${ox}px,${oy}px) scale(${m})`; }
+addEventListener('resize',razmer); razmer();
+let akt=null;
+function otkryt(d){
+  if (akt===d) return; zakryt(); akt=d; d.classList.add('akt'); mir.classList.add('est-akt');
+  const g=IGRY[d.dataset.i]; pokaz.style.setProperty('--c',g.c);
+  pokaz.querySelector('h2').textContent=g.t; pokaz.querySelector('p').textContent=g.g;
+  document.getElementById('knopka').innerHTML=g.u?`<a href="${A+g.u}">ИГРАТЬ</a>`:'<i>СКОРО</i>';
+  if (g.v){ pk.hidden=true; pv.hidden=false; pv.poster=g.p; pv.src=g.v+'.mp4'; pv.play().catch(()=>{}); } else { pv.hidden=true; pv.removeAttribute('src'); pk.hidden=false; pk.style.backgroundImage=`url(${g.p})`; }
+  // место: справа от бирки, если не влезает — слева; по высоте — в экран
+  const b=d.querySelector('.mini').getBoundingClientRect(), W=innerWidth, H=innerHeight, pw=380, ph=pokaz.offsetHeight||330;
+  let x=b.right+12; if (x+pw>W-10) x=b.left-pw-12; x=Math.max(10,Math.min(x,W-pw-10));
+  let y=b.top+b.height/2-ph/2; y=Math.max(10,Math.min(y,H-ph-10));
+  pokaz.style.left=x+'px'; pokaz.style.top=y+'px'; pokaz.style.setProperty('--ox',(b.left+b.width/2-x)+'px'); pokaz.style.setProperty('--oy',(b.top+b.height/2-y)+'px');
+  pokaz.classList.add('vidim');
+}
+function zakryt(){ if(!akt) return; akt.classList.remove('akt'); mir.classList.remove('est-akt'); akt=null; pokaz.classList.remove('vidim'); pv.pause(); }
+mir.addEventListener('pointerover',e=>{ if(e.pointerType==='touch') return; const d=e.target.closest('.predmet'); if(d) otkryt(d); });
+mir.addEventListener('pointerleave',e=>{ if(e.pointerType!=='touch' && !pokaz.matches(':hover')) zakryt(); });
+pokaz.addEventListener('pointerleave',e=>{ if(e.pointerType!=='touch' && !mir.matches(':hover')) zakryt(); });
+mir.addEventListener('click',e=>{ const d=e.target.closest('.predmet'); if(!d) return zakryt();
+  if (akt===d){ const g=IGRY[d.dataset.i]; if(g.u) location.href=A+g.u; } else otkryt(d); });
+window.__lavka={otkryt:i=>otkryt(mir.querySelectorAll('.predmet')[i]), zakryt};
+</script>
+</body></html>
