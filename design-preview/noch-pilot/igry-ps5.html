@@ -63,9 +63,38 @@
   #vkladki button[aria-selected=true] { background:#fff; color:#000; }
   .fon.mutno { filter:blur(26px) brightness(.5) saturate(1.2); transform:scale(1.12); }
   #oblozhka { position:fixed; right:7vw; top:50%; transform:translateY(-62%); height:min(58vh,560px); aspect-ratio:809/900; border-radius:16px; background:#111 center/cover; box-shadow:0 30px 80px #000c, 0 0 0 1px #fff2; z-index:1; transition:opacity .4s; }
-  .pl em { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:8px; font:900 clamp(9px,calc(var(--pl) * .12),13px)/1.05 system-ui; letter-spacing:-.01em; overflow-wrap:normal; word-break:keep-all; box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--c) 60%, transparent); font-style:normal; text-align:center; color:#fff; border-radius:inherit; background:linear-gradient(150deg, color-mix(in srgb, var(--c) 70%, #000), #111); }
+  .pl em { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:8px; font:900 clamp(10px, min(calc(var(--pl) * .2), calc((var(--pl) - 14px) / (var(--dl) * .66))), 19px)/1.02 system-ui; letter-spacing:-.01em; overflow-wrap:normal; word-break:keep-all; box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--c) 60%, transparent); font-style:normal; text-align:center; color:#fff; border-radius:inherit; background:linear-gradient(150deg, color-mix(in srgb, var(--c) 70%, #000), #111); }
   @media (max-width:700px) and (min-height:501px) { #vkladki { top:max(60px, calc(env(safe-area-inset-top) + 52px)); } #vkladki button { padding:0 13px; font-size:14px; } #oblozhka { right:auto; left:22px; top:120px; transform:none; height:30vh; } }
   @media (max-height:500px) { #vkladki { top:12px; } #vkladki button { min-height:34px; padding:0 12px; font-size:13px; } #oblozhka { height:46vh; top:44%; } }
+
+  /* Муха: первый экран сайта — яйцо растёт и лопается, вылупляется муха (спрайты и «rostPop» из самой игры) */
+  #muhaScena { position:fixed; z-index:1; right:12vw; top:44%; width:min(54vh,38vw,540px); aspect-ratio:1; transform:translateY(-50%); pointer-events:none; }
+  #muhaScena img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  #muhaScena .mz-svet { position:absolute; inset:-35%; border-radius:50%; background:radial-gradient(closest-side, #ff6bd0aa, #8a2be244 55%, #0000 75%); animation:mzSvet 6s infinite; }
+  #muhaScena .mz-yay { width:62%; height:62%; inset:19%; filter:drop-shadow(0 0 30px #ff6b8a); animation:mzYay 6s infinite; transform-origin:50% 85%; }
+  #muhaScena .mz-muha { animation:mzMuha 6s infinite; filter:drop-shadow(0 0 26px #ff2bd6aa); -webkit-mask-image:linear-gradient(#000 62%, #0000 92%); mask-image:linear-gradient(#000 62%, #0000 92%); }
+  #muhaScena .mz-morg { animation:mzMuha 6s infinite, mzMorg 6s infinite; }
+  #muhaScena .mz-pol { position:absolute; left:14%; right:14%; bottom:-3%; height:8px; border-radius:4px; background:#ffffff22; overflow:hidden; }
+  #muhaScena .mz-pol i { position:absolute; inset:0; background:linear-gradient(90deg,#ff6b8a,#42ffb0); transform-origin:0 50%; animation:mzPol 6s infinite; }
+  #muhaScena .mz-pod { position:absolute; left:0; right:0; bottom:-12%; text-align:center; font:900 clamp(13px,2.2vh,20px)/1 system-ui; letter-spacing:.04em; }
+  #muhaScena .mz-pod span { position:absolute; left:0; right:0; }
+  #muhaScena .mz-pod .a { color:#ffb3c6; animation:mzA 6s infinite; } #muhaScena .mz-pod .b { color:#42ffb0; text-shadow:0 0 12px #42ffb0; animation:mzB 6s infinite; }
+  @keyframes mzYay { 0%{transform:scale(.9);opacity:1} 8%{transform:rotate(-5deg)} 14%{transform:rotate(6deg)} 19%{transform:rotate(-8deg) scale(.97)} 24%{transform:rotate(10deg) scale(1.02)} 28%{transform:scale(1.18);opacity:1;filter:drop-shadow(0 0 60px #fff) brightness(2)} 31%,100%{transform:scale(1.4);opacity:0} }
+  @keyframes mzMuha { 0%,28%{transform:scale(.3) rotate(-20deg);opacity:0} 29%{opacity:1} 40%{transform:scale(1.06) rotate(3deg)} 46%{transform:none} 70%{transform:translateY(-3%)} 96%{transform:none;opacity:1} 100%{transform:scale(.9);opacity:0} }
+  @keyframes mzMorg { 0%,71%{visibility:hidden} 72%,75%{visibility:visible} 76%,100%{visibility:hidden} }
+  @keyframes mzSvet { 0%{transform:scale(.6);opacity:.5} 26%{transform:scale(.8);opacity:.7} 30%{transform:scale(1.25);opacity:1} 50%,100%{transform:scale(1);opacity:.8} }
+  @keyframes mzPol { 0%{transform:scaleX(.3)} 28%,100%{transform:scaleX(1)} }
+  @keyframes mzA { 0%,28%{opacity:1} 30%,100%{opacity:0} } @keyframes mzB { 0%,29%{opacity:0} 32%,100%{opacity:1} }
+  @media (prefers-reduced-motion: reduce) { #muhaScena *{animation:none!important} #muhaScena .mz-yay,#muhaScena .mz-morg,#muhaScena .mz-pod .a{display:none} }
+  /* «Работа»: кадр кейса — только тёмное размытое пятно, чтобы надписи скрина не спорили с названием */
+  .fon.temno { filter:blur(16px) brightness(.36) saturate(1.15); transform:scale(1.1); }
+  /* вход на «Самое крутое» — под переключателем, только на вкладке «Игры» */
+  #krut { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:3; display:inline-flex; align-items:center; min-height:36px; padding:0 16px; border-radius:18px; background:#000b; box-shadow:0 0 0 1px #ffd23f88; color:#ffd23f; font:800 13px/1 system-ui; letter-spacing:.03em; text-decoration:none; backdrop-filter:blur(8px); }
+  #krut::after { content:""; position:absolute; inset:-5px -2px; }
+  #krut[hidden] { display:none; }
+  #krut:hover { background:#ffd23f; color:#000; }
+  @media (max-width:700px) and (min-height:501px) { #muhaScena { right:auto; left:50%; top:max(170px, 23vh); width:min(64vw,32vh); transform:translateX(-50%); } #krut { top:max(112px, calc(env(safe-area-inset-top) + 104px)); } }
+  @media (max-height:500px) { #muhaScena { right:9vw; top:42%; width:46vh; } .pl:not(.akt) span { opacity:0; } #krut { top:58px; min-height:30px; font-size:12px; } }
 </style></head><body>
 <video class="fon" id="f0" muted loop playsinline preload="auto"></video>
 <video class="fon" id="f1" muted loop playsinline preload="auto"></video>
@@ -73,6 +102,8 @@
 <a class="nav" href="https://aka-gst.ru/">← на сайт</a>
 <nav id="vkladki" role="tablist" aria-label="Разделы"></nav>
 <div id="oblozhka" hidden></div>
+<div id="muhaScena" hidden><div class="mz-svet"></div><img class="mz-yay" src="ps5-media/muha-yayco.png" alt=""><img class="mz-muha" src="ps5-media/muha-avatar.png" alt=""><img class="mz-muha mz-morg" src="ps5-media/muha-morgnula.png" alt=""><div class="mz-pol"><i></i></div><div class="mz-pod"><span class="a">яйцо</span><span class="b">муха</span></div></div>
+<a id="krut" href="samoe-krutoe.html">★ Самое крутое</a>
 <div id="geroy"><div id="gtekst"><h1></h1><p></p><span id="knopka"></span></div></div>
 <div id="ryad" role="listbox" aria-label="Игры"></div>
 <script>
@@ -99,8 +130,8 @@ const OBL=new Set(['bag-v-sudbe', 'blizorukiy-toropyga', 'book-a-potom', 'book-s
 const ssylka=u=>!u?'':/^https?:/.test(u)?u:A+(u.startsWith('#')?'/'+u:u);
 const CV=['#ff6b3d','#3cebff','#c6ff3d','#ff7ad9','#ffb020','#b47cff','#3dffb0'];
 const RAZ=[
-  {id:'igry', t:'Игры', sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',v:P+g.k+'.mp4',po:P+g.k+'.jpg'}))},
-  {id:'rabota', t:'Работа', sp:RABOTA.map(r=>({t:r.t,c:r.c,g:r.g,u:ssylka(r.u),kn:r.kn.toUpperCase(),tile:'',v:r.v?P+r.v:'',po:P+r.img}))},
+  {id:'igry', t:'Игры', sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',...(g.k==='muha'?{v:'',po:'',scena:1}:{v:P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
+  {id:'rabota', t:'Работа', sp:RABOTA.map(r=>({t:r.t,c:r.c,g:r.g,u:ssylka(r.u),kn:r.kn.toUpperCase(),tile:'',v:r.v?P+r.v:'',po:P+r.img,tm:1}))},
   {id:'rasskazy', t:'Рассказы', sp:RASSKAZY.map((r,i)=>({t:r.t,c:CV[i%CV.length],g:'Рассказ '+r.n+' из '+RASSKAZY.length,u:A+'/rasskazy/'+r.k+'/',kn:'ЧИТАТЬ',tile:OBL.has(r.k)?P+'rasskazy/'+r.k+'.jpg':'',v:'',po:OBL.has(r.k)?P+'rasskazy/'+r.k+'.jpg':'',obl:true}))},
 ];
 const ryad=document.getElementById('ryad'), F=[document.getElementById('f0'),document.getElementById('f1')], VK=document.getElementById('vkladki'), OB=document.getElementById('oblozhka');
@@ -111,10 +142,10 @@ function otkrytRazdel(ri, sam){
   [...VK.children].forEach((b,j)=>b.setAttribute('aria-selected',j===R));
   ryad.setAttribute('aria-label',RAZ[R].t); ryad.innerHTML=''; ryad.scrollLeft=0;
   SP.forEach((g,i)=>{ const b=document.createElement('button'); b.className='pl'; b.style.setProperty('--c',g.c); b.setAttribute('role','option'); b.dataset.i=i;
-    b.innerHTML=(g.tile?`<img src="${g.tile}" alt="" loading="lazy">`:`<em>${g.t}</em>`)+(g.u?'':'<b>СКОРО</b>')+`<span>${g.t}</span>`; ryad.appendChild(b); });
+    b.innerHTML=(g.tile?`<img src="${g.tile}" alt="" loading="lazy">`:`<em style="--dl:${Math.max(4,...g.t.split(/\s+/).map(w=>w.length))}">${g.t}</em>`)+(g.u?'':'<b>СКОРО</b>')+`<span>${g.t}</span>`; ryad.appendChild(b); });
   pl=[...ryad.children]; if(!sam) history.replaceState(null,'','#'+RAZ[R].id); vybrat(0,true);
 }
-function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!g.obl); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
+function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!g.obl); v.classList.toggle('temno',!!g.tm); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
   if(!g.v){ if(v.getAttribute('src')){ v.removeAttribute('src'); v.load(); } return; } if(!v.src.endsWith(g.v)){ v.src=g.v; v.load(); } }
 function vybrat(i, sam){
   i=(i+SP.length)%SP.length; if(i===tek) return; tek=i; const g=SP[i];
@@ -123,7 +154,7 @@ function vybrat(i, sam){
   const nov=F[1-sloy], star=F[sloy]; zagruzit(nov,g); nov.currentTime=0; if(g.v) nov.play().catch(()=>{});
   nov.classList.add('vidim'); star.classList.remove('vidim'); sloy=1-sloy;
   clearTimeout(star._t); star._t=setTimeout(()=>{ if(!star.classList.contains('vidim')){ star.pause(); zagruzit(star,SP[(tek+1)%SP.length]); } },450);
-  OB.hidden=!(g.obl&&g.tile); if(!OB.hidden) OB.style.backgroundImage=`url(${g.tile})`;
+  const MZ=document.getElementById('muhaScena'); MZ.hidden=true; if(g.scena){ void MZ.offsetWidth; MZ.hidden=false; } document.getElementById('krut').hidden=R!==0; OB.hidden=!(g.obl&&g.tile); if(!OB.hidden) OB.style.backgroundImage=`url(${g.tile})`;
   const t=document.getElementById('gtekst'); t.classList.remove('smena'); void t.offsetWidth; t.classList.add('smena');
   document.documentElement.style.setProperty('--c',g.c);
   t.querySelector('h1').textContent=g.t; t.querySelector('p').textContent=g.g;
