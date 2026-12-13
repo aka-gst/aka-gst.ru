@@ -36,29 +36,24 @@
 <a class="nav" href="https://aka-gst.ru/">← на сайт</a>
 <section id="glavnyy"></section>
 <section class="blok"><h2>Смотри, что здесь умеют</h2><div class="setka" id="s1"></div></section>
-<section class="blok"><div class="setka" id="s2"></div></section>
 <script>
 const A='https://aka-gst.ru', K='krutoe-media/', P='ps5-media/';
 // Момент: петля самого эффектного места + фраза-крючок. Первый — на весь экран.
 const MOM = [
-  {v:K+'pauk',     c:'#ff4a4a', igra:'ПАУК',        u:'/pauk/',        f:'Летишь на тросе над Питером'},
-  {v:K+'snos',     c:'#ffb02e', igra:'СНОС',        u:'/snos/',        f:'Дом рушится по кирпичу — туда, куда ударил'},
-  {v:P+'muha',     c:'#c46bff', igra:'МУХА',        u:'/muha/',        f:'Твоя муха учится — и догоняет тебя'},
-  {v:P+'pulse',    c:'#3fd8ff', igra:'PULSE ARENA', u:'/pulse-arena/', f:'Боты с мозгом мухи охотятся за тобой'},
-  {v:P+'fight',    c:'#ff4fa8', igra:'FIGHT BODY',  u:'/fight-body/',  f:'Груша даёт сдачи — уйди и ответь'},
-  {v:P+'tehno',    c:'#5dff6a', igra:'ТЕХНОМАГИЯ',  u:'/technomagic/', f:'Огонь, вода и молния сталкиваются'},
-  {v:P+'qq',       c:'#3dff8a', igra:'QUEQUEST',    u:'/quequest/',    f:'Склад, который ты научил работать сам'},
-  {v:P+'kinetic',  c:'#ff8a1f', igra:'KINETIC',                        f:'Прыжок — и призрак твоего рекорда рядом'},
-  {v:P+'voidwing', c:'#7fb8ff', igra:'VOIDWING',    u:'/voidwing/',    f:'Маленький корабль против пирата'},
-  {v:K+'blackice', c:'#9fe8ff', igra:'BLACK ICE',   u:'/black-ice/',   f:'Чёрный лёд под колёсами'},
-  {v:P+'znaki',    c:'#ffe14a', igra:'ЗНАКИ',                          f:'Мир, каким его видит ребёнок'},
+  {v:K+'snos',     c:'#ffb02e', igra:'СНОС',        u:'/snos/',        f:'Ракета в опору\u00a0— дом осыпается'},
+  {v:K+'pauk',     c:'#ff4a4a', igra:'ПАУК',        u:'/pauk/',        f:'На тросе над Невским'},
+  {v:K+'qq',       c:'#3dff8a', igra:'QUEQUEST',    u:'/quequest/',    f:'Написал строку\u00a0— склад работает сам'},
+  {v:K+'fight',    c:'#ff4fa8', igra:'FIGHT BODY',  u:'/fight-body/',  f:'Груша бьёт в ответ\u00a0— прямо в лицо'},
+  {v:K+'muha',     c:'#c46bff', igra:'МУХА',        u:'/muha/',        f:'Муха учится на твоих партиях'},
+  {v:K+'tehno',    c:'#5dff6a', igra:'ТЕХНОМАГИЯ',  u:'/technomagic/', f:'Молния в воду\u00a0— цепью по всем врагам'},
+  {v:K+'voidwing', c:'#7fb8ff', igra:'VOIDWING',    u:'/voidwing/',    f:'Догнал пирата\u00a0— огонь'},
 ];
 const vid=(m,auto)=>`<video muted loop playsinline ${auto?'autoplay preload="auto"':'preload="none"'} poster="${m.v}.jpg" data-src="${m.v}.mp4"${auto?` src="${m.v}.mp4"`:''}></video>`;
 const g=MOM[0], G=document.getElementById('glavnyy'); G.style.setProperty('--c',g.c);
 G.innerHTML=vid(g,true)+`<div class="tekst"><span class="metka">${g.igra}</span><h1>${g.f}</h1><p>Лучшие моменты из игр, которые здесь сделаны — каждая открывается в браузере.</p>${g.u?`<a class="kn" href="${A+g.u}">▶ ИГРАТЬ</a>`:''}</div><div class="vniz">ЕЩЁ МОМЕНТЫ ↓</div>`;
 MOM.slice(1).forEach((m,i)=>{ const a=document.createElement(m.u?'a':'div'); a.className='mom'; if(m.u) a.href=A+m.u; a.style.setProperty('--c',m.c);
   a.style.backgroundImage=`url(${m.v}.jpg)`; a.innerHTML=vid(m,false)+`<div class="podp"><b>${m.f}</b><span>${m.igra}${m.u?'':' · СКОРО'}</span></div>`;
-  document.getElementById(i<6?'s1':'s2').appendChild(a); });
+  document.getElementById('s1').appendChild(a); });
 // петля играет только в зоне видимости
 const io=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target.querySelector('video'); if(!v) return;
   if(e.isIntersecting){ if(!v.src) v.src=v.dataset.src; v.play().catch(()=>{}); } else v.pause(); }),{threshold:.35});
