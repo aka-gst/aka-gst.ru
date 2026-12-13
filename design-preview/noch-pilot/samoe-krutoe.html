@@ -5,7 +5,7 @@
 <style>
   html,body { margin:0; background:#07070a; color:#fff; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
   a { color:inherit; }
-  .nav { position:fixed; left:28px; top:20px; z-index:5; color:#fff; text-decoration:none; font:600 14px system-ui; background:#0007; padding:8px 14px; border-radius:18px; backdrop-filter:blur(6px); }
+  .nav { position:fixed; left:28px; top:20px; z-index:5; color:#fff; text-decoration:none; font:600 14px system-ui; background:#000e; padding:8px 14px; border-radius:18px; box-shadow:0 0 0 1px #fff3, 0 4px 18px #000c; backdrop-filter:blur(6px); }
   /* первый экран: один момент на весь экран */
   #glavnyy { position:relative; height:calc(100vh - 24px); height:calc(100svh - 24px); overflow:hidden; }
   #glavnyy video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -30,6 +30,7 @@
   .mom span { display:block; margin-top:6px; font:700 11px/1 system-ui; letter-spacing:.12em; color:var(--c); }
   .mom:hover { transform:translateY(-4px); box-shadow:0 0 0 3px var(--c), 0 16px 40px color-mix(in srgb, var(--c) 35%, #000); }
   @media (max-width:900px) { .setka { grid-template-columns:1fr 1fr; } .blok { padding:22px 18px 28px; } #glavnyy .tekst { left:22px; right:22px; bottom:70px; } }
+  @media (max-height:500px) { .setka { grid-template-columns:repeat(3, 1fr); gap:10px; } .mom { max-height:none; } .blok { padding:12px 18px 14px; } .blok h2 { margin:0 0 8px; } .mom b { font-size:14px; } .mom .podp { left:10px; right:10px; bottom:8px; } }
   @media (max-width:560px) { .setka { grid-template-columns:1fr; } .mom { max-height:none; } }
   @media (prefers-reduced-motion: reduce) { .mom { transition:none; } }
 </style></head><body>
