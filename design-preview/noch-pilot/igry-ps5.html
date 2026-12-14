@@ -144,7 +144,7 @@ const OBL=new Set(['bag-v-sudbe', 'blizorukiy-toropyga', 'book-a-potom', 'book-s
 const ssylka=u=>!u?'':/^https?:/.test(u)?u:A+(u.startsWith('#')?'/'+u:u);
 const CV=['#ff6b3d','#3cebff','#c6ff3d','#ff7ad9','#ffb020','#b47cff','#3dffb0'];
 // Петли, снятые с жалобой Сергея (14.12: Pulse «всё ускорено, бежит в стену»), — до свежей петли от сессии игры стоит кадр.
-const BEZ_PETLI=new Set(['pulse']);
+const BEZ_PETLI=new Set([]);
 const RAZ=[
   {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Все игры сайта списком — и те, что не попали в ряд',u:ssylka('/games.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',...(g.k==='muha'?{v:'',po:'',scena:1}:{v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
   {id:'rabota', t:'Работа', sp:RABOTA.map(r=>({t:r.t,c:r.c,g:r.g,u:ssylka(r.u),kn:r.kn.toUpperCase(),tile:'',v:'',po:'',ev:r.v?P+r.v:'',epo:P+r.img,tm:1}))},
