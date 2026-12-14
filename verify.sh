@@ -256,7 +256,7 @@ OWNER_HIDDEN="coin maketchik put naotmash perelom stihii claw preview"
 # позеленеть, ничего не стережёт: к ней привыкают и её отключают.
 # Служебное в счёт не идёт — assets, api, счётчик и страницы ошибок.
 SERVER_DIRS=$(ssh -o ConnectTimeout=20 bonita 'ls -1 /opt/zakriva/caddy/site' 2>/dev/null \
-  | grep -vE '^(assets|fonts|404\.html|503\.html|index\.html|favicon|og\.png|robots|sitemap|game-menu|player-name|tour\.js|data)' || true)
+  | grep -vE '^(assets|fonts|404\.html|503\.html|index\.html|favicon|og\.png|robots|sitemap|game-menu|player-name|tour\.js|data|ps5-media|krutoe-media|arkada)$' || true)
 if [ -z "$SERVER_DIRS" ]; then
   say_bad "список папок сервера пуст — сверить достижимость не с чем"
 else
@@ -266,7 +266,10 @@ else
   # shellcheck disable=SC2086
   # Витрина — три страницы: ссылки собираются со всех, иначе все игры (они на
   # /games.html) объявились бы сиротами.
-  LINKED=$(for p in "" games.html stories.html; do curl -s $RETRY "$BASE/$p"; done | grep -oE 'href="/[a-z0-9-]+' | sed 's|href="/||' | sort -u)
+  # С 14.12.2026 главная (подача PS5) строит ссылки плиток скриптом: u:'/x', "u": "/x", ssylka('/x') — их тоже в счёт.
+  # ps5-media, krutoe-media, arkada — папки картинок и стилей, не страницы (arkada держит шрифты en/).
+  LINKED=$(for p in "" games.html stories.html samoe-krutoe/; do curl -s $RETRY "$BASE/$p"; done \
+    | grep -oE "href=\"/[a-z0-9-]+|u:'/[a-z0-9-]+|\"u\": \"/[a-z0-9-]+|ssylka\('/[a-z0-9-]+" | sed -E "s#^(href=\"|u:'|\"u\": \"|ssylka\(')/##" | sort -u)
   ORPHANS=""
   for d in $SERVER_DIRS; do
     printf '%s\n' "$PRIVATE_TEST_DIRS" | tr ' ' '\n' | grep -qx "$d" && continue
