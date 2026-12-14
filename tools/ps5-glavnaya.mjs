@@ -65,8 +65,8 @@ function boevaya(html, file, urlPath, title) {
 let g = readFileSync(path.join(src, 'igry-ps5.html'), 'utf8');
 g = zamena(g, 'igry-ps5', `<a class="nav" href="https://aka-gst.ru/">← на сайт</a>\n`, '');
 g = zamena(g, 'igry-ps5', `const A='https://aka-gst.ru', P='ps5-media/';`, `const A='', P='/ps5-media/';`);
-g = zamena(g, 'igry-ps5', `po:P+r.img`, `po:'/assets/shots/'+r.img.replace('rabota/','')`);
-g = zamena(g, 'igry-ps5', `v:r.v?P+r.v:''`, `v:r.v?'/assets/clips/'+r.v.replace('rabota/',''):''`);
+g = zamena(g, 'igry-ps5', `epo:P+r.img`, `epo:'/assets/shots/'+r.img.replace('rabota/','')`);
+g = zamena(g, 'igry-ps5', `ev:r.v?P+r.v:''`, `ev:r.v?'/assets/clips/'+r.v.replace('rabota/',''):''`);
 g = zamena(g, 'igry-ps5', `P+'rasskazy/'+r.k+'.jpg'`, `'/assets/covers/'+r.k+'.jpg'`, 2);
 g = zamena(g, 'igry-ps5', `src="ps5-media/`, `src="/ps5-media/`, 3);
 g = zamena(g, 'igry-ps5', `href="samoe-krutoe.html"`, `href="/samoe-krutoe/"`);

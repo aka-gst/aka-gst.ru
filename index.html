@@ -88,7 +88,19 @@
   @keyframes mzA { 0%,28%{opacity:1} 30%,100%{opacity:0} } @keyframes mzB { 0%,29%{opacity:0} 32%,100%{opacity:1} }
   @media (prefers-reduced-motion: reduce) { #muhaScena *{animation:none!important} #muhaScena .mz-yay,#muhaScena .mz-morg,#muhaScena .mz-pod .a{display:none} }
   /* «Работа»: кадр кейса — только тёмное размытое пятно, чтобы надписи скрина не спорили с названием */
-  .fon.temno { filter:blur(16px) brightness(.36) saturate(1.15); transform:scale(1.1); }
+  /* «Работа»: петля кейса — экраном справа в полную яркость (скрины интерфейсов тёмные: Y 20–50 из 255, затемнять нельзя) */
+  #ekran { position:fixed; z-index:1; right:4vw; top:96px; width:min(46vw, calc((100vh - var(--ryad) - 190px) * 16 / 9)); aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#05050a; box-shadow:0 30px 80px #000c, 0 0 0 1px #fff3, 0 0 0 4px color-mix(in srgb, var(--c) 45%, transparent); }
+  #ekran video, #ekran img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  body[data-r=rabota] #geroy, body[data-r=rasskazy] #geroy { max-width:min(640px, 44vw); }
+  @media (max-width:700px) and (min-height:501px) { body[data-r=rabota] #geroy, body[data-r=rasskazy] #geroy { max-width:none; } }
+  /* «Рассказы»: три обложки в ряд, название под каждой */
+  #oblozhki { position:fixed; z-index:1; right:4vw; top:92px; display:flex; gap:clamp(10px,1.4vw,22px); align-items:flex-start; }
+  #oblozhki button { all:unset; cursor:pointer; width:min(15vw, calc((100vh - var(--ryad) - 230px) * 809 / 900)); display:flex; flex-direction:column; gap:8px; }
+  #oblozhki i { display:block; aspect-ratio:809/900; border-radius:12px; background:#15151c center/cover; box-shadow:0 18px 40px #000b, 0 0 0 1px #fff2; display:flex; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; font:900 clamp(12px,1.3vw,18px)/1.1 system-ui; font-style:normal; text-align:center; color:#fff; }
+  #oblozhki b { font:700 clamp(12px,1vw,15px)/1.2 system-ui; color:#ccc; text-align:center; }
+  #oblozhki button.akt i { box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c), 0 18px 40px #000b; } #oblozhki button.akt b { color:#fff; }
+  @media (max-width:700px) and (min-height:501px) { #ekran { right:16px; left:16px; width:auto; top:116px; } #oblozhki { left:16px; right:16px; top:112px; justify-content:space-between; } #oblozhki button { width:calc((100vw - 32px - 20px) / 3); } #oblozhki b { font-size:11.5px; } }
+  @media (max-height:500px) { #ekran { top:58px; width:min(44vw, calc((100vh - var(--ryad) - 90px) * 16 / 9)); } #oblozhki { top:56px; } #oblozhki button { width:calc((100vh - var(--ryad) - 110px) * 809 / 900); gap:4px; } #oblozhki b { font-size:10px; } }
   /* вход на «Самое крутое» — под переключателем, только на вкладке «Игры» */
   #krut { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:3; display:inline-flex; align-items:center; min-height:36px; padding:0 16px; border-radius:18px; background:#000b; box-shadow:0 0 0 1px #ffd23f88; color:#ffd23f; font:800 13px/1 system-ui; letter-spacing:.03em; text-decoration:none; backdrop-filter:blur(8px); }
   #krut::after { content:""; position:absolute; inset:-5px -2px; }
@@ -116,7 +128,8 @@
 <video class="fon" id="f1" muted loop playsinline preload="auto"></video>
 <div id="ten"></div>
 <nav id="vkladki" role="tablist" aria-label="Разделы"></nav>
-<div id="oblozhka" hidden></div>
+<div id="ekran" hidden><video muted loop playsinline preload="auto"></video></div>
+<div id="oblozhki" hidden></div>
 <div id="muhaScena" hidden><div class="mz-svet"></div><img class="mz-yay" src="/ps5-media/muha-yayco.png" alt=""><img class="mz-muha" src="/ps5-media/muha-avatar.png" alt=""><img class="mz-muha mz-morg" src="/ps5-media/muha-morgnula.png" alt=""><div class="mz-pol"><i></i></div><div class="mz-pod"><span class="a">яйцо</span><span class="b">муха</span></div></div>
 <a id="krut" href="/samoe-krutoe/">★ Самое крутое</a>
 <div id="geroy"><div id="gtekst"><h1></h1><p></p><span id="knopka"></span></div></div>
@@ -144,12 +157,14 @@ const OBL=new Set(['bag-v-sudbe', 'blizorukiy-toropyga', 'book-a-potom', 'book-s
 // Три вкладки сайта (его правило: Работа · Игры · Рассказы, новых не добавлять). У каждой свой ряд в одной подаче.
 const ssylka=u=>!u?'':/^https?:/.test(u)?u:A+(u.startsWith('#')?'/'+u:u);
 const CV=['#ff6b3d','#3cebff','#c6ff3d','#ff7ad9','#ffb020','#b47cff','#3dffb0'];
+// Петли, снятые с жалобой Сергея (14.12: Pulse «всё ускорено, бежит в стену»), — до свежей петли от сессии игры стоит кадр.
+const BEZ_PETLI=new Set(['pulse']);
 const RAZ=[
-  {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Все игры сайта списком — и те, что не попали в ряд',u:ssylka('/games.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',...(g.k==='muha'?{v:'',po:'',scena:1}:{v:P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
-  {id:'rabota', t:'Работа', sp:RABOTA.map(r=>({t:r.t,c:r.c,g:r.g,u:ssylka(r.u),kn:r.kn.toUpperCase(),tile:'',v:r.v?'/assets/clips/'+r.v.replace('rabota/',''):'',po:'/assets/shots/'+r.img.replace('rabota/',''),tm:1}))},
+  {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Все игры сайта списком — и те, что не попали в ряд',u:ssylka('/games.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',...(g.k==='muha'?{v:'',po:'',scena:1}:{v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
+  {id:'rabota', t:'Работа', sp:RABOTA.map(r=>({t:r.t,c:r.c,g:r.g,u:ssylka(r.u),kn:r.kn.toUpperCase(),tile:'',v:'',po:'',ev:r.v?'/assets/clips/'+r.v.replace('rabota/',''):'',epo:'/assets/shots/'+r.img.replace('rabota/',''),tm:1}))},
   {id:'rasskazy', t:'Рассказы', vse:{t:'Все рассказы',c:'#ffffff',g:'Все рассказы и сборники — оглавлением',u:ssylka('/stories.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, sp:RASSKAZY.map((r,i)=>({t:r.t,c:CV[i%CV.length],g:'Рассказ '+r.n+' из '+RASSKAZY.length,u:A+'/rasskazy/'+r.k+'/',kn:'ЧИТАТЬ',tile:OBL.has(r.k)?'/assets/covers/'+r.k+'.jpg':'',v:'',po:OBL.has(r.k)?'/assets/covers/'+r.k+'.jpg':'',obl:true}))},
 ];
-const ryad=document.getElementById('ryad'), F=[document.getElementById('f0'),document.getElementById('f1')], VK=document.getElementById('vkladki'), OB=document.getElementById('oblozhka');
+const ryad=document.getElementById('ryad'), F=[document.getElementById('f0'),document.getElementById('f1')], VK=document.getElementById('vkladki'), EK=document.getElementById('ekran'), OBL3=document.getElementById('oblozhki');
 RAZ.forEach(r=>{ r.n=r.sp.length; if(r.vse) r.sp.push(r.vse); });
 RAZ.forEach((r,i)=>{ const b=document.createElement('button'); b.setAttribute('role','tab'); b.dataset.r=i; b.innerHTML=`${r.t}<sup>${r.n}</sup>`; VK.appendChild(b); });
 let R=0, SP=RAZ[0].sp, pl=[], tek=-1, sloy=0;
@@ -159,9 +174,9 @@ function otkrytRazdel(ri, sam){
   ryad.setAttribute('aria-label',RAZ[R].t); ryad.innerHTML=''; ryad.scrollLeft=0;
   SP.forEach((g,i)=>{ const b=document.createElement('button'); b.className='pl'; b.style.setProperty('--c',g.c); b.setAttribute('role','option'); b.dataset.i=i;
     b.innerHTML=(g.tile?`<img src="${g.tile}" alt="" loading="lazy">`:`<em style="--dl:${Math.max(4,...g.t.split(/\s+/).map(w=>w.length))}">${g.t}</em>`)+(g.u?'':'<b>СКОРО</b>')+`<span>${g.t}</span>`; ryad.appendChild(b); });
-  pl=[...ryad.children]; if(!sam) history.replaceState(null,'','#'+RAZ[R].id); vybrat(0,true);
+  document.body.dataset.r=RAZ[R].id; pl=[...ryad.children]; if(!sam) history.replaceState(null,'','#'+RAZ[R].id); vybrat(0,true);
 }
-function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!g.obl); v.classList.toggle('temno',!!g.tm); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
+function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!g.obl); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
   if(!g.v){ if(v.getAttribute('src')){ v.removeAttribute('src'); v.load(); } return; } if(!v.src.endsWith(g.v)){ v.src=g.v; v.load(); } }
 function vybrat(i, sam){
   i=(i+SP.length)%SP.length; if(i===tek) return; tek=i; const g=SP[i];
@@ -170,7 +185,8 @@ function vybrat(i, sam){
   const nov=F[1-sloy], star=F[sloy]; zagruzit(nov,g); nov.currentTime=0; if(g.v) nov.play().catch(()=>{});
   nov.classList.add('vidim'); star.classList.remove('vidim'); sloy=1-sloy;
   clearTimeout(star._t); star._t=setTimeout(()=>{ if(!star.classList.contains('vidim')){ star.pause(); zagruzit(star,SP[(tek+1)%SP.length]); } },450);
-  const MZ=document.getElementById('muhaScena'); MZ.hidden=true; if(g.scena){ void MZ.offsetWidth; MZ.hidden=false; } document.getElementById('krut').hidden=R!==0; OB.hidden=!(g.obl&&g.tile); if(!OB.hidden) OB.style.backgroundImage=`url(${g.tile})`;
+  const MZ=document.getElementById('muhaScena'); MZ.hidden=true; if(g.scena){ void MZ.offsetWidth; MZ.hidden=false; } document.getElementById('krut').hidden=R!==0; EK.hidden=!g.tm; if(g.tm){ const ev=EK.querySelector('video'); ev.poster=g.epo; if(g.ev){ if(!ev.src.endsWith(g.ev)){ ev.src=g.ev; } ev.play().catch(()=>{}); } else { ev.removeAttribute('src'); ev.load(); } }
+  OBL3.hidden=!g.obl; if(g.obl){ const n=SP.length, idx=[i,(i+1)%n,(i+2)%n]; OBL3.innerHTML=idx.map(j=>{ const x=SP[j]; return `<button data-i="${j}" class="${j===i?'akt':''}"><i style="${x.tile?`background-image:url(${x.tile});font-size:0`:`background:linear-gradient(160deg, color-mix(in srgb, ${x.c} 55%, #111), #111)`}">${x.tile?'':x.t}</i><b>${x.t}</b></button>`; }).join(''); }
   const t=document.getElementById('gtekst'); t.classList.remove('smena'); void t.offsetWidth; t.classList.add('smena');
   document.documentElement.style.setProperty('--c',g.c);
   t.querySelector('h1').textContent=g.t; t.querySelector('p').textContent=g.g;
@@ -180,6 +196,7 @@ function vybrat(i, sam){
 let avto=true, tAvto;
 function zavestiAvto(){ clearTimeout(tAvto); if(avto) tAvto=setTimeout(()=>{ vybrat(tek+1,true); zavestiAvto(); },6000); }
 function stopAvto(){ avto=false; clearTimeout(tAvto); }
+OBL3.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const j=+b.dataset.i; if(j===tek){ const g=SP[j]; if(g.u) location.href=g.u; } else { stopAvto(); vybrat(j); } });
 VK.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ stopAvto(); otkrytRazdel(+b.dataset.r); } });
 ryad.addEventListener('pointerover',e=>{ if(e.pointerType==='touch') return; const b=e.target.closest('.pl'); if(b) vybrat(+b.dataset.i); });
 ryad.addEventListener('click',e=>{ const b=e.target.closest('.pl'); if(!b) return; const i=+b.dataset.i;
