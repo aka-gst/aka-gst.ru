@@ -9,7 +9,7 @@
 //    (assets/shots, assets/clips, assets/covers) — ссылки переводятся туда;
 //  - ссылки https://aka-gst.ru/x → /x, счётчик /pulse, превью для соцсетей, значки сайта.
 // Откат — убрать вызов из build.mjs: снова поедет «Аркадный зал».
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -79,7 +79,9 @@ k = zamena(k, 'samoe-krutoe', `const A='https://aka-gst.ru', K='krutoe-media/';`
 mkdirSync(path.join(root, 'samoe-krutoe'), { recursive: true });
 writeFileSync(path.join(root, 'samoe-krutoe', 'index.html'), boevaya(k, 'samoe-krutoe', '/samoe-krutoe/', 'Самое крутое — Сергей Гостов'));
 
-// --- медиа: ровно то, на что ссылаются страницы (папки пересоздаются — лишнее не залёживается)
+// --- медиа: ровно то, на что ссылаются страницы (лишнее удаляется — не залёживается).
+// Папку целиком не стираем: тесты запускают сборку параллельно, и стирание одной сборкой
+// роняло копирование в другой (ENOENT, 15.12.2026).
 const IGRY = [...g.matchAll(/\{k:'([a-z]+)',/g)].map((m) => m[1]);
 if (IGRY.length !== 12) throw new Error(`ps5-glavnaya: игр ${IGRY.length}, ждали 12`);
 const ps5 = ['muha-yayco.png', 'muha-avatar.png', 'muha-morgnula.png'];
@@ -88,8 +90,10 @@ const MOM = [...k.matchAll(/\{v:K\+'([a-z]+)'/g)].map((m) => m[1]);
 if (MOM.length !== 7) throw new Error(`ps5-glavnaya: моментов ${MOM.length}, ждали 7`);
 const krut = MOM.flatMap((x) => [`${x}.mp4`, `${x}.jpg`]);
 for (const [dir, files] of [['ps5-media', ps5], ['krutoe-media', krut]]) {
-  rmSync(path.join(root, dir), { recursive: true, force: true });
   mkdirSync(path.join(root, dir), { recursive: true });
+  for (const lishnee of readdirSync(path.join(root, dir)).filter((x) => !files.includes(x))) {
+    rmSync(path.join(root, dir, lishnee), { recursive: true, force: true });
+  }
   for (const f of files) {
     const from = path.join(src, dir, f);
     if (!existsSync(from)) throw new Error(`ps5-glavnaya: нет ${dir}/${f}`);

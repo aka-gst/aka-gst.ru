@@ -10,12 +10,23 @@ import test from 'node:test';
 //   рядом() — соседние репозитории в dev/
 //   внутри()— то, что лежит не отдельной папкой, а внутри общей
 const тут = (path) => new URL(`../${path}`, import.meta.url);
-const рядом = (path) => new URL(`../../${path}`, import.meta.url);
+// Рабочая копия (git worktree) лежит в .claude/worktrees/<имя>/ основной папки сайта:
+// соседние репозитории и неотслеживаемые копии (psy-admin, torgash) ищем от основной.
+// 15.12.2026: шесть проверок краснели в рабочей копии на путях, а не на играх.
+const ОСНОВНАЯ = new URL('../', import.meta.url).href.replace(/\/\.claude\/worktrees\/[^/]+\/$/, '/');
+const рядом = (path) => new URL(`../${path}`, ОСНОВНАЯ);
 // Неон Линии, Тетколор и сервер лидерборда лежат внутри одной общей папки со
 // старым именем проекта. Имя владельцу давно не нужно и упомянуто здесь
 // ровно один раз: переименует папку — правится одна строка.
 const ОБЩАЯ = 'Zakriva';
-const site = (path) => readFileSync(тут(path), 'utf8');
+const site = (path) => {
+  try {
+    return readFileSync(тут(path), 'utf8');
+  } catch (e) {
+    if (e.code !== 'ENOENT' || new URL(path, ОСНОВНАЯ).href === тут(path).href) throw e;
+    return readFileSync(new URL(path, ОСНОВНАЯ), 'utf8');
+  }
+};
 const read = (path) => внутри(path); // те же места поиска, что и у «внутри»
 // Игры переезжают из общей папки в dev/ по одной: neon-lines уехал
 // 31 августа, и пять проверок разом покраснели на несуществующем пути.
@@ -23,7 +34,7 @@ const read = (path) => внутри(path); // те же места поиска,
 // сломана игра, а не когда её перенесли.
 // 05.10.2026: репозитории разложены по ~/dev/_sites, ~/dev/_games, ~/dev/_progs — сайт теперь в _sites,
 // игры в _games; ищем и там (от tests/ это ../../../_games), иначе восемь проверок красные на переезде.
-const дев = (path) => new URL(`../../../${path}`, import.meta.url);
+const дев = (path) => new URL(`../../${path}`, ОСНОВНАЯ);
 const внутри = (path) => {
   for (const где of [рядом(path), рядом(`${ОБЩАЯ}/${path}`), дев(`_games/${path}`), дев(`_progs/${path}`), дев(path)]) {
     try {
@@ -497,7 +508,7 @@ test('единое меню и форма имени используются в
   const files = [
     внутри('neon-lines/index.html'),
     внутри('tetcolor-columns/app/page.tsx'),
-    read('orel-reshka/orel-reshka.html'),
+    read('orel-reshka/Game/orel-reshka.html'),
     read('bitva-stihiy/index.html'),
   ];
   files.forEach(source => assert.match(source, /<a class(?:Name)?="game-home-menu"/));
@@ -579,13 +590,13 @@ test('КНБ укладывается в один экран в обеих ор�
 test('поддерживаемые телефоны получают тактильную отдачу во всех играх', () => {
   assert.match(внутри('tetcolor-columns/app/page.tsx'), /navigator\.vibrate/);
   assert.match(внутри('neon-lines/game.js'), /navigator\.vibrate/);
-  assert.match(read('orel-reshka/orel-reshka.html'), /navigator\.vibrate/);
+  assert.match(read('orel-reshka/Game/orel-reshka.html'), /navigator\.vibrate/);
   assert.match(read('bitva-stihiy/src/audio.js'), /navigator\.vibrate/);
 });
 
 test('Орёл-решка подключена к сайту, аналитике и глобальному топу', { skip: 'старая главная заменена 02.10.2026 по решению Сергея (новая — design-preview/site → корень, tools/novaya-glavnaya.mjs); карточки игр на index.html больше нет, витрина игр — games.html по списку Сергея (content-policy.mjs)' }, () => {
   const home = site('index.html');
-  const game = read('orel-reshka/orel-reshka.html');
+  const game = read('orel-reshka/Game/orel-reshka.html');
   assert.match(home, /href="\/coin\/"/);
   assert.match(game, /\/pulse\/script\.js/);
   // Устройство самого топа отсюда убрано 6 сентября 2026: адрес запроса,
@@ -727,11 +738,14 @@ test('ФотоДата остаётся страницей, которая ни�
   const html = site('photodata/index.html');
   const csp = html.match(/<meta[^>]*Content-Security-Policy[^>]*content="([^"]+)"/i)?.[1];
   assert.ok(csp, 'у ФотоДаты пропал CSP — а на нём держится всё обещание');
-  assert.match(csp, /connect-src 'none'/, 'ФотоДата снова может куда-то отправлять');
-  assert.doesNotMatch(html, /pulse\/script\.js/, 'в ФотоДате счётчик: он всё равно не долетит, но выглядит как рабочий');
+  // ФотоДата v2 (3eaff64, 28.11): счётчик на свой сервер по своду п.30 — connect-src только 'self'.
+  // Файлы и их данные не уходят: чужих адресов политика не пускает, в событиях — только имя экрана.
+  const connect = csp.match(/connect-src ([^;]+)/)?.[1]?.trim();
+  assert.ok(connect === "'none'" || connect === "'self'", `ФотоДата снова может отправлять наружу: connect-src ${connect}`);
+  assert.doesNotMatch(html, /pulse\.track\([^)]*(name|file|blob|size|exif)/i, 'в событие счётчика уходят данные файла');
   // Внешние листы этой политикой запрещены, поэтому кнопка «на главную»
   // оформляется внутри страницы. Без этого она оставалась синей
   // подчёркнутой — единственной неоформленной ссылкой на сайте.
-  assert.match(html, /\.site-home\{/, 'кнопка «на главную» снова без стиля');
+  assert.match(html, /\.(site-home|home-link)\{/, 'кнопка «на главную» снова без стиля'); // v2: .home-link
   assert.doesNotMatch(html, /<link[^>]*game-menu\.css/, 'мёртвая ссылка на заблокированный лист');
 });

@@ -1506,6 +1506,7 @@ const enPage = `<!doctype html>
     <link rel="alternate" hreflang="ru" href="https://aka-gst.ru/">
     <link rel="alternate" hreflang="en" href="https://aka-gst.ru/en/">
     <link rel="icon" href="/assets/favicon-32.png?v=${assetVersion('assets/favicon-32.png')}" type="image/png" sizes="32x32">
+    <link rel="icon" href="/assets/favicon-64.png?v=${assetVersion('assets/favicon-64.png')}" type="image/png" sizes="64x64">
     <link rel="stylesheet" href="/arkada/arkada-shrifty.css?v=${assetVersion('arkada/arkada-shrifty.css')}">
     <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
     <style>
