@@ -34,15 +34,6 @@
     transition:flex-basis .25s cubic-bezier(.2,.8,.3,1.1), height .25s cubic-bezier(.2,.8,.3,1.1), box-shadow .22s, transform .2s; }
   .polka { flex:0 0 auto; align-self:stretch; display:flex; align-items:flex-start; padding:0 4px 0 14px; margin-left:6px; border-left:1px solid #fff3; font:700 13px/1.2 system-ui; color:#ddd; font-style:normal; writing-mode:vertical-rl; transform:rotate(180deg); }
   .polka:first-child { border:0; margin-left:0; padding-left:0; }
-  #setka { position:fixed; z-index:3; left:56px; right:56px; top:84px; bottom:28px; display:grid; grid-template-columns:repeat(5,1fr); grid-template-rows:repeat(3,1fr); gap:clamp(10px,1.2vw,18px); }
-  #setka a { display:flex; flex-direction:column; min-height:0; text-decoration:none; color:#fff; background:#16161d; border-radius:14px; overflow:hidden; box-shadow:0 0 0 1px #fff1, 0 10px 30px #0008; transition:transform .2s, box-shadow .2s; }
-  #setka a:hover, #setka a:focus-visible { transform:translateY(-3px); box-shadow:0 0 0 2px var(--c), 0 14px 36px #000a; outline:none; }
-  #setka img { flex:1 1 auto; min-height:0; width:100%; object-fit:cover; object-position:top; background:#0c0c10; }
-  #setka b { padding:10px 12px 2px; font:800 clamp(14px,1.1vw,18px)/1.15 system-ui; }
-  #setka span { margin:0 12px 12px; padding:0; font:400 clamp(12px,.85vw,14px)/1.3 system-ui; color:#c9c9d2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  body.setka #geroy, body.setka #ryad, body.setka #ekran, body.setka .fon, body.setka #krut { display:none !important; }
-  @media (max-width:700px) and (min-height:501px) { #setka { left:12px; right:0; top:112px; bottom:16px; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:46vw; overflow-x:auto; padding-right:12px; scrollbar-width:none; } }
-  @media (max-height:500px) { #setka { top:56px; bottom:10px; left:16px; right:0; grid-template-columns:none; grid-template-rows:repeat(2,1fr); grid-auto-flow:column; grid-auto-columns:27vw; overflow-x:auto; padding-right:16px; scrollbar-width:none; } #setka span { -webkit-line-clamp:1; } }
   .pl img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
   .pl span { position:absolute; left:-6px; right:-6px; bottom:-24px; font:700 11.5px/1.1 system-ui; letter-spacing:.01em; text-align:center; color:#ccc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:color .2s, bottom .22s; }
   .pl b { position:absolute; z-index:1; top:6px; right:6px; font:800 9px/1 system-ui; letter-spacing:.06em; padding:3px 5px; border-radius:6px; background:#000a; color:#bbb; }
@@ -129,7 +120,6 @@
 <div id="oblozhki" hidden></div>
 <div id="muhaScena" hidden><div class="mz-svet"></div><img class="mz-yay" src="ps5-media/muha-yayco.png" alt=""><img class="mz-muha" src="ps5-media/muha-avatar.png" alt=""><img class="mz-muha mz-morg" src="ps5-media/muha-morgnula.png" alt=""><div class="mz-pol"><i></i></div><div class="mz-pod"><span class="a">яйцо</span><span class="b">муха</span></div></div>
 <a id="krut" href="samoe-krutoe.html">★ Самое крутое</a>
-<div id="setka" hidden></div>
 <div id="geroy"><div id="gtekst"><h1></h1><p></p><span id="knopka"></span></div></div>
 <div id="ryad" role="listbox" aria-label="Игры"></div>
 <script>
@@ -160,14 +150,13 @@ const BEZ_PETLI=new Set([]);
 // Сергей 18.12: «рассказы должны начинаться с первой страницы с 3ся сборниками» — первым экраном три сборника (data/stories.json).
 const SBORNIKI=[{"k": "solyanochka", "t": "Соляночка", "y": 2018, "n": 7}, {"k": "tri-iznutri", "t": "Три изнутри", "y": 2019, "n": 9}, {"k": "a-potom", "t": "А потом наступит счастье", "y": 2020, "n": 7}];
 const OBLK=k=>P+'rasskazy/book-'+k+'.jpg';
-// «Работа» по жалобе 18.12 («тухло и непонятно») — варианты на выбор Сергея: ?rab=A — кадры работ в ряду и размытый кадр фоном,
-// строка из описания на сайте; ?rab=B — то же, ряд разложен на полки. Без параметра — как было.
-const RV=({A:'A',B:'B',C:'C'})[(new URLSearchParams(location.search).get('rab')||'').toUpperCase()]||'';
+// «Работа» по жалобе 18.12 («тухло и непонятно»): выбор Сергея B на странице выбора — кадры работ в ряду по полкам,
+// размытый кадр фоном, целая строка из описания на сайте.
 const POLKI=['Сервисы','Проверка ИИ','Практикумы'];
 const RIMG=r=>P+r.img;
 const RAZ=[
   {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Все игры сайта списком — и те, что не попали в ряд',u:ssylka('/games.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',...(g.k==='muha'?{v:'',po:'',scena:1}:{v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
-  {id:'rabota', t:'Работа', sp:(RV?[...RABOTA].sort((a,b)=>POLKI.indexOf(a.gr)-POLKI.indexOf(b.gr)):RABOTA).map((r,i,m)=>({t:r.t,c:r.c,g:RV?r.d:r.g,u:ssylka(r.u),kn:r.kn.toUpperCase(),tile:RV?RIMG(r):'',v:'',po:RV?RIMG(r):'',fon:!!RV,polka:RV==='B'&&(i===0||m[i-1].gr!==r.gr)?r.gr:'',ev:r.v?P+r.v:'',epo:RIMG(r),tm:1}))},
+  {id:'rabota', t:'Работа', sp:[...RABOTA].sort((a,b)=>POLKI.indexOf(a.gr)-POLKI.indexOf(b.gr)).map((r,i,m)=>({t:r.t,c:r.c,g:r.d,u:ssylka(r.u),kn:r.kn.toUpperCase(),tile:RIMG(r),v:'',po:RIMG(r),fon:true,polka:i===0||m[i-1].gr!==r.gr?r.gr:'',ev:r.v?P+r.v:'',epo:RIMG(r),tm:1}))},
   {id:'rasskazy', t:'Рассказы', vse:{t:'Все рассказы',c:'#ffffff',g:'Все рассказы и сборники — оглавлением',u:ssylka('/stories.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, nn:RASSKAZY.length, sp:SBORNIKI.map((s,i)=>({t:s.t,c:CV[i%CV.length],g:'Сборник рассказов · '+s.y+' · '+s.n+' рассказов',u:A+'/stories.html#'+s.k,kn:'ЧИТАТЬ',tile:OBLK(s.k),v:'',po:OBLK(s.k),obl:true}))},
 ];
 const ryad=document.getElementById('ryad'), F=[document.getElementById('f0'),document.getElementById('f1')], VK=document.getElementById('vkladki'), EK=document.getElementById('ekran'), OBL3=document.getElementById('oblozhki');
@@ -180,7 +169,7 @@ function otkrytRazdel(ri, sam){
   ryad.setAttribute('aria-label',RAZ[R].t); ryad.innerHTML=''; ryad.scrollLeft=0;
   SP.forEach((g,i)=>{ if(g.polka){ const z=document.createElement('i'); z.className='polka'; z.textContent=g.polka; ryad.appendChild(z); } const b=document.createElement('button'); b.className='pl'; b.style.setProperty('--c',g.c); b.setAttribute('role','option'); b.dataset.i=i;
     b.innerHTML=(g.tile?`<img src="${g.tile}" alt="" loading="lazy">`:`<em style="--dl:${Math.max(4,...g.t.split(/\s+/).map(w=>w.length))}">${g.t}</em>`)+(g.u?'':'<b>СКОРО</b>')+`<span>${g.t}</span>`; ryad.appendChild(b); });
-  document.body.dataset.r=RAZ[R].id; { const st=document.getElementById('setka'), on=RV==='C'&&RAZ[R].id==='rabota'; st.hidden=!on; document.body.classList.toggle('setka',on); if(on&&!st.childElementCount) st.innerHTML=SP.map(g=>`<a href="${g.u}" style="--c:${g.c}"><img src="${g.tile}" alt="" loading="lazy"><b>${g.t}</b><span>${g.g}</span></a>`).join(''); } pl=[...ryad.querySelectorAll('.pl')]; if(!sam) history.replaceState(null,'','#'+RAZ[R].id); vybrat(0,true);
+  document.body.dataset.r=RAZ[R].id; pl=[...ryad.querySelectorAll('.pl')]; if(!sam) history.replaceState(null,'','#'+RAZ[R].id); vybrat(0,true);
 }
 function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!(g.obl||g.fon)); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
   if(!g.v){ if(v.getAttribute('src')){ v.removeAttribute('src'); v.load(); } return; } if(!v.src.endsWith(g.v)){ v.src=g.v; v.load(); } }
