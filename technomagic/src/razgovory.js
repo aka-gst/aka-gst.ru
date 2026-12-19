@@ -51,6 +51,8 @@
  *   { saw: true|false }           этот житель видел твоё преступление
  *   { crime: 'arson' | […] }      вид того, что он видел
  *   { witness: 'run' | […] }      что он сейчас делает как свидетель
+ *   { urok: 'навык' }             мастер может учить этому сейчас и монет
+ *                                 хватает (src/navyki/uchitel.js)
  *
  * ДЕЙСТВИЕ (данные; применяет мир)
  *   { flag: 'имя' }               поднять флаг
@@ -87,6 +89,7 @@ export function testCond(cond, ctx) {
   if (cond.saw !== undefined) ok = ok && Boolean(ctx.saw) === cond.saw;
   if (cond.crime !== undefined) ok = ok && asList(cond.crime).includes(ctx.crime);
   if (cond.witness !== undefined) ok = ok && asList(cond.witness).includes(ctx.witness || 'calm');
+  if (cond.urok !== undefined) ok = ok && Boolean(ctx.urok && ctx.urok[cond.urok]);
   return ok;
 }
 

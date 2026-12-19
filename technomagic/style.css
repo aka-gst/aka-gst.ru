@@ -354,6 +354,44 @@ body.is-shooting .tome {
   transform: translateX(-50%);
 }
 
+/* Заряд посоха (06.10, src/mir/posoh.js): полоса в 4 точки над рядом
+   стихий — едет с рядом при любой раскладке, в зазоре над кнопками, и не
+   ловит пальцы (pointer-events: none). Заливка — заряд, риска — цена того,
+   что в руке; пусто — красная и мигает. */
+.zaryad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  height: 4px;
+  background: #ffffff14;
+  pointer-events: none;
+}
+.zaryad[hidden] { display: none; }
+.zaryad i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--zaryad, 100%);
+  background: linear-gradient(90deg, #4fe8ff, #9df9ff);
+  box-shadow: 0 0 6px #4fe8ff88;
+  transition: width .12s linear;
+}
+.zaryad b {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: var(--cena, 10%);
+  width: 2px;
+  background: #fff;
+}
+.zaryad[data-pust="1"] i {
+  background: #ff3b5c;
+  box-shadow: 0 0 6px #ff3b5c;
+  animation: chargePulse .4s linear infinite alternate;
+}
+
 .daemon-key {
   display: grid;
   justify-items: center;
@@ -512,6 +550,56 @@ body.is-shooting .tome {
 
 .physical-observation[hidden] { display: none; }
 
+/* Тюрьма деревни (src/glavnoe/tyurma.js): под шапкой операции, кнопки
+   сеткой два в ряд, все одного размера, не меньше 44 точек (свод, п.13). */
+.tyurma-panel {
+  position: fixed;
+  left: 50%;
+  top: max(150px, calc(env(safe-area-inset-top) + 144px));
+  z-index: 9;
+  display: grid;
+  gap: 4px;
+  width: min(540px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #ffb35a88;
+  background: #140b06e6;
+  color: #ffe9cf;
+  font: 700 10px/1.35 var(--mono);
+  letter-spacing: .06em;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.tyurma-panel[hidden] { display: none; }
+/* В камере плашка заданий под панелью не нужна и просвечивала сквозь неё. */
+body:has(.tyurma-panel:not([hidden])) #trekerHead { visibility: hidden; }
+.tyurma-panel b { color: #ffb35a; font-size: 12px; }
+#tyurmaVyhody { color: #ffffffcc; }
+.tyurma-knopki {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(44px, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+.tyurma-knopka {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #ffb35a77;
+  border-radius: 3px;
+  background: #24140ae6;
+  color: #ffe9cf;
+  font: 700 11px/1.3 var(--mono);
+  letter-spacing: .04em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tyurma-knopka:hover { background: #3a2210; }
+.tyurma-knopka:active { background: #ffb35a33; }
+@media (max-width: 700px) {
+  .tyurma-panel { top: max(116px, calc(env(safe-area-inset-top) + 110px)); font-size: 9px; }
+}
+
 @media (max-width: 700px) {
   .operation-hud {
     top: max(68px, calc(env(safe-area-inset-top) + 62px));
@@ -614,10 +702,56 @@ body.is-shooting .tome {
   box-shadow: 0 0 24px #ff2d9525;
 }
 
+/* ЛЕЗТЬ и ПРИСЕСТЬ (высота) — только на этаже с высотой. */
+.pad-key[hidden] { display: none; }
+/* Когда они видны — в ряд слева от ПУСКа, а не столбиком над ним: столбик
+   выталкивал ПУСК вверх на КНИГУ и КАМЕРУ (проверка 06.10 на 812×375). */
+.pad:has(.pad-small:not([hidden])) { grid-auto-flow: column; align-items: end; }
+.pad:has(.pad-small:not([hidden])) .pad-big { order: 1; }
+/* Мышь (широкое окно): ряд стихий с «ГОВОРИТЬ» и «СБРОС» дорос до ЛЕЗТЬ
+   (проверка 06.10 на «Деревне», 1024×768) — маленькие кнопки встают
+   столбиком над ПУСКом, плашка стойки — левее столбика. */
+@media (pointer: fine) {
+  .pad:has(.pad-small:not([hidden])) { grid-auto-flow: row; align-items: end; }
+  .pad:has(.pad-small:not([hidden])) ~ .stance,
+  body:has(.pad-small:not([hidden])) .stance { right: calc(max(10px, env(safe-area-inset-right)) + 96px); }
+}
+
 .pad-key.is-held {
   background: #76ff9f28;
   transform: scale(.94);
 }
+
+/*
+ * Знак стойки (06.10, отзыв часть 7: «присесть только забыл»): над рядом
+ * ЛЕЗТЬ · ПРИСЕСТЬ · УДАР · ПУСК у правого края — СТОЯ/ПРИСЕЛ и четыре
+ * деления шума шага. Присел — фиолетовый, как кольцо под героем.
+ * Не нажимается: pointer-events выключены, под ним ничего не ловится.
+ */
+.stance {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 86px);
+  z-index: 9;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--acid);
+  background: #0b1010cc;
+  color: var(--paper);
+  font: 800 10px var(--mono);
+  letter-spacing: .1em;
+  pointer-events: none;
+}
+.stance[hidden] { display: none; }
+.stance span { display: inline-grid; grid-auto-flow: column; gap: 2px; }
+.stance i { width: 6px; height: 12px; background: #ffffff22; }
+.stance i.on { background: var(--acid); }
+.stance em { font-style: normal; opacity: .8; }
+.stance[data-low="1"] { border-color: #b483ff; color: #d9c4ff; }
+.stance[data-low="1"] i.on { background: #b483ff; }
 
 /* =========================================================
    ТЕЛЕФОН
@@ -685,6 +819,9 @@ body.is-shooting .tome {
     font: 900 17px var(--mono);
   }
 
+  /* Знак стойки — над рядом кнопок, ПУСК здесь 116 точек. */
+  .stance { right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 124px); }
+
   /* Книга — третья по важности, значит остаётся кнопкой, а не строчкой. */
   .mute-second {
     top: auto;
@@ -751,6 +888,9 @@ body.is-shooting .tome {
     border-radius: 50%;
     font: 900 14px var(--mono);
   }
+
+  /* Знак стойки — над рядом кнопок, ПУСК здесь 96 точек. */
+  .stance { right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px); }
 
   /* Стихии — рядом вдоль нижней кромки, левее кнопки выпуска. */
   .daemons {
@@ -872,6 +1012,8 @@ body.is-shooting .tome {
   line-height: 1.55;
 }
 
+.veil-stats .kratko { flex-basis: 100%; color: #cbbbd6; font-size: 11px; letter-spacing: .08em; }
+
 .veil-stats span[data-warn="1"] {
   color: var(--pink);
 }
@@ -886,6 +1028,31 @@ body.is-shooting .tome {
   letter-spacing: .14em;
   line-height: 1.5;
 }
+
+/* Деревня: список «ЗАГРУЗИТЬ» (src/glavnoe/derevnya.js) — строки одной
+   ширины и высоты, не меньше 44 точек под палец (свод п.13, п.29б). */
+.veil-stats .zagruzki {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  /* Без внутреннего скролла (19.12, свод п.7ф): в списке не больше трёх
+     автосохранений и только занятые слоты (src/glavnoe/derevnya.js). */
+}
+.veil-stats button.zagruzit {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #ffffff2a;
+  background: #0b0814;
+  color: #e8dff0;
+  font: 700 11px var(--mono);
+  letter-spacing: .08em;
+  text-align: left;
+  cursor: pointer;
+}
+.veil-stats button.zagruzit:hover { border-color: #9fe8ff; }
+.veil-stats button.zagruzit[data-novaya] { color: var(--pink); }
 
 .veil-score {
   margin: 0 0 18px;
@@ -1046,6 +1213,102 @@ body.is-shooting .tome {
 }
 
 /* =========================================================
+   ПИСЬМО (отзыв Сергея 22.10, п.6: «письмо выглядит плохо»)
+   =========================================================
+   Экран задания перед этажом (тон call, «СООБЩЕНИЕ · 03:14») — лист
+   бумаги поверх карточки: тёплая бумага в линейку, поле слева, рукописный
+   Caveat (Google Fonts, OFL; без сети — Georgia). Текст не меньше 20
+   точек и на телефоне. Кнопки и строка управления под листом — как были. */
+.veil[data-tone="call"] .veil-card { width: min(470px, 100%); }
+/* Низкий альбомный экран (телефон боком): письмо в две колонки — лист слева,
+   строки управления и главная кнопка справа. Одной колонкой на 844×390 карточка
+   была 395 при видимых 355, «ВЗЯТЬ КЛЮЧИ» срезана пополам (приёмка Fable 27.11;
+   свод п.7ф — всё в экран). Проверка: tools/proverka-skrolla.mjs, «письмо целиком». */
+/* Экран смерти боком (19.12, 844×390: карточка 477 при видимых 355, «ЗАНОВО»
+   за краем): слева «что случилось» и кнопки, справа загрузка. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .veil[data-tone="dead"] .veil-card {
+    width: min(820px, 100%);
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 18px;
+    align-content: center;
+  }
+  .veil[data-tone="dead"] .veil-card > * { grid-column: 1; }
+  .veil[data-tone="dead"] .veil-card > .veil-stats { grid-column: 2; grid-row: 1 / span 6; margin: 0; align-self: center; }
+  .veil[data-tone="dead"] .veil-card > [hidden] { display: none; }
+  .veil[data-tone="dead"] .veil-stats .zagruzki { gap: 4px; }
+}
+/* Рассказчик на телефоне боком (19.12, 844×390): по умолчанию (src/rasskazchik/
+   vid.js) встаёт на 62 точки — поверх плашки цели, часов и статуса. Ниже
+   строки подсказки (≈75–94) и уже, чтобы не лезть на мини-карту и НА САЙТ. */
+@media (pointer: coarse) and (orientation: landscape) {
+  body.vid-iso .rasskazchik { top: calc(env(safe-area-inset-top) + 100px); bottom: auto; width: min(62vw, 560px); font-size: 15px; }
+}
+/* «СБРОС» нижнего ряда торчал из-под завесы смерти (390×844, 19.12): ряд
+   действий — только в игре. */
+body:not([data-scena="play"]) .mute.dump-shelf { display: none !important; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .veil[data-tone="call"] .veil-card {
+    width: min(820px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    column-gap: 18px;
+    align-content: center;
+    align-items: end;
+  }
+  .veil[data-tone="call"] .veil-card > * { grid-column: 2; }
+  .veil[data-tone="call"] .veil-card > .veil-pismo { grid-column: 1; grid-row: 1 / span 6; margin: 0; align-self: center; }
+  .veil[data-tone="call"] .veil-card > [hidden] { display: none; }
+}
+.veil[data-tone="call"] .veil-pismo {
+  position: relative;
+  margin: -4px -2px 18px;
+  padding: 16px 20px 18px 34px;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 23px, #d9826b66 23px, #d9826b66 24px, transparent 24px),
+    repeating-linear-gradient(180deg, transparent 0 29px, #9fb8c84d 29px 30px),
+    radial-gradient(120% 90% at 30% 10%, #f8f0db, #eadbb6 70%, #dccb9f);
+  background-position: 0 0, 0 20px, 0 0;
+  box-shadow: 0 1px 0 #fff8 inset, 0 10px 26px #000a, 0 2px 4px #0006;
+  transform: rotate(-.6deg);
+  color: #2e2418;
+  font-family: 'Caveat', Georgia, 'Times New Roman', serif;
+}
+.veil[data-tone="call"] .veil-pismo .veil-kicker {
+  margin: 0 0 4px;
+  color: #7b5b3a;
+  font: 500 19px/1.2 'Caveat', Georgia, serif;
+  letter-spacing: .02em;
+  text-align: right;
+  text-transform: lowercase;
+}
+.veil[data-tone="call"] .veil-pismo h1 {
+  margin: 0 0 6px;
+  color: #3a2614;
+  font: 700 36px/1.05 'Caveat', Georgia, serif;
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+.veil[data-tone="call"] .veil-pismo h1::first-letter { text-transform: uppercase; }
+.veil[data-tone="call"] .veil-pismo p {
+  margin: 0;
+  color: #2e2418;
+  font: 500 23px/30px 'Caveat', Georgia, serif;
+}
+/* Телефон стоя: внизу полка кнопок (КНИГА, ЗВУК, НА САЙТ) лежит поверх
+   слоя — лист выше и карточка к верху, чтобы низ карточки её не задевал. */
+@media (max-width: 420px) {
+  .veil[data-tone="call"] { place-items: start center; }
+  .veil[data-tone="call"] .veil-pismo { padding: 10px 14px 12px 30px; background-position: 0 0, 0 8px, 0 0; }
+  .veil[data-tone="call"] .veil-pismo .veil-kicker { font-size: 17px; }
+  .veil[data-tone="call"] .veil-pismo h1 { font-size: 30px; }
+  .veil[data-tone="call"] .veil-pismo p { font-size: 21px; line-height: 30px; }
+}
+
+/* =========================================================
    КНИГА ЗАКЛИНАНИЙ
    =========================================================
    Сетка из клеток, а не список: двадцать пять веществ должны
@@ -1202,6 +1465,12 @@ body.is-shooting .tome {
   font: 600 9px var(--mono);
 }
 
+/* Достижения в книге (src/dostizheniya/vid.js): получено — янтарная кромка,
+   секретное — розовая, пока «???». */
+#tomeDostizheniya > .tome-note { margin: 10px 0 4px; font-weight: 800; letter-spacing: .08em; }
+#tomeDostizheniya li[data-known="1"] { border-left-color: #ffd27a; }
+#tomeDostizheniya li[data-sekret="1"] { border-left-color: #ff9de166; }
+
 
 /* =========================================================
    НАХОДКА
@@ -1332,6 +1601,9 @@ body.is-shooting .tome {
 }
 
 .camctl button:active { background: #7ffcff33; }
+/* «3D» включена — горит, как раскрытая КАМЕРА. */
+.camctl button[data-on="1"] { background: #7ffcff2e; border-color: #7ffcff; }
+.camctl button[data-cam="3d"] { font-size: 14px; }
 
 /* Телефон стоя: строкой по верхней кромке поля — шапка, звук и «НА САЙТ»
    здесь уехали вниз, и верх поля свободен; стики начинаются ниже. */
@@ -1385,90 +1657,8 @@ body.is-shooting .tome {
 }
 .daemon-key[data-element="talk"][data-armed="1"] i { color: #f2e6c9; }
 
-.talk {
-  position: fixed;
-  left: 50%;
-  /* Над рядом стихий: на компьютере ряд — 44 точки от низа + отступ. */
-  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px);
-  z-index: 11;
-  width: min(560px, calc(100vw - 32px));
-  padding: 10px 12px 12px;
-  border: 1px solid #f2e6c955;
-  border-left: 3px solid #f2e6c9;
-  background: #070b0df2;
-  color: var(--paper);
-  transform: translateX(-50%);
-}
-
-.talk[hidden] { display: none; }
-
-.talk-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 4px;
-}
-
-.talk-head b {
-  color: #f2e6c9;
-  font: 900 11px var(--mono);
-  letter-spacing: .16em;
-}
-
-#talkWait {
-  color: #ff8c3c;
-  font: 800 9px var(--mono);
-  letter-spacing: .1em;
-}
-#talkWait[hidden] { display: none; }
-
-#talkLine {
-  margin: 0 0 9px;
-  color: #ffffff;
-  font: 600 13px/1.4 var(--mono);
-  letter-spacing: .02em;
-}
-
-/* Ответы — сеткой два в ряд, все клетки одного размера (свод, п.13). */
-.talk-choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: minmax(44px, 1fr);
-  gap: 6px;
-}
-
-.talk-choice {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid #f2e6c977;
-  border-radius: 3px;
-  background: #12181ae6;
-  color: var(--paper);
-  font: 700 11px/1.3 var(--mono);
-  letter-spacing: .03em;
-  text-align: left;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.talk-choice b {
-  flex: none;
-  color: #f2e6c9;
-  font: 900 13px/1 var(--mono);
-}
-
-.talk-choice:hover { background: #1d2a2c; }
-.talk-choice:active { background: #f2e6c933; }
-.talk-leave { border-color: #ffffff33; color: #a9b8b4; }
-.talk-leave b { color: #a9b8b4; }
-
-/* Пока идёт разговор, тост встаёт над полосой, а не под неё: место
-   полосы считает main.js (--talk-top — от низа экрана до её верха). */
-body.is-talking .toast { bottom: calc(var(--talk-top, 0px) + 8px); }
+/* Разговор (.talk, .talk-lenta, ответы, хвосты) — razgovor.css (этап 11,
+   27.10: лестница плашек рядом с жителем вместо полосы внизу). */
 
 /* Журнал — карточка книги (.tome), свой только список. */
 .zhurnal-list {
@@ -1559,18 +1749,6 @@ body.is-talking .toast { bottom: calc(var(--talk-top, 0px) + 8px); }
   }
   .mute-third .key-hint { display: none; }
 
-  .talk {
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
-    bottom: calc(26% + 8px);
-    width: auto;
-    transform: none;
-    padding: 8px 10px 10px;
-  }
-  #talkLine { font-size: 12px; margin-bottom: 7px; }
-  .talk-choice { font-size: 10px; padding: 5px 8px; }
-  .talk-choice b { display: none; }
-
   /* Семь в ряд (пять стихий, монета, ГОВОРИТЬ) — одного размера и не
      уже 44 точек даже на 360: (360 − 48) / 7 = 44.6. */
   .daemons[data-coin="1"][data-talk="1"] { gap: 4px; }
@@ -1590,25 +1768,6 @@ body.is-talking .toast { bottom: calc(var(--talk-top, 0px) + 8px); }
     bottom: auto;
   }
   .mute-third .key-hint { display: none; }
-
-  .talk {
-    left: max(12px, env(safe-area-inset-left));
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px);
-    width: min(380px, 42vw);
-    transform: none;
-    padding: 7px 9px 9px;
-  }
-  #talkLine { font-size: 11px; margin-bottom: 6px; }
-  .talk-choice { font-size: 9px; padding: 4px 7px; }
-  .talk-choice b { display: none; }
-  /* Тост при разговоре — над полосой слева, а не посреди кадра: посреди
-     он ложился на героя (кадр 844×390, 03.10). */
-  body.is-talking .toast {
-    left: max(12px, env(safe-area-inset-left));
-    max-width: min(380px, 42vw);
-    transform: none;
-    text-align: left;
-  }
 
   /*
    * Приёмка 03.10, 667×375: шапка задачи («ВЫНЕСТИ ЯДРО · РУКИ…»)
@@ -1765,13 +1924,24 @@ body.is-shooting .camtoggle { display: none !important; }
   /* …справа ПУСК на обе строки. */
   body.vid-iso .pad { bottom: var(--sb); }
   body.vid-iso .pad-big { width: 96px; height: 96px; font-size: 15px; }
+  /* ЛЕЗТЬ и ПРИСЕСТЬ (высота) — над полкой у правого края, в ряд. В столбике
+     под ПУСКом они ложились на ряд стихий: ЛЕЗТЬ пряталась под МОЛНИЕЙ
+     (проверка 06.10 на 375×812). */
+  body.vid-iso .pad .pad-small {
+    position: fixed;
+    bottom: calc(var(--shelf) + 8px);
+    width: 56px;
+    height: 56px;
+  }
+  body.vid-iso #btnCrouch { right: max(12px, env(safe-area-inset-right)); }
+  body.vid-iso #btnJump { right: calc(max(12px, env(safe-area-inset-right)) + 64px); }
+  /* УДАР (06.10) — третьим в том же ряду, левее ЛЕЗТЬ; 56 точек. */
+  body.vid-iso #btnStrike { right: calc(max(12px, env(safe-area-inset-right)) + 128px); }
+  /* Знак стойки — над этим рядом. */
+  body.vid-iso .stance { bottom: calc(var(--shelf) + 72px); right: max(12px, env(safe-area-inset-right)); }
 
-  /* Подсказки и разговор — над полкой, а не над прежними 26%. */
+  /* Подсказки — над полкой, а не над прежними 26%. */
   body.vid-iso .toast { bottom: calc(var(--shelf) + 12px); }
-  body.vid-iso .talk { bottom: calc(var(--shelf) + 8px); }
-  /* При разговоре тост — над полосой разговора (правило выше по файлу,
-     body.is-talking .toast): то же место, что без объёмного вида. */
-  body.vid-iso.is-talking .toast { bottom: calc(var(--talk-top, 0px) + 8px); }
 }
 
 /* =========================================================
@@ -1925,19 +2095,36 @@ body.is-shooting .camtoggle { display: none !important; }
   pointer-events: none;
 }
 .treker[hidden] { display: none; }
+/* Шапка (отзыв 22.10, п.4): одна строка — «ЗАДАНИЕ», название текущего,
+   счёт и стрелка. Тот же язык, что у шапки цели посередине: тёмное стекло,
+   тонкая рамка, золотое название. */
 .treker-head {
   justify-self: start;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
   min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid #7ffcff55;
-  background: #061013d9;
-  color: #7ffcff;
-  font: 800 10px var(--mono);
-  letter-spacing: .12em;
+  padding: 7px 11px 7px 9px;
+  border: 1px solid #7ffcff33;
+  border-left: 3px solid #ffd27f;
+  border-radius: 0 6px 6px 0;
+  background: #061013e6;
+  box-shadow: 0 4px 14px #0008;
+  color: #ffd27f;
+  font: 800 11px/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-align: left;
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
 }
+.treker-head:hover { border-color: #7ffcff66; border-left-color: #ffd27f; }
+.treker-kicker { flex: none; color: #7ffcffaa; font-size: 9px; letter-spacing: .14em; }
+.treker-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.treker-schet { flex: none; margin-left: auto; color: #8fb3ad; font-size: 10px; letter-spacing: .04em; }
+.treker[data-open="1"] .treker-list { animation: treker-in .22s ease-out; }
+@keyframes treker-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .treker-list {
   display: grid;
   gap: 4px;
@@ -1949,8 +2136,9 @@ body.is-shooting .camtoggle { display: none !important; }
   display: grid;
   gap: 2px;
   padding: 6px 9px;
-  border-left: 3px solid #7ffcff88;
-  background: #061013c7;
+  border-left: 3px solid #7ffcff55;
+  border-radius: 0 6px 6px 0;
+  background: #061013d0;
   color: #d9ffff;
   cursor: pointer;
   pointer-events: auto;
@@ -1992,3 +2180,1607 @@ body.is-shooting .treker { display: none !important; }
   }
   .treker-head { min-height: 44px; }
 }
+
+
+/* =========================================================
+   КОМПЬЮТЕР В ОБЪЁМНОМ ВИДЕ (отзыв Сергея 06.10, п.3.5)
+   =========================================================
+   «Надписи на экране маленькие слева, сверху кнопки все разных размеров,
+   зачем-то идёт время». Было (кадры записи 06.10): подписи HUD 8 точек,
+   числа 13, задания 10–11, тост 11; столбик справа — НА САЙТ, ЗВУК,
+   КНИГА, ЗАДАНИЯ, КАМЕРА пяти разных ширин (по тексту) и с неровными
+   промежутками (ЗВУК вплотную под НА САЙТ). Стало: подписи 11, числа 17,
+   задания 13–14, тост 14; столбик — пять кнопок одного размера
+   (--rcol × 44, свод п.13) с ровным шагом 50; кнопки камеры под ним —
+   сеткой 3 × 2 той же ширины. Время попытки в объёмном виде не
+   показывается нигде, кроме КНИГИ и итогов. Замер — pilot-vid/zamer-v13.mjs.
+   Только компьютер (мышь) и только объёмный вид: телефон и плоская
+   кампания — как были.
+   ========================================================= */
+body.vid-iso .hud-clock { display: none; }
+
+@media (pointer: fine) and (min-width: 760px) {
+  body.vid-iso {
+    --rcol: 144px;
+    --rtop: max(10px, env(safe-area-inset-top));
+    --rright: max(10px, env(safe-area-inset-right));
+  }
+
+  /* Слева сверху — счёт: крупнее и не заезжает под столбик справа. */
+  body.vid-iso .hud { right: calc(var(--rcol) + var(--rright) + 14px); gap: 6px; }
+  body.vid-iso .hud-slot { padding: 7px 11px; gap: 4px; }
+  body.vid-iso .hud-slot b { font-size: 17px; }
+  body.vid-iso .hud-label { font-size: 11px; letter-spacing: .1em; color: #b3a6c2; }
+  body.vid-iso .hud-vidno i { font-size: 11px; }
+
+  /* Шапка задачи посередине — крупнее. */
+  body.vid-iso .operation-hud { top: calc(var(--rtop) + 72px); width: min(560px, calc(100vw - 2 * (var(--rcol) + 40px))); font-size: 12px; }
+  body.vid-iso .operation-hud b { font-size: 15px; }
+  body.vid-iso .physical-observation { font-size: 13px; }
+
+  /* Задания слева — под счётом и ниже шапки задачи, крупнее. */
+  body.vid-iso .treker { top: calc(var(--rtop) + 140px); width: min(330px, 28vw); }
+  body.vid-iso .treker-head { min-height: 40px; font-size: 14px; }
+  body.vid-iso .treker-kicker { font-size: 10px; }
+  body.vid-iso .treker-schet { font-size: 12px; }
+  body.vid-iso .treker-list li { padding: 8px 11px; gap: 3px; }
+  body.vid-iso .treker-list b { font-size: 14px; }
+  body.vid-iso .treker-list span { font-size: 13px; line-height: 1.4; }
+  body.vid-iso .treker-list .treker-empty { font-size: 13px; }
+
+  /* Подсказки — крупнее. */
+  body.vid-iso .toast { font-size: 14px; padding: 11px 16px; }
+
+  /* Столбик справа: пять кнопок одного размера с ровным шагом. */
+  body.vid-iso .game-home-menu,
+  body.vid-iso .mute,
+  body.vid-iso .camtoggle {
+    left: auto;
+    right: var(--rright);
+    bottom: auto;
+    width: var(--rcol);
+    min-width: var(--rcol);
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 800 12px var(--mono);
+    letter-spacing: .1em;
+    white-space: nowrap;
+  }
+  body.vid-iso .game-home-menu { top: var(--rtop); }
+  body.vid-iso .mute:not(.mute-second) { top: calc(var(--rtop) + 50px); }
+  body.vid-iso .mute-second { top: calc(var(--rtop) + 100px); }
+  body.vid-iso .mute-third { top: calc(var(--rtop) + 150px); }
+  body.vid-iso .camtoggle { top: calc(var(--rtop) + 200px); }
+  body.vid-iso .camctl {
+    top: calc(var(--rtop) + 250px);
+    right: var(--rright);
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 44px);
+    gap: 6px 6px;
+  }
+}
+
+
+/* Телефон боком в объёмном виде: столбик справа (КНИГА, ЗВУК, НА САЙТ,
+   ЗАДАНИЯ) — тоже одного размера, 84 × 44 (свод п.13; до 06.10 — по
+   ширине надписи). Места — прежние. */
+@media (pointer: coarse) and (orientation: landscape) {
+  body.vid-iso .mute,
+  body.vid-iso .game-home-menu {
+    width: 84px;
+    min-width: 84px;
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 800 9px var(--mono);
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+}
+
+/* Спрятанное остаётся спрятанным: правила столбика выше ставят кнопкам
+   display, и без этой оговорки ✕ СБРОС (спрятана вне телефона стоя)
+   ложилась поверх ЗВУКА. */
+body.vid-iso .mute[hidden],
+body.vid-iso .camtoggle[hidden] { display: none; }
+/* ✕ СБРОС полкой — только телефон стоя (правило выше по файлу, его сила
+   больше); на компьютере и боком СБРОС — в ряду стихий. */
+@media (pointer: fine) and (min-width: 760px), (pointer: coarse) and (orientation: landscape) {
+  body.vid-iso .mute.dump-shelf { display: none; }
+}
+
+/* =========================================================
+   ТАКТИЧЕСКАЯ ПАУЗА, ГЕЙМПАД, «ПРОЩЕ», СХЕМА УПРАВЛЕНИЯ (06.10)
+   =========================================================
+   src/vvod/ (логика) и src/glavnoe/upravlenie.js (экран). Числа мест —
+   те, что держит tests/controls-geometry.mjs (модель раскладки без
+   браузера: попадание — глазами, в браузере).
+   ========================================================= */
+
+/* СТОП — тактическая пауза. Компьютер: левый нижний угол (ряд стихий —
+   по центру, ПУСК — справа). */
+.taktika-btn {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 9;
+  width: 62px;
+  height: 62px;
+  border: 2px solid #b483ff;
+  border-radius: 50%;
+  background: #0b1010cc;
+  color: #d9c4ff;
+  font: 900 11px var(--mono);
+  letter-spacing: .08em;
+  cursor: pointer;
+  touch-action: none;
+}
+.taktika-btn[hidden] { display: none; }
+.taktika-btn.is-held { transform: scale(.94); }
+.taktika-btn[data-on="1"] {
+  background: #b483ff;
+  color: #0b0713;
+  animation: chargePulse .6s linear infinite alternate;
+}
+
+/* Полоса «время стоит»: над рядом стихий, там же, где полоса разговора.
+   Не ловит пальцы. Рамка по краю экрана — видно, что мир стоит. */
+.taktika-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px);
+  z-index: 11;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border: 1px solid #b483ff;
+  background: #0b0713e6;
+  color: #e8dcff;
+  font: 800 11px/1.4 var(--mono);
+  letter-spacing: .1em;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.taktika-bar[hidden] { display: none; }
+body.is-taktika::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  box-shadow: inset 0 0 0 3px #b483ffaa, inset 0 0 90px #b483ff44;
+  pointer-events: none;
+}
+
+/* Телефон стоя, плоский вид: ряд стихий под полем (74%) — СТОП в левом
+   нижнем углу поля. */
+@media (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  .taktika-btn {
+    top: calc(74% - 64px);
+    bottom: auto;
+    left: max(12px, env(safe-area-inset-left));
+    width: 56px;
+    height: 56px;
+  }
+  .taktika-bar { bottom: auto; top: calc(74% - 112px); }
+  /* Объёмный вид: над полкой слева (справа над полкой — ЛЕЗТЬ, ПРИСЕСТЬ, УДАР). */
+  body.vid-iso .taktika-btn { top: auto; bottom: calc(var(--shelf) + 8px); }
+  body.vid-iso .taktika-bar { top: auto; bottom: calc(var(--shelf) + 72px); }
+}
+
+/* Телефон боком: над левым концом ряда стихий. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .taktika-btn {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 58px);
+    width: 52px;
+    height: 52px;
+  }
+  .taktika-bar { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 52px); }
+}
+
+/* Разговор с геймпада: выбранный ответ — светлым, под ответами — как. */
+.talk-choice[data-focus="1"] { background: #f2e6c933; outline: 2px solid #f2e6c9; outline-offset: -2px; }
+.talk-pad {
+  margin: 8px 0 0;
+  color: #f2e6c9;
+  font: 800 11px var(--mono);
+  letter-spacing: .1em;
+}
+.talk-pad[hidden] { display: none; }
+
+/* ПРОЩЕ — в меню под главными кнопками. */
+.veil-proshe {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  border: 1px solid #b483ff;
+  background: transparent;
+  color: #d9c4ff;
+  font: 800 12px var(--mono);
+  letter-spacing: .12em;
+  cursor: pointer;
+}
+.veil-proshe[hidden] { display: none; }
+.veil-proshe[data-on="1"] { background: #b483ff33; color: #fff; }
+/* КРОВЬ — рядом с ПРОЩЕ, свой цвет (src/vvod/krov.js). */
+.veil-krov { border-color: #c4304a; color: #ffb3c0; }
+.veil-krov[data-on="1"] { background: #c4304a33; color: #fff; }
+
+/* Схема управления (src/vvod/skhema.js): картинка 360 точек, крупно. */
+.skhema {
+  margin: 8px 0;
+  padding: 0;
+}
+.skhema figcaption {
+  margin-bottom: 6px;
+  color: var(--acid);
+  font: 900 15px var(--mono);
+  letter-spacing: .12em;
+}
+.skhema-kartinka {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+}
+.skhema-spisok {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 700 14px/1.3 var(--mono);
+  color: var(--paper);
+}
+.skhema-spisok b {
+  display: inline-block;
+  min-width: 34px;
+  margin-right: 8px;
+  padding: 2px 6px;
+  border: 1px solid #cfe8df;
+  border-radius: 4px;
+  text-align: center;
+  color: #fff;
+}
+.veil-stats .skhema { width: 100%; }
+.tome-skhema { margin: 10px 0 14px; }
+.tome-skhema summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--acid);
+  color: var(--acid);
+  font: 900 14px var(--mono);
+  letter-spacing: .14em;
+  cursor: pointer;
+}
+.skhema-stranica { display: grid; gap: 18px; padding-top: 10px; }
+
+/* ---------------------------------------------------------
+   ПРОЩЕ: текст и кнопки ×1.25 (--ui-scale ставит src/vvod/proshe.js)
+   ---------------------------------------------------------
+   Карточки меню, книга, полоса разговора — крупнее содержимое, а не
+   рамка: дети карточки с zoom переносятся по её ширине и не вылезают за
+   экран телефона. Подсказки, находки, задания — целиком. */
+html[data-proshe="1"] :is(.veil-card, .tome-card, .talk) > * { zoom: var(--ui-scale, 1.25); }
+html[data-proshe="1"] :is(.toast, .found, .treker, .physical-observation, .taktika-bar) { zoom: var(--ui-scale, 1.25); }
+html[data-proshe="1"] .veil-card { width: min(540px, 100%); }
+
+/* Компьютер: кнопки ×1.25 целиком. ЛЕЗТЬ · ПРИСЕСТЬ · УДАР встают
+   столбиком над ПУСКом, а не в ряд: в ряд ×1.25 они ложились на ряд
+   стихий уже на 1024 точках (модель — tests/controls-geometry.mjs). */
+@media (pointer: fine) and (min-width: 701px) {
+  html[data-proshe="1"] :is(.daemons, .pad, .mute, .game-home-menu, .camtoggle, .taktika-btn, .hud, .stance, .operation-hud) {
+    zoom: var(--ui-scale, 1.25);
+  }
+  html[data-proshe="1"] .pad:has(.pad-small:not([hidden])) { grid-auto-flow: row; }
+  html[data-proshe="1"] .pad:has(.pad-small:not([hidden])) .pad-big { order: 1; }
+  html[data-proshe="1"] .stance { right: calc(max(10px, env(safe-area-inset-right)) + 92px); bottom: 100px; }
+}
+
+/* Телефон: места под пальцами нет — кнопки прежнего размера (не меньше
+   44), крупнее подписи и чуть выше ряд стихий стоя. */
+@media (pointer: coarse), (max-width: 700px) {
+  html[data-proshe="1"] .daemon-key i { font-size: 12px; }
+  html[data-proshe="1"] .pad-key { font-size: 12px; }
+  html[data-proshe="1"] .pad-big { font-size: 17px; }
+  html[data-proshe="1"] :is(.mute, .game-home-menu) { font-size: 11px; }
+  html[data-proshe="1"] .taktika-btn { font-size: 13px; }
+}
+@media (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  html[data-proshe="1"] .daemon-key { min-height: 50px; }
+}
+
+
+/* =========================================================
+   КНИГА: ВКЛАДКИ И НАВЫКИ (06.10, src/glavnoe/navyki.js)
+   ========================================================= */
+.tome-vkladki { display: flex; gap: 6px; margin: 0 0 10px; }
+.tome-vkladki[hidden] { display: none; }
+.tome-vkladki button {
+  min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--violet); background: none; color: var(--paper);
+  font: 800 11px var(--mono); letter-spacing: .14em; cursor: pointer;
+}
+.tome-vkladki button[aria-pressed="true"] { background: #bc70ff33; color: var(--amber); }
+.tome[data-vkl="navyki"] .tome-card > :not(.tome-head):not(.tome-vkladki):not(.tome-navyki) { display: none; }
+.tome:not([data-vkl="navyki"]) .tome-navyki { display: none; }
+.nav-spisok li { display: grid; grid-template-columns: 1fr 34px 90px; align-items: center; column-gap: 8px; }
+.nav-spisok .tome-note { grid-column: 1 / -1; }
+.nav-spisok br { display: none; }
+.nav-chislo { color: var(--amber); font: 800 12px var(--mono); text-align: right; }
+.nav-bar { display: block; height: 6px; background: #ffffff18; }
+.nav-bar i { display: block; height: 100%; background: var(--violet); }
+
+
+/* =========================================================
+   КАРТА (отзыв Сергея 22.10, п.16; src/glavnoe/karta-mira.js)
+   =========================================================
+   Кнопка — круглая, над СТОП, того же размера (в каждом раскладе свой
+   отступ СТОП — тот же и здесь, плюс шаг). Окно карты — посередине, игра
+   под ним идёт; касаний окно не ловит, кроме ✕. Холст — клетками 6 точек,
+   CSS вписывает его в окно без размытия (pixelated). */
+.karta-btn {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px);
+  z-index: 9;
+  width: 62px;
+  height: 62px;
+  border: 2px solid #ffd27f;
+  border-radius: 50%;
+  background: #0b1010cc;
+  color: #ffe6b0;
+  font: 900 11px var(--mono);
+  letter-spacing: .06em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.karta-btn[hidden] { display: none; }
+.karta-btn .key-hint { display: none; }
+body.is-shooting .karta-btn, body.is-shooting .karta { display: none !important; }
+
+.karta {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  pointer-events: none;
+}
+.karta[hidden] { display: none; }
+.karta-card {
+  display: grid;
+  gap: 8px;
+  width: min(880px, 94vw);
+  padding: 10px 12px 12px;
+  border: 1px solid #ffd27f66;
+  border-radius: 8px;
+  background: #060d0bee;
+  box-shadow: 0 16px 50px #000c;
+}
+.karta-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.karta-head .veil-kicker { margin: 0; color: #ffd27f; font-size: 11px; }
+.karta-head .tome-close { margin-left: auto; min-height: 44px; pointer-events: auto; }
+.karta-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: #b9c7c2; font: 700 10px var(--mono); letter-spacing: .08em; }
+.karta-legenda i { display: inline-block; width: 10px; height: 10px; margin-left: 6px; border-radius: 2px; }
+.karta-legenda i[data-v="geroy"] { background: #7ffcff; border-radius: 50%; }
+.karta-legenda i[data-v="cel"] { background: #ffd27f; transform: rotate(45deg) scale(.85); }
+.karta-legenda i[data-v="dom"] { background: #d8b277; }
+.karta-legenda i[data-v="doroga"] { background: #6e5c3f; }
+.karta-legenda i[data-v="voda"] { background: #1f5378; }
+.karta-holst { position: relative; width: 100%; aspect-ratio: 112 / 80; max-height: 72vh; }
+.karta-holst canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+/* Телефон стоя: над СТОП (СТОП — над полкой в объёмном виде). */
+@media (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  .karta-btn { top: calc(74% - 128px); bottom: auto; left: max(12px, env(safe-area-inset-left)); width: 56px; height: 56px; font-size: 10px; }
+  body.vid-iso .karta-btn { top: auto; bottom: calc(var(--shelf) + 72px); }
+  .karta { place-items: start center; padding-top: calc(env(safe-area-inset-top) + 64px); }
+  .karta-card { width: 96vw; padding: 8px; }
+  .karta-legenda { font-size: 9px; }
+  .karta-head .key-hint { display: none; }
+}
+/* Телефон боком: над СТОП. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .karta-btn { left: max(12px, env(safe-area-inset-left)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 118px); width: 52px; height: 52px; font-size: 9px; }
+  .karta-card { width: min(640px, 70vw); }
+  .karta-holst { max-height: 64vh; }
+}
+
+/* Мини-карта (деревня v2, ответ Сергея 22.10): в левом нижнем углу над
+   СТОП, на месте кнопки КАРТА; рамка — как у кнопки карты. Сама кнопка:
+   тап/клик — большая карта. Размер — 112:80, как этаж. */
+.mini-karta {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px);
+  z-index: 9;
+  width: 168px;
+  height: 120px;
+  padding: 0;
+  border: 2px solid #ffd27f99;
+  border-radius: 6px;
+  background: #060d0bdd;
+  box-shadow: 0 4px 14px #0009;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mini-karta[hidden] { display: none; }
+.mini-karta canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
+body.is-shooting .mini-karta { display: none !important; }
+@media (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  .mini-karta { top: calc(74% - 64px - 94px); bottom: auto; left: max(12px, env(safe-area-inset-left)); width: 120px; height: 86px; }
+  body.vid-iso .mini-karta { top: auto; bottom: calc(var(--shelf) + 72px); }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  .mini-karta { left: max(12px, env(safe-area-inset-left)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 118px); width: 98px; height: 70px; }
+}
+
+/* =========================================================
+   ПЕРВОЕ МЕНЮ ДЕРЕВНИ v2 (слова Сергея 22.10; src/glavnoe/menyu.js)
+   =========================================================
+   Тот же язык, что у карточки письма: тёмное стекло, кислотная рамка.
+   Кнопки одной ширины (свод п.13), не ниже 56 точек; под названием
+   прохождения — сколько рук и какие связки. */
+/* ЗАСТАВКА (22.10): за меню — живая деревня, камера плывёт по ней
+   (src/view3d/kamera/zastavka.js). Поэтому фон — не глухая заливка, а
+   тень слева/снизу под карточкой: деревню видно, буквы читаются. Название
+   и кнопки проявляются (menyu-poyav), но нажимаются с первого кадра;
+   первое касание или клавиша — всё сразу (.menyu-srazu, src/glavnoe/menyu.js). */
+.menyu {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)) max(5vw, 18px);
+  background: linear-gradient(90deg, #05040ae6 0%, #05040ab3 34%, #05040a1a 62%, #05040a00 100%);
+}
+.menyu[hidden] { display: none; }
+.menyu-card {
+  width: min(540px, 100%);
+  max-height: 100%;
+  overflow: auto;
+}
+.menyu-shapka { margin-bottom: 22px; animation: menyu-poyav 1.1s ease-out both; }
+.menyu-title {
+  margin: 0;
+  color: var(--acid);
+  font: 900 clamp(40px, 6vw, 68px)/.95 system-ui, -apple-system, sans-serif;
+  letter-spacing: .02em;
+  text-shadow: 0 0 28px #76ff9f55, 4px 4px 0 #05040a;
+}
+.menyu-etazh {
+  display: block;
+  margin-top: 10px;
+  color: #e8dcff;
+  font: 800 12px var(--mono);
+  letter-spacing: .22em;
+  text-shadow: 0 1px 0 #05040a;
+}
+.menyu-knopki { display: grid; gap: 10px; max-width: 420px; animation: menyu-poyav .7s .45s ease-out both; }
+.menyu-srazu .menyu-shapka, .menyu-srazu .menyu-knopki { animation: none; }
+/* Появление сверху вниз: сдвиг вниз (+10px) на время анимации давал карточке
+   меню (overflow: auto) свой скролл в 10 px — dym v1.7 «не в экран до старта»,
+   28.11 (231/221 на 0,5 с). Сдвиг вверх прокрутки не даёт. */
+@keyframes menyu-poyav { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+.menyu-knopka {
+  display: grid;
+  gap: 3px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid #7ffcff55;
+  background: #0b1414e6;
+  color: #e8fff6;
+  text-align: left;
+  cursor: pointer;
+}
+.menyu-knopka b { font: 800 14px var(--mono); letter-spacing: .12em; }
+.menyu-knopka span { color: #9fb8b0; font: 700 11px var(--mono); letter-spacing: .06em; }
+.menyu-knopka:hover, .menyu-knopka:focus-visible { border-color: #7ffcff; background: #10221f; }
+.menyu-glavnaya { border: 2px solid var(--acid); background: #16402ce6; }
+.menyu-glavnaya b { color: #fff; }
+.menyu-zvuk { min-height: 44px; align-content: center; text-align: center; }
+.menyu-zvuk b { font-size: 12px; color: #b9a8cc; }
+/* Игровые кнопки под заставкой не нужны: меню — единственное, что жмётся
+   (кроме «НА САЙТ», она выше всех, свод п.29б). */
+body.is-menyu :is(.hud, .daemons, .pad, .taktika-btn, .taktika-bar, .camtoggle, .camctl, .treker, .stance, .mute, .tome-open, #questOpen, #operationHud, #toast) { visibility: hidden; }
+/* Телефон стоя: название сверху, кнопки внизу под большой палец, деревня
+   между ними; тень — снизу и сверху, а не слева. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .menyu {
+    align-items: stretch;
+    justify-items: stretch;
+    padding: max(64px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #05040ad9 0%, #05040a33 28%, #05040a00 45%, #05040a8c 62%, #05040af2 100%);
+  }
+  .menyu-card { width: 100%; display: grid; grid-template-rows: auto 1fr auto; }
+  .menyu-knopki { grid-row: 3; max-width: none; }
+  .menyu-title { font-size: clamp(38px, 12vw, 56px); }
+  /* «НА САЙТ» на телефоне стоя живёт у нижнего края, там, где кнопки
+     меню, — за заставкой она уходит в правый верхний угол, над названием. */
+  body.is-menyu .game-home-menu { top: max(10px, env(safe-area-inset-top)); bottom: auto; left: auto; right: max(12px, env(safe-area-inset-right)); }
+}
+/* Телефон боком: название слева, кнопки справа — по высоте 390 точек в
+   одну колонку они не влезают вместе с названием. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .menyu { padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left)); justify-items: stretch; }
+  .menyu-card { width: 100%; display: grid; grid-template-columns: 1fr minmax(260px, 340px); gap: 24px; align-items: center; }
+  .menyu-shapka { margin: 0; }
+  .menyu-title { font-size: clamp(34px, 6.4vw, 56px); }
+  .menyu-knopki { gap: 6px; }
+  .menyu-knopka { min-height: 48px; padding: 6px 12px; }
+  .menyu-zvuk { min-height: 44px; }
+}
+
+/* ==== РАСКЛАДКА КОМПЬЮТЕРА v2: начало ==== */
+/* =========================================================
+   РАСКЛАДКА КОМПЬЮТЕРА v2 «КАК В BG3» (отзыв Сергея 22.10, второй круг,
+   п.32/37/38: «кнопки на компе ужасные и бессмысленно огромные»).
+   Источник блока — trash/agent-ui/panel.css + css_panel.py (значки SVG
+   вписываются скриптом); правка — там или здесь же, руками.
+   =========================================================
+   Только компьютер (мышь, окно шире 760) и объёмный вид. Телефон — свои
+   крупные кнопки, как были (правила выше по файлу не тронуты).
+     внизу по центру — панель: слева от шва ячейки стихий 48 × 48 со
+       значком и клавишей в углу, справа ПУСК / ПРЫГАТЬ / ПРИСЕСТЬ / УДАР,
+       за ними СТОП; над панелью — набранное заклинание цепочкой значков
+       с ✕ и знак стойки; полоса над ячейками — «ЗАРЯД ПОСОХА» (п.38);
+     справа сверху — значки 40 × 40: камера, задания, книга, звук, пауза
+       (подсказки при наведении), под ними мини-карта (наведи — крупнее),
+       под ней кнопки камеры (п.37: на значок больше не налезают);
+     слева сверху — цель этажа строкой и задания под ней, у края;
+     «НА САЙТ» — в паузе (значок паузы → «НА САЙТ», свод п.29б).
+   Шов панели — 40 точек правее середины: стихий больше, чем действий.
+   Проверка — tests/ui-panel.mjs и кадры trash/agent-ui/kadry/panel-*. */
+@media (pointer: fine) and (min-width: 760px) {
+  body.vid-iso { --shov: 40px; --yach: 48px; --nizP: 12px; }
+
+  /* --- справа сверху: значки --- */
+  body.vid-iso #mute, body.vid-iso #tomeOpen, body.vid-iso #questOpen, body.vid-iso #camToggle,
+  body.vid-iso #pauzaOpen, body.vid-iso #kartaOpen {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    bottom: auto;
+    left: auto;
+    z-index: 11;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 1px solid #7ffcff40;
+    border-radius: 8px;
+    background: #061013e0;
+    color: #cfe9e4;
+    font-size: 0;
+    letter-spacing: 0;
+    box-shadow: 0 3px 10px #0008;
+    cursor: pointer;
+  }
+  body.vid-iso #pauzaOpen { right: 10px; }
+  body.vid-iso #mute { right: 56px; }
+  body.vid-iso #tomeOpen { right: 102px; }
+  body.vid-iso #questOpen { right: 148px; }
+  body.vid-iso #camToggle { right: 194px; }
+  body.vid-iso #kartaOpen { top: 58px; right: 10px; }
+  body.vid-iso #mute[hidden], body.vid-iso #tomeOpen[hidden], body.vid-iso #questOpen[hidden],
+  body.vid-iso #camToggle[hidden], body.vid-iso #pauzaOpen[hidden], body.vid-iso #kartaOpen[hidden] { display: none; }
+  body.vid-iso #mute::before, body.vid-iso #tomeOpen::before, body.vid-iso #questOpen::before,
+  body.vid-iso #camToggle::before, body.vid-iso #pauzaOpen::before, body.vid-iso #kartaOpen::before {
+    content: '';
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    -webkit-mask: var(--ikon) center / contain no-repeat;
+    mask: var(--ikon) center / contain no-repeat;
+  }
+  body.vid-iso #pauzaOpen { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='5' width='4' height='14' rx='1' fill='white'/%3E%3Crect x='14' y='5' width='4' height='14' rx='1' fill='white'/%3E%3C/svg%3E"); }
+  body.vid-iso #mute { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z' fill='white'/%3E%3Cpath d='M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E"); }
+  body.vid-iso #mute[data-off="1"] { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z' fill='white'/%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/svg%3E"); color: #ff6b9a; border-color: #ff6b9a55; }
+  body.vid-iso #tomeOpen { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1z'/%3E%3Cpath d='M21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z'/%3E%3C/svg%3E"); }
+  body.vid-iso #questOpen { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E"); }
+  body.vid-iso #camToggle { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='14' height='11' rx='2'/%3E%3Cpath d='M17 11l4-2v7l-4-2'/%3E%3Ccircle cx='10' cy='12.5' r='2.5'/%3E%3C/svg%3E"); }
+  body.vid-iso #kartaOpen { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z'/%3E%3Cpath d='M9 4v14M15 6v14'/%3E%3C/svg%3E"); }
+  body.vid-iso #camToggle[data-open="1"] { color: #7ffcff; border-color: #7ffcff; background: #0a2a2e; }
+  body.vid-iso #mute:hover, body.vid-iso #tomeOpen:hover, body.vid-iso #questOpen:hover,
+  body.vid-iso #camToggle:hover, body.vid-iso #pauzaOpen:hover, body.vid-iso #kartaOpen:hover { color: #fff; border-color: #7ffcff; }
+
+  /* «НА САЙТ»: в бою и в паузе ссылки нет (в паузе — кнопка в карточке);
+     на экранах между попытками — маленькой строкой слева сверху. */
+  body.vid-iso .game-home-menu {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    right: auto;
+    bottom: auto;
+    width: auto;
+    min-width: 0;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 11px;
+  }
+  body.vid-iso[data-scena="play"] .game-home-menu,
+  body.vid-iso[data-scena="pause"] .game-home-menu,
+  body.vid-iso[data-scena="dying"] .game-home-menu { display: none; }
+
+  /* --- мини-карта и камера под значками --- */
+  body.vid-iso #miniKarta {
+    top: 58px;
+    right: 10px;
+    left: auto;
+    bottom: auto;
+    width: 176px;
+    height: 126px;
+    border: 1px solid #ffd27f88;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px #000a, inset 0 0 0 1px #0008;
+    transform-origin: top right;
+    transition: transform .18s ease-out;
+  }
+  body.vid-iso #miniKarta:hover { transform: scale(1.9); z-index: 15; }
+  body.vid-iso #camctl {
+    top: 194px;
+    right: 10px;
+    left: auto;
+    grid-template-columns: repeat(3, 40px);
+    gap: 6px;
+  }
+  body.vid-iso:not(:has(#miniKarta:not([hidden]))) #camctl { top: 58px; }
+  body.vid-iso:has(#kartaOpen:not([hidden])) #camctl { top: 108px; }
+  body.vid-iso #camctl button { width: 40px; height: 40px; border-radius: 8px; font-size: 16px; }
+
+  /* --- слева сверху: цель строкой и задания --- */
+  body.vid-iso #operationHud {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    transform: none;
+    width: auto;
+    max-width: min(440px, 36vw);
+    padding: 6px 10px;
+    border-left: 3px solid #7ffcff;
+    border-radius: 0 6px 6px 0;
+    text-align: left;
+    font-size: 10px;
+  }
+  body.vid-iso #operationHud b { font-size: 12px; }
+  body.vid-iso .treker { top: 66px; left: max(10px, env(safe-area-inset-left)); width: min(320px, 26vw); }
+
+  /* --- внизу: панель --- */
+  body.vid-iso #daemons {
+    position: fixed;
+    top: auto;
+    bottom: var(--nizP);
+    left: auto;
+    right: calc(50% - var(--shov));
+    transform: none;
+    display: flex;
+    gap: 4px;
+    width: auto;
+    padding: 4px;
+    border: 1px solid #7ffcff26;
+    border-radius: 10px;
+    background: #050b0ccc;
+  }
+  body.vid-iso #daemons .daemon-key {
+    position: relative;
+    display: block;
+    width: var(--yach);
+    min-width: var(--yach);
+    height: var(--yach);
+    min-height: var(--yach);
+    padding: 0;
+    border-radius: 7px;
+    border-width: 1px;
+  }
+  body.vid-iso #daemons .daemon-key[hidden] { display: none; }
+  body.vid-iso #daemons .daemon-key b {
+    position: absolute;
+    left: 4px;
+    top: 3px;
+    font: 800 9px/1 var(--mono);
+    color: #cfe9e4;
+    opacity: .85;
+  }
+  body.vid-iso #daemons .daemon-key i { display: none; }
+  body.vid-iso #daemons .daemon-key::after {
+    content: '';
+    position: absolute;
+    inset: 11px 10px 8px;
+    background: currentColor;
+    -webkit-mask: var(--ikon) center / contain no-repeat;
+    mask: var(--ikon) center / contain no-repeat;
+  }
+  body.vid-iso #daemons .daemon-key[data-element="coin"]::after,
+  body.vid-iso #daemons .daemon-key[data-element="talk"]::after,
+  body.vid-iso #daemons .daemon-key[data-element="dump"]::after { content: none; }
+  body.vid-iso #daemons .daemon-key[data-element="coin"]::before,
+  body.vid-iso #daemons .daemon-key[data-element="talk"]::before,
+  body.vid-iso #daemons .daemon-key[data-element="dump"]::before {
+    content: attr(data-glyph);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 800 20px/1 var(--mono);
+    color: inherit;
+  }
+  body.vid-iso #daemons .daemon-key[data-element="dump"][data-empty="1"]::before,
+  body.vid-iso #daemons .daemon-key[data-element="talk"][data-near="0"]::before { opacity: .45; }
+  body.vid-iso .daemon-key[data-element="fire"] { --ikon: url(art/icon-fire.png); }
+  body.vid-iso .daemon-key[data-element="water"] { --ikon: url(art/icon-water.png); }
+  body.vid-iso .daemon-key[data-element="wind"] { --ikon: url(art/icon-wind.png); }
+  body.vid-iso .daemon-key[data-element="earth"] { --ikon: url(art/icon-earth.png); }
+  body.vid-iso .daemon-key[data-element="bolt"] { --ikon: url(art/icon-bolt.png); }
+  /*
+   * ИКОНКИ «ШИЛЬДИК» (Глаза, 27.10; выбор Сергея — набор ik_b_shildik):
+   * знак стихии её цветом на эмалевой табличке. Табличка цветная — она
+   * рисуется картинкой, а не маской (маска залила бы её цветом целиком).
+   * Знак 36 точек в клетке 48 (табличка во всю ширину, клавиша — поверх
+   * угла на тёмной подложке). СБРОС — «отмена», пустая очередь — «пусто».
+   * Закрытая стихия — табличка серая и тусклая. Прежние маски (art/icon-*)
+   * остались у очереди над панелью (.hud-stack) и в книге — там их не меняли.
+   */
+  body.vid-iso #daemons .daemon-key[data-element="fire"],
+  body.vid-iso #daemons .daemon-key[data-element="water"],
+  body.vid-iso #daemons .daemon-key[data-element="wind"],
+  body.vid-iso #daemons .daemon-key[data-element="earth"],
+  body.vid-iso #daemons .daemon-key[data-element="bolt"],
+  body.vid-iso #daemons .daemon-key[data-element="dump"] { --shildik: none; }
+  body.vid-iso #daemons .daemon-key[data-element="fire"] { --shildik: url(art/shildik/icon-fire.png); }
+  body.vid-iso #daemons .daemon-key[data-element="water"] { --shildik: url(art/shildik/icon-water.png); }
+  body.vid-iso #daemons .daemon-key[data-element="wind"] { --shildik: url(art/shildik/icon-wind.png); }
+  body.vid-iso #daemons .daemon-key[data-element="earth"] { --shildik: url(art/shildik/icon-earth.png); }
+  body.vid-iso #daemons .daemon-key[data-element="bolt"] { --shildik: url(art/shildik/icon-bolt.png); }
+  body.vid-iso #daemons .daemon-key[data-element="dump"] { --shildik: url(art/shildik/icon-cancel.png); }
+  body.vid-iso #daemons .daemon-key[data-element="dump"][data-empty="1"] { --shildik: url(art/shildik/icon-empty.png); }
+  body.vid-iso #daemons .daemon-key[data-element="fire"]::after,
+  body.vid-iso #daemons .daemon-key[data-element="water"]::after,
+  body.vid-iso #daemons .daemon-key[data-element="wind"]::after,
+  body.vid-iso #daemons .daemon-key[data-element="earth"]::after,
+  body.vid-iso #daemons .daemon-key[data-element="bolt"]::after,
+  body.vid-iso #daemons .daemon-key[data-element="dump"]::after {
+    content: '';
+    inset: 8px 5px 2px;
+    background: var(--shildik) center / contain no-repeat;
+    -webkit-mask: none;
+    mask: none;
+  }
+  body.vid-iso #daemons .daemon-key[data-element="dump"]::before { content: none; }
+  body.vid-iso #daemons .daemon-key[data-locked="1"]::after { filter: grayscale(1) brightness(.6); }
+  body.vid-iso #daemons .daemon-key[data-element="dump"][data-empty="1"]::after { opacity: .7; }
+  body.vid-iso #daemons .daemon-key b {
+    z-index: 1;
+    padding: 1px 2px;
+    border-radius: 3px;
+    background: #050b0cd9;
+  }
+  body.vid-iso #daemons .daemon-key:hover { background: #10201f; }
+  body.vid-iso #daemons .daemon-key[data-active="1"] { background: #1b3330; box-shadow: 0 0 10px currentColor; }
+
+  /* Полоса над ячейками (п.38) — это заряд посоха: подписана словами. */
+  body.vid-iso #daemons .zaryad { top: -9px; left: 4px; right: 4px; height: 4px; border-radius: 2px; }
+  body.vid-iso #daemons .zaryad::before {
+    content: 'ЗАРЯД ПОСОХА';
+    position: absolute;
+    right: calc(100% + 8px);
+    top: -4px;
+    color: #7fe8ffbb;
+    font: 800 9px/1 var(--mono);
+    letter-spacing: .08em;
+    white-space: nowrap;
+  }
+
+  body.vid-iso #pad {
+    position: fixed;
+    top: auto;
+    right: auto;
+    bottom: var(--nizP);
+    left: calc(50% + var(--shov) + 8px);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    height: auto;
+    padding: 4px;
+    border: 1px solid #7ffcff26;
+    border-radius: 10px;
+    background: #050b0ccc;
+  }
+  body.vid-iso #pad .pad-key {
+    position: static;
+    width: 60px;
+    min-width: 60px;
+    height: var(--yach);
+    min-height: var(--yach);
+    padding: 0 2px;
+    border-radius: 7px;
+    font: 800 9px/1.1 var(--mono);
+    letter-spacing: .04em;
+  }
+  body.vid-iso #pad .pad-key[hidden] { display: none; }
+  body.vid-iso #pad .pad-big { width: 68px; min-width: 68px; font-size: 11px; }
+  body.vid-iso #btnTaktika {
+    top: auto;
+    right: auto;
+    bottom: calc(var(--nizP) + 4px);
+    left: calc(50% + var(--shov) + 8px + 4px + 68px + 4px + 8px);
+    width: 52px;
+    height: var(--yach);
+    border-radius: 7px;
+    font-size: 9px;
+  }
+  body.vid-iso:has(#btnJump:not([hidden])) #btnTaktika { left: calc(50% + var(--shov) + 8px + 4px + 68px + 3 * 64px + 4px + 8px); }
+
+  /* --- над панелью: набранное и стойка --- */
+  body.vid-iso .hud {
+    top: auto;
+    bottom: calc(var(--nizP) + var(--yach) + 22px);
+    left: auto;
+    right: calc(50% - var(--shov));
+    transform: none;
+    justify-content: flex-end;
+  }
+  body.vid-iso .hud-stack { align-items: center; padding: 4px 6px 4px 10px; border-radius: 8px; }
+  body.vid-iso .hud-stack .stack i { width: 22px; height: 22px; border-radius: 4px; }
+  body.vid-iso .hud-stack .stack i[data-el] { box-shadow: none !important; -webkit-mask: var(--ikon) center / contain no-repeat; mask: var(--ikon) center / contain no-repeat; }
+  body.vid-iso .hud-stack .stack i[data-el="fire"] { --ikon: url(art/icon-fire.png); }
+  body.vid-iso .hud-stack .stack i[data-el="water"] { --ikon: url(art/icon-water.png); }
+  body.vid-iso .hud-stack .stack i[data-el="wind"] { --ikon: url(art/icon-wind.png); }
+  body.vid-iso .hud-stack .stack i[data-el="earth"] { --ikon: url(art/icon-earth.png); }
+  body.vid-iso .hud-stack .stack i[data-el="bolt"] { --ikon: url(art/icon-bolt.png); }
+  body.vid-iso #stance {
+    top: auto;
+    right: auto;
+    bottom: calc(var(--nizP) + var(--yach) + 22px);
+    left: calc(50% + var(--shov) + 8px);
+    padding: 4px 8px;
+    font-size: 9px;
+    gap: 6px;
+  }
+  body.vid-iso .toast { bottom: calc(var(--nizP) + var(--yach) + 70px); }
+  /* Большая карта — над панелью, панель не закрывает. */
+  body.vid-iso .karta { padding-bottom: calc(var(--nizP) + var(--yach) + 24px); }
+  body.vid-iso .karta-holst { max-height: calc(100vh - 210px); }
+  body.vid-iso .rasskazchik { bottom: calc(var(--nizP) + var(--yach) + 120px); }
+}
+
+/* Телефон (крупные кнопки — свои, ≥ 44 точек): ряд стихий стоя влезает в
+   ширину (до 26.10 на 390 точках он вылезал за оба края: «ОГОНЬ» и
+   «ГОВОРИТЬ» резались); боком цель этажа не ложится на задания слева. */
+@media (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  body.vid-iso #daemons {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    width: auto;
+    transform: none;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  body.vid-iso #daemons .daemon-key { flex: 1 1 0; width: auto; min-width: 44px; }
+  body.vid-iso #daemons .daemon-key[hidden] { display: none; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  body.vid-iso #operationHud {
+    left: calc(max(12px, env(safe-area-inset-left)) + 252px);
+    transform: none;
+    width: auto;
+    max-width: calc(100vw - 252px - 200px);
+  }
+}
+
+/* Значок паузы — только компьютер (блок выше); на телефоне пауза своя. */
+.ikon-pauza { display: none; }
+
+/* ✕ на цепочке набранного — везде, где цепочка видна (п.28). */
+.hud-sbros {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid #ff6b9a88;
+  border-radius: 6px;
+  background: #2a0a16;
+  color: #ff9dbb;
+  font: 800 12px/1 var(--mono);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hud-sbros:hover { background: #4a1026; color: #fff; }
+
+/* ==== РАСКЛАДКА КОМПЬЮТЕРА v2: конец ==== */
+
+/* ==== ПАУЗА В ОДИН ЭКРАН: начало ==== */
+/* =========================================================
+   ПАУЗА В ОДИН ЭКРАН (отзыв Сергея 22.10, п.26 «листается — ненавижу»,
+   п.40 «страшно»): крупно и коротко — ПРОДОЛЖИТЬ, НА САЙТ (с вопросом
+   при начатой партии), НАЧАТЬ ЗАНОВО, строкой настройки (ЗВУК, ПРОЩЕ,
+   КРОВЬ), свёрнутые СОХРАНИТЬ · ЗАГРУЗИТЬ. Стены управления нет: оно в
+   книге «КАК УПРАВЛЯТЬ». Телефон боком — две колонки. Без прокрутки и
+   с раскрытыми сохранениями (кадры trash/agent-ui/kadry/pauza-*).
+   ========================================================= */
+.veil[data-tone="pause"] .veil-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: min(520px, 100%);
+  max-height: none;
+  overflow: visible;
+  padding: 18px 20px;
+}
+.veil[data-tone="pause"] .veil-card > * { grid-column: 1 / -1; margin: 0; }
+.veil[data-tone="pause"] .veil-card > [hidden] { display: none; }
+.veil[data-tone="pause"] .veil-pismo { order: 0; margin-bottom: 4px; }
+.veil[data-tone="pause"] .veil-pismo .veil-kicker { margin-bottom: 4px; }
+.veil[data-tone="pause"] .veil-pismo h1 { margin: 0; font-size: 26px; }
+.veil[data-tone="pause"] #veilText:empty { display: none; }
+.veil[data-tone="pause"] #veilAction { order: 1; }
+.veil[data-tone="pause"] #veilNaSayt { order: 2; }
+.veil[data-tone="pause"] #veilSecond { order: 3; }
+.veil[data-tone="pause"] #veilZvuk,
+.veil[data-tone="pause"] #prosheBtn,
+.veil[data-tone="pause"] #krovBtn {
+  order: 4;
+  grid-column: auto;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+.veil[data-tone="pause"] #veilStats { order: 5; display: block; }
+.veil[data-tone="pause"] #veilCode { order: 6; }
+.veil[data-tone="pause"] .veil-action,
+.veil[data-tone="pause"] .veil-second { min-height: 48px; }
+.veil-zvuk[data-on="0"] { color: #ff9dbb; border-color: #ff6b9a88; }
+
+details.sohr-k > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #7ffcff55;
+  color: #cfe9e4;
+  font: 800 12px var(--mono);
+  letter-spacing: .12em;
+  list-style: none;
+  cursor: pointer;
+}
+details.sohr-k > summary::-webkit-details-marker { display: none; }
+details.sohr-k > summary::after { content: ' ▸'; margin-left: 6px; }
+details.sohr-k[open] > summary::after { content: ' ▾'; }
+details.sohr-k[open] > summary { border-color: #7ffcff; background: #0a2226; }
+.sloty-k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.slot-k { display: grid; gap: 4px; padding: 6px; border: 1px solid #ffffff1f; }
+.slot-k b { color: #ffd27f; font: 800 10px var(--mono); letter-spacing: .1em; }
+.slot-k small { min-height: 2.6em; color: #9fb8b0; font: 600 9px/1.3 var(--mono); }
+.slot-k span { display: grid; gap: 4px; }
+.veil-stats .slot-k button.zagruzit, .veil-stats .avto-k button.zagruzit, .veil-stats button.novaya-k {
+  min-height: 32px;
+  padding: 4px 6px;
+  font-size: 10px;
+}
+.avto-k-zag { display: block; margin: 8px 0 4px; color: #8a7c99; font: 700 9px var(--mono); letter-spacing: .14em; }
+.avto-k { display: grid; gap: 4px; }
+.veil-stats button.novaya-k { width: 100%; margin-top: 6px; color: var(--pink); }
+@media (pointer: coarse) {
+  .veil-stats .slot-k button.zagruzit, .veil-stats .avto-k button.zagruzit, .veil-stats button.novaya-k { min-height: 44px; }
+}
+/* Телефон боком и низкие окна: две колонки — кнопки слева, сохранения справа. */
+@media (max-height: 520px) {
+  .veil[data-tone="pause"] { padding: 8px; }
+  .veil[data-tone="pause"] .veil-card {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: min(860px, 100%);
+    padding: 12px 14px;
+    gap: 6px 10px;
+    align-items: start;
+    grid-auto-flow: dense;
+  }
+  .veil[data-tone="pause"] .veil-card > * { grid-column: 1 / 4; }
+  .veil[data-tone="pause"] #veilZvuk { grid-column: 1 / 2; }
+  .veil[data-tone="pause"] #prosheBtn { grid-column: 2 / 3; }
+  .veil[data-tone="pause"] #krovBtn { grid-column: 3 / 4; }
+  .veil[data-tone="pause"] #veilStats { grid-column: 4 / 7; grid-row: 1 / span 6; }
+  .veil[data-tone="pause"] .veil-pismo h1 { font-size: 20px; }
+  .veil[data-tone="pause"] .veil-action, .veil[data-tone="pause"] .veil-second { min-height: 44px; }
+  .veil[data-tone="pause"] .avto-k button:nth-child(n + 3) { display: none; }
+  .slot-k small { min-height: 0; }
+}
+/* Телефон боком: справа столбик КНИГА / ЗВУК / НА САЙТ / ЗАДАНИЯ лежит поверх
+   слоя — карточка паузы ему уступает. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .veil[data-tone="pause"] { padding-right: calc(env(safe-area-inset-right) + 104px); }
+}
+
+/* ==== ПАУЗА В ОДИН ЭКРАН: конец ==== */
+
+/* ==== КАРТА v2: начало ==== */
+/* =========================================================
+   КАРТА v2 (отзыв Сергея 22.10, п.29/30: «карта и мини-карта уёбищные,
+   где туман войны»): мягкая палитра, без пиксельной сетки (холст 8 точек
+   на клетку, сглаживание), подписи мест, рамка в духе карточек игры,
+   виньетка по краю; туман — src/karta-ris.js (razvedat).
+   ========================================================= */
+.karta-card {
+  border: 1px solid #ffd27f66;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #0b1512f2, #070b10f2);
+  box-shadow: 0 18px 60px #000d, inset 0 0 0 1px #0009;
+}
+.karta-head .veil-kicker { font-size: 12px; letter-spacing: .22em; }
+.karta-holst {
+  overflow: hidden;
+  background: #070b0d;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px #ffd27f33;
+}
+.karta-holst::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: radial-gradient(120% 100% at 50% 50%, transparent 62%, #000a 100%);
+  pointer-events: none;
+}
+.mini-karta { background: #070b0d; }
+.mini-karta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(110% 100% at 50% 50%, transparent 60%, #000b 100%);
+  pointer-events: none;
+}
+
+/* ==== КАРТА v2: конец ==== */
+
+/* =========================================================
+   РЕЖИМ ТЕСТЕРА (?tester, src/glavnoe/tester.js): карточка «Скинь Серёже
+   этот файл», баннер «прошлая игра не сохранена», ЗАКОНЧИТЬ ТЕСТ в паузе
+   (класс veil-second — того же размера, что НА САЙТ рядом, свод п.13)
+   ========================================================= */
+.test-kartochka {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #05040ae6;
+}
+.test-kartochka[hidden] { display: none; }
+.test-karta {
+  width: min(400px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 20px 18px 16px;
+  border: 2px solid var(--amber);
+  background: linear-gradient(150deg, #1a0b28, #0a1512);
+  box-shadow: 8px 8px 0 #05040a;
+}
+.test-zag {
+  margin: 8px 0 12px;
+  color: var(--paper);
+  font: 800 20px/1.25 var(--mono);
+}
+.test-fayl {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 10px;
+  border: 1px dashed #ffffff33;
+  background: #06040c;
+}
+.test-fayl b { color: var(--acid); font: 700 11px/1.3 var(--mono); overflow-wrap: anywhere; }
+.test-fayl span { color: #a596b3; font: 700 11px var(--mono); letter-spacing: .08em; }
+.test-kak { margin: 0 0 12px; color: #cfc4da; font: 600 13px/1.4 var(--mono); }
+.test-knopki { display: grid; gap: 8px; }
+.test-knopki .veil-second { margin-top: 0; }
+.test-knopki button { min-height: 48px; }
+.test-knopki [hidden] { display: none; }
+.test-banner {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 6px 6px 6px 12px;
+  border: 2px solid var(--amber);
+  background: #1a0b28f2;
+  color: var(--paper);
+  font: 700 12px/1.3 var(--mono);
+  box-shadow: 4px 4px 0 #05040a;
+}
+.test-banner button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--amber);
+  background: #3a2a08;
+  color: #fff;
+  font: 800 12px var(--mono);
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+.test-banner button + button { border-color: #ffffff33; background: transparent; padding: 0; }
+.veil-test-konec[hidden] { display: none; }
+/* В паузе — сразу за НА САЙТ (порядок кнопок паузы — order, выше). */
+.veil[data-tone="pause"] #veilTestKonec { order: 2; }
+   ЭКРАН 27.10 (отзыв Сергея: «интерфейс и тексты — кошмар»; правило на
+   всю игру — docs/INTERFEYS-PRAVILA.md, замер — tools/zamer-ekrana.mjs).
+     левый верх    один блок #levyVerh: цель или шкала и текущее задание
+                   строкой (записка задания — один раз в нижнюю строку);
+     нижняя строка одно место на рассказчика, подсказку и событие
+                   (src/glavnoe/kanaly.js): .rasskazchik и .toast стоят в
+                   одной точке и не бывают видны вместе;
+     находка       выше героя, не на нём;
+     над головой   реплика (холст, src/view3d/igra/nakladka.js).
+   Телефон стоя: на поле нет ни одной кнопки — УДАР / ПРЫГАТЬ / ПРИСЕСТЬ
+   и СБРОС / СТОП ушли в полку на место КНИГИ, ЗАДАНИЙ, ЗВУКА и «НА
+   САЙТ»; те четыре — за значком МЕНЮ (пауза) в правом верхнем углу:
+   МЕНЮ → «НА САЙТ», два касания, с вопросом при начатой партии (п.29б).
+   Мини-карта — 84×60 под полосой справа (была 120×86 над полкой).
+   ========================================================= */
+.levy-verh { display: contents; }
+/* Подсказка — бирюзовая черта, событие — янтарная: «что делать» и «что
+   случилось» отличаются с одного взгляда. */
+.toast[data-kanal="sobytie"] { border-left-color: var(--amber); }
+/* Голос навыка (этап 15, «ОГОНЬ: …») — розовая черта и курсив: это не
+   подсказка и не событие, а мысль в голове героя. */
+.toast[data-kanal="golos"] { border-left-color: var(--pink); font-style: italic; }
+
+/* --- компьютер, объём --- */
+@media (pointer: fine) and (min-width: 760px) {
+  body.vid-iso #levyVerh {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: min(320px, 28vw);
+    box-sizing: border-box;
+    padding: 6px 10px 6px 9px;
+    border: 1px solid #7ffcff33;
+    border-left: 3px solid #7ffcff;
+    border-radius: 0 8px 8px 0;
+    background: #061013e6;
+    box-shadow: 0 4px 14px #0008;
+    pointer-events: none;
+  }
+  body.vid-iso #levyVerh:not(:has(> :not([hidden]))) { display: none; }
+  body.vid-iso #levyVerh > #operationHud,
+  body.vid-iso #levyVerh > #treker {
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  body.vid-iso #levyVerh > #operationHud > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  body.vid-iso #levyVerh .treker-head {
+    width: 100%;
+    min-height: 0;
+    padding: 3px 0 0;
+    border: 0;
+    border-top: 1px solid #7ffcff22;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  body.vid-iso #levyVerh .treker-list li { background: #0a1a1cd0; }
+
+  /* Нижняя строка: рассказчик и тост — в одной точке над панелью. */
+  body.vid-iso .rasskazchik,
+  body.vid-iso .toast { bottom: calc(var(--nizP) + var(--yach) + 64px); }
+  body.vid-iso .rasskazchik { font-size: clamp(16px, 1.9vw, 22px); }
+  /* Находка — выше героя (на кадре до 27.10 ложилась на реплику Фёдора)
+     и между левым блоком и мини-картой, а не на них. */
+  body.vid-iso .found {
+    top: 15%;
+    max-width: min(620px, calc(100vw - 2 * 340px));
+    box-sizing: border-box;
+    padding: 14px 24px;
+  }
+}
+
+/* --- телефон стоя, объём --- */
+@media (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  body.vid-iso {
+    /* Ряд из трёх и ряд из двух слева от ПУСКа (96), шаг 8. */
+    --tri: calc((100vw - 24px - 96px - 8px - 16px) / 3);
+    --dva: calc((100vw - 24px - 96px - 8px - 8px) / 2);
+  }
+  /* Полоса сверху: КАМЕРА значком слева, МЕНЮ значком справа, блок между. */
+  body.vid-iso #camToggle,
+  body.vid-iso #pauzaOpen {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    bottom: auto;
+    z-index: 11;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid #7ffcff55;
+    border-radius: 8px;
+    background: #061013e6;
+    color: #d9ffff;
+    font-size: 0;
+    letter-spacing: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  body.vid-iso #camToggle { left: max(12px, env(safe-area-inset-left)); right: auto; }
+  body.vid-iso #pauzaOpen { right: max(12px, env(safe-area-inset-right)); left: auto; }
+  body.vid-iso #camToggle[hidden], body.vid-iso #pauzaOpen[hidden] { display: none; }
+  body.vid-iso #camToggle::before, body.vid-iso #pauzaOpen::before {
+    content: '';
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    -webkit-mask: var(--ikon) center / contain no-repeat;
+    mask: var(--ikon) center / contain no-repeat;
+  }
+  body.vid-iso #camToggle { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='14' height='11' rx='2'/%3E%3Cpath d='M17 11l4-2v7l-4-2'/%3E%3Ccircle cx='10' cy='12.5' r='2.5'/%3E%3C/svg%3E"); }
+  /* МЕНЮ — три черты: за ним КНИГА, ЗАДАНИЯ, КАРТА, ЗВУК, «НА САЙТ». */
+  body.vid-iso #pauzaOpen { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E"); }
+  body.vid-iso #camToggle[data-open="1"] { color: #7ffcff; border-color: #7ffcff; background: #0a2a2e; }
+
+  body.vid-iso #levyVerh {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: calc(max(12px, env(safe-area-inset-left)) + 52px);
+    right: calc(max(12px, env(safe-area-inset-right)) + 52px);
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 3px 8px;
+    border: 1px solid #7ffcff44;
+    border-left: 3px solid #7ffcff;
+    border-radius: 0 8px 8px 0;
+    background: #061013e6;
+    pointer-events: none;
+  }
+  body.vid-iso #levyVerh:not(:has(> :not([hidden]))) { display: none; }
+  body.vid-iso #levyVerh > #operationHud,
+  body.vid-iso #levyVerh > #treker {
+    position: static;
+    top: auto;
+    left: auto;
+    right: auto;
+    transform: none;
+    width: auto;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  body.vid-iso #levyVerh .treker-head {
+    position: static;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 10px;
+  }
+  /* Нажимается весь блок (≥ 44 точек), а не строка в 14: шапка задания
+     растягивает невидимую площадку на него. */
+  body.vid-iso #levyVerh .treker-head::after { content: ''; position: absolute; inset: 0; }
+  body.vid-iso #levyVerh .treker-kicker { display: none; }
+  body.vid-iso #levyVerh .treker-list { position: absolute; top: calc(100% + 4px); left: -3px; right: 0; }
+
+  /* Четыре кнопки — за МЕНЮ; «НА САЙТ» в бою и в паузе — в карточке паузы. */
+  body.vid-iso #mute, body.vid-iso #tomeOpen, body.vid-iso #questOpen { display: none; }
+  body.vid-iso[data-scena="play"] .game-home-menu,
+  body.vid-iso[data-scena="pause"] .game-home-menu,
+  body.vid-iso[data-scena="dying"] .game-home-menu { display: none; }
+  body.vid-iso .game-home-menu { top: max(10px, env(safe-area-inset-top)); bottom: auto; left: auto; right: max(12px, env(safe-area-inset-right)); }
+
+  /* Полка: ряд стихий (как был); под ним УДАР · ПРЫГАТЬ · ПРИСЕСТЬ;
+     ниже СБРОС · СТОП; справа ПУСК на две строки. */
+  body.vid-iso .pad .pad-small {
+    position: fixed;
+    top: auto;
+    right: auto;
+    bottom: calc(var(--sb) + 52px);
+    width: var(--tri);
+    height: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+  body.vid-iso #btnStrike { left: max(12px, env(safe-area-inset-left)); right: auto; }
+  body.vid-iso #btnJump { left: calc(max(12px, env(safe-area-inset-left)) + var(--tri) + 8px); right: auto; }
+  body.vid-iso #btnCrouch { left: calc(max(12px, env(safe-area-inset-left)) + 2 * (var(--tri) + 8px)); right: auto; }
+  body.vid-iso .mute.dump-shelf:not([hidden]) {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: var(--sb);
+    width: var(--dva);
+  }
+  /* СБРОС — кнопка боя: над карточкой паузы (её слой ниже) не висит. */
+  body.vid-iso:not([data-scena="play"]) .mute.dump-shelf { display: none; }
+  body.vid-iso .taktika-btn {
+    top: auto;
+    left: calc(max(12px, env(safe-area-inset-left)) + var(--dva) + 8px);
+    bottom: var(--sb);
+    width: var(--dva);
+    height: 44px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  body.vid-iso .taktika-bar { top: calc(var(--strip) + 8px); bottom: auto; }
+
+  /* Мини-карта — маленькая, под полосой справа; тап — большая карта. */
+  body.vid-iso #miniKarta {
+    top: calc(var(--strip) + 8px);
+    right: max(12px, env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+    width: 84px;
+    height: 60px;
+    border: 1px solid #ffd27f88;
+    border-radius: 10px;
+  }
+  body.vid-iso .karta-btn { top: calc(var(--strip) + 8px); bottom: auto; left: auto; right: max(12px, env(safe-area-inset-right)); width: 56px; height: 44px; }
+
+  /* Нижняя строка — над полкой, одна на рассказчика, подсказку и событие. */
+  body.vid-iso .rasskazchik { top: auto; bottom: calc(var(--shelf) + 10px); width: calc(100vw - 24px); font-size: 15px; }
+  body.vid-iso .toast { bottom: calc(var(--shelf) + 10px); max-width: calc(100vw - 24px); }
+  /* Находка — под полосой, слева от мини-карты: выше героя и его реплик
+     (на 28% ложилась на реплику Фёдора и подпись у героя). */
+  body.vid-iso .found {
+    top: calc(var(--strip) + 8px);
+    left: max(12px, env(safe-area-inset-left));
+    right: calc(max(12px, env(safe-area-inset-right)) + 92px);
+    max-width: none;
+    box-sizing: border-box;
+    padding: 10px 8px;
+    transform: none;
+    animation: found-in-tel .4s ease-out;
+  }
+  body.vid-iso .found[data-big="1"] { padding: 10px 8px; max-width: none; }
+  body.vid-iso .found[data-big="1"] .found-kicker { font-size: 17px; white-space: normal; }
+  body.vid-iso .found b { font-size: 26px; }
+  /* Стойка: присел — кнопка говорит «ВСТАТЬ»; отдельной плашки на поле нет. */
+  body.vid-iso .stance { display: none; }
+}
+
+/* Знак статуса героя (src/glavnoe/status-geroya.js, «у шкалы») в блоке
+   слева сверху — в одной строке со шкалой, а не третьей строкой блока. */
+@media (pointer: fine) and (min-width: 760px),
+       (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  body.vid-iso #levyVerh > #operationHud { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; }
+  body.vid-iso #levyVerh > #operationHud > * { flex: 1 1 100%; min-width: 0; }
+  body.vid-iso #levyVerh > #operationHud > .nachalo-shkala { flex: 1 1 0; }
+  body.vid-iso #levyVerh > #operationHud > .status-geroya.u-shkaly { flex: none; margin: 0; padding: 0 2px; border: 0; }
+}
+
+@keyframes found-in-tel { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+/* Пауза: КНИГА · ЗАДАНИЯ · КАРТА — одним рядом одного размера. */
+.veil[data-tone="pause"] .veil-ryad-igra {
+  order: 4;
+  grid-column: auto;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+.veil[data-tone="pause"] .veil-ryad-igra[hidden] { display: none; }
+.veil[data-tone="pause"] #veilZvuk,
+.veil[data-tone="pause"] #prosheBtn,
+.veil[data-tone="pause"] #krovBtn { order: 5; }
+.veil[data-tone="pause"] #veilStats { order: 6; }
+.veil[data-tone="pause"] #veilCode { order: 7; }
+/* ==== ЭКРАН 27.10: ОДНО МЕСТО — ОДИН ТЕКСТ: конец ==== */
+/* Статус героя «чист / розыск / убийца» (закон UO, src/glavnoe/status-geroya.js):
+   маленький знак — точка цвета известности UO и слово. Не полоса и не окно
+   (слово Сергея: одна шкала, без окна статов). Обычно стоит строкой в панели
+   задачи у шкалы героя (.u-shkaly ниже); без панели — сверху посередине. */
+.status-geroya {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid #ffffff1c;
+  background: #0b0713cc;
+  color: #b9c4d6;
+  font: 700 10px/1 var(--mono);
+  letter-spacing: .12em;
+  pointer-events: none;
+}
+.status-geroya[hidden] { display: none; }
+.status-geroya i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5b8cff;
+  box-shadow: 0 0 6px #5b8cff99;
+}
+.status-geroya[data-status="rozysk"] { border-color: #ffb34788; color: #ffd27f; }
+.status-geroya[data-status="rozysk"] i { background: #ffb347; box-shadow: 0 0 8px #ffb347; animation: status-mig .8s steps(2) infinite; }
+.status-geroya[data-status="ubiyca"] { border-color: #ff4d5e99; color: #ff8a94; }
+.status-geroya[data-status="ubiyca"] i { background: #ff2d44; box-shadow: 0 0 8px #ff2d44; }
+@keyframes status-mig { 50% { opacity: .35; } }
+/* Часть суток в том же знаке (часы деревни, этап 18): слово после статуса. */
+.status-geroya .chas-dnya { order: 3; text-decoration: none; color: #ffd27a; }
+.status-geroya .chas-dnya[hidden] { display: none; }
+.status-geroya .chas-dnya[data-chast="vecher"] { color: #ff9e5e; }
+.status-geroya .chas-dnya[data-chast="noch"] { color: #8fb4ff; }
+.status-geroya b { order: 2; }
+/* У шкалы героя (src/glavnoe/nachalo.js): строкой в панели задачи, под шкалой. */
+.status-geroya.u-shkaly {
+  position: static;
+  transform: none;
+  justify-self: center;
+  width: max-content;
+  margin-top: 2px;
+  padding: 2px 8px;
+  background: transparent;
+}
+/* Телефон стоя: сверху во всю ширину — полоса камеры и задачи, знак встаёт
+   под неё слева, а не поверх текста задачи. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .status-geroya {
+    top: calc(max(10px, env(safe-area-inset-top)) + 58px);
+    left: max(12px, env(safe-area-inset-left));
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .status-geroya i { animation: none !important; } }
+
+/* ==== ЭКРАН 27.10: ОДНО МЕСТО — ОДИН ТЕКСТ: начало ==== */
+/* ================================================== */
+
+/* Новое в книге (второй круг 27.10): достижение не висит плашкой по центру,
+   а ставит точку на КНИГЕ (на телефоне — и на ПАУЗЕ, книга за ней), пока
+   книгу не открыли (src/glavnoe/dostizheniya.js, pometitKnigu). Хвост
+   строки выше — незакрытый комментарий от слияния d7a6227, закрыт. */
+#tomeOpen[data-novoe="1"]::after, #pauzaOpen[data-novoe="1"]::after, #veilKniga[data-novoe="1"]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffd27a;
+  box-shadow: 0 0 6px #ffd27a;
+  pointer-events: none;
+}
+#veilKniga[data-novoe="1"] { position: relative; }
+
+/* ХАБ (07.12, src/glavnoe/hab.js, слово Сергея после игры: «слева-сверху дохуя
+   букв», «кнопка НА САЙТ тут не нужна»): слева сверху — одна строка ближайшего
+   дела; шкала уровня, «ЧИСТ · УТРО» и задания жителей — не на экране (статус
+   виден, только когда тебя ищут). «НА САЙТ» — в паузе (свод п.29б: «пауза с
+   НА САЙТ за ней годится»), ссылка в документе остаётся — её жмёт кнопка паузы. */
+body.hab-derevnya #nachaloShkala,
+body.hab-derevnya #statusGeroya[data-status="chist"],
+body.hab-derevnya #treker,
+body.hab-derevnya #operationOptional:empty { display: none !important; }
+body.hab .game-home-menu,
+body.hab[data-scena] .game-home-menu { display: none !important; }
+/* Хаб: вспышка «нажми это дальше» (src/glavnoe/hab.js, mignut) — ответ на
+   пустой ПУСК (ячейки стихий) и на набранную стихию (ПУСК). */
+@keyframes hab-mig {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 214, 102, 0); }
+  25%, 75% { box-shadow: 0 0 0 4px rgba(255, 214, 102, .95), 0 0 22px 6px rgba(255, 214, 102, .55); }
+  50% { box-shadow: 0 0 0 2px rgba(255, 214, 102, .5); }
+}
+.hab-mig { animation: hab-mig .55s ease-in-out 2; }
+
+/* Хаб: строка цели и подсказка — из того же щитка, что панель внизу (10.12,
+   Рот: «интерфейс уровня хорошей игры»). Было: голубая рамка-терминал 10–12 px
+   сверху и чёрная полоса снизу — три разных языка на одном экране. Стало: медь,
+   эмаль, заклёпки, тёплый текст; на экранах от 760 — крупнее. Переменные щитка
+   (--med, --emal, --zaklepki) — panel.css, вид «а». */
+body.hab.vid-iso {
+  --hab-med: #c8783a; --hab-med-sv: #f2b47c; --hab-med-t: #6b3414;
+  --hab-zaklepki:
+    radial-gradient(circle at 7px 7px, var(--hab-med-sv) 0 1.5px, var(--hab-med-t) 2.3px, transparent 2.9px),
+    radial-gradient(circle at calc(100% - 7px) 7px, var(--hab-med-sv) 0 1.5px, var(--hab-med-t) 2.3px, transparent 2.9px),
+    radial-gradient(circle at 7px calc(100% - 7px), var(--hab-med-sv) 0 1.5px, var(--hab-med-t) 2.3px, transparent 2.9px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--hab-med-sv) 0 1.5px, var(--hab-med-t) 2.3px, transparent 2.9px);
+}
+body.hab.vid-iso #levyVerh,
+body.hab.vid-iso .toast {
+  border: 2px solid var(--hab-med);
+  border-radius: 6px;
+  background: var(--hab-zaklepki), linear-gradient(180deg, #2f3a35f2, #1a211ff2);
+  box-shadow: 0 6px 18px #000b, inset 0 1px 0 #ffffff1c, inset 0 -2px 0 #0009;
+  color: #f4e6d2;
+}
+body.hab.vid-iso #levyVerh { padding-right: 14px; }
+body.hab.vid-iso #levyVerh > #operationHud { border: 0; background: none; box-shadow: none; padding: 0; }
+body.hab.vid-iso #operationHud b { color: #ffd08a; text-shadow: 0 1px 0 #000, 0 0 10px #ff9a3c55; }
+body.hab.vid-iso .toast { padding: 10px 20px; }
+@media (min-width: 760px) and (min-height: 600px) {
+  body.hab.vid-iso #operationHud b { font-size: 15px; letter-spacing: .08em; }
+  body.hab.vid-iso #levyVerh { padding: 6px 18px; max-width: min(640px, calc(100vw - 120px)); width: max-content; }
+  body.hab.vid-iso .toast { font-size: 14px; letter-spacing: .1em; }
+}
+
+/* Кнопки хаба (камера, меню, звук, книга, задания, карта) — тоже медь и
+   эмаль щитка (10.12, Рот, волна 3): голубые рамки-терминалы оставались
+   последним чужим языком на экране. Значки — тёплые. */
+body.hab.vid-iso :is(#mute, #tomeOpen, #pauzaOpen, #questOpen, #camToggle, #kartaOpen) {
+  border: 2px solid var(--hab-med);
+  background: linear-gradient(180deg, #2f3a35f2, #1a211ff2);
+  box-shadow: 0 4px 12px #000a, inset 0 1px 0 #ffffff1c, inset 0 -2px 0 #0009;
+  color: #ffd08a;
+}
+body.hab.vid-iso :is(#mute, #tomeOpen, #pauzaOpen, #questOpen, #camToggle, #kartaOpen)::before { background-color: #ffd08a; }
+body.hab.vid-iso #mute[data-off="1"] { color: #ff6fa3; }
+body.hab.vid-iso #mute[data-off="1"]::before { background-color: #ff6fa3; }

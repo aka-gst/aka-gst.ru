@@ -38,12 +38,15 @@ export const STATE_NAMES = {
   provaleno: 'ПРОВАЛЕНО',
 };
 
-/* Четыре вида решения из финишной черты. */
+/* Пять видов решения из финишной черты (ФИНИШ.md). Пятый — «действия»
+   (толкнуть, бросить, донести: push / fling / nosha) — добавлен 27.10,
+   docs/KVESTY-KAK-DELAT.md §8; порядок и коды старых не меняются. */
 export const KINDS = {
   boi: 'БОЙ',
   skrytnost: 'СКРЫТНОСТЬ',
   hitrost: 'ХИТРОСТЬ СТИХИЯМИ',
   razgovor: 'РАЗГОВОР',
+  deystviya: 'ДЕЙСТВИЯ',
 };
 
 /*
@@ -53,7 +56,13 @@ export const KINDS = {
  */
 export const QUEST_CODE = { yadro: 1, molot: 2, kletka: 3, kolco: 4 };
 export const STATE_CODE = { 'ne-vzyato': 0, vzyato: 1, sdelano: 2, provaleno: 3 };
-export const SOLUTION_CODE = { boi: 1, skrytnost: 2, hitrost: 3, razgovor: 4 };
+export const SOLUTION_CODE = { boi: 1, skrytnost: 2, hitrost: 3, razgovor: 4, deystviya: 5 };
+/*
+ * Коды заданий-файлов (src/kvesty/<id>.js, поле kod): движок квестов
+ * (src/kvesty/dvizhok.js) вписывает сюда «id журнала → kod» при старте
+ * мира. Номера — в реестре src/kvesty/kody.json, навсегда.
+ */
+export const QUEST_CODE_KVESTOV = new Map();
 
 const freeze = (v) => Object.freeze(v);
 
@@ -152,7 +161,7 @@ export function questsView(log, defs) {
 export function questPulse(event) {
   if (!event || event.type !== 'quest') return null;
   return ['lestnica_quest', {
-    id: QUEST_CODE[event.id] || 0,
+    id: QUEST_CODE[event.id] || QUEST_CODE_KVESTOV.get(event.id) || 0,
     state: STATE_CODE[event.state] ?? -1,
     solution: event.solution ? (SOLUTION_CODE[event.solution] || 0) : 0,
   }];

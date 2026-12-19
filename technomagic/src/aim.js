@@ -11,7 +11,9 @@
 
 import { hasSight, angleDelta, TILE_SIZE } from './world.js';
 import { weakTo } from './level.js';
+import { nesgoraemaya } from './nesgoraemye.js';
 import { lightOn } from './vendor/stels-ii@1.0.0/light.js';
+import { GROUND } from './field.js';
 
 /*
  * Помощь прицеливанию. Ширина сектора зависит от того, чем целятся:
@@ -124,6 +126,52 @@ const LOCK_KEEP = 520;
  */
 const PROP_PENALTY = 900;
 
+/*
+ * ОПАСНОСТЬ ЦЕЛИ (отзыв 06.10, п.3.6: «почему я на второй двери
+ * зафиксировался, а не на враге? Надо на более опасном враге
+ * автофиксирование делать… бегу — на двери фиксируется, и я ничего не
+ * могу сделать»).
+ *
+ * Было: живой и предмет различались только штрафом в 900 px, а
+ * взятая цель держалась, пока видна. Дверь, взятая, когда врагов в
+ * кадре не было, оставалась целью и тогда, когда из-за угла выходил
+ * страж, — и на бегу тоже: прицел смотрел назад, на дверь.
+ *
+ * Стало — ступени, по порядку (ниже ступень — раньше в списке):
+ *   3  гонится: видит игрока и идёт убивать (chase) или замахнулся;
+ *   2  настороже: идёт на шум, обыскивает, предупредил игрока
+ *      (лестница стражи, src/vospriyatie/tolchok.js);
+ *   1  спокойный на ногах;
+ *   0  лежит (оглушён, спит) — цель, но последняя из живых;
+ *  −1  предмет: дверь, бочка, свеча.
+ * Внутри ступени — прежняя мера: ближе и по взгляду.
+ *
+ * Прежняя цель держится, только пока в списке нет ступени выше: дверь
+ * отдаёт прицел любому живому, спокойный — тому, кто гонится.
+ *
+ * На бегу (есть направление движения) взятое за спиной не держится:
+ * всё, что дальше 100° от направления бега, из списка выпадает, и
+ * прицел ищет впереди. Остановился — список снова полный.
+ *
+ * Поломка для проверки (п.6): `LOCK_RULES.threat = false` — ступеней
+ * нет (прежний штраф), `LOCK_RULES.run = false` — на бегу держится за
+ * спиной. Проверки tests/pricel.mjs обязаны от каждой покраснеть.
+ */
+export const LOCK_RULES = { threat: true, run: true };
+const RUN_BEHIND = (100 * Math.PI) / 180;
+
+export function threatTier(target) {
+  if (!target || target.prop !== undefined || target.worldProp || target.hint) return -1;
+  /* Вещь со стихией (модуль khimiya, nositeli.js) — цель наравне со
+     спокойным живым: на ней строится цепочка «вода → ток → ветер». */
+  if (target.obekt) return 1;
+  if (!target.alive) return -1;
+  if ((target.downed || 0) > 0) return 0;
+  if (target.state === 'chase' || (target.windup || 0) > 0) return 3;
+  if (target.state === 'alert' || target.state === 'search' || (target.grudge || 0) > 0) return 2;
+  return 1;
+}
+
 function targetAt(world, index) {
   return {
     prop: index,
@@ -146,7 +194,9 @@ function alive(world, target) {
   /* Новую зажжённую свечу больше не предлагаем в списке, но уже
      выбранную сохраняем: игрок должен успеть прочитать смену состояния. */
   if (target.worldProp) return target.worldProp.kind === 'candle';
-  if (target.prop !== undefined) return weakTo(world.tiles[target.prop]) !== null;
+  if (target.tapObekt) return target.tapObekt.zhiv;
+  if (target.obekt) return target.obekt.zhiv && Boolean(target.obekt.stihiya && target.obekt.stihiya.t > 0);
+  if (target.prop !== undefined) return weakTo(world.tiles[target.prop]) !== null && !nesgoraemaya(world, target.prop);
   return Boolean(target.alive);
 }
 
@@ -176,8 +226,10 @@ function visible(world, target, limit) {
   return hasSight(world, player.x, player.y, face.x, face.y);
 }
 
-/* Все цели по порядку удобства: сначала живые, потом предметы. */
-export function lockCandidates(world, facing, limit = LOCK_RANGE) {
+/* Все цели по порядку удобства: сначала опасные живые, потом прочие
+   живые, потом предметы (ступени — threatTier выше). `run` — угол бега:
+   всё за спиной бегущего не цель (LOCK_RULES.run). */
+export function lockCandidates(world, facing, limit = LOCK_RANGE, run = null) {
   const player = world.player;
   const out = [];
 
@@ -185,20 +237,38 @@ export function lockCandidates(world, facing, limit = LOCK_RANGE) {
     if (!visible(world, target, limit)) return;
     const dx = target.x - player.x;
     const dy = target.y - player.y;
-    const off = Math.abs(angleDelta(facing, Math.atan2(dy, dx)));
+    const toward = Math.atan2(dy, dx);
+    if (run !== null && LOCK_RULES.run && Math.abs(angleDelta(run, toward)) > RUN_BEHIND) return;
+    const off = Math.abs(angleDelta(facing, toward));
     /* Ближе — важнее, но и разворачиваться на 180° ради лишнего метра глупо. */
-    out.push({ target, score: Math.hypot(dx, dy) + off * 140 + penalty });
+    const tier = LOCK_RULES.threat ? threatTier(target) : 0;
+    out.push({ target, tier, score: Math.hypot(dx, dy) + off * 140 + (LOCK_RULES.threat ? 0 : penalty) });
   };
 
   for (const enemy of world.enemies) add(enemy, 0);
-  for (let i = 0; i < world.tiles.length; i += 1) {
-    if (weakTo(world.tiles[i])) add(targetAt(world, i), PROP_PENALTY);
-  }
-  for (const prop of world.props || []) {
-    if (prop.kind === 'candle' && !prop.lit) add({ worldProp: prop, x: prop.x, y: prop.y }, PROP_PENALTY);
+  /* Предмет — не цель, пока рядом опасность: видимый настороженный или
+     гонящийся в пределах захвата — даже если его заслонила дверь или он
+     за спиной бегущего и сам из списка выпал. Иначе, убегая от громилы
+     или потеряв его за створкой, прицел цеплял бы дверь. */
+  const danger = LOCK_RULES.threat && world.enemies.some((enemy) => {
+    const tier = threatTier(enemy);
+    if (tier === 3) return Math.hypot(enemy.x - player.x, enemy.y - player.y) <= limit;
+    return tier === 2 && visible(world, enemy, limit);
+  });
+  /* С ношей в руках предметы — не цель (бросают в живых или по ходу). */
+  if (!danger && !(player.ruki)) {
+    for (let i = 0; i < world.tiles.length; i += 1) {
+      if (weakTo(world.tiles[i]) && !nesgoraemaya(world, i)) add(targetAt(world, i), PROP_PENALTY);
+    }
+    for (const prop of world.props || []) {
+      if (prop.kind === 'candle' && !prop.lit) add({ worldProp: prop, x: prop.x, y: prop.y }, PROP_PENALTY);
+    }
+    for (const o of world.obekty || []) {
+      if (o.zhiv && o.stihiya && o.stihiya.t > 0) add({ obekt: o, get x() { return o.x; }, get y() { return o.y; } }, 0);
+    }
   }
 
-  return out.sort((a, b) => a.score - b.score).map((entry) => entry.target);
+  return out.sort((a, b) => (b.tier - a.tier) || (a.score - b.score)).map((entry) => entry.target);
 }
 
 /*
@@ -213,13 +283,20 @@ export function keepPicked(world, picked) {
   return picked.prop !== undefined ? targetAt(world, picked.prop) : picked;
 }
 
-export function lockTarget(world, previous, facing) {
-  if (visible(world, previous, LOCK_KEEP)) {
+export function lockTarget(world, previous, facing, run = null) {
+  const list = lockCandidates(world, facing, LOCK_RANGE, run);
+  const best = list[0] || null;
+  const behind = run !== null && LOCK_RULES.run && previous
+    && Math.abs(angleDelta(run, Math.atan2(previous.y - world.player.y, previous.x - world.player.x))) > RUN_BEHIND;
+  /* Прежняя цель держится, пока видна, не за спиной бегущего и пока в
+     списке нет цели опаснее (ступень выше). */
+  if (!behind && visible(world, previous, LOCK_KEEP)
+    && !(LOCK_RULES.threat && best && threatTier(best) > threatTier(previous))) {
     /* Предмет пересобирается каждый кадр, поэтому возвращаем свежий
        объект с теми же координатами, а не устаревший. */
     return previous.prop !== undefined ? targetAt(world, previous.prop) : previous;
   }
-  return lockCandidates(world, facing)[0] || null;
+  return best;
 }
 
 /*
@@ -250,8 +327,25 @@ export function targetNear(world, x, y, reach = 90) {
     best = target;
   }
 
+  /* Предметы физики (бочка, ящик, копна) — тоже то, во что ткнули (18.12,
+     Рот: на телефоне тап по пустой бочке у амбара выбирал клетку травы рядом,
+     и огонь ложился мимо). Только для тапа: автонаведение предметы не
+     хватает. Ближе к точке тапа, чем найденное, — берём предмет. Поломка
+     для проверки: TAP_OBEKTY.on = false. */
+  if (TAP_OBEKTY.on) {
+    for (const o of world.obekty || []) {
+      if (!o.zhiv || !(o.slabosti && o.slabosti.length)) continue;
+      const dist = Math.hypot(o.x - x, o.y - y);
+      if (dist > TAP_OBEKTY.r || (best && dist >= bestDist)) continue;
+      bestDist = dist;
+      best = { tapObekt: o, get x() { return o.x; }, get y() { return o.y; } };
+    }
+  }
+
   return best;
 }
+
+export const TAP_OBEKTY = { on: true, r: 24 };
 
 /*
  * ЦЕЛЬ ПОДСКАЗКИ ВМЕСТО БЛИЖНЕГО КРУГА
@@ -301,6 +395,9 @@ function lampHinted(world, hint) {
 
 export function hintAimTarget(world) {
   const hint = world.hint;
+  /* С ношей в руках подсказка прицел не держит: она про выстрел, а бросок
+     бутыли тянуло в сено у ног (Fable 29.11, «кинуть масло»). */
+  if (world.player && world.player.ruki) return null;
   if (!hint || !hint.target || !(hint.aim || lampHinted(world, hint))) return null;
   const target = { hint: hint.step, x: hint.target.x, y: hint.target.y };
   const player = world.player;
@@ -313,10 +410,13 @@ export function hintAimTarget(world) {
   return target;
 }
 
+/* Гонится ли кто-то видимый. С 06.10 (п.3.6) — в пределах захвата, а
+   не только ближе 300 px: гонящийся опаснее любой цели подсказки. */
 function threatClose(world, radius = 300) {
   const player = world.player;
-  return world.enemies.some((enemy) => enemy.alive && !(enemy.downed > 0) && enemy.state === 'chase'
-    && Math.hypot(enemy.x - player.x, enemy.y - player.y) < radius
+  const reach = LOCK_RULES.threat ? Math.max(radius, LOCK_RANGE) : radius;
+  return world.enemies.some((enemy) => enemy.alive && !(enemy.downed > 0) && threatTier(enemy) === 3
+    && Math.hypot(enemy.x - player.x, enemy.y - player.y) < reach
     && hasSight(world, player.x, player.y, enemy.x, enemy.y));
 }
 
@@ -329,10 +429,42 @@ function threatClose(world, radius = 300) {
  * Возвращает { locked, angle }: что держит прицел и куда смотреть. Без
  * подсказки — ровно прежнее поведение (захват, бег, ближняя угроза).
  */
+/*
+ * Масло перед героем с огнём в руке (04.12, Рот: «приоритет — поверхность
+ * под прицелом»). Подсказка «сено у фонаря» тянула клавиатурную наводку к
+ * себе, и засаду маслом нельзя было поджечь, пока не сожжено сено. Ближайшая
+ * клетка масла в конусе взгляда (AIM_CONE.run), не дальше MASLO_DALNOST
+ * клеток и на виду — главнее подсказки. Мышь целится сама и сюда не ходит.
+ * Поломка для проверки: MASLO_PRICEL.on = false (tests/zasada-maslo.mjs, п.3).
+ */
+export const MASLO_PRICEL = { on: true, dalnost: 7 };
+export function masloPodPricelom(world, facing) {
+  const p = world.player;
+  if (!MASLO_PRICEL.on || !p || !(p.stack || []).includes('fire') || !world.ground) return null;
+  const r = MASLO_PRICEL.dalnost;
+  const cx = Math.floor(p.x / TILE_SIZE), cy = Math.floor(p.y / TILE_SIZE);
+  let best = null;
+  for (let y = Math.max(0, cy - r); y <= Math.min(world.h - 1, cy + r); y += 1) {
+    for (let x = Math.max(0, cx - r); x <= Math.min(world.w - 1, cx + r); x += 1) {
+      if (world.ground[y * world.w + x] !== GROUND.OIL) continue;
+      const tx = (x + 0.5) * TILE_SIZE, ty = (y + 0.5) * TILE_SIZE;
+      const d = Math.hypot(tx - p.x, ty - p.y);
+      if (d < TILE_SIZE || d > r * TILE_SIZE || (best && d >= best.d)) continue;
+      if (Math.abs(angleDelta(facing, Math.atan2(ty - p.y, tx - p.x))) > AIM_CONE.run) continue;
+      if (!hasSight(world, p.x, p.y, tx, ty)) continue;
+      best = { maslo: true, x: tx, y: ty, d };
+    }
+  }
+  return best;
+}
+
 export function keyboardAim(world, previous, facing, moveX = 0, moveY = 0) {
   const player = world.player;
+  const run = moveX || moveY ? Math.atan2(moveY, moveX) : null;
+  const maslo = masloPodPricelom(world, run ?? facing);
+  if (maslo && !threatClose(world)) return { locked: null, angle: Math.atan2(maslo.y - player.y, maslo.x - player.x) };
   const hinted = hintAimTarget(world);
-  const locked = hinted && !threatClose(world) ? hinted : lockTarget(world, previous, facing);
+  const locked = hinted && !threatClose(world) ? hinted : lockTarget(world, previous, facing, run);
   if (locked) return { locked, angle: Math.atan2(locked.y - player.y, locked.x - player.x) };
   if (moveX || moveY) return { locked: null, angle: assistAim(world, Math.atan2(moveY, moveX), AIM_CONE.run) };
   return { locked: null, angle: closeThreat(world, player.stack.length ? 300 : 130) };

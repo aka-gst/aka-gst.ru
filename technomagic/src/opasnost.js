@@ -14,7 +14,10 @@
 
 import { TILE, TILE_SIZE } from './level.js';
 import { BODY } from './world.js';
-import { spellOf } from './magic.js';
+import { spellOf } from './vendor/khimiya@1.4.1/magic.js';
+import { kudaLyazhet } from './mir/pricel.js';
+import { levelOf } from './mir/vysota.js';
+import { moshchMnozhitel } from './navyki/model.js';
 
 export function dangerZone(world) {
   const player = world.player;
@@ -37,9 +40,18 @@ export function dangerZone(world) {
 
   /* Остальное прилетает туда, куда смотрит прицел. Точку берём по
      захваченной цели, а без неё — по лучу, как летел бы снаряд. */
-  const aim = world.locked
-    ? { x: world.locked.x, y: world.locked.y }
-    : rayEnd(world, player.x, player.y, player.angle, 320 * reach);
+  /* Точка прицела (отзыв 22.10, п.13 и 19; src/mir/pricel.js): снаряд
+     летит в неё — круг ставит та же функция, что ведёт полёт: где упрётся
+     в стену по высоте на пути, где кончится дальность, где ляжет в точке.
+     Прочие формы (выдох, луч) — по направлению на точку. */
+  const cel = player.pricel;
+  const aim = cel && (spell.form.kind === 'shot' || spell.form.kind === 'fan')
+    ? kudaLyazhet(world, player.x, player.y, levelOf(player), cel,
+      spell.form.speed * moshchMnozhitel(world, player.stack) * spell.form.life)
+    : cel ? rayEnd(world, player.x, player.y, Math.atan2(cel.y - player.y, cel.x - player.x), 320 * reach)
+      : world.locked
+        ? { x: world.locked.x, y: world.locked.y }
+        : rayEnd(world, player.x, player.y, player.angle, 320 * reach);
 
   const r = TILE_SIZE * 0.9 * reach * (burns ? 1.7 : 1);
   return {

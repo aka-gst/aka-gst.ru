@@ -131,12 +131,13 @@ export function patienceLeft(world) {
 
 const QUEST_TITLES = { yadro: 'ЯДРО ИЗ БАШНИ', molot: 'МОЛОТ КУЗНЕЦА', kletka: 'КЛЕТКА ДЕНИСА' };
 const STATE_WORDS = { vzyato: 'ВЗЯТО', sdelano: 'СДЕЛАНО', provaleno: 'ПРОВАЛЕНО' };
-const KIND_WORDS = { boi: 'БОЙ', skrytnost: 'СКРЫТНОСТЬ', hitrost: 'ХИТРОСТЬ СТИХИЯМИ', razgovor: 'РАЗГОВОР' };
+const KIND_WORDS = { boi: 'БОЙ', skrytnost: 'СКРЫТНОСТЬ', hitrost: 'ХИТРОСТЬ СТИХИЯМИ', razgovor: 'РАЗГОВОР', deystviya: 'ДЕЙСТВИЯ' };
 
 /* «ЗАДАНИЕ: МОЛОТ КУЗНЕЦА — ВЗЯТО» и т. п. */
-export function questToast(event) {
+export function questToast(event, titles = null) {
   if (!event || event.type !== 'quest') return null;
-  const title = QUEST_TITLES[event.id] || String(event.id).toUpperCase();
+  /* Задание жителя из редактора — его название из журнала (titles). */
+  const title = QUEST_TITLES[event.id] || (titles && titles[event.id]) || String(event.id).toUpperCase();
   const word = STATE_WORDS[event.state];
   if (!word) return null;
   const how = event.state === 'sdelano' && KIND_WORDS[event.solution] ? ` (${KIND_WORDS[event.solution]})` : '';
@@ -154,20 +155,43 @@ const CLOSE_WORDS = {
  * Строка на событие разговора и жителей, или null — сказать нечего.
  * `ctx.names` — имена жителей по id, `ctx.refusedSaw` — в этом же кадре
  * видевший отказал (тогда «страж позван» — его зов, а не враньё
- * Мефодия: других зовущих у мира нет).
+ * Мефодия). С 26.10 зовут ещё на пожар (source 'pozhar', 'pozhar-sam').
  */
+const PROSBA_SLOVO = { nesti: 'ПРОСЬБА ПРИНЯТА: ЯЩИК ДОНЕСУТ', podzhech: 'ПРОСЬБА ПРИНЯТА: ПОДОЖГУТ', kuvshin: 'ПРОСЬБА ПРИНЯТА: КУВШИН ОТНЕСУТ' };
+const PROSBA_SDELANO = { nesti: 'ЯЩИК ДОНЕСЛИ ПО ТВОЕЙ ПРОСЬБЕ', podzhech: 'ПОДОЖГЛИ ПО ТВОЕЙ ПРОСЬБЕ', kuvshin: 'КУВШИН ДОНЕСЛИ ПО ТВОЕЙ ПРОСЬБЕ' };
 export function talkEventToast(event, ctx = {}) {
   const names = ctx.names || {};
   const name = (id) => names[id] || String(id || '').toUpperCase();
   switch (event.type) {
     case 'talk-refused': return ctx.line ? `${name(event.id)}: «${ctx.line}»` : `${name(event.id)} НЕ СТАЛ ГОВОРИТЬ`;
     case 'talk-close': return CLOSE_WORDS[event.why] || null;
-    case 'guard-called': return ctx.refusedSaw ? 'ЖИТЕЛЬ ЗОВЁТ СТРАЖУ — УХОДИ' : 'МЕФОДИЙ КРИЧИТ СТРАЖУ: «У АМБАРА ШАРЯТСЯ!»';
+    case 'guard-called':
+      /* Пожар (26.10, src/zhiteli/reakcii-tablica.js): зовёт житель или страж
+         сам идёт к огню — это не враньё Мефодия. */
+      if (event.source === 'pozhar') return 'ЖИТЕЛЬ ЗОВЁТ СТРАЖУ НА ПОЖАР';
+      if (event.source === 'pozhar-sam') return 'СТРАЖ ИДЁТ К ОГНЮ';
+      if (event.source === 'obraz') return 'ЖИТЕЛЬ ЗОВЁТ НА ТЕБЯ СТРАЖУ';
+      return ctx.refusedSaw ? 'ЖИТЕЛЬ ЗОВЁТ СТРАЖУ — УХОДИ' : 'МЕФОДИЙ КРИЧИТ СТРАЖУ: «У АМБАРА ШАРЯТСЯ!»';
+    /* Реакция на пожар (src/zhiteli/reakcii-tablica.js): крик виден словом
+       над жителем (speak), зов — подписью guard-called; страж взялся
+       тушить — полосой. Смена фазы сама по себе строки не просит. */
+    case 'reakciya': return event.chto === 'tushit' ? 'СТРАЖ ПОШЁЛ ЗА ВОДОЙ ТУШИТЬ' : null;
+    /* Образ игрока (src/zhiteli/obraz.js): окна характеристик нет — образ
+       виден только словами жителя над головой и тем, что он делает. */
+    case 'obraz': return null;
     case 'errand': return event.what === 'hammer' ? 'СТРАЖ УШЁЛ — КУЗНЕЦ ПОШЁЛ ЗА МОЛОТОМ' : null;
     case 'item-taken': return event.what === 'molot' ? 'КУЗНЕЦ ЗАБРАЛ МОЛОТ' : null;
     case 'cell-opened': return 'КУЗНЕЦ СНЯЛ ПОЛЕ КЛЕТКИ КЛЮЧОМ';
     case 'released': return `${name(event.id)} НА СВОБОДЕ`;
     case 'hushed': return 'УГОВОРИЛ — НЕ ДОНЕСЁТ';
+    /* Просьба жителю (src/zhiteli/hodba.js, поручение 'svecha'). Свечу,
+       зажжённую огнём героя, видно и так — подписи нет. */
+    case 'prosba': return PROSBA_SLOVO[event.delo] || `ПРОСЬБА ПРИНЯТА: СВЕЧУ ${event.delo === 'zadut' ? 'ЗАДУЮТ' : 'ЗАЖГУТ'}`;
+    /* Просьбы с вещью и огнём (src/zhiteli/prosby.js). */
+    case 'prosba-podnyal': return 'ЯЩИК ПОДНЯЛИ — НЕСУТ';
+    case 'prosba-sdelal': return PROSBA_SDELANO[event.delo] || null;
+    case 'prosba-razbito': return 'КУВШИН РАЗБИЛСЯ В ЧУЖИХ РУКАХ';
+    case 'candle-lit': return event.zhitel ? 'СВЕЧУ ЗАЖГЛИ ПО ТВОЕЙ ПРОСЬБЕ' : null;
     case 'coins': return event.delta < 0
       ? `МОНЕТА ОТДАНА · В КАРМАНЕ ${event.left}`
       : `+${event.delta} МОНЕТЫ · В КАРМАНЕ ${event.left}`;
@@ -180,13 +204,35 @@ export function talkEventToast(event, ctx = {}) {
    ЖУРНАЛ
    ========================================================= */
 
-const WHY_FAILED = {
+export const WHY_FAILED = {
   dead: 'ТОТ, КТО ПРОСИЛ, ПОГИБ',
   down: 'ТОТ, КТО ПРОСИЛ, БЕЗ СОЗНАНИЯ',
   saw: 'ОН ВИДЕЛ ТВОЁ ПРЕСТУПЛЕНИЕ',
   /* Карма (src/karma.js): знает, что ты убил своего, — видел или слышал. */
   karma: 'ОН ЗНАЕТ, ЧТО ТЫ УБИЛ СВОЕГО',
   death: 'ТЫ ПОГИБ',
+  /* «Отнеси вещь» (src/zhiteli/shablony.js, provaleno): вещь сгорела или разбилась. */
+  propalo: 'ВЕЩЬ ПРОПАЛА: СГОРЕЛА ИЛИ РАЗБИЛАСЬ',
+  /* Квесты данными (src/kvesty/<id>.js, поле pochemu провала). */
+  videli: 'ТЕБЯ ВИДЕЛИ',
+  rybnadzor: 'РЫБНАДЗОР ВИДЕЛ ОГОНЬ',
+  montery: 'МОНТЁРЫ УЗНАЛИ, КТО НАВЁЛ ПРОВЕРКУ',
+  lovushka: 'ЩИТОК БЫЛ ЛОВУШКОЙ',
+  ogon: 'ПРОСИЛИ БЕЗ ОГНЯ',
+  krov: 'ПРОСИЛИ БЕЗ КРОВИ',
+  prodalsya: 'ВЗЯЛ ПЛАТУ У МОНТЁРОВ',
+  vor: 'О ТЕБЕ ЗАГОВОРИЛИ КАК О ВОРЕ',
+  zhgla: 'ПРОСИЛИ НИЧЕГО НЕ ЖЕЧЬ',
+  tyurma: 'СЮЖЕТ КОНЧИЛСЯ ТЮРЬМОЙ',
+  /* Шептун (src/kvesty/chuzhie-ruki.js): свидетель видел сам захват. */
+  zahvat: 'ОН ВИДЕЛ, КАК ТЫ ВЗЯЛ ЧУЖУЮ ВОЛЮ',
+  /* Доска объявлений (этап 19, src/kvesty/generator-chasti.js): условия заказа. */
+  vremya: 'НЕ УСПЕЛ В СРОК',
+  stihiya: 'ПРОСИЛИ ДРУГОЙ СТИХИЕЙ',
+  cel: 'ЦЕЛЬ ПОГИБЛА — ПРОСИЛИ ЖИВЫМ',
+  /* Контракт (src/kvesty/kontrakt.js). */
+  inoe: 'ВЕЩЬ УШЛА НЕ ТАК, КАК ЗАКАЗАНО',
+  arest: 'ТЕБЯ ВЗЯЛА СТРАЖА',
 };
 
 /*

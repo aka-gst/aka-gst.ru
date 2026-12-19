@@ -30,9 +30,14 @@
  * Различимость десяти частых заклинаний меряется tests/vid-zaklinaniy.mjs.
  */
 
-import { allSubstances, substanceOf, FORMS, SIGNATURES } from '../magic.js';
+import { allSubstances, substanceOf, FORMS, SIGNATURES } from '../vendor/khimiya@1.4.1/magic.js';
 
 export const SPELL_LOOK = { on: true };
+/* Крупность (10.12, Рот: «у каждого заклинания свой узнаваемый эффект»): формы
+   были разные, но частица 0,05–0,13 клетки и разлёт 0,6 клетки — на экране
+   точки. razmer — множитель размера частиц, razlyot — радиуса разлёта, chislo —
+   числа частиц хвоста. Всё = 1 — как до 10.12 (поломка для сравнения). */
+export const VID_K = { razmer: 1.8, razlyot: 1.8, chislo: 1.5 };
 
 const ORDER = ['steam', 'freeze', 'mire', 'shock', 'burn', 'wet', 'shred', 'pull', 'crush', 'gust'];
 const SHAPE_OF = { steam: 'puff', freeze: 'flake', mire: 'blob', shock: 'zigzag', burn: 'ember', wet: 'drop', shred: 'grain', pull: 'ring', crush: 'rock', gust: 'swirl' };
@@ -98,7 +103,7 @@ function trail(shape, n, c, out) {
   const tint = TINT[shape];
   const put = (back, side, up, col, a, size) => {
     const list = SOFT.has(shape) ? out.soft : out.glow;
-    list.push(x - dx * back + px * side, y + up, z - dz * back + pz * side, col[0], col[1], col[2], a, size);
+    list.push(x - dx * back + px * side * VID_K.razlyot, y + up * VID_K.razlyot, z - dz * back + pz * side * VID_K.razlyot, col[0], col[1], col[2], a, size * VID_K.razmer);
   };
   for (let k = 1; k <= n; k += 1) {
     const f = k / (n + 1);
@@ -169,8 +174,8 @@ export function trailParticles(look, x, y, z, dx, dz, time, seed = 0) {
   const out = { glow: [], soft: [] };
   if (!look) return out;
   const c = { x, y, z, dx, dz, time, seed, colour: look.colour };
-  trail(look.primary, COUNT[look.primary], c, out);
-  if (look.secondary) trail(look.secondary, Math.ceil(COUNT[look.secondary] / 2), c, out);
+  trail(look.primary, Math.round(COUNT[look.primary] * VID_K.chislo), c, out);
+  if (look.secondary) trail(look.secondary, Math.ceil(COUNT[look.secondary] * VID_K.chislo / 2), c, out);
   return out;
 }
 
@@ -204,7 +209,7 @@ function burst(shape, n, c, out) {
       case 'ring': r = (0.5 - 0.4 * t) * spread; up = 0.3; size = 0.05; break;
       default: size = 0.06;
     }
-    list.push(x + Math.cos(a) * r, y + Math.max(-y + 0.02, up), z + Math.sin(a) * r, col[0], col[1], col[2], alpha, size);
+    list.push(x + Math.cos(a) * r * VID_K.razlyot, y + Math.max(-y + 0.02, up * VID_K.razlyot), z + Math.sin(a) * r * VID_K.razlyot, col[0], col[1], col[2], alpha, size * VID_K.razmer);
   }
 }
 
@@ -228,6 +233,11 @@ export function burstParticles(look, x, y, z, t, seed = 0, spread = 1) {
    --------------------------------------------------------- */
 
 export const CAST_LABEL_TIME = 1.2;
+/* Над головой (27.10, docs/INTERFEYS-PRAVILA.md). Поломки для проверки:
+   imyaOdnoy = true — имя и у одной стихии («ОГОНЬ · ПЛЕВОК», как до 27.10).
+   Реплики с 27.10 (этап 11) — облаками по очереди: их поломка —
+   OBLAKO.ochered в src/razgovor-vid/oblako.js. */
+export const NAD_GOLOVOY = { imyaOdnoy: false };
 export function castLabel(event) {
   if (!event || event.type !== 'daemon' || !event.substance) return null;
   const substance = substanceOf(String(event.substance).split('+'));
@@ -235,5 +245,5 @@ export function castLabel(event) {
   const sig = event.signature ? Object.values(SIGNATURES).find((x) => x.id === event.signature) : null;
   const form = FORMS[event.form] || Object.values(FORMS).find((f) => f.id === event.form);
   const text = sig ? sig.name : form ? `${substance.name} · ${form.name}` : substance.name;
-  return { text, colour: substance.colour };
+  return { text, colour: substance.colour, sostav: String(event.substance).split('+').length };
 }

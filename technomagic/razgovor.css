@@ -1,0 +1,193 @@
+/* =========================================================
+   РАЗГОВОР — ЛЕСТНИЦА ПЛАШЕК (этап 11, 27.10; src/razgovor-vid/,
+   src/glavnoe/razgovor.js). Отдельный файл: style.css давно за пределом
+   длины. Образцы — гифки Сергея «диалоги 2.5» и «диалоги 3» (плашки
+   стопкой у пары, у каждого говорящего свой цвет) и 80 Days (ответы —
+   темами). Окон поверх игры нет: только плашки, мир виден между ними.
+   Место — left/top из src/razgovor-vid/lestnica.js каждый кадр.
+   ========================================================= */
+
+.talk-lenta, .talk {
+  /* Цвет говорящего: краска (рамка, имя, значок) и фон плашки. */
+  --g: #f2e6c9;
+  --gf: #1a1812;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 11;
+  color: #f4f1ea;
+}
+:is(.talk-lenta, .talk)[data-gildiya="shepty"] { --g: #c9a2ff; --gf: #1f1430; }
+:is(.talk-lenta, .talk)[data-gildiya="montery"] { --g: #ffb35c; --gf: #2a1a0b; }
+:is(.talk-lenta, .talk)[data-gildiya="sbyt"] { --g: #ff8a7a; --gf: #2c1214; }
+.talk-lenta[hidden], .talk[hidden] { display: none; }
+
+/* ---------- реплики над головой ---------- */
+.talk-lenta {
+  width: min(300px, 72vw);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+}
+.talk-istoriya { display: flex; flex-direction: column; gap: 5px; }
+.talk-plashka {
+  margin: 0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--g) 55%, transparent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--gf) 94%, transparent);
+  font: 600 12px/1.35 var(--mono);
+  letter-spacing: .02em;
+  box-shadow: 0 2px 10px #000a;
+}
+/* Прошлое — тусклее; житель у своего края ленты, герой — у своего. */
+.talk-istoriya .talk-plashka { opacity: .66; }
+.talk-plashka[data-kto="geroy"] {
+  border-color: #7ffcff88;
+  background: #0b2224f0;
+  color: #dffeff;
+}
+.talk-lenta[data-zhitel="sprava"] .talk-plashka[data-kto="zhitel"],
+.talk-lenta[data-zhitel="sleva"] .talk-plashka[data-kto="geroy"] { align-self: flex-end; }
+.talk-seychas {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid var(--g);
+  font-size: 13px;
+}
+.talk-imya {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--g);
+  font: 900 10px var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+#talkLine { margin: 0; color: #fff; font: inherit; }
+.talk-ten { color: transparent; }
+
+/* Хвост — к голове жителя, с той стороны ленты, где он. */
+.talk-lenta::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+}
+.talk-lenta[data-hvost="niz"]::after { top: 100%; left: calc(var(--hvost, 50%) - 9px); border-top-color: var(--g); border-bottom: 0; }
+.talk-lenta[data-hvost="verh"]::after { bottom: 100%; left: calc(var(--hvost, 50%) - 9px); border-bottom-color: var(--g); border-top: 0; }
+.talk-lenta[data-hvost="levo"]::after { right: 100%; top: calc(var(--hvost, 50%) - 9px); border-right-color: var(--g); border-left: 0; }
+.talk-lenta[data-hvost="pravo"]::after { left: 100%; top: calc(var(--hvost, 50%) - 9px); border-left-color: var(--g); border-right: 0; }
+
+/* ---------- ответы рядом с парой ---------- */
+.talk {
+  width: 270px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#talkWait {
+  align-self: flex-start;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: #0b0d10e8;
+  color: #ff8c3c;
+  font: 800 10px var(--mono);
+  letter-spacing: .1em;
+}
+#talkWait[hidden] { display: none; }
+/* Столбец плашек одного размера (свод, п.13), лестницей: каждая следующая
+   на шаг правее — как ступени в «диалоги 2.5». */
+.talk-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.talk-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 18px);
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--g) 60%, transparent);
+  border-left: 3px solid var(--g);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--gf) 93%, transparent);
+  box-shadow: 0 2px 10px #000a;
+  color: #f4f1ea;
+  font: 700 12px/1.3 var(--mono);
+  letter-spacing: .02em;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.talk-choice:nth-child(2) { margin-left: 6px; }
+.talk-choice:nth-child(3) { margin-left: 12px; }
+.talk-choice:nth-child(n+4) { margin-left: 18px; }
+.talk-choice b {
+  flex: none;
+  min-width: 18px;
+  padding: 2px 0;
+  border: 1px solid color-mix(in srgb, var(--g) 70%, transparent);
+  border-radius: 3px;
+  color: var(--g);
+  font: 900 11px/1 var(--mono);
+  text-align: center;
+}
+.talk-znak-mesto { display: contents; }
+.talk-znak {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--g);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.talk-choice:hover { background: color-mix(in srgb, var(--g) 16%, var(--gf)); }
+.talk-choice:active { background: color-mix(in srgb, var(--g) 30%, var(--gf)); }
+.talk-leave { border-color: #ffffff2e; border-left-color: #a9b8b4; background: #0c0f12e6; color: #a9b8b4; }
+.talk-leave b { border-color: #a9b8b466; color: #a9b8b4; }
+
+/* Палец: клавиш нет — цифры не показываем; ширина — от экрана. */
+@media (pointer: coarse), (max-width: 560px) {
+  .talk-lenta { width: min(270px, 72vw); }
+  .talk-plashka { font-size: 12px; padding: 5px 9px; }
+  .talk-seychas { font-size: 12px; }
+  .talk { width: min(250px, calc(100vw - 24px)); }
+  .talk-choice b { display: none; }
+}
+
+/* Низкий экран (телефон боком 844×390): лестница уже — между шапкой
+   посередине, столбиком кнопок справа и рядом стихий внизу. */
+@media (max-height: 500px) {
+  /* Шапка статуса стоит здесь посреди верха и делит поле с разговором:
+     пока говоришь, её нет (одно место — один текст), кончил — вернулась. */
+  body.is-talking #levyVerh { visibility: hidden; }
+  .talk-lenta { width: min(250px, 34vw); }
+  .talk { width: min(220px, 30vw); gap: 4px; }
+  .talk-choices { gap: 4px; }
+  .talk-choice { padding: 4px 8px; }
+}
+
+/* ПРОЩЕ: крупнее буквы, а не zoom — zoom сдвигал бы место лестницы. */
+html[data-proshe="1"] .talk > * { zoom: 1; }
+html[data-proshe="1"] .talk-choice, html[data-proshe="1"] .talk-plashka { font-size: 15px; }
+html[data-proshe="1"] .talk-choice { min-height: 52px; }
+
+/* ---------- рассказчик: знак-банка у его строки (портрет — только у него) ---------- */
+.rasskazchik::before {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: .45em;
+  vertical-align: -.22em;
+  background: no-repeat center / contain url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24" fill="none" stroke="%23f4ecd8" stroke-width="1.7" stroke-linejoin="round"%3E%3Cpath d="M-7-6H7V9Q7 11 5 11H-5Q-7 11-7 9Z"/%3E%3Cpath d="M-5-10H5V-6H-5Z"/%3E%3Cpath d="M-3 2Q0-2 3 2Q0 6-3 2"/%3E%3C/svg%3E');
+  filter: drop-shadow(0 1px 2px #000);
+}

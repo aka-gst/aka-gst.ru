@@ -17,39 +17,13 @@
  * id — тот самый номер трека, что лежит в коде уровня.
  */
 
+import { quietFrom } from './audio/tiho.js';
+import { makeEffects } from './audio/effekty.js';
+
+export { quietFrom };
+
 const STEP_PER_BAR = 16;
 const BPM = 108;
-
-/*
- * Разбор немого флага вынесен из createAudio наружу по одной причине:
- * внутри его нельзя проверить. Там оно трогает `window`, которого в узле
- * нет, а значит проверки туда не ходят вовсе — и ошибка прожила в
- * рабочем коде до тех пор, пока её не нашли замером на бою.
- *
- * Ошибка была в `\b` после кириллицы. Граница слова в JavaScript
- * определена через `\w`, то есть латиницу с цифрами; после «о» границы
- * нет ни перед концом строки, ни перед «&», и `?тихо` не совпадало
- * никогда. Латинское `?quiet` при этом работало, поэтому выражение
- * выглядело исправным.
- *
- * Соседняя сессия объяснила это тем, что адрес приезжает закодированным
- * и его не расшифровывают. Это не так: `decodeURIComponent` стоял здесь
- * с самого начала, и незакодированная строка тоже не совпадала. Верным
- * оказалось второе их замечание, про границу слова.
- *
- * `try/catch` не украшение: `decodeURIComponent('?%')` бросает URIError,
- * и без защиты игра падала бы на битом адресе ещё до первого кадра.
- */
-export function quietFrom(search = '', hash = '') {
-  const raw = String(search) + String(hash);
-  let text = raw;
-  try {
-    text = decodeURIComponent(raw);
-  } catch {
-    /* Битый процент — разбираем как есть, а не роняем страницу. */
-  }
-  return /(^|[?&#])(тихо|tiho|quiet)(=(1|true))?([&#]|$)/i.test(text);
-}
 
 export function createAudio() {
   let ctx = null;
@@ -99,7 +73,10 @@ export function createAudio() {
 
   fetch('music/manifest.json', { cache: 'no-cache' })
     .then((response) => (response.ok ? response.json() : null))
-    .then((data) => { manifest = data && Array.isArray(data.tracks) ? data : null; })
+    /* Пустой список (music/manifest.json с tracks: [], 27.10) — синтез, как
+       без файла: файл лежит, чтобы проба не давала тестеру красную 404 в
+       консоли. Треки появятся — список станет непустым. */
+    .then((data) => { manifest = data && Array.isArray(data.tracks) && data.tracks.length ? data : null; })
     .catch(() => { manifest = null; });
 
 
@@ -205,70 +182,7 @@ export function createAudio() {
     osc.stop(ctx.currentTime + duration + 0.02);
   }
 
-  /* У каждой стихии свой голос: набор слышно, не глядя на экран. */
-  const PITCH = { fire: 220, water: 330, wind: 480 };
-
-  const EFFECTS = {
-    shot() { noise(0.16, 'highpass', 900, 0.55); tone('square', 320, 60, 0.14, 0.35); },
-    swing() { noise(0.16, 'bandpass', 1500, 0.14, 1.2); },
-    /* Глухой удар в тело: низ даёт вес, шум — треск. Свист остаётся промахом. */
-    impact() {
-      tone('sine', 240, 55, 0.2, 0.7);
-      noise(0.14, 'lowpass', 900, 0.55);
-      tone('square', 110, 45, 0.1, 0.28);
-    },
-    knock() { tone('sine', 180, 50, 0.18, 0.5); noise(0.1, 'lowpass', 500, 0.3); },
-    kill() { noise(0.28, 'lowpass', 1200, 0.5); tone('sawtooth', 140, 40, 0.3, 0.35); },
-    death() { tone('sawtooth', 420, 40, 0.9, 0.5); noise(0.6, 'lowpass', 700, 0.4); },
-    pickup() { tone('square', 620, 940, 0.09, 0.22); },
-    dry() { noise(0.05, 'highpass', 3000, 0.25); },
-    glass() { noise(0.5, 'highpass', 2600, 0.45, 6); },
-    spot() { tone('square', 700, 1300, 0.12, 0.28); },
-    step() { noise(0.05, 'lowpass', 380, 0.11); },
-    exit() { tone('triangle', 520, 1040, 0.35, 0.3); },
-    ui() { tone('square', 300, 520, 0.06, 0.16); },
-
-    /* Демоны: набор ползёт вверх, выстрел щёлкает, луч гудит, вспышка бьёт. */
-    charge(detail) {
-      const base = PITCH[detail && detail.element] || 320;
-      tone('triangle', base, base * 2, 0.13, 0.2);
-    },
-    /*
-     * Стихия легла в очередь. Отдельный звук от начала набора, и это не
-     * прихоть: набор из трёх — это три события, а не одно действие, и
-     * ровно в промежутке между ними живёт предвкушение связки. Пока
-     * звучало только начало, три нажатия слышались как одно.
-     *
-     * Высота растёт с местом в очереди: на слух понятно, сколько уже
-     * набрано, не отрывая глаз от поля.
-     */
-    land(detail) {
-      const base = PITCH[detail && detail.element] || 320;
-      const step = 1 + ((detail && detail.size) || 1) * 0.22;
-      tone('square', base * step, base * step * 1.5, 0.07, 0.2);
-      tone('sine', base * step * 2, base * step * 2, 0.05, 0.1);
-    },
-    zap(detail) {
-      const base = PITCH[detail && detail.elements && detail.elements[0]] || 320;
-      tone('sawtooth', base * 4, base, 0.13, 0.28);
-      noise(0.08, 'highpass', 2200, 0.18);
-    },
-    /* Отбитая стихия: глухой шлепок и звон — ни с попаданием, ни с промахом
-       это спутать нельзя, а именно тут игрок и не понимает, что произошло. */
-    resist() {
-      tone('square', 760, 300, 0.16, 0.26);
-      noise(0.22, 'bandpass', 1300, 0.3, 5);
-    },
-    beamup() { tone('sawtooth', 180, 900, 0.26, 0.22); },
-    beam() { tone('sawtooth', 1200, 300, 0.4, 0.4); noise(0.35, 'bandpass', 2400, 0.3, 3); },
-    nova() { tone('sine', 320, 40, 0.5, 0.7); noise(0.45, 'lowpass', 1400, 0.6); },
-
-    /* Голоса поля. Цепь трещит, пожар дышит, вода шипит — по звуку должно
-       быть понятно, что случилось, даже если смотришь в другой угол. */
-    chain() { noise(0.24, 'highpass', 2200, 0.5, 5); tone('square', 1500, 180, 0.2, 0.3); },
-    ignite() { noise(0.5, 'lowpass', 900, 0.32, 1); tone('sawtooth', 90, 220, 0.4, 0.18); },
-    doused() { noise(0.42, 'highpass', 3200, 0.3, 2); },
-  };
+  const EFFECTS = makeEffects(tone, noise);
 
   function sfx(name, detail) {
     if (muted || !ensure() || ctx.state !== 'running') return;

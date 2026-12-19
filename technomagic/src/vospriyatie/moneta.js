@@ -95,7 +95,7 @@ export function throwCoin(world, target) {
  * Полёт, падение, шум. `emitNoise` — дверь мира (world.js): монета о
  * слухе стражи не знает ничего, кроме того, что падение звучит.
  */
-export function stepCoins(world, dt, emitNoise) {
+export function stepCoins(world, dt, emitNoise, intent = null) {
   if (!world.coins) return;
   for (const c of world.coins) {
     if (c.landed) { c.t += dt; continue; }
@@ -106,10 +106,13 @@ export function stepCoins(world, dt, emitNoise) {
       c.landed = true;
       /* Кто услышит: живой, на ногах, не в погоне, в радиусе шума. Число
          — для счётчика и проверок; само «услышал» решает emitNoise. */
-      const heard = world.enemies.filter((e) => e.alive && !(e.downed > 0) && e.state !== 'chase'
+      /* Монета из дырявого кармана (src/zakon/dyryavyy-karman.js): её
+         хозяин звона не слышит. */
+      const vladelec = c.vladelec !== undefined ? world.enemies[c.vladelec] || null : null;
+      const heard = world.enemies.filter((e) => e !== vladelec && e.alive && !(e.downed > 0) && e.state !== 'chase'
         && Math.hypot(e.x - c.x, e.y - c.y) <= NOISE.coin).length;
-      emitNoise(world, c.x, c.y, NOISE.coin, 'coin');
-      world.events.push({ type: 'coin', x: c.x, y: c.y, heard });
+      emitNoise(world, c.x, c.y, NOISE.coin, 'coin', vladelec);
+      world.events.push({ type: 'coin', x: c.x, y: c.y, heard, ...(vladelec ? { vladelec: c.vladelec } : {}) });
     } else {
       c.x = nx;
       c.y = ny;
@@ -117,8 +120,20 @@ export function stepCoins(world, dt, emitNoise) {
   }
   /* Упавшую монетку можно подобрать: их всего три, и они не расходники. */
   const p = world.player;
+  /*
+   * Чужую монету (выпала у стража, src/zakon/dyryavyy-karman.js) ногами не
+   * подбирают: только ПУСКом рядом, пустыми руками и пустым посохом — как
+   * лежащее ведро (src/derevnya/nosha.js). Подбор чужого на глазах — кража,
+   * и прохожий, наступивший на монету по дороге, вором не становится
+   * (поймано прогоном tests/derevnya2.mjs: бот шёл к Диане через рынок).
+   */
+  const pusk = Boolean(intent && intent.attack) && !p.monetaPuskBylo;
+  p.monetaPuskBylo = Boolean(intent && intent.attack);
+  const rukiPusty = !p.ruki && !(p.stack || []).length;
   world.coins = world.coins.filter((c) => {
-    if (c.landed && c.t > 0.4 && p.alive && Math.hypot(c.x - p.x, c.y - p.y) < PICKUP) {
+    const chuzhaya = c.vladelec !== undefined;
+    const dostal = chuzhaya ? pusk && rukiPusty && Math.hypot(c.x - p.x, c.y - p.y) < PICKUP * 1.6 : Math.hypot(c.x - p.x, c.y - p.y) < PICKUP;
+    if (c.landed && c.t > 0.4 && p.alive && dostal) {
       world.coinsLeft += 1;
       /* Первая монета с пола — новый навык (п.15, п.16 отзыва 04.10): поля
          `skill` и `banner` для крупной плашки экрана, один раз за попытку.
@@ -128,6 +143,8 @@ export function stepCoins(world, dt, emitNoise) {
       if (first) world.coinSkill = true;
       world.events.push({
         type: 'coin-picked', left: world.coinsLeft, lying: Boolean(c.lying),
+        /* Чужая — выпала у стража (src/zakon/rozysk.js: подбор на глазах — кража). */
+        ...(c.vladelec !== undefined ? { chuzhaya: true, strazh: c.vladelec, x: p.x, y: p.y } : {}),
         ...(first ? { skill: 'coin', banner: 'ТЫ УЗНАЛ НОВЫЙ НАВЫК: МОНЕТА', hint: 'ЗВОН ОТВЛЕКАЕТ СТРАЖУ' } : {}),
       });
       return false;

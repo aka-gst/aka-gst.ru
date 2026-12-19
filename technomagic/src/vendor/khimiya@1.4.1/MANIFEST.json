@@ -1,0 +1,28 @@
+{
+  "name": "khimiya",
+  "version": "1.4.1",
+  "source": "v1.0.0 — aka-gst/technomagic@df8642c (src/magic.js, src/trace.js, src/khimiya/{materialy,sostoyaniya,pravila-ogon,pravila-sreda,pravila-slabosti,predmety,pol}.js), побайтно; v1.1.0 — живой мир из aka-gst/technomagic@0c8fd58 (src/field.js, src/field-formy.js, src/khimiya/{kletki,maslo,pravila-pol}.js, src/mir/{himiya,maslo,cepochka,posledstviya,razryad,udar}.js, src/obekty/vzaimodeystvie.js) через интерфейс «мир» (src/mir.js), поведение побайтно то же; v1.2.0 — ток цепью по предметам по смыслу мельницы Громолесья (gromolesye-perunoff GAME/game/mill/simulation.js, circuit — код не взят): провод от материала и состояния, приёмник (щиток); v1.3.0 — носители: вещь несёт стихию (таблица «стихия × материал», огонь/вода/заряд) из aka-gst/technomagic src/obekty/stihiya-v-predmete.js (29.11), поведение то же; v1.4.0 — носитель не кладёт след и не бьёт выше NOSITELI.vysota (в руках, высоко в броске): бросок вещи со стихией (ТехноМагия 29.11); v1.4.1 — касание носителя с запасом 4 точки (физика разводит тела по сумме радиусов)",
+  "needs": {},
+  "files": {
+    "src/kletki.js": "6faf3af67d7b18465b03231b274e0d7956819a8b7339dd474c0437e7c3f8c4b8",
+    "src/magic.js": "71fd02e7eaf74e90599ea0675440c2945595d120834ee1b83b6741e8501f8552",
+    "src/maslo.js": "0786860ead499cf588cd21175c4f9f9c67c89e0de87ba2fb010b71df6456c9e6",
+    "src/materialy.js": "59219092aa2e241715698b05ecd64831ef81838dc40ca5f0a79f68ad21c3b4ec",
+    "src/mir.js": "15f2f43e9c7ac21ec620794dd4d5c3468b1f2b244cae131d1345fb7655d347ca",
+    "src/obekty.js": "afd2ec86eaaffc66503c69fc06a2c15eacd0d6bb725b2b63eebe6e2bdcc48a5a",
+    "src/pol.js": "d27bf2ecc5f9d907d167eb358bc55827cf50b7645f9c933ffd68a367543bc866",
+    "src/pole.js": "da21f836102670bf38ea40d71771e16459a4f3ae46ba0fe1108e400aca658b82",
+    "src/posledstviya.js": "bb1bfb0a73ac9a7810cb505eecaeb37d3b54af677f2e1044196cca14b123bee2",
+    "src/pravila-ogon.js": "73415e555edd939862ad1ae4c87227a9502553f96e92bf11e4978d1dc75bb24a",
+    "src/pravila-slabosti.js": "9d08b69f38c41afd4cefc78fb8d70c5a80f2ce9ae71b10ce77518695d8d0d80c",
+    "src/pravila-sreda.js": "da8e1bac62dd13adf4eeceab1fab740a6c6bb29e79f17623bd36d601d6df6239",
+    "src/predmety.js": "78e239b5a24f41b410392ca206a10ed04b9d6916929229c2a90a27e7b621c6e5",
+    "src/razrushenie.js": "7a75b6cf0f442df014d087101d5a9d06c91164e04e0af2cd5ce887c99432d890",
+    "src/razryad.js": "07e68ff6bbf4bcd9b21f47aef5161acc1faf64aff4d74748a5d286d5d2d5a725",
+    "src/sostoyaniya.js": "f738da2560f1ba86b8cde567cc1bfcd8ad9e355978333276bba7188535acfcac",
+    "src/trace.js": "724d7e5d570010a544ab0cc949d625d8e6c72d337ee53f16885f953c205e6b97",
+    "src/udar.js": "a39d0d69ff54f114acd23790f5b2833e45a852b497816dbd253a475d8e8861b8",
+    "src/zhizn.js": "e8cdedfa7663c4b794af8ebe091689e66629e1ff3f5af657ed1c44d20aff64a3",
+    "src/nositeli.js": "2269cd60d52b71073ec783d80095abe9b2e06794054cd63547d6fde4bded5c1a"
+  }
+}

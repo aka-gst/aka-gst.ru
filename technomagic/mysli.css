@@ -1,0 +1,131 @@
+/* =========================================================
+   КНИГА: ВКЛАДКА «МЫСЛИ» (этап 10, 27.10; src/glavnoe/mysli.js)
+   =========================================================
+   Карта улик трёх нитей, как «Мысли» в Pathologic 2. Отдельный файл:
+   style.css давно за пределом длины. Окно двигается пальцем внутри
+   книги (touch-action: none), карточка книги на этой вкладке не
+   листается — карта влезает в высоту экрана (свод 7у).
+   ========================================================= */
+
+.tome[data-vkl="mysli"] .tome-card > :not(.tome-head):not(.tome-vkladki):not(.tome-mysli) { display: none; }
+.tome:not([data-vkl="mysli"]) .tome-mysli { display: none; }
+/* На этой вкладке карточка — столбец во весь допуск по высоте: окно карты
+   берёт всё, что осталось от шапки, вкладок и строки, и карточка не листается. */
+.tome[data-vkl="mysli"] .tome-card {
+  width: min(1040px, 100%);
+  height: 92vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.tome[data-vkl="mysli"] .tome-head, .tome[data-vkl="mysli"] .tome-vkladki { flex: none; }
+/* Счёт книги (вещества, именные) — не про мысли; на телефоне он ломал шапку
+   в шесть строк и выталкивал ЗАКРЫТЬ за край. */
+.tome[data-vkl="mysli"] #tomeCount { display: none; }
+.tome-mysli { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.tome-vkladki button[hidden] { display: none; }
+.tome-vkladki button[data-novoe="1"] { position: relative; }
+.tome-vkladki button[data-novoe="1"]::after {
+  content: ""; position: absolute; top: 6px; right: 6px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--pink);
+}
+
+.mysli-okno {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+  border: 1px solid #ffffff1c;
+  background: radial-gradient(circle at 50% 52%, #1a1030 0, #08090f 72%);
+  cursor: grab;
+}
+.mysli-okno:active { cursor: grabbing; }
+.mysli-svg { display: block; width: 100%; height: 100%; }
+
+.mysli-oblast { opacity: .07; }
+.mysli-nit { stroke-width: 5; opacity: .32; }
+.svyaz-est { stroke: var(--paper); stroke-width: 2.5; opacity: .6; }
+.svyaz-tusk { stroke: #8a8197; stroke-width: 2; opacity: .4; }
+.svyaz-punktir { stroke: var(--paper); stroke-width: 2; stroke-dasharray: 5 8; opacity: .45; }
+.pusto { fill: #08090f; stroke: var(--paper); stroke-width: 2; stroke-dasharray: 5 6; opacity: .5; }
+
+.mysl-znak { fill: none; stroke: var(--paper); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.mysl, .mysli-vopros, .mysli-podval { cursor: pointer; }
+.mysl-krug { fill: #0d0f1a; stroke-width: 3; }
+.mysl.vybrana .mysl-krug { fill: #262040; stroke-width: 5; }
+.mysl[data-status="ne-sbudetsya"] .mysl-krug, .mysl[data-status="ne-sbudetsya"] .mysl-znak { opacity: .45; }
+.mysl path.mysl-ne, .mysl circle.mysl-ne { fill: none; stroke: var(--pink); stroke-width: 3; }
+.mysl-ne-podpis { fill: var(--pink); font: 700 13px var(--mono); text-anchor: middle; }
+.mysl-proshloe circle { fill: var(--paper); stroke: #08090f; stroke-width: 2; }
+.mysl-proshloe text { fill: #08090f; font: 800 11px var(--mono); text-anchor: middle; }
+
+.mysli-vopros circle { fill: #0d0f1a; stroke-width: 4; }
+.mysli-vopros .mysl-znak { stroke-width: 1.2; }
+.mysli-vopros text { font: 800 14px var(--mono); letter-spacing: .08em; text-anchor: middle; }
+.mysli-podval circle { fill: #120d1f; stroke: var(--paper); stroke-width: 3; }
+.mysli-podval text { fill: var(--paper); font: 800 13px var(--mono); letter-spacing: .1em; text-anchor: middle; opacity: .8; }
+
+.mysli-stroka {
+  flex: none;
+  min-height: 2.9em;
+  margin: 8px 0 0;
+  color: var(--paper);
+  font: 600 12px/1.45 var(--mono);
+}
+.mysli-okno[data-pusto="1"] + .mysli-stroka { color: #9a8fae; }
+
+/* Узкий экран, вкладка КНИГА (27.10, этап 11 попутно): счёт книги — своей
+   строкой под шапкой, а не столбиком в шесть строк, который выталкивал
+   ЗАКРЫТЬ за край (на 390: ЗАКРЫТЬ 325…394). Шапка переносится, а не
+   вылезает: на МЫСЛЯХ счёт спрятан (выше), здесь — встаёт вниз. */
+@media (max-width: 560px) {
+  .tome-head { flex-wrap: wrap; row-gap: 6px; }
+  .tome-head #tomeCount { order: 9; flex-basis: 100%; }
+  /* Кнопки шапки — одной строкой, как было на МЫСЛЯХ: подпись выключателя
+     рассказчика переносится в две строки, а не уводит ЗАКРЫТЬ вниз. */
+  .tome-head #tomeRasskazchik { max-width: 96px; }
+}
+
+/* Шапка книги перед показом (27.10, мелочи экрана): ЖУРНАЛ, РАССКАЗЧИК и
+   ЗАКРЫТЬ были по 22 точки в высоту и разной ширины (свод п.13 — кнопки
+   одного ряда одного размера; палец — не меньше 44). Теперь — одной
+   высоты 44 и делят поровну то, что осталось после слова КНИГА; счёт —
+   своей строкой под ними на любой ширине. Длинная подпись переносится
+   внутри кнопки, а не раздувает её. Проверка — tools/proverka-telefona.mjs
+   (5б) на 390×844. */
+.tome-head { flex-wrap: wrap; row-gap: 6px; align-items: center; }
+.tome-head #tomeCount { order: 9; flex-basis: 100%; }
+.tome-head .tome-close {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  margin-left: 0 !important;
+  padding: 4px 6px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.tome-head .tome-close[hidden] { display: none; }
+@media (max-width: 560px) {
+  .tome-head .tome-close { letter-spacing: .06em; }
+  .tome-head #tomeRasskazchik { max-width: none; }
+}
+
+/* Пока книга открыта, кнопки полки поверх неё не видны (27.10: «× СБРОС»
+   на телефоне 390×844 лежал на карточке книги — у .mute слой 1000, у книги
+   30). Действовать ими при открытой книге незачем: игра стоит. */
+body:has(#tome:not([hidden])) :is(.mute, .game-home-menu) { visibility: hidden; }
+
+/* Находка и «ВРЕМЯ СТОИТ» на телефоне стоя (27.10, мелочи перед показом):
+   у обеих одно место — под полосой сверху (style.css, «телефон стоя,
+   объём»), и баннер «ОНО НАШЛО ТЕБЯ» лежал на строке. Строка «ВРЕМЯ СТОИТ»
+   не канал очереди (src/glavnoe/kanaly.js): она висит, пока время стоит.
+   Пока видна находка, строка уступает ей место и возвращается сама.
+   Проверка — tools/proverka-nahodki.mjs. На ПК места разные — обе видны. */
+@media (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  body.vid-iso:has(#found:not([hidden])) .taktika-bar { visibility: hidden; }
+}

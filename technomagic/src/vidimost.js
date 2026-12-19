@@ -33,6 +33,8 @@ import { canSee, coneShape, sightReach, feelReach, angleDiff } from './vendor/st
 import { sightMul } from './vendor/stels-ii@1.0.0/alarm.js';
 import { lightShape, lightOn } from './vendor/stels-ii@1.0.0/light.js';
 import { litAt } from './vospriyatie/svet.js';
+import { zonaFonarya, osveshchennost } from './vor/fonari.js';
+import { svetSutok } from './chasy.js';
 import { rayReach } from './vendor/stels-ii@1.0.0/level.js';
 import { GUARD, LIGHT, COIN, NOISE } from './vendor/stels-ii@1.0.0/tuning.js';
 import { blocksShot, TILE_SIZE } from './level.js';
@@ -50,8 +52,12 @@ import { blocksShot, TILE_SIZE } from './level.js';
 export const LIGHT_WORDS = { ten: 'В ТЕНИ', polumrak: 'ПОЛУМРАК', svet: 'НА СВЕТУ' };
 
 export function lightLevel(world) {
-  if (!world || !world.lights) return null;
-  const lit = world.player.lit ?? 0;
+  if (!world) return null;
+  /* Этаж без света «Башни», но с фонарями Монтёров (деревня v2, src/vor/fonari.js):
+     прибор виден только в зоне фонаря — там свет и есть правило. */
+  /* …и вечером и ночью (часы деревни, src/chasy.js): темно всем, прибор нужен везде. */
+  if (!world.lights && !(world.player && zonaFonarya(world, world.player.x, world.player.y)) && svetSutok(world) >= 1) return null;
+  const lit = world.lights ? (world.player.lit ?? 0) : osveshchennost(world, world.player.x, world.player.y);
   const level = lit < LIGHT.hidden ? 'ten' : lit < LIGHT.bright ? 'polumrak' : 'svet';
   const mul = world.trevoga ? sightMul(world.trevoga) : 1;
   const cells = sightReach(lit, mul) / TILE_SIZE;

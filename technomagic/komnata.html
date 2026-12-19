@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#050b0c">
+  <meta name="description" content="ТЕХНОМАГИЯ — экшен с видом сверху в браузере: техно-маги в ночном парке. Стихии смешиваются, вещество остаётся лежать на полу, разряд идёт по разлитой воде и не разбирает своих.">
+
+  <title>ТЕХНОМАГИЯ</title>
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="mysli.css?v=2">
+  <link rel="stylesheet" href="razgovor.css?v=1">
+  <!-- Нижняя панель, три вида (?panel=a|b|c, 27.10): src/glavnoe/panel.js. -->
+  <link rel="stylesheet" href="panel.css?v=1">
+  <link rel="stylesheet" href="bokom.css?v=3">
+  <link rel="stylesheet" href="kvitanciya.css?v=1">
+  <!-- Шрифт письма (отзыв 22.10, п.6): Caveat — рукописный с кириллицей,
+       Google Fonts, лицензия SIL OFL 1.1. Без сети письмо остаётся
+       читаемым на запасном (Georgia, serif). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Шрифт письма — не блокирует отрисовку (22.10): без Google (сеть, блокировка) игра не стоит чёрной, письмо идёт запасным шрифтом. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" media="print" onload="this.media='all'">
+  <!--
+    Все модули игры — одной волной, а не пятью-шестью (отзыв 04.10, п.3).
+    Блок пишет tools/modulepreload.mjs по графу импорта; руками не править,
+    tests/zagruzka.mjs сверяет его с кодом.
+  -->
+
+  <!--
+    Счётчик посещений, тот же, что на всех страницах сайта. Путь обязан
+    быть от корня: игра лежит в /technomagic/, а счётчик в /pulse/.
+
+    Адрес именно /pulse/, а не stats.aka-gst.ru: тот домен намеренно
+    отдаёт 404 всем снаружи, панель открывают через туннель, и всё, что
+    слали на него раньше, уходило в никуда. Обратно его не возвращать.
+  -->
+  <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+</head>
+
+
+<body>
+
+<canvas id="screen"></canvas>
+
+
+<header class="hud">
+
+  <!-- ВЫРЕЗАНО и СЧЁТ — кампании; в деревне оба места спрятаны целиком
+       (src/glavnoe/hud.js): в объёме время и так скрыто, и пустая рамка
+       висела бы. Время деревни — в КНИГЕ и в итогах. -->
+  <div class="hud-slot hud-score" id="hudVyrezano">
+    <span class="hud-label">ВЫРЕЗАНО</span>
+    <b id="kills">0/0</b>
+    <!-- Время попытки — не в объёмном виде (отзыв 06.10, п.3.5: «зачем
+         мне время»): там оно только в КНИГЕ и в итогах. style.css, .hud-clock. -->
+    <span class="hud-label hud-clock">ВРЕМЯ</span>
+    <b id="clock" class="hud-clock">0:00.0</b>
+  </div>
+
+  <div class="hud-slot hud-points" id="hudSchet">
+    <span class="hud-label">СЧЁТ</span>
+    <b id="score">0</b>
+    <!-- Цепочка: полоска показывает, сколько осталось до обнуления. -->
+    <span id="combo" class="combo" hidden><b>×2</b><i></i></span>
+  </div>
+
+  <!-- У системной комнаты это не счёт кликов: число растёт, только когда
+       заклинание действительно изменило материал мира. -->
+  <div class="hud-slot" id="systemic" hidden>
+    <span class="hud-label">СВЯЗЕЙ</span>
+    <b id="systemicActions">0</b>
+  </div>
+
+  <!-- Чужой результат, если этаж открыт по вызову. -->
+  <div class="hud-slot hud-target" id="target" hidden>
+    <span class="hud-label">ЦЕЛЬ</span>
+    <b id="targetTime">0:00.0</b>
+  </div>
+
+  <!-- Набранные стихии и форма, которая из них соберётся. До 22.10 —
+       «ОЧЕРЕДЬ» (отзыв Сергея, п.10: «непонятно, что это»); видна, только
+       пока что-то набрано (src/glavnoe/hud.js, HUD_ZAKL). -->
+  <div class="hud-slot hud-stack" id="hudStack" hidden>
+    <span class="hud-label">ЗАКЛИНАНИЕ</span>
+    <span id="stack" class="stack"><i></i><i></i><i></i></span>
+    <b id="form" class="form" hidden></b>
+    <!-- Сбросить набранное (отзыв 22.10, п.28): ✕, Q, Esc, правая кнопка. -->
+    <button type="button" id="hudStackSbros" class="hud-sbros" title="Сбросить набранное · Q, Esc или правая кнопка мыши" aria-label="Сбросить набранное">✕</button>
+  </div>
+
+  <!-- Слой «б»: насколько тебя видно. Только на этаже с ночью и лампами
+       («Башня»). Слово — порог света МГС (В ТЕНИ / ПОЛУМРАК / НА СВЕТУ),
+       число — на скольких клетках страж, глядящий прямо на тебя, увидит
+       тебя сейчас (src/vidimost.js, lightLevel). Рядом с очередью рук, а
+       на телефоне стоя — между рядом стихий и нижними кнопками. -->
+  <div class="hud-slot hud-vidno" id="vidno" data-level="ten" hidden>
+    <span class="hud-label">ТЫ</span>
+    <b id="vidnoWord">В ТЕНИ</b>
+    <i id="vidnoCells">ВИДЯТ С 1 КЛ</i>
+  </div>
+
+</header>
+
+<!-- Статус героя «чист / розыск / убийца» (src/glavnoe/status-geroya.js):
+     маленький знак, не окно и не полоса. Только в деревне v2. -->
+<div id="statusGeroya" class="status-geroya" data-status="chist" hidden><i></i><b>ЧИСТ</b></div>
+
+<!-- Левый верх — ОДИН блок (27.10, отзыв «интерфейс и тексты — кошмар»:
+     шкала, задание и записка висели тремя плашками): цель или шкала и
+     текущее задание строкой. В объёмном виде на компьютере и на телефоне
+     стоя — одна плашка (style.css, «ЭКРАН 27.10»); в остальных раскладках
+     обёртка прозрачна (display: contents), места прежние. -->
+<div id="levyVerh" class="levy-verh">
+<div id="operationHud" class="operation-hud" hidden>
+  <b id="operationGoal">УКРАСТЬ ЯДРО</b>
+  <span id="operationOptional">ЗАЛОЖНИК: ОТКЛЮЧИ ПИТАНИЕ</span>
+  <span id="operationLesson">ЗАЖГИ СВЕЧУ. ТОЧНОЕ ПОПАДАНИЕ НЕ ЗАДЕНЕТ ДЕРЕВО</span>
+  <!-- Прибор видимости на телефоне: строкой под «РУКИ», а не в HUD внизу —
+       там он третьей строкой поднимал счёт под кнопку КНИГА. -->
+  <span id="operationVidno" class="op-vidno" data-level="ten" hidden></span>
+</div>
+<aside id="treker" class="treker" data-open="0" hidden>
+  <button type="button" id="trekerHead" class="treker-head" aria-expanded="false"></button>
+  <ol id="trekerList" class="treker-list"></ol>
+</aside>
+</div>
+
+<!-- Тюрьма деревни (src/glavnoe/tyurma.js, docs/TYURMA.md): срок, статья,
+     выходы этой посадки и кнопки — подкуп, уговорить, отмычка, поджог,
+     ОТСИДЕТЬ. Видна только в камере. -->
+<div id="tyurmaPanel" class="tyurma-panel" hidden>
+  <b id="tyurmaSrok">КАМЕРА</b>
+  <span id="tyurmaStatya"></span>
+  <span id="tyurmaVyhody"></span>
+  <div id="tyurmaKnopki" class="tyurma-knopki"></div>
+</div>
+
+<div id="physicalObservation" class="physical-observation" hidden></div>
+<!-- Задания на экране слева (отзыв Сергея 04.10, п.20; src/treker.js):
+     взятые задания и следующий шаг, не больше трёх. Шапка сворачивает
+     список (на телефоне боком свёрнут с начала: там мало высоты); строка —
+     «вести стрелкой», как кнопка ВЕСТИ в журнале. Только на этаже с
+     жителями («Башня»). -->
+<!-- (#treker — в блоке «левый верх» выше.) -->
+
+<button type="button" id="mute" class="mute" data-off="0" title="Звук · N">ЗВУК ВКЛ</button>
+<button type="button" id="tomeOpen" class="mute mute-second" title="Книга заклинаний и «Как управлять» · B">КНИГА · B</button>
+<!-- Пауза значком (компьютер, отзыв 22.10, п.32): за ней «НА САЙТ», сохранения. -->
+<button type="button" id="pauzaOpen" class="ikon-pauza" title="Пауза, сохранения, на сайт · Esc" aria-label="Пауза" hidden>ПАУЗА</button>
+<!-- Журнал заданий (слой «г»): того же вида и размера, что КНИГА, — по
+     классу mute-second, место — mute-third. Только на этаже с жителями. -->
+<button type="button" id="questOpen" class="mute mute-second mute-third" title="Задания · L" hidden>ЗАДАНИЯ<span class="key-hint"> · L</span></button>
+<!-- СБРОС на телефоне стоя (отзыв 04.10, п.9): в ряду стихий восьмой
+     кнопке не хватает 44 точек, поэтому здесь — третьей в строке КНИГА ·
+     ЗАДАНИЯ, того же размера. На остальных экранах спрятана: там СБРОС —
+     в ряду стихий (#btn-dump). Действие одно — как Q. -->
+<button type="button" id="btn-dump-shelf" class="mute dump-shelf" data-empty="1" data-podpis="СБРОСИТЬ НАБРАННОЕ" hidden>✕ СБРОС</button>
+
+<div id="toast" class="toast" hidden></div>
+
+
+<!-- Экранные кнопки. На мыши они не показываются вовсе. -->
+<div id="pad" class="pad" aria-hidden="true">
+  <button type="button" id="btnAttack" class="pad-key pad-big" data-klav="ENTER" data-podpis="ПУСК · ENTER ИЛИ КЛИК">ПУСК</button>
+  <!-- Высота (06.10, src/mir/vysota.js): ПРЫГАТЬ (до 22.10 «ЛЕЗТЬ») — как пробел, ПРИСЕСТЬ —
+       как C. Только на этаже с высотой (?krysha), иначе спрятаны. -->
+  <button type="button" id="btnJump" class="pad-key pad-small" data-klav="␣" data-podpis="ПРЫГАТЬ · ПРОБЕЛ" hidden>ПРЫГАТЬ</button>
+  <button type="button" id="btnCrouch" class="pad-key pad-small" data-klav="C" data-podpis="ПРИСЕСТЬ / ВСТАТЬ · C" hidden>ПРИСЕСТЬ</button>
+  <!-- Удар посохом (06.10, src/mir/udar.js): то же, что V. Рядом с ПУСКом,
+       только на этаже с высотой, как ПРЫГАТЬ и ПРИСЕСТЬ. -->
+  <button type="button" id="btnStrike" class="pad-key pad-small" data-klav="V" data-podpis="УДАР ПОСОХОМ · V" hidden>УДАР</button>
+</div>
+<!-- Тактическая пауза (06.10, src/vvod/taktika.js): СТОП — время стоит,
+     набирай и целься; ПУСК — выпустить и пустить время. То же, что T на
+     клавиатуре и зажатый RT на геймпаде. Полоса сверху — пока стоит. -->
+<button type="button" id="btnTaktika" class="taktika-btn" data-on="0" data-klav="T" data-podpis="СТОП: ВРЕМЯ СТОИТ · T" hidden>СТОП</button>
+<!-- Карта (отзыв 22.10, п.16; src/glavnoe/karta-mira.js): кнопка — над
+     СТОП, клавиша M. Только этажи деревни. Окно, а не пауза: игра идёт,
+     метка героя едет. Жителей и стражи на карте нет. -->
+<button type="button" id="kartaOpen" class="karta-btn" hidden>КАРТА<span class="key-hint"> · M</span></button>
+<!-- Мини-карта (деревня v2): всегда на экране, на месте кнопки КАРТА;
+     тап/клик — большая карта. Жителей и стражи нет. -->
+<button type="button" id="miniKarta" class="mini-karta" hidden aria-label="Карта (M)">
+  <canvas id="miniKartaFon"></canvas>
+  <canvas id="miniKartaMetki"></canvas>
+</button>
+<section id="karta" class="karta" hidden aria-label="Карта">
+  <div class="karta-card">
+    <header class="karta-head">
+      <span class="veil-kicker">КАРТА</span>
+      <span class="karta-legenda"><i data-v="geroy"></i>ТЫ <i data-v="cel"></i>ЦЕЛЬ <i data-v="dom"></i>ДОМА <i data-v="doroga"></i>ДОРОГИ <i data-v="voda"></i>ВОДА</span>
+      <button type="button" id="kartaClose" class="tome-close">ЗАКРЫТЬ<span class="key-hint"> · M</span></button>
+    </header>
+    <div class="karta-holst">
+      <canvas id="kartaFon"></canvas>
+      <canvas id="kartaMetki"></canvas>
+    </div>
+  </div>
+</section>
+<div id="taktikaBar" class="taktika-bar" hidden aria-live="polite"></div>
+<!-- Знак стойки (06.10, отзыв часть 7: «присесть только забыл»): присел
+     ли и сколько слышно шаг. Только на этаже с высотой (hud.js). -->
+<div id="stance" class="stance" hidden aria-live="polite"></div>
+
+<!-- Пять стихий висят внизу всегда, а не только под пальцем. Набор — это
+     весь язык игры, и держать его в памяти игрок не обязан: пока клавиши
+     на экране, состав можно собирать глазами. Недоступные на этаже
+     показываются притушенными — так видно, что стихий пять, и какие ещё
+     впереди. Кнопки при этом рабочие: пальцем нажимаются они же. -->
+<div id="daemons" class="daemons">
+  <!-- Заряд посоха (06.10, src/mir/posoh.js): тонкая полоса над рядом,
+       едет вместе с ним; риска — цена того, что в руке. -->
+  <span id="zaryad" class="zaryad" aria-hidden="true" hidden><i></i><b></b></span>
+  <button type="button" id="btn-fire" class="daemon-key" data-element="fire"></button>
+  <button type="button" id="btn-water" class="daemon-key" data-element="water"></button>
+  <button type="button" id="btn-wind" class="daemon-key" data-element="wind"></button>
+  <button type="button" id="btn-earth" class="daemon-key" data-element="earth"></button>
+  <button type="button" id="btn-bolt" class="daemon-key" data-element="bolt"></button>
+  <!-- Слой «б»: монета МГС (src/vospriyatie/moneta.js). Не стихия, а
+       бросок звона — поэтому серебряная и последней в ряду; размер — как
+       у ряда (свод, п.13). Нажал — «КУДА?»: тап по полю, отпущенный
+       правый стик или второе нажатие бросают. E — сразу, под мышь или по
+       прицелу. Видна только на этаже с монетами («Башня»). -->
+  <button type="button" id="btn-coin" class="daemon-key" data-element="coin" hidden></button>
+  <!-- Слой «г»: говорить с жителем (src/zhiteli.js). В ряду всегда, пока
+       на этаже есть жители, — тусклая, когда рядом никого, горит, когда
+       житель в дальности разговора; при открытой полосе — «УЙТИ».
+       Всегда на месте, а не «появляется»: ряд, который перестраивается
+       под пальцем, когда подходишь к жителю, сдвинул бы ОГОНЬ под ветер.
+       Клавиша F. -->
+  <button type="button" id="btn-talk" class="daemon-key" data-element="talk" hidden></button>
+  <!-- Сброс очереди (отзыв Сергея 04.10, п.9): то же, что Q и Backspace.
+       Последней в ряду и на месте всегда (в объёмном виде), а не
+       «появляется при наборе»: ряд, который перестраивается под пальцем,
+       сдвинул бы кнопки под ним. Пустая очередь — кнопка тусклая
+       (data-empty). На телефоне стоя в ряду восьми не хватает места на
+       44 точки — там она третьей в строке КНИГА · ЗАДАНИЯ (style.css). -->
+  <button type="button" id="btn-dump" class="daemon-key" data-element="dump" data-glyph="✕" hidden><b>Q</b><i>СБРОС</i></button>
+</div>
+
+<!-- Разговор (слой «г»; с 27.10 — лестница плашек, src/razgovor-vid/,
+     razgovor.css). Мир при нём не стоит — как в Ultima Online: стража
+     смотрит, огонь горит. Над головой жителя — его реплики плашками цвета
+     гильдии (talkLenta), рядом с парой — ответы столбцом (talk): кнопки
+     одного размера (свод, п.13), не меньше 44 точек; 1 2 3 — ответ с
+     клавиатуры, F или «УЙТИ» — уйти. Отошёл дальше трёх с половиной
+     клеток или житель ушёл — разговор гаснет сам (zhiteli.js). -->
+<div id="talkLenta" class="talk-lenta" hidden aria-live="polite">
+  <div id="talkIstoriya" class="talk-istoriya"></div>
+  <div class="talk-plashka talk-seychas" data-kto="zhitel">
+    <b id="talkName" class="talk-imya"></b>
+    <p id="talkLine"></p>
+  </div>
+</div>
+<section id="talk" class="talk" hidden aria-label="Ответы">
+  <span id="talkWait" hidden></span>
+  <div id="talkChoices" class="talk-choices"></div>
+  <!-- Геймпад: как выбрать ответ (src/glavnoe/upravlenie.js). -->
+  <p id="talkPad" class="talk-pad" hidden></p>
+</section>
+
+<!-- Находка объявляется крупно и посреди экрана. Новое заклинание —
+     единственное событие в игре, которое стоит того, чтобы отвлечь: всё
+     остальное можно прочитать потом в книге, а это надо заметить сейчас. -->
+<div id="found" class="found" hidden aria-live="polite">
+  <span id="foundKicker" class="found-kicker">НАЙДЕНО</span>
+  <b id="foundName"></b>
+  <i id="foundNote"></i>
+</div>
+
+<!-- Камера изометрии (src/view3d/igra.js). Видна только в объёмном виде
+     («Лестница» или ?vid=iso); в плоском остаётся спрятанной. Одна кнопка
+     КАМЕРА (не меньше 44 точек), по нажатию раскрывает пять: поворот,
+     ближе/дальше, стандартный вид — одного размера (свод, п.13 и 29б).
+     Свёрнута с начала: пять квадратов в углу первым делом читались
+     отладочной панелью (приёмка Глаз 03.10). Клавиши те же на компьютере:
+     [ ] или , . — поворот (держишь — крутится плавно), правая кнопка мыши
+     с протяжкой и два пальца тачпада вбок — свободный поворот, − = и
+     колесо — ближе/дальше, 0 — стандартный ракурс и общий план. «3D» —
+     перспектива как в BG3 (отзыв 06.10, п.3.1). -->
+<button type="button" id="camToggle" class="camtoggle" aria-controls="camctl" aria-expanded="false" title="Камера: поворот и приближение" hidden>КАМЕРА</button>
+<div id="camctl" class="camctl" aria-label="Камера" hidden>
+  <button type="button" data-cam="left" aria-label="Повернуть камеру влево" title="Повернуть · [ или , (держать — плавно) · правая кнопка мыши">⟲</button>
+  <button type="button" data-cam="right" aria-label="Повернуть камеру вправо" title="Повернуть · ] или . (держать — плавно) · правая кнопка мыши">⟳</button>
+  <button type="button" data-cam="in" aria-label="Ближе" title="Ближе · = или колесо">+</button>
+  <button type="button" data-cam="out" aria-label="Дальше" title="Дальше · − или колесо">−</button>
+  <button type="button" data-cam="home" aria-label="Стандартный вид" title="Стандартный ракурс и общий план · 0">0</button>
+  <button type="button" data-cam="3d" aria-label="Перспектива 3D" aria-pressed="false" title="Перспектива как в BG3 · ещё раз или 0 — обратно">3D</button>
+</div>
+
+<div id="ghostMove" class="ghost" hidden><i></i></div>
+<div id="ghostAim" class="ghost" hidden><i></i></div>
+
+
+<!-- Первое меню второй деревни (слова Сергея 22.10; src/glavnoe/menyu.js):
+     до письма — какое прохождение (1, 2 или 3 руки), продолжить, звук. -->
+<section id="menyu" class="menyu" hidden aria-label="Меню">
+  <div class="menyu-card">
+    <!-- Заставка (22.10): за меню плывёт деревня (src/view3d/kamera/zastavka.js);
+         большое название и этаж, кнопки проявляются, но жмутся сразу. -->
+    <div class="menyu-shapka">
+      <h1 class="menyu-title">ТЕХНОМАГИЯ</h1>
+      <span class="menyu-etazh">ДЕРЕВНЯ · ПОСЛЕДНЯЯ ЛИНИЯ</span>
+    </div>
+    <div id="menyuKnopki" class="menyu-knopki"></div>
+  </div>
+</section>
+
+<section id="veil" class="veil" data-tone="call" hidden>
+
+  <div class="veil-card">
+
+    <!-- Письмо (тон call): бумага, рукописный шрифт, поля — style.css,
+         «ПИСЬМО». На других экранах обёртка без вида. -->
+    <div class="veil-pismo">
+      <span id="veilKicker" class="veil-kicker">СООБЩЕНИЕ</span>
+      <h1 id="veilTitle">ТЕХНОМАГИЯ</h1>
+      <p id="veilText"></p>
+    </div>
+
+    <div id="veilStats" class="veil-stats"></div>
+
+    <div id="veilScore" class="veil-score" hidden>
+      <div class="rank"><b id="rankLetter">D</b><span>РАНГ</span></div>
+      <ul id="scoreLines"></ul>
+      <div class="score-total"><span>ИТОГО</span><b id="scoreTotal">0</b></div>
+      <p id="scoreBest" class="score-best"></p>
+    </div>
+
+    <div id="veilCode" class="veil-code" hidden>
+      <label for="codeBox">КОД ЭТАЖА</label>
+      <div class="code-row">
+        <input id="codeBox" type="text" readonly spellcheck="false">
+        <button type="button" id="copyCode">КОПИЯ</button>
+      </div>
+      <small>Уровень целиком лежит в этой строке — сервер ни при чём.</small>
+    </div>
+
+    <div id="veilShare" class="veil-code" hidden>
+      <label for="nickBox">ТВОЁ ИМЯ В ВЫЗОВЕ</label>
+      <div class="code-row">
+        <input id="nickBox" type="text" maxlength="6" spellcheck="false" autocomplete="nickname">
+      </div>
+      <label for="linkBox">ССЫЛКА-ВЫЗОВ</label>
+      <div class="code-row">
+        <input id="linkBox" type="text" readonly spellcheck="false">
+        <button type="button" id="copyLink">КОПИЯ</button>
+      </div>
+      <small>Ссылка несёт этаж целиком и твой результат. Кто откроет — пройдёт ровно этот этаж и увидит, что нужно побить.</small>
+    </div>
+
+    <button type="button" id="veilAction" class="veil-action">ВЗЯТЬ КЛЮЧИ</button>
+    <button type="button" id="veilSecond" class="veil-second" hidden></button>
+    <!-- «НА САЙТ» в паузе (компьютер, отзыв 22.10, п.32): та же дверь, что
+         ссылка .game-home-menu, — с тем же вопросом при начатой партии. -->
+    <button type="button" id="veilNaSayt" class="veil-second veil-nasayt" hidden>НА САЙТ</button>
+    <!-- Режим «Проще» (src/vvod/proshe.js): крупнее, медленнее, прицел
+         помогает сильнее, на звонке — схема управления картинкой. Только
+         на звонке и в паузе. -->
+    <button type="button" id="prosheBtn" class="veil-proshe" data-on="0" hidden>ПРОЩЕ: ВЫКЛ</button>
+    <!-- «КРОВЬ: ВКЛ/ВЫКЛ» (src/vvod/krov.js): в «Проще» по умолчанию выкл. -->
+    <button type="button" id="krovBtn" class="veil-proshe veil-krov" data-on="1" hidden>КРОВЬ: ВКЛ</button>
+    <!-- Звук в паузе (п.40: «НАСТРОЙКИ — звук, кровь, проще»). -->
+    <button type="button" id="veilZvuk" class="veil-proshe veil-zvuk" hidden>ЗВУК: ВКЛ</button>
+    <!-- Книга, задания и карта в паузе (27.10): на телефоне стоя их кнопок
+         в бою больше нет — они за значком МЕНЮ (пауза), одним рядом
+         одного размера. «НА САЙТ» — выше, второе касание (свод п.29б). -->
+    <button type="button" id="veilKniga" class="veil-proshe veil-ryad-igra" hidden>КНИГА</button>
+    <button type="button" id="veilZadaniya" class="veil-proshe veil-ryad-igra" hidden>ЗАДАНИЯ</button>
+    <button type="button" id="veilKarta" class="veil-proshe veil-ryad-igra" hidden>КАРТА</button>
+
+  </div>
+
+</section>
+
+
+<!-- Книга заклинаний. Отдельным слоем поверх всего: её открывают и
+     посреди боя (игра встаёт на паузу), и с экрана между попытками. -->
+<section id="tome" class="tome" hidden>
+  <div class="tome-card">
+
+    <header class="tome-head">
+      <span class="veil-kicker">КНИГА</span>
+      <b id="tomeCount"></b>
+      <button type="button" id="tomeClose" class="tome-close">ЗАКРЫТЬ</button>
+    </header>
+
+    <!-- Вкладки книги (навыки, 06.10): видны только на этаже с навыками. -->
+    <nav id="tomeVkladki" class="tome-vkladki" hidden>
+      <button type="button" data-vkl="kniga" aria-pressed="true">КНИГА</button>
+      <button type="button" data-vkl="navyki" aria-pressed="false">НАВЫКИ</button>
+      <!-- Мысли (этап 10): карта улик трёх нитей, src/glavnoe/mysli.js -->
+      <button type="button" data-vkl="mysli" aria-pressed="false">МЫСЛИ</button>
+    </nav>
+
+    <!-- Счёт попытки. На телефоне стоя в объёмном виде строки счёта в
+         полке нет (приёмка Глаз 03.10: полка 224 точки, ВЫРЕЗАНО и ВРЕМЯ
+         лежали под КНИГОЙ) — они здесь. Где HUD со счётом виден, строка
+         спрятана стилями. -->
+    <p id="tomeStats" class="tome-stats"></p>
+
+    <p class="tome-hint">
+      Состав решает вещество, порядок — форму. Что выпустил хоть раз, то и записано.
+    </p>
+
+    <!-- Как управлять: клавиатура, телефон, геймпад — одной страницей
+         крупно (src/vvod/skhema.js). Свёрнута; в «Проще» раскрыта. -->
+    <details id="tomeSkhema" class="tome-skhema">
+      <summary>КАК УПРАВЛЯТЬ</summary>
+      <div id="tomeSkhemaBody" class="skhema-stranica"></div>
+    </details>
+
+    <div id="tomeSubstances" class="tome-grid"></div>
+
+    <h3 class="tome-title">ИМЕННЫЕ</h3>
+    <ul id="tomeSignatures" class="tome-list"></ul>
+
+    <h3 class="tome-title">ЧТО Я УЗНАЛ О МИРЕ</h3>
+    <ul id="tomeObservations" class="tome-list"></ul>
+
+    <!-- Достижения (src/dostizheniya/): открытые, закрытые и секретные «???». -->
+    <h3 class="tome-title">ДОСТИЖЕНИЯ</h3>
+    <div id="tomeDostizheniya"></div>
+    <div id="tomeNavyki" class="tome-navyki"></div>
+
+    <!-- Мысли: карта улик (src/glavnoe/mysli.js, mysli.css). Окно двигается
+         пальцем внутри книги, строка под ним — что за пузырь. -->
+    <div id="tomeMysli" class="tome-mysli">
+      <div id="tomeMysliOkno" class="mysli-okno"></div>
+      <p id="tomeMysliStroka" class="mysli-stroka"></p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- Журнал заданий (слой «г», src/zadaniya.js). Как книга: слоем поверх,
+     игра на это время стоит. Показаны только взятые задания — что
+     житель ещё не предлагал, тут не светится; у взятого — следующий шаг
+     одной строкой (то, что житель уже сказал) и кнопка ВЕСТИ: стрелка у
+     края экрана поведёт к цели задания. -->
+<section id="zhurnal" class="tome zhurnal" hidden>
+  <div class="tome-card">
+
+    <header class="tome-head">
+      <span class="veil-kicker">ЗАДАНИЯ</span>
+      <b id="zhurnalCount"></b>
+      <button type="button" id="zhurnalClose" class="tome-close">ЗАКРЫТЬ · L</button>
+    </header>
+
+    <ul id="zhurnalList" class="zhurnal-list"></ul>
+    <p id="zhurnalMore" class="tome-hint" hidden></p>
+
+  </div>
+</section>
+
+
+<a class="game-home-menu" href="https://aka-gst.ru/#games">НА САЙТ</a>
+
+<script>if(!/[?&#](komnata|комната|%D0%BA%D0%BE%D0%BC%D0%BD%D0%B0%D1%82%D0%B0)([=&#]|$)/i.test(location.search+location.hash))history.replaceState(null,'','?komnata'+(location.search?'&'+location.search.slice(1):'')+location.hash)</script><script type="module" src="sborka/igra.js?v=44e280623c"></script>
+  <!-- 15.12 (Сергей: «это не та игра вообще! это первая версия»): голый адрес — `/`
+       или страница без слова этажа и без #кода — открывает деревню (hab.html), а не
+       старую «Операцию „Ядро“». Стоит ПОСЛЕ входа: в komnata.html/derevnya.html
+       sobrat.sh перед ним уже подставил слово этажа, и туда переход не срабатывает. -->
+  <script>if (!location.search && !location.hash) location.replace('hab.html');</script>
+
+</body>
+</html>

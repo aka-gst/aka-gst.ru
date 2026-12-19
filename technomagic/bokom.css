@@ -1,0 +1,116 @@
+/* =========================================================
+   ТЕЛЕФОН БОКОМ — ТА ЖЕ ПАНЕЛЬ, ЧТО СТОЯ (разбор Fable 27.11, п.6).
+   <body class="odna-panel"> — «Комната» и деревня v2 (ставит
+   src/glavnoe/panel.js). Боком звук, книга, задания и «НА САЙТ» уходят в
+   МЕНЮ, как стоя (свод п.29б: «НА САЙТ» — второе касание, с вопросом при
+   начатой партии); цель — в левый верхний угол, а не посреди поля.
+   «Комната» (<body class="komnata">) ещё и без СТОП и КАМЕРЫ: двор целиком
+   в первом кадре — там в бою 8 кнопок. Проверки — tools/proverka-komnaty.mjs
+   и tools/proverka-derevni.mjs, пункты knopki и ugol.
+   ========================================================= */
+body.komnata #btnTaktika,
+body.komnata #camToggle { display: none !important; }
+
+@media (pointer: coarse) and (orientation: landscape) {
+  body.odna-panel #mute,
+  body.odna-panel #tomeOpen,
+  body.odna-panel #questOpen { display: none !important; }
+  body.odna-panel.vid-iso #pauzaOpen:not([hidden]) {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+    bottom: auto;
+    z-index: 11;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #7ffcff55;
+    border-radius: 8px;
+    background: #061013e6;
+    font-size: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E");
+  }
+  /* Цель — в левый верхний угол, а не посреди поля (разбор Fable, п.6). */
+  body.odna-panel.vid-iso #operationHud {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: auto;
+    transform: none;
+    max-width: calc(100vw - 100px);
+  }
+  body.odna-panel.vid-iso #pauzaOpen::before {
+    content: '';
+    width: 22px;
+    height: 22px;
+    background: #d9ffff;
+    -webkit-mask: var(--ikon) center / contain no-repeat;
+    mask: var(--ikon) center / contain no-repeat;
+  }
+}
+
+/* Низкий альбомный экран (телефон боком, окно 844×390): тост — в верхнюю полосу
+   под шапку, а не посреди поля. Снизу от панели он вставал ровно в центр кадра и
+   закрывал копну и стражу в момент цепочки — dym (_obshchee/dym v1.5): центр
+   закрыт на 33% при пороге 20% (28.11). Проверка — dym на 844×390. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.odna-panel.vid-iso .toast {
+    top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+    bottom: auto;
+    max-width: min(560px, calc(100vw - 32px));
+  }
+  /* Плашка находки («ПОСОХ В РУКАХ», знамя навыка) — тоже наверх и мельче:
+     с портретным шрифтом на 844×390 верх уходил за экран на 64 px, низ
+     закрывал центр на 26% (dym, 28.11). */
+  .found { top: calc(max(8px, env(safe-area-inset-top)) + 56px); transform: translateX(-50%); padding: 8px 28px; gap: 2px 12px; width: max-content; max-width: calc(100vw - 32px); }
+  .found > * { white-space: nowrap; }
+  .found[data-big="1"] { padding: 8px 18px; grid-template-columns: auto auto; align-items: baseline; }
+  .found[data-big="1"] > :not(.found-kicker):not(b) { grid-column: 1 / -1; }
+  .found[data-big="1"] .found-kicker { font-size: clamp(16px, 5.2vh, 24px); }
+  .found[data-big="1"] b { font-size: clamp(18px, 6.4vh, 28px); }
+}
+
+/* «НА САЙТ» в бою — видимой ссылкой на всех раскладках (задача Рта 29.11, свод
+   п.29б): раньше в бою и паузе её прятали (style.css, «НА САЙТ»: … в карточке
+   паузы), на 1512 между попытками она была 84×40 (< 44). Теперь ≥ 44×44, сверху
+   по центру — там нет ни цели (слева), ни значков (справа); тост и плашка находки
+   боком начинаются ниже (52–56 px). Нажатие при начатой партии — вопрос
+   (src/main.js). Проверка — tools/proverka-na-sayt.mjs, 4 размера × 2 режима. */
+body.vid-iso .game-home-menu,
+body.vid-iso[data-scena="play"] .game-home-menu,
+body.vid-iso[data-scena="pause"] .game-home-menu,
+body.vid-iso[data-scena="dying"] .game-home-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  min-width: 96px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 12px;
+  z-index: 12;
+}
+/* Телефон стоя: сверху по центру — шапка цели (кадр 29.11: ссылка закрыла её
+   текст). Ниже верхней полосы, слева — там пусто, мини-карта справа. */
+@media (orientation: portrait) and (max-width: 700px) {
+  body.vid-iso .game-home-menu,
+  body.vid-iso[data-scena="play"] .game-home-menu,
+  body.vid-iso[data-scena="pause"] .game-home-menu,
+  body.vid-iso[data-scena="dying"] .game-home-menu {
+    top: calc(max(8px, env(safe-area-inset-top)) + 64px);
+    left: max(12px, env(safe-area-inset-left));
+    transform: none;
+  }
+}

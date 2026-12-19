@@ -15,33 +15,59 @@
   <title>ТЕХНОМАГИЯ</title>
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="mysli.css?v=2">
+  <link rel="stylesheet" href="razgovor.css?v=1">
+  <!-- Нижняя панель, три вида (?panel=a|b|c, 27.10): src/glavnoe/panel.js. -->
+  <link rel="stylesheet" href="panel.css?v=1">
+  <link rel="stylesheet" href="bokom.css?v=3">
+  <link rel="stylesheet" href="kvitanciya.css?v=1">
+  <!-- Шрифт письма (отзыв 22.10, п.6): Caveat — рукописный с кириллицей,
+       Google Fonts, лицензия SIL OFL 1.1. Без сети письмо остаётся
+       читаемым на запасном (Georgia, serif). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Шрифт письма — не блокирует отрисовку (22.10): без Google (сеть, блокировка) игра не стоит чёрной, письмо идёт запасным шрифтом. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" media="print" onload="this.media='all'">
   <!--
     Все модули игры — одной волной, а не пятью-шестью (отзыв 04.10, п.3).
     Блок пишет tools/modulepreload.mjs по графу импорта; руками не править,
     tests/zagruzka.mjs сверяет его с кодом.
   -->
 <!-- modulepreload: начало (tools/modulepreload.mjs) -->
+<link rel="modulepreload" href="src/glavnoe/kod-etazha.js">
+<link rel="modulepreload" href="src/world.js">
+<link rel="modulepreload" href="src/score.js">
+<link rel="modulepreload" href="src/art.js">
+<link rel="modulepreload" href="src/entry.js">
+<link rel="modulepreload" href="src/obekty/rapier.js">
+<link rel="modulepreload" href="src/zhurnal.js">
+<link rel="modulepreload" href="src/glavnoe/osnova.js">
+<link rel="modulepreload" href="src/glavnoe/sostoyanie.js">
+<link rel="modulepreload" href="src/glavnoe/ekran.js">
+<link rel="modulepreload" href="src/glavnoe/etazh.js">
+<link rel="modulepreload" href="src/glavnoe/hud.js">
+<link rel="modulepreload" href="src/glavnoe/sobytiya.js">
+<link rel="modulepreload" href="src/glavnoe/kadr.js">
+<link rel="modulepreload" href="src/glavnoe/derevnya.js">
+<link rel="modulepreload" href="src/glavnoe/zhurnal-sled.js">
+<link rel="modulepreload" href="src/glavnoe/tester.js">
+<link rel="modulepreload" href="src/vkladki.js">
 <link rel="modulepreload" href="src/levels.js">
 <link rel="modulepreload" href="src/systemic-room.js">
-<link rel="modulepreload" href="src/level.js">
-<link rel="modulepreload" href="src/world.js">
 <link rel="modulepreload" href="src/aim.js">
 <link rel="modulepreload" href="src/render.js">
 <link rel="modulepreload" href="src/input.js">
 <link rel="modulepreload" href="src/audio.js">
-<link rel="modulepreload" href="src/score.js">
-<link rel="modulepreload" href="src/magic.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/magic.js">
 <link rel="modulepreload" href="src/challenge.js">
 <link rel="modulepreload" href="src/book.js">
 <link rel="modulepreload" href="src/icons.js">
 <link rel="modulepreload" href="src/pulse.js">
-<link rel="modulepreload" href="src/trace.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/trace.js">
 <link rel="modulepreload" href="src/showcase.js">
-<link rel="modulepreload" href="src/art.js">
 <link rel="modulepreload" href="src/operation.js">
 <link rel="modulepreload" href="src/observations.js">
-<link rel="modulepreload" href="src/entry.js">
 <link rel="modulepreload" href="src/lestnica.js">
 <link rel="modulepreload" href="src/kolco.js">
 <link rel="modulepreload" href="src/hints.js">
@@ -55,33 +81,408 @@
 <link rel="modulepreload" href="src/vendor/stels-ii@1.0.0/alarm.js">
 <link rel="modulepreload" href="src/zhiteli.js">
 <link rel="modulepreload" href="src/zhiteli-vid.js">
+<link rel="modulepreload" href="src/glavnoe/knopki.js">
+<link rel="modulepreload" href="src/glavnoe/final.js">
+<link rel="modulepreload" href="src/glavnoe/naruzhu.js">
+<link rel="modulepreload" href="src/glavnoe/laboratoriya.js">
+<link rel="modulepreload" href="src/level.js">
+<link rel="modulepreload" href="src/mir/konstanty.js">
+<link rel="modulepreload" href="src/mir/setka.js">
+<link rel="modulepreload" href="src/mir/pitanie.js">
+<link rel="modulepreload" href="src/mir/telo.js">
+<link rel="modulepreload" href="src/mir/zvuk-chasticy.js">
+<link rel="modulepreload" href="src/mir/sozdanie.js">
+<link rel="modulepreload" href="src/mir/stoikost.js">
+<link rel="modulepreload" href="src/mir/smert.js">
+<link rel="modulepreload" href="src/mir/sled.js">
+<link rel="modulepreload" href="src/mir/razryad.js">
+<link rel="modulepreload" href="src/mir/shag.js">
+<link rel="modulepreload" href="src/element-sandbox.js">
+<link rel="modulepreload" href="src/krysha.js">
+<link rel="modulepreload" href="src/laboratoriya.js">
+<link rel="modulepreload" href="src/dvor.js">
+<link rel="modulepreload" href="src/komnata/uroven.js">
+<link rel="modulepreload" href="src/svecha.js">
+<link rel="modulepreload" href="src/derevnya/prohody.js">
+<link rel="modulepreload" href="src/derevnya2/prohody.js">
+<link rel="modulepreload" href="src/poligon/uroven.js">
+<link rel="modulepreload" href="src/zhurnal-mira.js">
+<link rel="modulepreload" href="src/vvod/knopki-namerenie.js">
+<link rel="modulepreload" href="src/vvod/taktika.js">
+<link rel="modulepreload" href="src/vvod/proshe.js">
+<link rel="modulepreload" href="src/vvod/krov.js">
+<link rel="modulepreload" href="src/vvod/geympad.js">
+<link rel="modulepreload" href="src/vvod/slova.js">
+<link rel="modulepreload" href="src/glavnoe/kanaly.js">
+<link rel="modulepreload" href="src/redaktor/zadanie.js">
+<link rel="modulepreload" href="src/glavnoe/dvor.js">
+<link rel="modulepreload" href="src/glavnoe/komnata.js">
+<link rel="modulepreload" href="src/komnata/schyot.js">
+<link rel="modulepreload" href="src/vvod/skhema.js">
+<link rel="modulepreload" href="src/glavnoe/razgovor.js">
+<link rel="modulepreload" href="src/glavnoe/obuchalka.js">
+<link rel="modulepreload" href="src/glavnoe/nachalo.js">
+<link rel="modulepreload" href="src/derevnya/nosha.js">
+<link rel="modulepreload" href="src/glavnoe/vor.js">
+<link rel="modulepreload" href="src/glavnoe/sheptun.js">
+<link rel="modulepreload" href="src/glavnoe/namerenie.js">
+<link rel="modulepreload" href="src/mir/vysota.js">
+<link rel="modulepreload" href="src/mir/udar.js">
+<link rel="modulepreload" href="src/mir/posoh.js">
+<link rel="modulepreload" href="src/glavnoe/tyurma.js">
+<link rel="modulepreload" href="src/derevnya2/nachalo.js">
+<link rel="modulepreload" href="src/rasskazchik/podklyuchenie.js">
+<link rel="modulepreload" href="src/rasskazchik/golosa-podklyuchenie.js">
+<link rel="modulepreload" href="src/mir/sozdannoe.js">
+<link rel="modulepreload" href="src/chasy.js">
+<link rel="modulepreload" href="src/golos/okriki.js">
+<link rel="modulepreload" href="src/glavnoe/dostizheniya.js">
+<link rel="modulepreload" href="src/glavnoe/mysli.js">
+<link rel="modulepreload" href="src/glavnoe/mehaniki.js">
+<link rel="modulepreload" href="src/komnata/povtor.js">
+<link rel="modulepreload" href="src/nuzhda-vysota.js">
+<link rel="modulepreload" href="src/glavnoe/kniga.js">
+<link rel="modulepreload" href="src/glavnoe/status-geroya.js">
+<link rel="modulepreload" href="src/vvod/ochered.js">
+<link rel="modulepreload" href="src/glavnoe/upravlenie.js">
+<link rel="modulepreload" href="src/glavnoe/karta-mira.js">
+<link rel="modulepreload" href="src/glavnoe/panel.js">
+<link rel="modulepreload" href="src/pamyat/navsegda.js">
+<link rel="modulepreload" href="src/derevnya/sohranenie.js">
+<link rel="modulepreload" href="src/kolco/konstanty.js">
+<link rel="modulepreload" href="src/derevnya/sloty.js">
+<link rel="modulepreload" href="src/glavnoe/navyki.js">
+<link rel="modulepreload" href="src/glavnoe/kontrakt.js">
+<link rel="modulepreload" href="src/rasskazchik/vid.js">
+<link rel="modulepreload" href="src/glavnoe/banka.js">
+<link rel="modulepreload" href="src/derevnya2/menyu.js">
+<link rel="modulepreload" href="src/final/vedomost.js">
 <link rel="modulepreload" href="src/evgeny-sandbox.js">
 <link rel="modulepreload" href="src/operation-fork.js">
-<link rel="modulepreload" href="src/ai.js">
-<link rel="modulepreload" href="src/field.js">
-<link rel="modulepreload" href="src/vendor/stels-ii@1.0.0/vision.js">
-<link rel="modulepreload" href="src/vospriyatie/svet.js">
-<link rel="modulepreload" href="src/vospriyatie/moneta.js">
-<link rel="modulepreload" href="src/vospriyatie/tolchok.js">
-<link rel="modulepreload" href="src/vospriyatie/svideteli.js">
-<link rel="modulepreload" href="src/karma.js">
-<link rel="modulepreload" href="src/podgotovka.js">
+<link rel="modulepreload" href="src/nesgoraemye.js">
 <link rel="modulepreload" href="src/vendor/stels-ii@1.0.0/light.js">
-<link rel="modulepreload" href="src/ukazatel.js">
-<link rel="modulepreload" href="src/opasnost.js">
-<link rel="modulepreload" href="src/element-sandbox.js">
-<link rel="modulepreload" href="src/zadaniya.js">
+<link rel="modulepreload" href="src/risovanie/tema.js">
+<link rel="modulepreload" href="src/risovanie/pol.js">
+<link rel="modulepreload" href="src/risovanie/steny.js">
+<link rel="modulepreload" href="src/risovanie/predmety.js">
+<link rel="modulepreload" href="src/risovanie/khimiya.js">
+<link rel="modulepreload" href="src/risovanie/pole.js">
+<link rel="modulepreload" href="src/risovanie/figury.js">
+<link rel="modulepreload" href="src/risovanie/operaciya.js">
+<link rel="modulepreload" href="src/risovanie/obekty.js">
+<link rel="modulepreload" href="src/risovanie/znaki.js">
+<link rel="modulepreload" href="src/risovanie/ochered.js">
+<link rel="modulepreload" href="src/risovanie/letuchee.js">
+<link rel="modulepreload" href="src/risovanie/svet.js">
+<link rel="modulepreload" href="src/risovanie/podskazki.js">
+<link rel="modulepreload" href="src/risovanie/vfx.js">
+<link rel="modulepreload" href="src/audio/tiho.js">
+<link rel="modulepreload" href="src/audio/effekty.js">
+<link rel="modulepreload" href="src/field.js">
+<link rel="modulepreload" href="src/lestnica/karta.js">
+<link rel="modulepreload" href="src/lestnica/uroven.js">
+<link rel="modulepreload" href="src/lestnica/shagi.js">
+<link rel="modulepreload" href="src/lestnica/podskazka.js">
+<link rel="modulepreload" href="src/lestnica/schetchik.js">
+<link rel="modulepreload" href="src/kolco/snimok.js">
+<link rel="modulepreload" href="src/kolco/mesto.js">
+<link rel="modulepreload" href="src/kolco/progon.js">
+<link rel="modulepreload" href="src/kolco/zapis.js">
+<link rel="modulepreload" href="src/vendor/stels-ii@1.0.0/vision.js">
 <link rel="modulepreload" href="src/vendor/stels-ii@1.0.0/tuning.js">
-<link rel="modulepreload" href="src/zashchity.js">
+<link rel="modulepreload" href="src/view3d/igra/konstanty.js">
+<link rel="modulepreload" href="src/view3d/igra/sozdat.js">
+<link rel="modulepreload" href="src/view3d/camera.js">
+<link rel="modulepreload" href="src/obekty/vybor.js">
+<link rel="modulepreload" href="src/obekty/obekt.js">
+<link rel="modulepreload" href="src/vospriyatie/svet.js">
+<link rel="modulepreload" href="src/vor/fonari.js">
+<link rel="modulepreload" href="src/vendor/stels-ii@1.0.0/level.js">
+<link rel="modulepreload" href="src/zhiteli/konstanty.js">
+<link rel="modulepreload" href="src/zhiteli/slova.js">
+<link rel="modulepreload" href="src/zhiteli/zadaniya.js">
+<link rel="modulepreload" href="src/zhiteli/mir.js">
+<link rel="modulepreload" href="src/zhiteli/hodba.js">
+<link rel="modulepreload" href="src/karma.js">
+<link rel="modulepreload" href="src/glavnoe/menyu.js">
+<link rel="modulepreload" href="src/final/son.js">
+<link rel="modulepreload" href="src/final/memoriya.js">
+<link rel="modulepreload" href="src/final/klyuch.js">
+<link rel="modulepreload" href="src/final/kvitanciya.js">
+<link rel="modulepreload" href="src/pamyat/znakomye-stroki.js">
+<link rel="modulepreload" href="src/final/stroki.js">
+<link rel="modulepreload" href="src/rasskazchik/stroki-smena.js">
+<link rel="modulepreload" href="src/level/format.js">
+<link rel="modulepreload" href="src/level/plitki.js">
+<link rel="modulepreload" href="src/level/kod.js">
+<link rel="modulepreload" href="src/level/risunok.js">
+<link rel="modulepreload" href="src/mir/obryv.js">
+<link rel="modulepreload" href="src/navyki/model.js">
+<link rel="modulepreload" href="src/mir/krov.js">
+<link rel="modulepreload" href="src/mir/vysota-vzglyad.js">
+<link rel="modulepreload" href="src/khimiya-mir.js">
+<link rel="modulepreload" href="src/ai.js">
+<link rel="modulepreload" href="src/vospriyatie/moneta.js">
+<link rel="modulepreload" href="src/mir/obereg.js">
+<link rel="modulepreload" href="src/vospriyatie/svideteli.js">
+<link rel="modulepreload" href="src/kvesty/dvizhok.js">
+<link rel="modulepreload" href="src/kvesty/knizhka.js">
+<link rel="modulepreload" href="src/podgotovka.js">
+<link rel="modulepreload" href="src/obekty/shag.js">
+<link rel="modulepreload" href="src/derevnya/sled.js">
+<link rel="modulepreload" href="src/mir/dveri.js">
+<link rel="modulepreload" href="src/poligon/ogon.js">
+<link rel="modulepreload" href="src/vospriyatie/reakcii.js">
+<link rel="modulepreload" href="src/derevnya/tyurma.js">
+<link rel="modulepreload" href="src/mir/cepochka.js">
+<link rel="modulepreload" href="src/mir/veter.js">
+<link rel="modulepreload" href="src/vor/plomby.js">
+<link rel="modulepreload" href="src/derevnya2/prizrak-zapis.js">
+<link rel="modulepreload" href="src/derevnya2/mesta.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/razryad.js">
+<link rel="modulepreload" href="src/vospriyatie/tolchok.js">
+<link rel="modulepreload" href="src/rasporyadok.js">
+<link rel="modulepreload" href="src/zhiteli/reakcii-tablica.js">
+<link rel="modulepreload" href="src/zhiteli/obraz.js">
+<link rel="modulepreload" href="src/mir/sledy-pozhara.js">
+<link rel="modulepreload" href="src/dvor-sled.js">
+<link rel="modulepreload" href="src/navyki/rost.js">
+<link rel="modulepreload" href="src/navyki/zvanie.js">
+<link rel="modulepreload" href="src/pamyat/znakomye.js">
+<link rel="modulepreload" href="src/vor/karman.js">
+<link rel="modulepreload" href="src/sheptun/zahvat.js">
+<link rel="modulepreload" href="src/sheptun/zveri.js">
+<link rel="modulepreload" href="src/sheptun/nablyudatel.js">
+<link rel="modulepreload" href="src/mir/igrok.js">
+<link rel="modulepreload" href="src/voin/brosok.js">
+<link rel="modulepreload" href="src/voin/shag.js">
+<link rel="modulepreload" href="src/mir/vrag.js">
+<link rel="modulepreload" href="src/mir/snaryady.js">
+<link rel="modulepreload" href="src/zakon/rozysk.js">
+<link rel="modulepreload" href="src/zakon/dyryavyy-karman.js">
+<link rel="modulepreload" href="src/zakon/ubezhishche.js">
+<link rel="modulepreload" href="src/zakon/podkreplenie.js">
+<link rel="modulepreload" href="src/mir/sunduk.js">
+<link rel="modulepreload" href="src/pamyat/proshchenie.js">
+<link rel="modulepreload" href="src/derevnya2/prizrak.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/sostoyaniya.js">
+<link rel="modulepreload" href="src/redaktor/model.js">
+<link rel="modulepreload" href="src/derevnya/uroven.js">
+<link rel="modulepreload" href="src/navyki/hranenie.js">
+<link rel="modulepreload" href="src/derevnya/tyurma-pamyat.js">
+<link rel="modulepreload" href="src/derevnya2/uroven.js">
+<link rel="modulepreload" href="src/derevnya2/proshloe.js">
+<link rel="modulepreload" href="src/kvesty/dannye.js">
+<link rel="modulepreload" href="src/derevnya2/prizrak-vydumka.js">
+<link rel="modulepreload" href="src/derevnya2/vor.js">
+<link rel="modulepreload" href="src/derevnya2/novye-mesta.js">
+<link rel="modulepreload" href="src/poligon/metriki.js">
+<link rel="modulepreload" href="src/nuzhda-dvor.js">
+<link rel="modulepreload" href="src/vendor/oblako@v1.0.0/src/index.js">
+<link rel="modulepreload" href="src/komnata/kvitanciya.js">
+<link rel="modulepreload" href="src/komnata/vyzov.js">
+<link rel="modulepreload" href="src/komnata/zacepka.js">
+<link rel="modulepreload" href="src/komnata/cepochka.js">
+<link rel="modulepreload" href="src/golos/zhiteli.js">
+<link rel="modulepreload" href="src/razgovor-vid/temy.js">
+<link rel="modulepreload" href="src/razgovor-vid/lestnica.js">
+<link rel="modulepreload" href="src/razgovor-vid/oblako.js">
+<link rel="modulepreload" href="src/zadaniya.js">
+<link rel="modulepreload" href="src/vor/slova.js">
+<link rel="modulepreload" href="src/sheptun/slova.js">
+<link rel="modulepreload" href="src/voin/slova.js">
+<link rel="modulepreload" href="src/navyki/karmannik.js">
+<link rel="modulepreload" href="src/vvod/pricel-mysh.js">
+<link rel="modulepreload" href="src/mir/polyot.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/udar.js">
+<link rel="modulepreload" href="src/obekty/vzaimodeystvie.js">
+<link rel="modulepreload" href="src/obekty/fizika.js">
+<link rel="modulepreload" href="src/voin/kombo.js">
+<link rel="modulepreload" href="src/voin/otbiv.js">
+<link rel="modulepreload" href="src/derevnya2/pristan.js">
+<link rel="modulepreload" href="src/rasskazchik/yadro.js">
+<link rel="modulepreload" href="src/rasskazchik/golos.js">
+<link rel="modulepreload" href="src/rasskazchik/vyklyuchatel.js">
+<link rel="modulepreload" href="src/rasskazchik/golosa.js">
+<link rel="modulepreload" href="src/golos/kanal.js">
+<link rel="modulepreload" href="src/dostizheniya/index.js">
+<link rel="modulepreload" href="src/dostizheniya/vid.js">
+<link rel="modulepreload" href="src/mysli/karta.js">
+<link rel="modulepreload" href="src/mysli/svg.js">
+<link rel="modulepreload" href="src/mysli/raskladka.js">
+<link rel="modulepreload" href="src/mysli/stroki.js">
+<link rel="modulepreload" href="src/mehaniki.js">
+<link rel="modulepreload" href="src/pamyat/reestr.js">
+<link rel="modulepreload" href="src/karta-ris.js">
+<link rel="modulepreload" href="src/ii/volna.js">
+<link rel="modulepreload" href="src/kvesty/kontrakt.js">
+<link rel="modulepreload" href="src/kvesty/kontrakt-doska.js">
+<link rel="modulepreload" href="src/kvesty/generator-chasti.js">
+<link rel="modulepreload" href="src/rasskazchik/stroki.js">
+<link rel="modulepreload" href="src/risovanie/derevnya.js">
+<link rel="modulepreload" href="src/risovanie/osnova.js">
+<link rel="modulepreload" href="src/risovanie/mag.js">
+<link rel="modulepreload" href="src/risovanie/metki.js">
+<link rel="modulepreload" href="src/opasnost.js">
+<link rel="modulepreload" href="src/ukazatel.js">
+<link rel="modulepreload" href="src/view3d/vfx/atlasy.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/pole.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/mir.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/kletki.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/maslo.js">
+<link rel="modulepreload" href="src/view3d/math.js">
 <link rel="modulepreload" href="src/view3d/engine.js">
 <link rel="modulepreload" href="src/view3d/scene.js">
 <link rel="modulepreload" href="src/view3d/modeli.js">
-<link rel="modulepreload" href="src/view3d/camera.js">
-<link rel="modulepreload" href="src/view3d/math.js">
-<link rel="modulepreload" href="src/vendor/stels-ii@1.0.0/level.js">
+<link rel="modulepreload" href="src/view3d/igra/navedenie.js">
+<link rel="modulepreload" href="src/view3d/igra/kadr.js">
+<link rel="modulepreload" href="src/view3d/igra/metki.js">
+<link rel="modulepreload" href="src/view3d/igra/nakladka.js">
+<link rel="modulepreload" href="src/view3d/igra/khimiya.js">
+<link rel="modulepreload" href="src/view3d/igra/dveri.js">
+<link rel="modulepreload" href="src/view3d/igra/upravlenie.js">
+<link rel="modulepreload" href="src/view3d/igra/pult.js">
+<link rel="modulepreload" href="src/view3d/igra/kuski.js">
+<link rel="modulepreload" href="src/view3d/igra/kryshi.js">
+<link rel="modulepreload" href="src/view3d/scena/vid-mira.js">
+<link rel="modulepreload" href="src/view3d/kamera/osnova.js">
+<link rel="modulepreload" href="src/view3d/kamera/sozdat.js">
+<link rel="modulepreload" href="src/view3d/kamera/kadr.js">
+<link rel="modulepreload" href="src/view3d/kamera/steny.js">
+<link rel="modulepreload" href="src/view3d/kamera/oblet.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/pravila-slabosti.js">
+<link rel="modulepreload" href="src/mir/ruka.js">
 <link rel="modulepreload" href="src/razgovory.js">
-<link rel="modulepreload" href="src/view3d/hodba.js">
+<link rel="modulepreload" href="src/zhiteli/shablony.js">
+<link rel="modulepreload" href="src/zhiteli/prosby.js">
+<link rel="modulepreload" href="src/navyki/uchitel.js">
+<link rel="modulepreload" href="src/zhiteli/razgovor.js">
+<link rel="modulepreload" href="src/obekty/prepyatstviya.js">
+<link rel="modulepreload" href="src/glavnoe/dogovor.js">
+<link rel="modulepreload" href="src/kvesty/vse.js">
+<link rel="modulepreload" href="src/kvesty/stroki.js">
+<link rel="modulepreload" href="src/level/kod-dop.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/zhizn.js">
+<link rel="modulepreload" href="src/mir/potok.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/pravila-ogon.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/posledstviya.js">
+<link rel="modulepreload" href="src/ii/dumat.js">
+<link rel="modulepreload" href="src/ii/dozor.js">
+<link rel="modulepreload" href="src/kvesty/generator.js">
+<link rel="modulepreload" href="src/kvesty/usloviya.js">
+<link rel="modulepreload" href="src/kvesty/posledstviya.js">
+<link rel="modulepreload" href="src/podgotovka/konstanty.js">
+<link rel="modulepreload" href="src/podgotovka/snaryazhenie.js">
+<link rel="modulepreload" href="src/podgotovka/poisk.js">
+<link rel="modulepreload" href="src/podgotovka/zadachi.js">
+<link rel="modulepreload" href="src/derevnya/tyurma-vyhody.js">
+<link rel="modulepreload" href="src/derevnya/zamki.js">
+<link rel="modulepreload" href="src/level/dveri.js">
+<link rel="modulepreload" href="src/derevnya/karta.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/razrushenie.js">
+<link rel="modulepreload" href="src/vendor/zamki@1.1.0/lock-core.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/pravila-sreda.js">
+<link rel="modulepreload" href="src/sheptun/vina.js">
+<link rel="modulepreload" href="src/mir/demony.js">
+<link rel="modulepreload" href="src/mir/ryvok.js">
+<link rel="modulepreload" href="src/voin/sila.js">
+<link rel="modulepreload" href="src/mir/post-strazha.js">
+<link rel="modulepreload" href="src/voin/nuzhda.js">
+<link rel="modulepreload" href="src/mir/oruzhie.js">
+<link rel="modulepreload" href="src/derevnya2/prizrak-strah.js">
+<link rel="modulepreload" href="src/mir/pricel.js">
+<link rel="modulepreload" href="src/derevnya2/legenda.js">
+<link rel="modulepreload" href="src/redaktor/palitra.js">
+<link rel="modulepreload" href="src/redaktor/zhiteli.js">
+<link rel="modulepreload" href="src/derevnya/sborka.js">
+<link rel="modulepreload" href="src/derevnya/zhiteli.js">
+<link rel="modulepreload" href="src/derevnya2/karta.js">
+<link rel="modulepreload" href="src/derevnya2/zhiteli.js">
+<link rel="modulepreload" href="src/derevnya2/zadachki.js">
+<link rel="modulepreload" href="src/derevnya2/voin.js">
+<link rel="modulepreload" href="src/derevnya2/ushchelye.js">
+<link rel="modulepreload" href="src/derevnya2/sheptun.js">
+<link rel="modulepreload" href="src/derevnya2/lavka.js">
+<link rel="modulepreload" href="src/derevnya2/vid-mira.js">
+<link rel="modulepreload" href="src/derevnya2/chasy.js">
+<link rel="modulepreload" href="src/vendor/oblako@v1.0.0/src/oblako.js">
+<link rel="modulepreload" href="src/golos/zhiteli-spisok.js">
+<link rel="modulepreload" href="src/mysli/znachki.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/obekty.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/nositeli.js">
+<link rel="modulepreload" href="src/rasskazchik/sobytiya.js">
+<link rel="modulepreload" href="src/rasskazchik/golosa-stroki.js">
+<link rel="modulepreload" href="src/dostizheniya/spisok.js">
+<link rel="modulepreload" href="src/dostizheniya/hranenie.js">
+<link rel="modulepreload" href="src/dostizheniya/pravila.js">
+<link rel="modulepreload" href="src/dostizheniya/kadr.js">
+<link rel="modulepreload" href="src/ii/konstanty.js">
+<link rel="modulepreload" href="src/kvesty/kontrakt-kod.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/pol.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/materialy.js">
+<link rel="modulepreload" href="src/view3d/dvizhok/osnova.js">
+<link rel="modulepreload" href="src/view3d/dvizhok/sheydery.js">
+<link rel="modulepreload" href="src/view3d/dvizhok/renderer.js">
+<link rel="modulepreload" href="src/view3d/scena/obshchee.js">
+<link rel="modulepreload" href="src/view3d/scena/pech.js">
+<link rel="modulepreload" href="src/view3d/scena/figury.js">
+<link rel="modulepreload" href="src/view3d/scena/svet.js">
+<link rel="modulepreload" href="src/view3d/scena/zhivaya.js">
+<link rel="modulepreload" href="src/view3d/scena/sloi.js">
 <link rel="modulepreload" href="src/view3d/gltf.js">
+<link rel="modulepreload" href="src/view3d/kosti.js">
+<link rel="modulepreload" href="src/view3d/masshtab.js">
+<link rel="modulepreload" href="src/view3d/modeli-spisok.js">
+<link rel="modulepreload" href="src/view3d/kamera/zastavka.js">
+<link rel="modulepreload" href="src/view3d/igra/sutki.js">
+<link rel="modulepreload" href="src/view3d/scena/propy.js">
+<link rel="modulepreload" href="src/zashchity.js">
+<link rel="modulepreload" href="src/nad-strazhem.js">
+<link rel="modulepreload" href="src/view3d/igra/oblaka.js">
+<link rel="modulepreload" href="src/view3d/vfx/ogon.js">
+<link rel="modulepreload" href="src/view3d/koleso.js">
+<link rel="modulepreload" href="src/view3d/scena/kryshi.js">
+<link rel="modulepreload" href="src/view3d/scena/predmety.js">
+<link rel="modulepreload" href="src/vendor/khimiya@1.4.1/predmety.js">
+<link rel="modulepreload" href="src/level/kod-zhiteli.js">
+<link rel="modulepreload" href="src/kvesty/chto-uplylo.js">
+<link rel="modulepreload" href="src/kvesty/chuzhie-ruki.js">
+<link rel="modulepreload" href="src/kvesty/dom-po-dogovoru.js">
+<link rel="modulepreload" href="src/kvesty/dom-svyatilishche.js">
+<link rel="modulepreload" href="src/kvesty/kniga-geny.js">
+<link rel="modulepreload" href="src/kvesty/krysinaya-pochta.js">
+<link rel="modulepreload" href="src/kvesty/lavka-proshlogo.js">
+<link rel="modulepreload" href="src/kvesty/plomba-diany.js">
+<link rel="modulepreload" href="src/kvesty/po-syuzhetu.js">
+<link rel="modulepreload" href="src/kvesty/porcha-na-mostu.js">
+<link rel="modulepreload" href="src/kvesty/post-na-zvuk.js">
+<link rel="modulepreload" href="src/kvesty/prud-matveya.js">
+<link rel="modulepreload" href="src/kvesty/pustoy-dom.js">
+<link rel="modulepreload" href="src/kvesty/sklad-montyorov.js">
+<link rel="modulepreload" href="src/kvesty/slukh-v-tavernu.js">
+<link rel="modulepreload" href="src/kvesty/storozh-v-luzhe.js">
+<link rel="modulepreload" href="src/kvesty/svechi-kapishcha.js">
+<link rel="modulepreload" href="src/kvesty/tyomnyy-pogreb.js">
+<link rel="modulepreload" href="src/kvesty/uchastok-dobychi.js">
+<link rel="modulepreload" href="src/kvesty/vstrecha-u-kolodca.js">
+<link rel="modulepreload" href="src/kvesty/yashchik-denisa.js">
+<link rel="modulepreload" href="src/kvesty/yashchik-s-plombami.js">
+<link rel="modulepreload" href="src/kvesty/zakrom-fyodora.js">
+<link rel="modulepreload" href="src/kvesty/znamenie-na-senovale.js">
+<link rel="modulepreload" href="src/vendor/zamki@1.1.0/false-set-v84.js">
+<link rel="modulepreload" href="src/vendor/zamki@1.1.0/acoustic-lock-v82.js">
+<link rel="modulepreload" href="src/vendor/zamki@1.1.0/grid-relay-v80.js">
+<link rel="modulepreload" href="src/view3d/dvizhok/kadr.js">
+<link rel="modulepreload" href="src/view3d/scena/khimiya.js">
+<link rel="modulepreload" href="src/view3d/scena/derevnya.js">
+<link rel="modulepreload" href="src/view3d/hodba.js">
+<link rel="modulepreload" href="src/view3d/scena/zaklinaniya.js">
+<link rel="modulepreload" href="src/view3d/scena/obekty.js">
+<link rel="modulepreload" href="src/view3d/scena/zveri.js">
+<link rel="modulepreload" href="src/view3d/vfx/vspyshki.js">
+<link rel="modulepreload" href="src/view3d/vfx/ruka.js">
+<link rel="modulepreload" href="src/view3d/scena/prizrak.js">
+<link rel="modulepreload" href="src/view3d/vfx/risovat.js">
 <!-- modulepreload: конец -->
 
   <!--
@@ -103,14 +504,19 @@
 
 <header class="hud">
 
-  <div class="hud-slot hud-score">
+  <!-- ВЫРЕЗАНО и СЧЁТ — кампании; в деревне оба места спрятаны целиком
+       (src/glavnoe/hud.js): в объёме время и так скрыто, и пустая рамка
+       висела бы. Время деревни — в КНИГЕ и в итогах. -->
+  <div class="hud-slot hud-score" id="hudVyrezano">
     <span class="hud-label">ВЫРЕЗАНО</span>
     <b id="kills">0/0</b>
-    <span class="hud-label">ВРЕМЯ</span>
-    <b id="clock">0:00.0</b>
+    <!-- Время попытки — не в объёмном виде (отзыв 06.10, п.3.5: «зачем
+         мне время»): там оно только в КНИГЕ и в итогах. style.css, .hud-clock. -->
+    <span class="hud-label hud-clock">ВРЕМЯ</span>
+    <b id="clock" class="hud-clock">0:00.0</b>
   </div>
 
-  <div class="hud-slot hud-points">
+  <div class="hud-slot hud-points" id="hudSchet">
     <span class="hud-label">СЧЁТ</span>
     <b id="score">0</b>
     <!-- Цепочка: полоска показывает, сколько осталось до обнуления. -->
@@ -130,11 +536,15 @@
     <b id="targetTime">0:00.0</b>
   </div>
 
-  <!-- Очередь демонов и форма, которая из неё соберётся. -->
-  <div class="hud-slot hud-stack">
-    <span class="hud-label">ОЧЕРЕДЬ</span>
+  <!-- Набранные стихии и форма, которая из них соберётся. До 22.10 —
+       «ОЧЕРЕДЬ» (отзыв Сергея, п.10: «непонятно, что это»); видна, только
+       пока что-то набрано (src/glavnoe/hud.js, HUD_ZAKL). -->
+  <div class="hud-slot hud-stack" id="hudStack" hidden>
+    <span class="hud-label">ЗАКЛИНАНИЕ</span>
     <span id="stack" class="stack"><i></i><i></i><i></i></span>
     <b id="form" class="form" hidden></b>
+    <!-- Сбросить набранное (отзыв 22.10, п.28): ✕, Q, Esc, правая кнопка. -->
+    <button type="button" id="hudStackSbros" class="hud-sbros" title="Сбросить набранное · Q, Esc или правая кнопка мыши" aria-label="Сбросить набранное">✕</button>
   </div>
 
   <!-- Слой «б»: насколько тебя видно. Только на этаже с ночью и лампами
@@ -150,6 +560,16 @@
 
 </header>
 
+<!-- Статус героя «чист / розыск / убийца» (src/glavnoe/status-geroya.js):
+     маленький знак, не окно и не полоса. Только в деревне v2. -->
+<div id="statusGeroya" class="status-geroya" data-status="chist" hidden><i></i><b>ЧИСТ</b></div>
+
+<!-- Левый верх — ОДИН блок (27.10, отзыв «интерфейс и тексты — кошмар»:
+     шкала, задание и записка висели тремя плашками): цель или шкала и
+     текущее задание строкой. В объёмном виде на компьютере и на телефоне
+     стоя — одна плашка (style.css, «ЭКРАН 27.10»); в остальных раскладках
+     обёртка прозрачна (display: contents), места прежние. -->
+<div id="levyVerh" class="levy-verh">
 <div id="operationHud" class="operation-hud" hidden>
   <b id="operationGoal">УКРАСТЬ ЯДРО</b>
   <span id="operationOptional">ЗАЛОЖНИК: ОТКЛЮЧИ ПИТАНИЕ</span>
@@ -158,6 +578,21 @@
        там он третьей строкой поднимал счёт под кнопку КНИГА. -->
   <span id="operationVidno" class="op-vidno" data-level="ten" hidden></span>
 </div>
+<aside id="treker" class="treker" data-open="0" hidden>
+  <button type="button" id="trekerHead" class="treker-head" aria-expanded="false"></button>
+  <ol id="trekerList" class="treker-list"></ol>
+</aside>
+</div>
+
+<!-- Тюрьма деревни (src/glavnoe/tyurma.js, docs/TYURMA.md): срок, статья,
+     выходы этой посадки и кнопки — подкуп, уговорить, отмычка, поджог,
+     ОТСИДЕТЬ. Видна только в камере. -->
+<div id="tyurmaPanel" class="tyurma-panel" hidden>
+  <b id="tyurmaSrok">КАМЕРА</b>
+  <span id="tyurmaStatya"></span>
+  <span id="tyurmaVyhody"></span>
+  <div id="tyurmaKnopki" class="tyurma-knopki"></div>
+</div>
 
 <div id="physicalObservation" class="physical-observation" hidden></div>
 <!-- Задания на экране слева (отзыв Сергея 04.10, п.20; src/treker.js):
@@ -165,29 +600,66 @@
      список (на телефоне боком свёрнут с начала: там мало высоты); строка —
      «вести стрелкой», как кнопка ВЕСТИ в журнале. Только на этаже с
      жителями («Башня»). -->
-<aside id="treker" class="treker" data-open="1" hidden>
-  <button type="button" id="trekerHead" class="treker-head" aria-expanded="true"></button>
-  <ol id="trekerList" class="treker-list"></ol>
-</aside>
+<!-- (#treker — в блоке «левый верх» выше.) -->
 
-<button type="button" id="mute" class="mute" data-off="0">ЗВУК ВКЛ</button>
-<button type="button" id="tomeOpen" class="mute mute-second">КНИГА · B</button>
+<button type="button" id="mute" class="mute" data-off="0" title="Звук · N">ЗВУК ВКЛ</button>
+<button type="button" id="tomeOpen" class="mute mute-second" title="Книга заклинаний и «Как управлять» · B">КНИГА · B</button>
+<!-- Пауза значком (компьютер, отзыв 22.10, п.32): за ней «НА САЙТ», сохранения. -->
+<button type="button" id="pauzaOpen" class="ikon-pauza" title="Пауза, сохранения, на сайт · Esc" aria-label="Пауза" hidden>ПАУЗА</button>
 <!-- Журнал заданий (слой «г»): того же вида и размера, что КНИГА, — по
      классу mute-second, место — mute-third. Только на этаже с жителями. -->
-<button type="button" id="questOpen" class="mute mute-second mute-third" hidden>ЗАДАНИЯ<span class="key-hint"> · L</span></button>
+<button type="button" id="questOpen" class="mute mute-second mute-third" title="Задания · L" hidden>ЗАДАНИЯ<span class="key-hint"> · L</span></button>
 <!-- СБРОС на телефоне стоя (отзыв 04.10, п.9): в ряду стихий восьмой
      кнопке не хватает 44 точек, поэтому здесь — третьей в строке КНИГА ·
      ЗАДАНИЯ, того же размера. На остальных экранах спрятана: там СБРОС —
      в ряду стихий (#btn-dump). Действие одно — как Q. -->
-<button type="button" id="btn-dump-shelf" class="mute dump-shelf" data-empty="1" hidden>✕ СБРОС</button>
+<button type="button" id="btn-dump-shelf" class="mute dump-shelf" data-empty="1" data-podpis="СБРОСИТЬ НАБРАННОЕ" hidden>✕ СБРОС</button>
 
 <div id="toast" class="toast" hidden></div>
 
 
 <!-- Экранные кнопки. На мыши они не показываются вовсе. -->
 <div id="pad" class="pad" aria-hidden="true">
-  <button type="button" id="btnAttack" class="pad-key pad-big">ПУСК</button>
+  <button type="button" id="btnAttack" class="pad-key pad-big" data-klav="ENTER" data-podpis="ПУСК · ENTER ИЛИ КЛИК">ПУСК</button>
+  <!-- Высота (06.10, src/mir/vysota.js): ПРЫГАТЬ (до 22.10 «ЛЕЗТЬ») — как пробел, ПРИСЕСТЬ —
+       как C. Только на этаже с высотой (?krysha), иначе спрятаны. -->
+  <button type="button" id="btnJump" class="pad-key pad-small" data-klav="␣" data-podpis="ПРЫГАТЬ · ПРОБЕЛ" hidden>ПРЫГАТЬ</button>
+  <button type="button" id="btnCrouch" class="pad-key pad-small" data-klav="C" data-podpis="ПРИСЕСТЬ / ВСТАТЬ · C" hidden>ПРИСЕСТЬ</button>
+  <!-- Удар посохом (06.10, src/mir/udar.js): то же, что V. Рядом с ПУСКом,
+       только на этаже с высотой, как ПРЫГАТЬ и ПРИСЕСТЬ. -->
+  <button type="button" id="btnStrike" class="pad-key pad-small" data-klav="V" data-podpis="УДАР ПОСОХОМ · V" hidden>УДАР</button>
 </div>
+<!-- Тактическая пауза (06.10, src/vvod/taktika.js): СТОП — время стоит,
+     набирай и целься; ПУСК — выпустить и пустить время. То же, что T на
+     клавиатуре и зажатый RT на геймпаде. Полоса сверху — пока стоит. -->
+<button type="button" id="btnTaktika" class="taktika-btn" data-on="0" data-klav="T" data-podpis="СТОП: ВРЕМЯ СТОИТ · T" hidden>СТОП</button>
+<!-- Карта (отзыв 22.10, п.16; src/glavnoe/karta-mira.js): кнопка — над
+     СТОП, клавиша M. Только этажи деревни. Окно, а не пауза: игра идёт,
+     метка героя едет. Жителей и стражи на карте нет. -->
+<button type="button" id="kartaOpen" class="karta-btn" hidden>КАРТА<span class="key-hint"> · M</span></button>
+<!-- Мини-карта (деревня v2): всегда на экране, на месте кнопки КАРТА;
+     тап/клик — большая карта. Жителей и стражи нет. -->
+<button type="button" id="miniKarta" class="mini-karta" hidden aria-label="Карта (M)">
+  <canvas id="miniKartaFon"></canvas>
+  <canvas id="miniKartaMetki"></canvas>
+</button>
+<section id="karta" class="karta" hidden aria-label="Карта">
+  <div class="karta-card">
+    <header class="karta-head">
+      <span class="veil-kicker">КАРТА</span>
+      <span class="karta-legenda"><i data-v="geroy"></i>ТЫ <i data-v="cel"></i>ЦЕЛЬ <i data-v="dom"></i>ДОМА <i data-v="doroga"></i>ДОРОГИ <i data-v="voda"></i>ВОДА</span>
+      <button type="button" id="kartaClose" class="tome-close">ЗАКРЫТЬ<span class="key-hint"> · M</span></button>
+    </header>
+    <div class="karta-holst">
+      <canvas id="kartaFon"></canvas>
+      <canvas id="kartaMetki"></canvas>
+    </div>
+  </div>
+</section>
+<div id="taktikaBar" class="taktika-bar" hidden aria-live="polite"></div>
+<!-- Знак стойки (06.10, отзыв часть 7: «присесть только забыл»): присел
+     ли и сколько слышно шаг. Только на этаже с высотой (hud.js). -->
+<div id="stance" class="stance" hidden aria-live="polite"></div>
 
 <!-- Пять стихий висят внизу всегда, а не только под пальцем. Набор — это
      весь язык игры, и держать его в памяти игрок не обязан: пока клавиши
@@ -195,6 +667,9 @@
      показываются притушенными — так видно, что стихий пять, и какие ещё
      впереди. Кнопки при этом рабочие: пальцем нажимаются они же. -->
 <div id="daemons" class="daemons">
+  <!-- Заряд посоха (06.10, src/mir/posoh.js): тонкая полоса над рядом,
+       едет вместе с ним; риска — цена того, что в руке. -->
+  <span id="zaryad" class="zaryad" aria-hidden="true" hidden><i></i><b></b></span>
   <button type="button" id="btn-fire" class="daemon-key" data-element="fire"></button>
   <button type="button" id="btn-water" class="daemon-key" data-element="water"></button>
   <button type="button" id="btn-wind" class="daemon-key" data-element="wind"></button>
@@ -222,18 +697,25 @@
   <button type="button" id="btn-dump" class="daemon-key" data-element="dump" data-glyph="✕" hidden><b>Q</b><i>СБРОС</i></button>
 </div>
 
-<!-- Полоса разговора (слой «г»). Мир при ней не стоит — как в Ultima
-     Online: стража смотрит, огонь горит. Строка жителя и до трёх ответов
-     кнопками одного размера (свод, п.13), не меньше 44 точек; 1 2 3 —
-     ответ с клавиатуры, F или «УЙТИ» — уйти. Отошёл дальше трёх с
-     половиной клеток — разговор обрывается сам (zhiteli.js). -->
-<section id="talk" class="talk" hidden aria-live="polite">
-  <header class="talk-head">
-    <b id="talkName"></b>
-    <span id="talkWait" hidden></span>
-  </header>
-  <p id="talkLine"></p>
+<!-- Разговор (слой «г»; с 27.10 — лестница плашек, src/razgovor-vid/,
+     razgovor.css). Мир при нём не стоит — как в Ultima Online: стража
+     смотрит, огонь горит. Над головой жителя — его реплики плашками цвета
+     гильдии (talkLenta), рядом с парой — ответы столбцом (talk): кнопки
+     одного размера (свод, п.13), не меньше 44 точек; 1 2 3 — ответ с
+     клавиатуры, F или «УЙТИ» — уйти. Отошёл дальше трёх с половиной
+     клеток или житель ушёл — разговор гаснет сам (zhiteli.js). -->
+<div id="talkLenta" class="talk-lenta" hidden aria-live="polite">
+  <div id="talkIstoriya" class="talk-istoriya"></div>
+  <div class="talk-plashka talk-seychas" data-kto="zhitel">
+    <b id="talkName" class="talk-imya"></b>
+    <p id="talkLine"></p>
+  </div>
+</div>
+<section id="talk" class="talk" hidden aria-label="Ответы">
+  <span id="talkWait" hidden></span>
   <div id="talkChoices" class="talk-choices"></div>
+  <!-- Геймпад: как выбрать ответ (src/glavnoe/upravlenie.js). -->
+  <p id="talkPad" class="talk-pad" hidden></p>
 </section>
 
 <!-- Находка объявляется крупно и посреди экрана. Новое заклинание —
@@ -251,28 +733,49 @@
      ближе/дальше, стандартный вид — одного размера (свод, п.13 и 29б).
      Свёрнута с начала: пять квадратов в углу первым делом читались
      отладочной панелью (приёмка Глаз 03.10). Клавиши те же на компьютере:
-     [ ] или , . — поворот, − = и колесо — ближе/дальше, 0 — стандартный
-     ракурс и общий план. -->
-<button type="button" id="camToggle" class="camtoggle" aria-controls="camctl" aria-expanded="false" hidden>КАМЕРА</button>
+     [ ] или , . — поворот (держишь — крутится плавно), правая кнопка мыши
+     с протяжкой и два пальца тачпада вбок — свободный поворот, − = и
+     колесо — ближе/дальше, 0 — стандартный ракурс и общий план. «3D» —
+     перспектива как в BG3 (отзыв 06.10, п.3.1). -->
+<button type="button" id="camToggle" class="camtoggle" aria-controls="camctl" aria-expanded="false" title="Камера: поворот и приближение" hidden>КАМЕРА</button>
 <div id="camctl" class="camctl" aria-label="Камера" hidden>
-  <button type="button" data-cam="left" aria-label="Повернуть камеру влево" title="Повернуть на 90° · [ или ,">⟲</button>
-  <button type="button" data-cam="right" aria-label="Повернуть камеру вправо" title="Повернуть на 90° · ] или .">⟳</button>
+  <button type="button" data-cam="left" aria-label="Повернуть камеру влево" title="Повернуть · [ или , (держать — плавно) · правая кнопка мыши">⟲</button>
+  <button type="button" data-cam="right" aria-label="Повернуть камеру вправо" title="Повернуть · ] или . (держать — плавно) · правая кнопка мыши">⟳</button>
   <button type="button" data-cam="in" aria-label="Ближе" title="Ближе · = или колесо">+</button>
   <button type="button" data-cam="out" aria-label="Дальше" title="Дальше · − или колесо">−</button>
   <button type="button" data-cam="home" aria-label="Стандартный вид" title="Стандартный ракурс и общий план · 0">0</button>
+  <button type="button" data-cam="3d" aria-label="Перспектива 3D" aria-pressed="false" title="Перспектива как в BG3 · ещё раз или 0 — обратно">3D</button>
 </div>
 
 <div id="ghostMove" class="ghost" hidden><i></i></div>
 <div id="ghostAim" class="ghost" hidden><i></i></div>
 
 
+<!-- Первое меню второй деревни (слова Сергея 22.10; src/glavnoe/menyu.js):
+     до письма — какое прохождение (1, 2 или 3 руки), продолжить, звук. -->
+<section id="menyu" class="menyu" hidden aria-label="Меню">
+  <div class="menyu-card">
+    <!-- Заставка (22.10): за меню плывёт деревня (src/view3d/kamera/zastavka.js);
+         большое название и этаж, кнопки проявляются, но жмутся сразу. -->
+    <div class="menyu-shapka">
+      <h1 class="menyu-title">ТЕХНОМАГИЯ</h1>
+      <span class="menyu-etazh">ДЕРЕВНЯ · ПОСЛЕДНЯЯ ЛИНИЯ</span>
+    </div>
+    <div id="menyuKnopki" class="menyu-knopki"></div>
+  </div>
+</section>
+
 <section id="veil" class="veil" data-tone="call" hidden>
 
   <div class="veil-card">
 
-    <span id="veilKicker" class="veil-kicker">СООБЩЕНИЕ</span>
-    <h1 id="veilTitle">ТЕХНОМАГИЯ</h1>
-    <p id="veilText"></p>
+    <!-- Письмо (тон call): бумага, рукописный шрифт, поля — style.css,
+         «ПИСЬМО». На других экранах обёртка без вида. -->
+    <div class="veil-pismo">
+      <span id="veilKicker" class="veil-kicker">СООБЩЕНИЕ</span>
+      <h1 id="veilTitle">ТЕХНОМАГИЯ</h1>
+      <p id="veilText"></p>
+    </div>
 
     <div id="veilStats" class="veil-stats"></div>
 
@@ -307,6 +810,23 @@
 
     <button type="button" id="veilAction" class="veil-action">ВЗЯТЬ КЛЮЧИ</button>
     <button type="button" id="veilSecond" class="veil-second" hidden></button>
+    <!-- «НА САЙТ» в паузе (компьютер, отзыв 22.10, п.32): та же дверь, что
+         ссылка .game-home-menu, — с тем же вопросом при начатой партии. -->
+    <button type="button" id="veilNaSayt" class="veil-second veil-nasayt" hidden>НА САЙТ</button>
+    <!-- Режим «Проще» (src/vvod/proshe.js): крупнее, медленнее, прицел
+         помогает сильнее, на звонке — схема управления картинкой. Только
+         на звонке и в паузе. -->
+    <button type="button" id="prosheBtn" class="veil-proshe" data-on="0" hidden>ПРОЩЕ: ВЫКЛ</button>
+    <!-- «КРОВЬ: ВКЛ/ВЫКЛ» (src/vvod/krov.js): в «Проще» по умолчанию выкл. -->
+    <button type="button" id="krovBtn" class="veil-proshe veil-krov" data-on="1" hidden>КРОВЬ: ВКЛ</button>
+    <!-- Звук в паузе (п.40: «НАСТРОЙКИ — звук, кровь, проще»). -->
+    <button type="button" id="veilZvuk" class="veil-proshe veil-zvuk" hidden>ЗВУК: ВКЛ</button>
+    <!-- Книга, задания и карта в паузе (27.10): на телефоне стоя их кнопок
+         в бою больше нет — они за значком МЕНЮ (пауза), одним рядом
+         одного размера. «НА САЙТ» — выше, второе касание (свод п.29б). -->
+    <button type="button" id="veilKniga" class="veil-proshe veil-ryad-igra" hidden>КНИГА</button>
+    <button type="button" id="veilZadaniya" class="veil-proshe veil-ryad-igra" hidden>ЗАДАНИЯ</button>
+    <button type="button" id="veilKarta" class="veil-proshe veil-ryad-igra" hidden>КАРТА</button>
 
   </div>
 
@@ -324,6 +844,14 @@
       <button type="button" id="tomeClose" class="tome-close">ЗАКРЫТЬ</button>
     </header>
 
+    <!-- Вкладки книги (навыки, 06.10): видны только на этаже с навыками. -->
+    <nav id="tomeVkladki" class="tome-vkladki" hidden>
+      <button type="button" data-vkl="kniga" aria-pressed="true">КНИГА</button>
+      <button type="button" data-vkl="navyki" aria-pressed="false">НАВЫКИ</button>
+      <!-- Мысли (этап 10): карта улик трёх нитей, src/glavnoe/mysli.js -->
+      <button type="button" data-vkl="mysli" aria-pressed="false">МЫСЛИ</button>
+    </nav>
+
     <!-- Счёт попытки. На телефоне стоя в объёмном виде строки счёта в
          полке нет (приёмка Глаз 03.10: полка 224 точки, ВЫРЕЗАНО и ВРЕМЯ
          лежали под КНИГОЙ) — они здесь. Где HUD со счётом виден, строка
@@ -334,13 +862,32 @@
       Состав решает вещество, порядок — форму. Что выпустил хоть раз, то и записано.
     </p>
 
+    <!-- Как управлять: клавиатура, телефон, геймпад — одной страницей
+         крупно (src/vvod/skhema.js). Свёрнута; в «Проще» раскрыта. -->
+    <details id="tomeSkhema" class="tome-skhema">
+      <summary>КАК УПРАВЛЯТЬ</summary>
+      <div id="tomeSkhemaBody" class="skhema-stranica"></div>
+    </details>
+
     <div id="tomeSubstances" class="tome-grid"></div>
 
     <h3 class="tome-title">ИМЕННЫЕ</h3>
     <ul id="tomeSignatures" class="tome-list"></ul>
 
-    <h3 class="tome-title">НАБЛЮДЕНИЯ МИРА</h3>
+    <h3 class="tome-title">ЧТО Я УЗНАЛ О МИРЕ</h3>
     <ul id="tomeObservations" class="tome-list"></ul>
+
+    <!-- Достижения (src/dostizheniya/): открытые, закрытые и секретные «???». -->
+    <h3 class="tome-title">ДОСТИЖЕНИЯ</h3>
+    <div id="tomeDostizheniya"></div>
+    <div id="tomeNavyki" class="tome-navyki"></div>
+
+    <!-- Мысли: карта улик (src/glavnoe/mysli.js, mysli.css). Окно двигается
+         пальцем внутри книги, строка под ним — что за пузырь. -->
+    <div id="tomeMysli" class="tome-mysli">
+      <div id="tomeMysliOkno" class="mysli-okno"></div>
+      <p id="tomeMysliStroka" class="mysli-stroka"></p>
+    </div>
 
   </div>
 </section>
@@ -369,7 +916,12 @@
 
 <a class="game-home-menu" href="https://aka-gst.ru/#games">НА САЙТ</a>
 
-<script type="module" src="src/main.js?v=8"></script>
+<script type="module" src="src/main.js?v=14"></script>
+  <!-- 15.12 (Сергей: «это не та игра вообще! это первая версия»): голый адрес — `/`
+       или страница без слова этажа и без #кода — открывает деревню (hab.html), а не
+       старую «Операцию „Ядро“». Стоит ПОСЛЕ входа: в komnata.html/derevnya.html
+       sobrat.sh перед ним уже подставил слово этажа, и туда переход не срабатывает. -->
+  <script>if (!location.search && !location.hash) location.replace('hab.html');</script>
 
 </body>
 </html>

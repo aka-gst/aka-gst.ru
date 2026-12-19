@@ -14,8 +14,19 @@
  * координатах, считает main.js: там есть камера.
  */
 
+/* Геймпад (src/vvod/geympad.js): опрашивается в read(), раз в кадр. */
+import { createGamepad } from './vvod/geympad.js';
+
 const DEAD_ZONE = 12;
 export const STICK_RANGE = 46;
+/*
+ * Правая кнопка мыши — и бросок, и поворот камеры (объёмный вид, отзыв
+ * 06.10, п.3.1). Бросок — на отпускании, если мышь не ушла дальше DRAG_PX
+ * точек; ушла — это был поворот (view3d/igra.js слушает ту же кнопку).
+ */
+export const DRAG_PX = 6;
+/* Option (⌥) + левая кнопка крутит камеру, а не бьёт (отзыв 22.10, п.36). */
+export const OPTION_KRUTIT = { on: true };
 
 /*
  * У мыши есть срок годности. На ноутбуке курсор один раз задели ладонью —
@@ -24,9 +35,21 @@ export const STICK_RANGE = 46;
  */
 const MOUSE_MEMORY = 2500;
 
-export function createInput(surface) {
+const browserPads = () => (typeof navigator !== 'undefined' && navigator.getGamepads
+  ? navigator.getGamepads() : null);
+
+export function createInput(surface, { getPads = browserPads, mertvaya } = {}) {
   const keys = new Set();
   const pressed = new Set();
+
+  /*
+   * Чем играли последним: 'klava' (клавиши и мышь), 'palec', 'pad'. От
+   * этого зависят значки на подсказках (src/glavnoe/ekran.js, ustroystvo).
+   */
+  let device = 'klava';
+  const gamepad = createGamepad({ getPads, ...(mertvaya === undefined ? {} : { mertvaya }) });
+  let pad = gamepad.poll();
+  let padEdges = [];
 
   const mouse = { x: 0, y: 0, down: false, used: false, movedAt: -Infinity, moved: false };
 
@@ -76,16 +99,28 @@ export function createInput(surface) {
 
     /* Код клавиши, а не символ: на русской раскладке WASD остаётся WASD. */
     if (!event.repeat) pressed.add(event.code);
+    device = 'klava';
     keys.add(event.code);
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(event.code)) {
       event.preventDefault();
     }
   });
 
-  window.addEventListener('keyup', (event) => keys.delete(event.code));
+  window.addEventListener('keyup', (event) => {
+    keys.delete(event.code);
+    /* Отпущенный пробел не нажимает кнопку под фокусом (браузер жмёт
+       кнопку именно на отпускании): пробел в игре — пауза, и отпускание
+       ничего не должно делать (отзыв Сергея 22.10, п.12). Поля ввода — их. */
+    const target = event.target;
+    if (event.code === 'Space' && !(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'
+      || target.isContentEditable))) event.preventDefault();
+  });
   window.addEventListener('blur', () => keys.clear());
 
   /* ======================= МЫШЬ ======================= */
+
+  /* Правая кнопка нажата: где и тянули ли (DRAG_PX выше). */
+  let right = null;
 
   surface.addEventListener('mousemove', (event) => {
     const rect = surface.getBoundingClientRect();
@@ -94,25 +129,36 @@ export function createInput(surface) {
     mouse.used = true;
     mouse.movedAt = performance.now();
     touchMode = false;
+    device = 'klava';
   });
 
   surface.addEventListener('mousedown', (event) => {
     /* Клик — это и «бей», и «вот туда»: место нажатия запоминается тем же
        способом, что и тап пальцем, и разбирается уже в игре. */
-    if (event.button === 0) {
+    /* Option + левая — поворот камеры на Маке (view3d/igra/upravlenie.js,
+       kameraKnopka): не удар и не выбор. */
+    if (event.button === 0 && !(event.altKey && OPTION_KRUTIT.on)) {
       mouse.down = true;
       pressed.add('Fire');
       const rect = surface.getBoundingClientRect();
       tap = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     }
-    if (event.button === 2) pressed.add('Throw');
+    if (event.button === 2) right = { x: event.clientX, y: event.clientY, moved: false };
     mouse.used = true;
     mouse.movedAt = performance.now();
     touchMode = false;
   });
 
+  window.addEventListener('mousemove', (event) => {
+    if (right && !right.moved && Math.hypot(event.clientX - right.x, event.clientY - right.y) >= DRAG_PX) right.moved = true;
+  });
+
   window.addEventListener('mouseup', (event) => {
     if (event.button === 0) mouse.down = false;
+    if (event.button === 2) {
+      if (right && !right.moved) pressed.add('Throw');
+      right = null;
+    }
   });
 
   surface.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -125,6 +171,7 @@ export function createInput(surface) {
 
   surface.addEventListener('touchstart', (event) => {
     touchMode = true;
+    device = 'palec';
     const rect = surface.getBoundingClientRect();
 
     for (const touch of event.changedTouches) {
@@ -225,12 +272,18 @@ export function createInput(surface) {
       wind: 'ElemWind',
       earth: 'ElemEarth',
       bolt: 'ElemBolt',
+      /* Высота (06.10): ПРЫГАТЬ — то же, что X (с 22.10; пробел — пауза); ПРИСЕСТЬ — то же, что C. */
+      jump: 'Jump',
+      crouch: 'Crouch',
+      /* Тактическая пауза (src/vvod/taktika.js): то же, что T. */
+      taktika: 'KeyT',
     };
 
     const press = (event) => {
       event.preventDefault();
       event.stopPropagation();
       touchMode = true;
+      if (event.type === 'touchstart') device = 'palec';
       buttons[name] = true;
       pressed.add(CODE[name] || name);
       element.classList.add('is-held');
@@ -257,12 +310,18 @@ export function createInput(surface) {
   }
 
   function read() {
+    pad = gamepad.poll();
+    if (pad.nazhatiya.length) padEdges.push(...pad.nazhatiya);
+    if (pad.aktivnost) device = 'pad';
+
     const state = {
       moveX: 0,
       moveY: 0,
       aimStick: null,
+      /* Пробел больше не бьёт (решение Сергея 06.10, вертикаль): он —
+         прыжок и «залезть» (src/mir/vysota.js). Бьют клик, ПУСК, Enter, J. */
       attackHeld: mouse.down || buttons.attack
-        || keys.has('Space') || keys.has('Enter') || keys.has('KeyJ'),
+        || keys.has('Enter') || keys.has('KeyJ'),
       touch: touchMode,
       mouse,
       sticks,
@@ -295,6 +354,36 @@ export function createInput(surface) {
       if (len > DEAD_ZONE) state.aimStick = Math.atan2(sticks.aim.dy, sticks.aim.dx);
     }
 
+    /*
+     * Геймпад: левый стик ведёт, если клавиши и палец молчат; правый целит,
+     * а с зажатым LB — крутит камеру (padKamera, src/glavnoe/namerenie.js).
+     * Мёртвая зона уже вычтена (geympad.js, stik).
+     */
+    state.padHod = false;
+    state.padPricel = false;
+    state.padKamera = null;
+    state.padFireHeld = false;
+    if (pad.est) {
+      if (!state.moveX && !state.moveY && pad.hod.len > 0) {
+        state.moveX = pad.hod.x;
+        state.moveY = pad.hod.y;
+        state.padHod = true;
+      }
+      if (pad.pricel.len > 0) {
+        if (pad.derzhit('LB')) state.padKamera = { x: pad.pricel.x, y: pad.pricel.y };
+        else if (state.aimStick === null) {
+          state.aimStick = Math.atan2(pad.pricel.y, pad.pricel.x);
+          state.aimFrac = Math.min(1, pad.pricel.len);
+          state.padPricel = true;
+        }
+      }
+      state.padFireHeld = pad.derzhit('A');
+    }
+    /* Прыжок зажат (не нажат): планирование с крыши и из потока
+       (src/mir/polyot.js). X, пробел, кнопка ПРЫГАТЬ, Y геймпада. */
+    state.jumpHeld = keys.has('KeyX') || keys.has('Space') || Boolean(buttons.jump)
+      || Boolean(pad.est && pad.derzhit('Y'));
+
     const length = Math.hypot(state.moveX, state.moveY);
     if (length > 1) { state.moveX /= length; state.moveY /= length; }
 
@@ -314,7 +403,22 @@ export function createInput(surface) {
     return true;
   }
 
-  function endFrame() { pressed.clear(); }
+  function endFrame() { pressed.clear(); padEdges = []; }
 
-  return { read, tookKey, tookTap, endFrame, bindButton, keys, isTouch: () => touchMode };
+  /* Края нажатий геймпада за кадр — читаются один раз (geympad.js, padVKody). */
+  function padNazhatiya() {
+    const out = padEdges;
+    padEdges = [];
+    return out;
+  }
+
+  /* Нажатие от другого источника (геймпад) — той же дверью, что клавиша. */
+  function press(code) { pressed.add(code); }
+
+  return {
+    read, tookKey, tookTap, endFrame, bindButton, keys, press, padNazhatiya,
+    isTouch: () => touchMode,
+    device: () => device,
+    pad: () => pad,
+  };
 }

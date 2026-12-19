@@ -3,8 +3,9 @@
  * один и тот же исход обязан получаться у человека и в прогоне Node.
  */
 
+import { HAB } from './hab/hab.js';
 import { blocksMove, TILE, TILE_SIZE } from './level.js';
-import { GROUND } from './field.js';
+import { GROUND, ogonNaKletke } from './field.js';
 
 const PICKUP_RADIUS = 18;
 const FOLLOW_DISTANCE = 28;
@@ -76,15 +77,22 @@ function nextSafeCell(world, body, target) {
   };
 }
 
-function nearestDanger(world, body) {
+export function nearestDanger(world, body) {
   let danger = null;
   let best = TILE_SIZE * 5;
-  for (let i = 0; i < world.ground.length; i += 1) {
-    if (world.ground[i] !== GROUND.FIRE) continue;
-    const x = (i % world.w + 0.5) * TILE_SIZE;
-    const y = (Math.floor(i / world.w) + 0.5) * TILE_SIZE;
-    const distance = Math.hypot(body.x - x, body.y - y);
-    if (distance < best) { best = distance; danger = { x, y }; }
+  /* Огонь дальше пяти клеток не в счёт — смотрим только окно вокруг (22.10:
+     полный обход карты на каждого жителя дважды за кадр — 13% времени мира).
+     Порядок обхода тот же (по возрастанию индекса) — и ответ тот же. */
+  const bx = Math.floor(body.x / TILE_SIZE), by = Math.floor(body.y / TILE_SIZE);
+  for (let ty = Math.max(0, by - 6); ty <= Math.min(world.h - 1, by + 6); ty += 1) {
+    for (let tx = Math.max(0, bx - 6); tx <= Math.min(world.w - 1, bx + 6); tx += 1) {
+      /* И горящее стоя — дом, дерево (26.10): от него шарахаются тоже. */
+      if (!ogonNaKletke(world, ty * world.w + tx)) continue;
+      const x = (tx + 0.5) * TILE_SIZE;
+      const y = (ty + 0.5) * TILE_SIZE;
+      const distance = Math.hypot(body.x - x, body.y - y);
+      if (distance < best) { best = distance; danger = { x, y }; }
+    }
   }
   for (const noise of world.noises || []) {
     /* Житель «Башни» от твоих шагов не шарахается (слой «г»): к нему
@@ -103,6 +111,8 @@ function fleeCivilians(world, dt) {
     /* Свидетель «Башни», бегущий доносить, не шарахается от шума: его
        ведёт src/vospriyatie/svideteli.js. */
     if (body.witness && body.witness.state === 'run') continue;
+    /* Бегущего от пожара ведёт таблица реакций (src/zhiteli/reakcii-tablica.js). */
+    if (body.reakciya && body.reakciya.faza === 'trevoga') continue;
     const danger = nearestDanger(world, body);
     if (!danger) { body.vx = 0; body.vy = 0; continue; }
 
@@ -135,7 +145,9 @@ export function updateOperation(world, dt = 0) {
 
   const core = world.core;
   if (core && !core.taken
-    && Math.hypot(world.player.x - core.x, world.player.y - core.y) <= PICKUP_RADIUS) {
+    /* Хаб (src/hab/hab.js, HAB.bankaR): банка берётся вплотную с соседней клетки —
+       новичок упирался в постамент и не брал её (приёмка 07.12). Вне хаба — как было. */
+    && Math.hypot(world.player.x - core.x, world.player.y - core.y) <= (world.hab ? HAB.bankaR * 32 : PICKUP_RADIUS)) {
     core.taken = true;
     world.operation.coreTaken = true;
     world.events.push({ type: 'core-taken' });

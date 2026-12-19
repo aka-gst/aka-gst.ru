@@ -15,7 +15,7 @@
  * это допустимо: книга не пропуск, а память.
  */
 
-import { ELEMENT_ORDER, ELEMENTS, FORMS, SIGNATURES, allSubstances, substanceOf } from './magic.js';
+import { ELEMENT_ORDER, ELEMENTS, FORMS, SIGNATURES, allSubstances, substanceOf } from './vendor/khimiya@1.4.1/magic.js';
 import { WORLD_OBSERVATIONS } from './observations.js';
 
 const KEY = 'technomagic.book.v1';
@@ -27,9 +27,11 @@ export function loadBook() {
       substances: new Set(Array.isArray(raw.substances) ? raw.substances : []),
       signatures: new Set(Array.isArray(raw.signatures) ? raw.signatures : []),
       observations: new Set(Array.isArray(raw.observations) ? raw.observations : []),
+      /* Журнал открытий мира (src/zhurnal-mira.js, 27.10). */
+      otkrytiya: new Set(Array.isArray(raw.otkrytiya) ? raw.otkrytiya : []),
     };
   } catch (error) {
-    return { substances: new Set(), signatures: new Set(), observations: new Set() };
+    return { substances: new Set(), signatures: new Set(), observations: new Set(), otkrytiya: new Set() };
   }
 }
 
@@ -39,6 +41,7 @@ export function saveBook(book) {
       substances: [...book.substances],
       signatures: [...book.signatures],
       observations: [...book.observations],
+      otkrytiya: [...(book.otkrytiya || [])],
     }));
   } catch (error) {
     /* приватный режим: книга не переживёт вкладку, но игре это не мешает */
@@ -133,6 +136,35 @@ export function bookPages(book) {
   }));
 
   return { substances, signatures, observations };
+}
+
+/*
+ * Какие клетки состава показать (отзыв Сергея 22.10, п.5: «книга с первого
+ * раза показывает связки из двух и трёх стихий — непонятно зачем»).
+ * Пустые «?????» зовут, только когда игрок уже знает, что такое бывает:
+ *   пять стихий — всегда;
+ *   связки двух — когда открыта хоть одна связка (любая, из двух или трёх);
+ *   неоткрытые из трёх — когда открыта хоть одна из трёх;
+ *   открытое — всегда.
+ * KNIGA_VID.vseSrazu — поломка для проверки (как до 22.10: все 25 сразу);
+ * tests/ui-kniga.mjs обязан покраснеть.
+ */
+export const KNIGA_VID = { vseSrazu: false };
+/*
+ * Отзыв 22.10, п.41: «всё ещё сразу открыты заклинания» — книга браузера
+ * помнит связки прошлых партий, а начато «первое прохождение» (1 рука).
+ * Где число рук известно (деревня: прохождение N — N рук), книга
+ * показывает только доступное в нём: 1 — пять стихий, 2 — и пары, 3 — и
+ * тройки (открытые и нет — это и есть что искать). ruk = null — прежнее
+ * правило «по открытому».
+ */
+export function vidimyeVeshchestva(substances, ruk = null) {
+  if (KNIGA_VID.vseSrazu) return substances;
+  if (Number.isFinite(ruk)) return substances.filter((e) => e.size <= ruk);
+  const svyazka = substances.some((e) => e.known && e.size >= 2);
+  const troynaya = substances.some((e) => e.known && e.size >= 3);
+  return substances.filter((e) => e.size === 1 || e.known
+    || (e.size === 2 && svyazka) || (e.size >= 3 && troynaya));
 }
 
 /* Подпись стихий составом — одними значками, чтобы влезало в клетку. */

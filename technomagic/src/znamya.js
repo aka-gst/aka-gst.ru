@@ -25,7 +25,8 @@ const HANDS = {
 
 export function unlockBanner(event, elements = {}, touch = false) {
   if (!event || event.type !== 'unlock') return null;
-  const base = { kicker: BANNER.kicker, seconds: BANNER.seconds };
+  /* Свой заголовок у события (столб сбыта, src/hab/prolog.js) — иначе «ТЫ УЗНАЛ НОВЫЙ НАВЫК». */
+  const base = { kicker: event.kicker || BANNER.kicker, seconds: BANNER.seconds };
   if (event.kind === 'element' && elements[event.element]) {
     const e = elements[event.element];
     return { ...base, name: e.name, colour: e.colour,

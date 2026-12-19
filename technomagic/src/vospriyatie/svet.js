@@ -41,6 +41,11 @@ import { createLight, updateLights, illumination, breakLight, douseLight, lightO
 import { LIGHT } from '../vendor/stels-ii@1.0.0/tuning.js';
 import { TILE_SIZE } from '../level.js';
 import { GROUND } from '../field.js';
+/* Огонь в руке героя светит (06.10, src/mir/ruka.js). */
+import { RUKA, ogonVRuke } from '../mir/ruka.js';
+/* Фонари Монтёров под током (деревня v2, src/vor/fonari.js): местный свет на
+   этаже без ламп — погас, и в его зоне темно. Вне зон — как было. */
+import { svetFonarey, osveshchennost, fonariTouched, litZony } from '../vor/fonari.js';
 
 const SCALE = 32 / 24;
 
@@ -90,7 +95,7 @@ export function createLighting(world, level) {
  * объекты света для клеток кэшируются: клетка не двигается.
  */
 export function updateLighting(world, dt) {
-  if (!world.lights) return;
+  if (!world.lights) { svetFonarey(world); return; }
   updateLights(world.lights, dt);
   const sources = world.lights.slice();
   const seen = new Set();
@@ -118,13 +123,28 @@ export function updateLighting(world, dt) {
     }
     sources.push(prop.light);
   }
+  /* ОГОНЬ В РУКЕ — источник у самого героя, как свеча, только ярче
+     (RUKA.ogonR). Один объект на мир: двигается с героем, тень от стен
+     считается заново каждый кадр (shape = null). */
+  const p = world.player;
+  if (RUKA.svet && ogonVRuke(p)) {
+    if (!world.rukaSvet) {
+      world.rukaSvet = createLight({ x: p.x, y: p.y, r: RUKA.ogonR });
+      world.rukaSvet.fire = true;
+      world.rukaSvet.ruka = true;
+    }
+    world.rukaSvet.x = p.x;
+    world.rukaSvet.y = p.y;
+    world.rukaSvet.shape = null;
+    sources.push(world.rukaSvet);
+  }
   world.lightSources = sources;
   world.player.lit = illumination(world, sources, world.player.x, world.player.y);
 }
 
 /* Освещённость точки: 1 на этаже без света (как было), иначе — МГС. */
 export function litAt(world, x, y) {
-  if (!world.lights) return 1;
+  if (!world.lights) return osveshchennost(world, x, y);
   return illumination(world, world.lightSources || world.lights, x, y);
 }
 
@@ -134,7 +154,13 @@ export function litAt(world, x, y) {
  * целиком, и старые этажи не меняются ни на бит.
  */
 export function seen(world, body) {
-  if (!world.lights) return body;
+  if (!world.lights) {
+    const v = litZony(world, body.x, body.y);
+    if (v !== null) return { x: body.x, y: body.y, lit: v };
+    /* Вне зон фонарей — свет суток (src/chasy.js): днём тело как есть. */
+    const lit = osveshchennost(world, body.x, body.y);
+    return lit >= 1 ? body : { x: body.x, y: body.y, lit, expose: body.expose, grass: body.grass };
+  }
   return { x: body.x, y: body.y, lit: litAt(world, body.x, body.y) };
 }
 
@@ -145,6 +171,7 @@ export function seen(world, body) {
  * сам мир (emitNoise передаётся снаружи: свет о слухе не знает).
  */
 export function lampsTouched(world, touched, substance, emitNoise) {
+  fonariTouched(world, touched, substance, emitNoise);
   if (!world.lights || !substance) return;
   for (const lamp of world.lights) {
     if (!touched.has(lamp.cell) || lamp.broken) continue;

@@ -21,37 +21,17 @@
 
 import { parseGLB, flattenStatic, prepareSkinned, createPose, resetPose, sampleClip, finishPose, nodePoint } from './gltf.js';
 import { Node, STRIDE } from './engine.js';
+/* Поза по костям (присед, планирование, ноша) и посох в меше — kosti.js. */
+import { sozdatSloi, nalozhit, najtiPosoh, tochkaPosoha, klipGoden, KLIP_SILOY } from './kosti.js';
+import { masshtabAktyora } from './masshtab.js';
 
 export const MODEL_BASE = 'assets/models/';
 /* Шаг вершины модели с картинкой: формат движка + (u, v). */
 export const TEX_STRIDE = STRIDE + 2;
 
-/* Что грузится. kind: 'static' — в печь и узлами; 'actor' — с кожей. */
-export const MODELI = {
-  stena: { kind: 'static' },      /* Kenney retro fantasy wall — стена (выбор Сергея) */
-  dver: { kind: 'static' },       /* Quaternius Arch_Door — дверь (выбор Сергея) */
-  bochka: { kind: 'static' },     /* Quaternius Barrel — бочка (выбор Сергея) */
-  kristall: { kind: 'static' },   /* Quaternius Crystal1 — кристалл (выбор Сергея) */
-  fonar: { kind: 'static' },      /* Quaternius Lantern_Wall — светильник (выбор Сергея) */
-  truba: { kind: 'static' },      /* Quaternius Column_Pipes — труба (выбор Сергея, упрощена) */
-  bashnya: { kind: 'static' },    /* Quaternius WatchTower_FirstAge_Level2 — башня (выбор Сергея) */
-  mag: { kind: 'actor' },         /* Wizard — герой (шортлист) */
-  soldat: { kind: 'actor' },      /* Soldier_Male — стража */
-  rycar: { kind: 'actor' },       /* Knight_Male — щитоносец */
-  rabochiy: { kind: 'actor' },    /* Worker_Male — житель */
-  gorozhanka: { kind: 'actor' },  /* Casual_Female — жительница */
-};
-
-/* Кто кем рисуется. Житель — по чётности номера, чтобы двор не был одним лицом. */
-export function actorModel(kind, obj = null) {
-  if (kind === 'player') return 'mag';
-  if (kind === 'carrier') return 'rycar';
-  if (kind === 'civil' || kind === 'hostage') {
-    const seed = obj ? Math.floor((obj.homeX ?? obj.x ?? 0) / 32) + Math.floor((obj.homeY ?? obj.y ?? 0) / 32) * 7 : 0;
-    return kind === 'civil' && seed % 2 ? 'gorozhanka' : 'rabochiy';
-  }
-  return 'soldat';
-}
+/* Таблица моделей, кто кем рисуется, клипы донора — modeli-spisok.js. */
+import { MODELI, KLIPY_IGRY, obshchayaZagruzka, zaimstvovatKlipy, zamenitKlipy } from './modeli-spisok.js';
+export { MODELI, GEROY, ZHITELI_VID, KLIPY_IGRY, actorModel, modeliAktyorov, obshchayaZagruzka, zaimstvovatKlipy, zamenitKlipy } from './modeli-spisok.js';
 
 /* Один масштаб на всех: рост из модели (солдат 3.1 → 1.03 клетки,
    маг со шляпой 3.95 → 1.3) — тела соразмерны друг другу, как в наборе. */
@@ -93,6 +73,19 @@ export const KRASKI = {
     DarkGreen: { color: [0.24, 0.19, 0.14], glow: 1.1 },  /* штаны — тёмная охра */
   },
   mag: { Clothes: { color: [0.34, 0.52, 0.76] }, Hat: { color: [0.27, 0.41, 0.66] } },
+  /*
+   * Контролёр «Облмагсбыта» (Глаза, 27.10): цвет — как выбрал Сергей
+   * (тёмно-синяя форма, белая рубаха), метка — свечением формы, а не
+   * перекраской. Без него по вершинам ночью он 0,223 против селянина
+   * 0,228 — одно пятно, как страж и житель 05.10. Форма (брюки, китель,
+   * фуражка, козырёк) ×1,3, кант ×0,8 — 0,338, в 1,48 раза светлее самого светлого
+   * жителя (порог как у прежнего стража — 1,4; tests/gltf.mjs). Белая
+   * рубаха не светится: она и так у предела, со свечением — белое пятно.
+   */
+  kontrolyor: {
+    Pants: { glow: 1.3 }, Details: { glow: 1.3 }, Furazhka: { glow: 1.3 }, Kozyryok: { glow: 1.3 },
+    Kant: { glow: 0.8 },
+  },
 };
 
 /* Краска на вершины модели с кожей: от исходных цветов (col0), заново. */
@@ -154,7 +147,7 @@ export function createModelLibrary(options = {}) {
     },
 
     /* Загрузка всех (или названных) моделей; ошибки — warnOnce, не исключение. */
-    async load(ids = Object.keys(MODELI)) {
+    async load(ids = obshchayaZagruzka()) {
       await Promise.all(ids.map(async (id) => {
         try {
           if (!fetchFn) throw new Error('нет fetch');
@@ -162,7 +155,11 @@ export function createModelLibrary(options = {}) {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const doc = parseGLB(await res.arrayBuffer());
           const e = { id, kind: MODELI[id] ? MODELI[id].kind : 'static', doc };
-          if (e.kind === 'actor') e.skinned = paintSkinned(prepareSkinned(doc), kraski[id]);
+          if (e.kind === 'actor') {
+            e.skinned = paintSkinned(prepareSkinned(doc), kraski[id]);
+            /* Посох частью меша (герой Сергея): без него — второй буфер индексов. */
+            e.posoh = najtiPosoh(e.skinned);
+          }
           else {
             e.flat = flattenStatic(doc);
             e.images = await Promise.all(doc.images.map(async (img) => {
@@ -176,6 +173,24 @@ export function createModelLibrary(options = {}) {
           lib.warnOnce(id, error.message || String(error));
         }
       }));
+      /* Клипы у донора (риг героя): нет донора — нет клипов, и житель
+         рисуется прежней фигурой, а не стоит буквой Т. */
+      for (const id of ids) {
+        const e = entries.get(id);
+        const d = MODELI[id] && MODELI[id].klipy;
+        if (!e || !d || e.kind !== 'actor') continue;
+        const donor = entries.get(d);
+        if (!donor || !donor.skinned) { entries.set(id, null); lib.warnOnce(id, `нет клипов: донор ${d} не загрузился`); continue; }
+        zaimstvovatKlipy(e.skinned, donor.skinned, zamenitKlipy(id));
+        /* Клипа нет ни в файле, ни у донора — фигура в этом состоянии
+           встанет позой привязки. Громко (свод 7р), модель остаётся:
+           прочие клипы играются. */
+        const net = KLIPY_IGRY.filter((c) => !e.skinned.clips.has(c));
+        if (net.length) {
+          e.netKlipov = net;
+          warn(`[модели] ${id}: нет клипов ${net.join(', ')} ни в файле, ни у донора ${d} — в этих состояниях фигура встанет позой привязки`);
+        }
+      }
       lib.ready = true;
       lib.version += 1;
       return lib;
@@ -187,7 +202,7 @@ export function createModelLibrary(options = {}) {
       for (const [id, e] of entries) {
         if (!e || e.kind !== 'actor') continue;
         paintSkinned(e.skinned, table ? table[id] : null);
-        if (e.attached === renderer) renderer.registerSkinned(`skin:${id}`, e.skinned);
+        if (e.attached === renderer) registerActor(renderer, id, e);
       }
     },
     /* Текстуры и буферы — в рендерер (после load, один раз на рендерер). */
@@ -197,7 +212,7 @@ export function createModelLibrary(options = {}) {
         try {
           if (e.kind === 'actor') {
             if (!renderer.skinReady()) throw new Error(`программа кожи не собралась: ${renderer.skinError}`);
-            renderer.registerSkinned(`skin:${id}`, e.skinned);
+            registerActor(renderer, id, e);
           } else {
             e.textures = e.images.map((b) => (b ? renderer.createTexture(b) : null));
             /* Части модели узлами (фонарь у лампы): в своих координатах. */
@@ -223,6 +238,12 @@ export function createModelLibrary(options = {}) {
   return lib;
 }
 
+/* Персонаж в рендерер; у героя с посохом в меше — и вид «без посоха». */
+function registerActor(renderer, id, e) {
+  renderer.registerSkinned(`skin:${id}`, e.skinned);
+  if (e.posoh) renderer.registerSkinned(`skin:${id}:bez`, { ...e.skinned, index: e.posoh.index });
+}
+
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 /* ---------------------------------------------------------
@@ -239,7 +260,13 @@ const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 
  *   cut, anchor    — срез стены (1), украшение (2), редеющий предмет (3);
  *   planarUV       — картинка по миру (клетка = один повтор): стена Kenney
  *                    тянется по высоте, а камень остаётся камнем;
- *   flat           — цвет грани из картинки вместо картинки.
+ *   flat           — цвет грани из картинки вместо картинки;
+ *   svetMat        — свечение части = свечение её материала × svetMat;
+ *   kraskaMat      — { имя материала: [r,g,b] } — цвет части по имени
+ *                    (кристаллы выработки — в цвет молнии: это правило);
+ *   prozrachno     — части с прозрачным материалом (альфа < 1, стекло банок
+ *                    Глаз 0,32) — в прозрачный буфер печи (out.glass) со своей
+ *                    альфой; буфера нет — непрозрачными, как были.
  */
 export function bakeModel(out, lib, id, m, opts = {}) {
   const e = lib && lib.entry(id);
@@ -250,20 +277,26 @@ export function bakeModel(out, lib, id, m, opts = {}) {
 
 function pushPart(out, e, part, m, opts, style) {
   const tint = opts.tint || [1, 1, 1];
-  const emissive = opts.emissive || 0, surf = opts.surf || 0, cut = opts.cut || 0;
-  const anchor = opts.anchor || [0, 0];
   const mat = e.doc.materials[part.material];
+  /* svetMat — свечение части из её материала (кристалл фонаря Глаз, 27.10):
+     у прочих частей той же модели свечения нет. */
+  const emissive = opts.svetMat && mat && mat.emissive ? mat.emissive * opts.svetMat : opts.emissive || 0;
+  const surf = opts.surf || 0, cut = opts.cut || 0;
+  const anchor = opts.anchor || [0, 0];
   const imageIndex = mat && mat.texture ? mat.texture.image : -1;
   const texture = imageIndex >= 0 && e.textures ? e.textures[imageIndex] : null;
   const pixels = imageIndex >= 0 && e.pixels ? e.pixels[imageIndex] : null;
   const flat = (opts.flat ?? style === 'ploskiy') && pixels;
   const useTex = part.uv && texture && !flat;
   let data;
+  /* Прозрачная часть (стекло банки): своя альфа — в прозрачный буфер. */
+  const alpha = opts.prozrachno && out.glass && !useTex && mat && mat.color[3] < 0.99 ? mat.color[3] : 1;
+  const kraska = opts.kraskaMat && mat ? opts.kraskaMat[mat.name] : null;
   if (useTex) {
     const key = `${e.id}/${imageIndex}`;
     if (!out.tex.has(key)) out.tex.set(key, { data: [], texture });
     data = out.tex.get(key).data;
-  } else data = out.plain;
+  } else data = alpha < 1 ? out.glass : out.plain;
   const P = part.pos, N = part.nrm, U = part.uv, C = part.col;
   for (let v = 0; v < P.length / 3; v += 1) {
     const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
@@ -276,7 +309,7 @@ function pushPart(out, e, part, m, opts, style) {
     nx /= nl; ny /= nl; nz /= nl;
     const tt = opts.tintTop && ny > 0.7 ? opts.tintTop : tint;
     const k = opts.shade ? opts.shade([wx, wy, wz]) : 1;
-    const base = opts.color || [C[v * 3], C[v * 3 + 1], C[v * 3 + 2]];
+    const base = kraska || opts.color || [C[v * 3], C[v * 3 + 1], C[v * 3 + 2]];
     let r = base[0] * tt[0] * k, g = base[1] * tt[1] * k, b = base[2] * tt[2] * k;
     if (flat && U) {
       /* Цвет грани — картинка в середине треугольника: у листа-палитры
@@ -286,7 +319,7 @@ function pushPart(out, e, part, m, opts, style) {
       const px = sample(pixels, cu, cv);
       r *= px[0]; g *= px[1]; b *= px[2];
     }
-    data.push(wx, wy, wz, nx, ny, nz, r, g, b, emissive, surf, cut, 1, anchor[0], anchor[1]);
+    data.push(wx, wy, wz, nx, ny, nz, r, g, b, emissive, surf, cut, alpha, anchor[0], anchor[1]);
     if (useTex) {
       if (opts.planarUV) {
         /* Грань вбок — (вдоль грани, высота), вверх — (x, z): клетка — один повтор. */
@@ -338,6 +371,15 @@ export const IDLE_BELOW = 0.25;
 export const RUN_FROM = 1.0;
 export const RATE_MAX = 2.4;
 const PULSE_CLIP = { hit: 'RecieveHit', cast: 'Shoot_OneHanded', swing: 'SwordSlash', punch: 'Punch' };
+/*
+ * Прыжок клипом «Jump» (герой Сергея, 27.10): разбег клипа (первая
+ * четверть) пропускается — тело уже в воздухе, взлёт и полёт (доли s…do)
+ * растягиваются на время в воздухе (VYSOTA.jumpAir 0,42 с), приземление
+ * доигрывает на земле, пока герой стоит. Падение без годного клипа «Fall»
+ * — кадр полёта из «Jump» (derzhat). Подъём тела клипом снимается
+ * (kosti.js, vzlet): высоту даёт мир, p.arc.
+ */
+export const PRYZHOK = { s: 0.25, do: 0.75, vozduh: 0.42, derzhat: 0.62 };
 
 /*
  * Персонаж: узел с костями (renderer.drawSkinned) и выбор клипа.
@@ -352,42 +394,73 @@ export class Aktyor {
     this.prev = null; this.prevT = 0; this.fade = 1;
     this.node = new Node(`skin:${id}`, { color: [1, 1, 1], surf: 14 /* SURF.SKIN: подсветка края */ });
     this.node.skin = this.pose.joints;
+    /* Посох частью меша (kosti.js, najtiPosoh) — у героя Сергея; у прочих null. */
+    this.posoh = e.posoh || null;
+    /* Слои позы по костям (присед, планирование, ноша) — kosti.js. */
+    this.sloi = sozdatSloi(this.k);
+    /* Клипы приседа и падения берутся, только если годны (kosti.js, klipGoden). */
+    this.godnyy = { prised: klipGoden(this.k, 'Crouch_Idle').ok, padenie: klipGoden(this.k, 'Fall').ok };
     /* Шаг клипа «Walk» в клетках за цикл: из того, сколько проходит ступня. */
-    this.stride = { Walk: strideOf(this.k, 'Walk'), Run: strideOf(this.k, 'Run') };
+    const m = MODELI[id];
+    const masht = m && m.geroy ? masshtabAktyora('player', id) : m && m.rig ? masshtabAktyora(id === 'kontrolyor' ? 'enemy' : 'civil', id) : ACTOR_SCALE;
+    this.stride = { Walk: strideOf(this.k, 'Walk', masht), Run: strideOf(this.k, 'Run', masht) };
   }
 
   /*
    * state = { speed (клетка/с), down (лежит), pulse: 'hit' | 'cast' |
-   * 'swing' | 'punch' | null — событие этого кадра }. Разовый клип
+   * 'swing' | 'punch' | null — событие этого кадра; у героя ещё prised,
+   * vozdukh: 'pryzhok' | 'padenie' | 'plan' | null, nosha }. Разовый клип
    * (удар, колдовство, получил) доигрывает до конца, если его не перебило
    * новое событие; «упал» держит последний кадр, пока лежит.
    */
   update(dt, state) {
-    let want, once = false, restart = false;
+    let want, once = false, restart = false, start = 0;
+    const has = (c) => this.k.clips.has(c);
+    const vozd = state.vozdukh || null;
+    const idet = state.speed >= IDLE_BELOW;
+    this.derzhat = null;
     if (state.down) { want = 'Death'; once = true; }
     else if (state.pulse && PULSE_CLIP[state.pulse]) { want = PULSE_CLIP[state.pulse]; once = true; restart = true; }
-    else if (this.once && this.clip !== 'Death' && this.t < this.duration(this.clip)) { want = this.clip; once = true; }
-    else want = state.speed < IDLE_BELOW ? 'Idle' : state.speed >= RUN_FROM ? 'Run' : 'Walk';
+    else if (vozd === 'pryzhok' && has('Jump')) { want = 'Jump'; once = true; start = PRYZHOK.s; }
+    else if (vozd === 'padenie' && (this.godnyy.padenie || has('Jump'))) {
+      want = this.godnyy.padenie ? 'Fall' : 'Jump';
+      if (want === 'Jump') this.derzhat = PRYZHOK.derzhat;
+    } else if (this.once && this.clip !== 'Death' && this.t < this.duration(this.clip) && !(this.clip === 'Jump' && idet)) { want = this.clip; once = true; }
+    else if (state.prised && (this.godnyy.prised || KLIP_SILOY.has('Crouch_Idle')) && !idet && vozd !== 'plan') want = 'Crouch_Idle';
+    /* Присев не бегут: шаг присев — «Walk» (мельче и медленнее, kosti.js). */
+    else want = state.speed < IDLE_BELOW ? 'Idle' : state.speed >= RUN_FROM && !state.prised ? 'Run' : 'Walk';
     if (want !== this.clip || restart) {
       this.prev = this.clip; this.prevT = this.t; this.prevOnce = this.once; this.fade = 0;
-      this.clip = want; this.t = 0; this.once = once;
+      this.clip = want; this.t = start * this.duration(want); this.once = once;
     }
     let rate = 1;
     const s = this.stride[this.clip];
     if (s && state.speed > 0) rate = Math.min(RATE_MAX, Math.max(0.6, state.speed / s * this.duration(this.clip)));
-    this.t += dt * rate;
+    if (this.clip === 'Jump') rate = (PRYZHOK.do - PRYZHOK.s) * this.duration('Jump') / PRYZHOK.vozduh;
+    if (this.derzhat !== null) this.t = this.derzhat * this.duration(this.clip);
+    else this.t += dt * rate;
     if (this.prev) this.prevT += dt;
     this.fade = Math.min(1, this.fade + dt / BLEND);
     const k = this.k;
     resetPose(k.skel, this.pose);
     const blending = this.prev && this.fade < 1;
     if (blending) sampleClip(k.clips.get(this.prev), this.prevT, this.pose, 1, !this.prevOnce);
-    sampleClip(k.clips.get(this.clip), this.t, this.pose, blending ? this.fade : 1, !this.once);
-    finishPose(k.skel, this.pose);
+    sampleClip(k.clips.get(this.clip), this.t, this.pose, blending ? this.fade : 1, !this.once && this.derzhat === null);
+    /* Слои по костям и конец позы (kosti.js): без слоёв — как было. */
+    nalozhit(this.sloi, k, this.pose, dt, {
+      prised: Boolean(state.prised) && this.clip !== 'Crouch_Idle' && !vozd,
+      idet, plan: vozd === 'plan', nosha: Boolean(state.nosha), t: this.t,
+      vzlet: this.clip === 'Jump' || this.clip === 'Fall',
+    });
     return this.node;
   }
 
   duration(clip) { const c = this.k.clips.get(clip); return c ? c.duration : 1; }
+
+  /* Посох в меше: виден или нет (начало игры — p.bezPosoha). */
+  setPosoh(vidno) { if (this.posoh) this.node.geometry = vidno ? `skin:${this.id}` : `skin:${this.id}:bez`; }
+  /* Мировая точка навершия посоха в меше (лампа); w — матрица узла. */
+  posohPoint(w) { return tochkaPosoha(this.posoh, this.pose, w); }
 
   /* Мировая точка кости (кисть — для щита и шара в руке); w — матрица узла. */
   bonePoint(name, w) {
@@ -397,7 +470,7 @@ export class Aktyor {
   }
 }
 
-function strideOf(k, clipName) {
+function strideOf(k, clipName, masht = ACTOR_SCALE) {
   const clip = k.clips.get(clipName);
   if (!clip) return 0;
   const pose = createPose(k.skel);
@@ -411,5 +484,5 @@ function strideOf(k, clipName) {
     lo = Math.min(lo, p[2]); hi = Math.max(hi, p[2]);
   }
   /* За цикл ступня проходит размах дважды (вперёд под телом, назад — опорой). */
-  return (hi - lo) * 2 * ACTOR_SCALE;
+  return (hi - lo) * 2 * masht;
 }

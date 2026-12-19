@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<!--
+  ХАБ ТЕХНОМАГИИ (30.11, слово Сергея: «хочу, чтобы техномагия запускалась просто
+  по клику и сразу давала мне всё, куда можно пойти: комната, деревня, всеми.
+  Хочу всё протестить»). На сайте это /technomagic/ (index.html пакета).
+  Плитка — сразу партия: ?srazu (src/entry.js pickSrazu), без письма и меню.
+  Только живые режимы последней сборки, в 3D; кампания «Ядро» (вид сверху),
+  «Пять стихий» (вид сверху) и деревня v1 — старые, на хаб не ставятся.
+  Кадры плиток — art/hab/*.jpg, сняты с той же сборки 30.11.
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050b0c">
+  <meta name="description" content="ТЕХНОМАГИЯ — магия по счётчику Облмагсбыта: стихии смешиваются, всё в мире реагирует на всё. Выбери, куда пойти.">
+  <title>ТЕХНОМАГИЯ</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+  <style>
+    :root {
+      --fon: #050b0c; --plitka: #0c1719; --kray: #1f3a3d; --akcent: #4dffb0; --tekst: #d8f3ee; --tusk: #7fa6a0;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fon); color: var(--tekst); font-family: var(--mono); }
+    body { display: flex; flex-direction: column; height: 100dvh; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); gap: 10px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; }
+    h1 { margin: 0; font-size: clamp(18px, 3vw, 28px); letter-spacing: 0.18em; color: var(--akcent); }
+    header p { margin: 2px 0 0; font-size: 12px; color: var(--tusk); letter-spacing: 0.06em; }
+    .nasayt { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 44px; padding: 0 14px;
+      border: 1px solid var(--akcent); color: var(--akcent); text-decoration: none; font-weight: 700; letter-spacing: 0.12em; font-size: 13px; background: #08201a; }
+    .nasayt:hover { background: #0e3328; }
+    main { flex: 1 1 auto; min-height: 0; display: grid; gap: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    a.plitka { position: relative; display: flex; flex-direction: column; min-height: 0; text-decoration: none; color: inherit;
+      background: var(--plitka); border: 1px solid var(--kray); overflow: hidden; }
+    a.plitka:hover, a.plitka:focus-visible { border-color: var(--akcent); outline: none; }
+    a.plitka:hover img { filter: brightness(1.15); }
+    .plitka img { display: block; flex: 1 1 auto; min-height: 0; width: 100%; object-fit: cover; }
+    .plitka b { display: block; padding: 8px 10px 2px; font-size: 15px; letter-spacing: 0.1em; color: var(--akcent); }
+    .plitka span { display: block; padding: 0 10px 9px; font-size: 12px; line-height: 1.3; color: var(--tekst); }
+    .plitka.glavnaya { grid-column: span 2; }
+    .plitka.glavnaya b { font-size: 17px; }
+    /* Телефон стоя: две колонки, четыре ряда. */
+    @media (max-width: 700px) and (orientation: portrait) {
+      body { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
+      main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .plitka b, .plitka.glavnaya b { font-size: 13px; padding: 6px 8px 1px; }
+      .plitka span { font-size: 11px; padding: 0 8px 6px; }
+      header p { display: none; }
+    }
+    /* Низкий экран (телефон боком): подпись короче, плитки ниже. */
+    @media (max-height: 480px) {
+      body { padding: 8px 12px; gap: 6px; }
+      header p { display: none; }
+      .plitka b, .plitka.glavnaya b { font-size: 12px; padding: 4px 8px 0; }
+      .plitka span { font-size: 10px; padding: 0 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ТЕХНОМАГИЯ</h1>
+      <p>Магия по счётчику Облмагсбыта. Выбери, куда пойти — партия начнётся сразу.</p>
+    </div>
+    <a class="nasayt" href="https://aka-gst.ru/#games">НА САЙТ</a>
+  </header>
+  <main>
+    <a class="plitka glavnaya" data-rezhim="hab" href="derevnya.html?srazu&amp;hab"><img src="art/hab/derevnya.jpg" alt=""><b>ИГРАТЬ · ПОСЛЕДНЯЯ ЛИНИЯ</b><span>Деревня с дверями: Сторожка, Двор за сажей. Стихии — из украденных банок</span></a>
+    <a class="plitka" data-rezhim="komnata" href="komnata.html?srazu"><img src="art/hab/komnata.jpg" alt=""><b>КОМНАТА</b><span>Отдельно: банка в сторожке, пять способов, квитанция</span></a>
+    <a class="plitka" data-rezhim="lestnica" href="igra.html?lestnica&amp;srazu"><img src="art/hab/lestnica.jpg" alt=""><b>БАШНЯ</b><span>Обучение: одна стихия → две → три</span></a>
+    <a class="plitka" data-rezhim="krysha" href="igra.html?krysha&amp;srazu"><img src="art/hab/krysha.jpg" alt=""><b>КРЫША</b><span>Вертикаль: бочка, крыша, присед, окно</span></a>
+    <a class="plitka" data-rezhim="dvor" href="igra.html?dvor&amp;srazu"><img src="art/hab/dvor.jpg" alt=""><b>ДВОР АЛХИМИКА</b><span>Кристалл из сарая на скале — четыре способа</span></a>
+    <a class="plitka" data-rezhim="svecha" href="igra.html?svecha&amp;srazu"><img src="art/hab/svecha.jpg" alt=""><b>СВЕЧА</b><span>Выбей ветром бочку — свеча падает в сено</span></a>
+    <a class="plitka" data-rezhim="laboratoriya" href="igra.html?laboratoriya&amp;srazu"><img src="art/hab/laboratoriya.jpg" alt=""><b>ЛАБОРАТОРИЯ</b><span>Все материалы мира: стихия по всем сразу</span></a>
+  </main>
+  <script>
+    /* Счётчик: какой режим выбрали (только имя режима, ничего о человеке). Молча глохнет. */
+    document.querySelectorAll('a.plitka').forEach(function (a) {
+      a.addEventListener('click', function () {
+        try { if (window.umami && typeof window.umami.track === 'function') window.umami.track('hab-vybor', { rezhim: a.dataset.rezhim }); } catch (e) { /* счётчик не мешает */ }
+      });
+    });
+  </script>
+</body>
+</html>

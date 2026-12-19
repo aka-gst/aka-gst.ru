@@ -17,8 +17,13 @@
  * смотрят в одну сторону, и перевод — тождество.
  */
 
-import { TILE, TILE_SIZE } from '../level.js';
+import { TILE, TILE_SIZE, supportHeight } from '../level.js';
 import { groundAxes, screenToGround, worldToScreen, cutLimit, WALL_H } from './camera.js';
+/* Объекты мира (src/obekty/): выбор по лучу в их объёме. */
+import { obektNaLuche } from '../obekty/vybor.js';
+/* Высота точки прицела в ступенях (отзыв 22.10, п.19): снаряд с бочки
+   летит к точке и по высоте (src/mir/pricel.js). */
+import { verh, VYSOTA_PULI, STUPEN } from '../obekty/obekt.js';
 
 const T = TILE_SIZE;
 
@@ -28,7 +33,11 @@ const T = TILE_SIZE;
    ?vid=2d   — плоский вид на любом уровне (запасной путь, если объём на
                чьём-то телефоне не тянет или врёт);
    ?vid=iso  — изометрия на любом уровне, включая старую кампанию;
-   ?lestnica — изометрия по умолчанию (решение Сергея 03.10).
+   ?lestnica — изометрия по умолчанию (решение Сергея 03.10);
+   ?krysha   — тоже: высоту читают в объёме (вертикаль, 06.10);
+   ?laboratoriya — тоже: витрина химии смотрится в объёме (06.10).
+   ?svecha   — тоже: свеча на бочке и её падение видны только в объёме.
+   ?komnata  — тоже: это «Двор алхимика» со своими словами (21.11).
    Старая кампания по умолчанию остаётся плоской — она принята в 2D, и
    «улучшить заодно» здесь значило бы сломать принятое (свод, п.15).
    --------------------------------------------------------- */
@@ -39,7 +48,8 @@ export function pickView(search = '', entry = null) {
   const word = named ? named[1].toLowerCase() : '';
   if (word === '2d' || word === 'flat' || word === 'плоский') return '2d';
   if (word === 'iso' || word === 'uo' || word === 'изо') return 'iso';
-  return entry === 'lestnica' ? 'iso' : '2d';
+  /* svoy — этаж из редактора (src/entry.js, svoyEtazh). */
+  return ['lestnica', 'krysha', 'svecha', 'laboratoriya', 'dvor', 'komnata', 'derevnya', 'derevnya2', 'poligon', 'svoy'].includes(entry) ? 'iso' : '2d';
 }
 
 /* ---------------------------------------------------------
@@ -74,7 +84,7 @@ export function pageZoom(dpr, baseDpr) {
    КЛАВИШИ КАМЕРЫ
    ---------------------------------------------------------
    Только те, что игра не занимает: у неё WASD, стрелки, 1–5, правый
-   Shift, пробел, Enter, J, Q, Backspace, B, Tab, Esc, P, M, R. Что
+   Shift, пробел, Enter, J, Q, Backspace, B, Tab, Esc, P, M, R, C, V. Что
    пересечений нет, проверяет tests/vid-vvod.mjs по тексту main.js —
    новая игровая клавиша, совпавшая с камерой, покраснит прогон.
    --------------------------------------------------------- */
@@ -141,6 +151,8 @@ export function screenAngleToWorld(yaw, pitch, angle) {
 
    1. фигура — середина тела на экране ближе радиуса тела: берётся сама
       фигура;
+   1а. объект (бочка, свеча, ящик — src/obekty/) — луч в его объёме,
+      сверху вниз: свеча на бочке раньше бочки (obektNaLuche);
    2. высокая клетка — луч идёт сверху вниз, первая клетка, чья высота
       (с поправкой на срез стен у героя: срезанная стена — пенёк, и за ней
       видно пол) выше луча, — её середина;
@@ -153,11 +165,12 @@ const HEIGHTS = (() => {
   for (const [name, v] of Object.entries({
     WALL: WALL_H, DOOR: WALL_H, WOOD: WALL_H, METAL: WALL_H, FORCE: WALL_H, FORCE_OFF: WALL_H, GLASS: WALL_H,
     CRYSTAL: 1.4, PANEL: 1.25, BARREL: 0.78, BOULDER: 0.7, HAY: 0.62, TABLE: 0.6, DRIFT: 0.45,
+    ROOF: WALL_H, WINDOW: WALL_H, LOG: WALL_H, OIL: 0.78,
   })) if (Number.isInteger(TILE[name])) h.set(TILE[name], v);
   return h;
 })();
 /* Стены и двери режутся у героя (срез 1), предметы — нет (срез 3, редеют). */
-const CUT_TILES = new Set(['WALL', 'DOOR', 'WOOD', 'METAL', 'FORCE', 'FORCE_OFF', 'GLASS']
+const CUT_TILES = new Set(['WALL', 'DOOR', 'WOOD', 'METAL', 'FORCE', 'FORCE_OFF', 'GLASS', 'ROOF', 'WINDOW', 'LOG']
   .filter((n) => Number.isInteger(TILE[n])).map((n) => TILE[n]));
 
 export function cellHeight(world, tx, ty, cut = null) {
@@ -177,10 +190,18 @@ function figures(world) {
   return out;
 }
 
+/* Куда в клетке целиться по высоте (ступени): в середину того, на что
+   можно встать (бочка, стол — 0,5), в стену и на пол — у пола. */
+function vysotaKletki(world, tx, ty) {
+  const s = supportHeight(world.tiles[ty * world.w + tx]);
+  return s === null || !(s > 0) ? 0 : s - 0.5;
+}
+
 /*
  * spec — кадр камеры (camera.update), cssX/cssY — точка от левого
  * верхнего угла холста. Ответ — точка мира в его точках (x, y как у
- * world.player) и что под указателем: 'figure' | 'cell' | 'ground'.
+ * world.player) и что под указателем: 'figure' | 'cell' | 'ground';
+ * h — высота точки в ступенях (как levelOf героя): куда лететь снаряду.
  * null — луч пола не встретил (такого у изометрии не бывает, но
  * обязанность сказать «не знаю» лучше выдуманной точки).
  */
@@ -195,21 +216,27 @@ export function pickWorld(spec, world, cssX, cssY) {
     if (d <= r && (!best || d < best.d)) best = { d, f };
   }
   if (best) {
-    return { x: best.f.x, y: best.f.y, tx: Math.floor(best.f.x / T), ty: Math.floor(best.f.y / T), kind: 'figure', target: best.f };
+    return { x: best.f.x, y: best.f.y, tx: Math.floor(best.f.x / T), ty: Math.floor(best.f.y / T), kind: 'figure', target: best.f, h: best.f.level || 0 };
   }
+
+  const o = obektNaLuche(world, (hp) => {
+    const q = screenToGround(spec, cssX, cssY, hp / T);
+    return q && { x: q.x * T, y: q.z * T };
+  });
+  if (o) return { x: o.x, y: o.y, tx: Math.floor(o.x / T), ty: Math.floor(o.y / T), kind: 'obekt', target: o, h: ((o.z + verh(o)) / 2 - VYSOTA_PULI) / STUPEN };
 
   const cut = spec.cut && spec.cut.on ? spec.cut : null;
   for (let h = WALL_H + 0.1; h > 0.02; h -= 0.05) {
     const p = screenToGround(spec, cssX, cssY, h);
     if (!p) break;
     if (cellHeight(world, p.tx, p.ty, cut) >= h) {
-      return { x: (p.tx + 0.5) * T, y: (p.ty + 0.5) * T, tx: p.tx, ty: p.ty, kind: 'cell' };
+      return { x: (p.tx + 0.5) * T, y: (p.ty + 0.5) * T, tx: p.tx, ty: p.ty, kind: 'cell', h: vysotaKletki(world, p.tx, p.ty) };
     }
   }
 
   const g = screenToGround(spec, cssX, cssY, 0);
   if (!g) return null;
-  return { x: g.x * T, y: g.z * T, tx: g.tx, ty: g.ty, kind: 'ground' };
+  return { x: g.x * T, y: g.z * T, tx: g.tx, ty: g.ty, kind: 'ground', h: 0 };
 }
 
 /*

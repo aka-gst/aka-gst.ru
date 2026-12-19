@@ -1,0 +1,15 @@
+{
+  "name": "zamki",
+  "version": "1.1.0",
+  "source": "aka-gst/vskrytie@565aae6 VSKRYTIE_POKAZHET/src/locks/ (Вскрытие 10.4): lock-core, false-set-v84, acoustic-lock-v82, grid-relay-v80, tactile-control — побайтно; с 1.1.0 rentgen.js — ступени рентгена из aka-gst/QueQuest@6ebbc84 (src/game/locks/rewards.js xrayTier, overlay.js drawSvg)",
+  "needs": {},
+  "files": {
+    "src/acoustic-lock-v82.js": "831abe9a11d8f836cd407e6e2dfecd1b0de3bdfd4473eee029a3781aadd69ba2",
+    "src/false-set-v84.js": "daa08d01c12a1fe549a27b56138fc06111c03681518749d9e94f26a129f27fe4",
+    "src/grid-relay-v80.js": "9cc488a2ba7f733d105d1b0b1ee3f36fc31e160aa7a401ec56aebda6cd4fb4e0",
+    "src/lock-core.js": "19b974cf92c80ae28a938ac33b88471b35a5832765e183af6759cc84c754509b",
+    "src/rentgen.js": "4a061495b2ed2a1a0e5d82d5e6e447b932fd18b3ad29f52324b80ea8a41ca387",
+    "src/tactile-control.js": "0123d03d8ff44788517c6f883f1d4e1229dd3826dcd1e837bb0ded9b98faf759"
+  },
+  "tag": "v1.1.0 f1030ce932c045558e51269c4420aed069cdbb2a"
+}

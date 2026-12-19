@@ -17,7 +17,9 @@
  *   arson    сжёг или разбил чужое: дерево, солому, створку, скамью;
  *   hack     замкнул или взломал щиток, заведённый на тревогу (щиток
  *            учебных ворот к рву не заведён — `alarm: false`);
- *   theft    взял ядро.
+ *   theft    взял ядро;
+ *   karman   стащил из кармана или поднял чужую монету — только на этаже
+ *            с законом UO (src/zakon/rozysk.js: крик, розыск).
  *
  * ДОНОС. Увидевший бежит к ближайшему стражу, до которого можно
  * дойти (поиск в ширину по клеткам, огонь — стена), и, добежав,
@@ -53,6 +55,10 @@ import { litAt, seen as litTarget } from './svet.js';
 import { noteAlarm, hasSight, TILE_SIZE } from '../world.js';
 import { blocksMove, TILE } from '../level.js';
 import { GROUND } from '../field.js';
+import { zanyatyeKletki } from '../obekty/prepyatstviya.js';
+import { crimeSeen } from './tolchok.js';
+import { witnessReact, witnessSpeed, reportLine } from './reakcii.js';
+import { ZAKON, zakonVkl, prostitRanniy } from '../zakon/rozysk.js';
 
 /* Бежит быстрее идущего стража (53) и медленнее игрока (191): догнать и
    перехватить можно, но не стоя на месте. */
@@ -62,7 +68,7 @@ export const REPORT_REACH = 40;
 /* Чужое: то, что горит или ломается и не стоит в стене. */
 const PROPERTY = new Set([TILE.WOOD, TILE.HAY, TILE.DOOR, TILE.TABLE]);
 /* Номер вида для счётчика: только числа (правило 30). */
-export const CRIME_CODE = { kill: 1, assault: 2, arson: 3, hack: 4, theft: 5 };
+export const CRIME_CODE = { kill: 1, assault: 2, arson: 3, hack: 4, theft: 5, karman: 6 };
 
 const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -91,6 +97,14 @@ export function crimeOf(world, event) {
       return at('hack');
     }
     case 'core-taken': return { kind: 'theft', x: world.player.x, y: world.player.y };
+    /* Карман (src/zakon/rozysk.js): удачная кража и подбор чужой монеты.
+       Место — где стоял герой; жертва ловит сама только конусом. */
+    case 'karmannik':
+      if (!event.ok || !zakonVkl(world) || !ZAKON.karman) return null;
+      return { kind: 'karman', x: world.player.x, y: world.player.y, zhertva: event.strazh ?? null };
+    case 'coin-picked':
+      if (!event.chuzhaya || !zakonVkl(world) || !ZAKON.karman) return null;
+      return { kind: 'karman', x: world.player.x, y: world.player.y, zhertva: event.strazh ?? null };
     default: return null;
   }
 }
@@ -109,6 +123,9 @@ export function updateWitnesses(world, dt) {
 
   /* Кражу на глазах у стража — ТРЕВОГА сразу: вора видели, место знают. */
   if (crimes.some((c) => c.kind === 'theft')) theftSeenByGuards(world);
+  /* Остальное на глазах у стража, видящего и тебя, — бой сразу, мимо
+     лестницы реакции (06.10, п.3.9; tolchok.js, crimeSeen). */
+  else crimeSeen(world, crimes);
 
   for (const civ of world.civilians) {
     const w = civ.witness;
@@ -128,6 +145,9 @@ export function updateWitnesses(world, dt) {
         w.crime = crime;
         w.since = world.time;
         world.events.push({ type: 'witness', x: civ.x, y: civ.y, kind: crime.kind });
+        /* Убийство — крик и бегом, нападение — тревожно и шагом
+           (06.10, п.3.10; reakcii.js). */
+        w.mood = witnessReact(world, civ, crime);
         break;
       }
     }
@@ -166,6 +186,7 @@ function distances(world, from) {
   const queue = new Int32Array(world.w * world.h);
   let head = 0;
   let tail = 0;
+  const zan = zanyatyeKletki(world);
   field[from] = 0;
   queue[tail++] = from;
   while (head < tail) {
@@ -177,7 +198,8 @@ function distances(world, from) {
       const ny = ay + dy;
       if (nx < 0 || ny < 0 || nx >= world.w || ny >= world.h) continue;
       const idx = ny * world.w + nx;
-      if (field[idx] !== -1 || !passable(world, idx)) continue;
+      /* Вещь на полу — для пути стена (src/obekty/prepyatstviya.js). */
+      if (field[idx] !== -1 || !passable(world, idx) || (zan && zan.has(idx))) continue;
       field[idx] = field[at] + 1;
       queue[tail++] = idx;
     }
@@ -241,13 +263,14 @@ function runToGuard(world, civ, w, dt) {
   const dx = tx - civ.x;
   const dy = ty - civ.y;
   const len = Math.hypot(dx, dy) || 1;
-  const step = Math.min(RUN_SPEED * dt, len);
+  const speed = witnessSpeed(w, RUN_SPEED);
+  const step = Math.min(speed * dt, len);
   const nx = civ.x + (dx / len) * step;
   const ny = civ.y + (dy / len) * step;
   if (passable(world, cellOf(world, { x: nx, y: civ.y }))) civ.x = nx;
   if (passable(world, cellOf(world, { x: civ.x, y: ny }))) civ.y = ny;
-  civ.vx = (dx / len) * RUN_SPEED;
-  civ.vy = (dy / len) * RUN_SPEED;
+  civ.vx = (dx / len) * speed;
+  civ.vy = (dy / len) * speed;
   civ.angle = Math.atan2(dy, dx);
   w.ran += step;
 }
@@ -257,6 +280,10 @@ function report(world, civ, w, guard) {
   w.state = 'reported';
   civ.vx = 0;
   civ.vy = 0;
+  reportLine(world, civ, w);
+  /* Ранний донос о поджоге или замыкании (src/zakon/rozysk.js, RANNIY):
+     страж окрикнул — и всё: ни тревоги, ни обыска, ни розыска. */
+  if (prostitRanniy(world, guard, crime)) return;
   /* Кражу видели — знают вора и место: ТРЕВОГА. Остальное — ПОИСК на
      месте преступления: что и где, но не кто и не куда ушёл. */
   noteAlarm(world, crime.kind === 'theft' ? 'spot' : 'report', crime.x, crime.y);

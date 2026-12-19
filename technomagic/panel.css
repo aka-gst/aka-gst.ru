@@ -1,0 +1,909 @@
+/* =========================================================
+   НИЖНЯЯ ПАНЕЛЬ, ТРИ ВИДА (27.10; Сергей про деревню v2: «интерфейс
+   получше сделай, особенно снизу кнопки»). Вид — атрибут <body
+   data-panel>, ставит src/glavnoe/panel.js по ?panel=a|b|c (без него —
+   вид по умолчанию, ?panel=0 — панель до 27.10). Только объёмный вид:
+   компьютер (мышь, окно шире 760) и телефон стоя. Телефон боком и плоский
+   вид — как были.
+
+     a  ЩИТОК     панель щитка подстанции: эмаль, медная рамка, клёпки;
+                  в шве между стихиями и действиями — стрелочный счётчик
+                  заряда посоха; действия — карболитовые кнопки с цветным
+                  пояском, ПУСК — красная;
+     b  ТИХО      без подложек: стихии крупнее, действия значками,
+                  подпись и клавиша — при наведении; ПУСК — круг в шве;
+     c  КРИСТАЛЛ  стихии сидят на медной шине, шина ведёт в кристалл ПУСК
+                  посередине; заряд — то, насколько кристалл налит.
+
+   Общее: кнопки одного ряда — одного размера (свод п.13), касание ≥ 44,
+   на телефоне полка ниже прежней (138 точек вместо 170) и ни одной кнопки
+   на поле. Заряд числом без единиц (--zd, --cd на #pad и #zaryad) ставит
+   src/glavnoe/hud.js, zaryadPaneli. Замер и кадры — tools/zamer-paneli.mjs.
+   ========================================================= */
+
+/* Значки действий (маской, цвет — currentColor). */
+#btnJump { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E"); }
+#btnCrouch { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E"); }
+#btnStrike { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20L15 9'/%3E%3Ccircle cx='17.5' cy='6.5' r='2.6'/%3E%3Cpath d='M13 3.5l1 1.8M21 11l-1.8-1M20.5 3.5L19 5'/%3E%3C/svg%3E"); }
+#btnTaktika { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h10M7 21h10'/%3E%3Cpath d='M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9'/%3E%3C/svg%3E"); }
+#btnTaktika[data-on="1"] { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5l11 7-11 7z'/%3E%3C/svg%3E"); }
+#btn-dump-shelf { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E"); }
+
+/* =========================================================
+   КОМПЬЮТЕР
+   ========================================================= */
+@media (pointer: fine) and (min-width: 760px) {
+  body.vid-iso[data-panel] #pad .pad-key { position: relative; }
+  /* Прежний #pad полупрозрачен (.82) — сквозь кнопки просвечивало поле. */
+  body.vid-iso[data-panel] #pad { opacity: 1; }
+  /* Шов между стихиями и действиями — шириной --sh, середина там же, где
+     был шов до 27.10 (50% + --shov + 4): в шве живёт счётчик (а) или ПУСК
+     (б, в). --shov у каждого вида свой — так панель стоит по центру. */
+  body.vid-iso[data-panel] #daemons { right: calc(50% - var(--shov) - 4px + var(--sh) / 2); }
+  body.vid-iso[data-panel] #pad { left: calc(50% + var(--shov) + 4px + var(--sh) / 2); }
+  body.vid-iso[data-panel] .hud { right: calc(50% - var(--shov) - 4px + var(--sh) / 2); }
+  body.vid-iso[data-panel] #stance { left: calc(50% + var(--shov) + 4px + var(--sh) / 2); }
+  /* СТОП — сразу за действиями, где бы ни кончился их ряд (без якоря —
+     прежняя арифметика style.css). */
+  @supports (anchor-name: --pad) {
+    body.vid-iso[data-panel] #pad { anchor-name: --pad; }
+    body.vid-iso[data-panel] #btnTaktika { position-anchor: --pad; }
+  }
+  /* Клавиша — в углу кнопки (а и в), подпись — при наведении (б). */
+  body.vid-iso[data-panel="a"] #pad .pad-small::after,
+  body.vid-iso[data-panel="a"] #btnTaktika::after,
+  body.vid-iso[data-panel="c"] #pad .pad-small::after,
+  body.vid-iso[data-panel="c"] #btnTaktika::after {
+    content: attr(data-klav);
+    position: absolute;
+    left: 4px;
+    top: 3px;
+    font: 800 8px/1 var(--mono);
+    letter-spacing: 0;
+    opacity: .7;
+  }
+
+  /* ---------- а · ЩИТОК ---------- */
+  body.vid-iso[data-panel="a"] {
+    --shov: 40px; --sh: 96px; --yach: 48px; --nizP: 12px;
+    --med: #c8783a; --med-sv: #f2b47c; --med-t: #6b3414;
+    --zaklepki:
+      radial-gradient(circle at 7px 7px, var(--med-sv) 0 1.5px, var(--med-t) 2.3px, transparent 2.9px),
+      radial-gradient(circle at calc(100% - 7px) 7px, var(--med-sv) 0 1.5px, var(--med-t) 2.3px, transparent 2.9px),
+      radial-gradient(circle at 7px calc(100% - 7px), var(--med-sv) 0 1.5px, var(--med-t) 2.3px, transparent 2.9px),
+      radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--med-sv) 0 1.5px, var(--med-t) 2.3px, transparent 2.9px);
+    --emal: linear-gradient(180deg, #2f3a35, #1a211f);
+  }
+  body.vid-iso[data-panel="a"] #daemons,
+  body.vid-iso[data-panel="a"] #pad {
+    gap: 5px;
+    padding: 6px 14px;
+    border: 2px solid var(--med);
+    border-radius: 6px;
+    background: var(--zaklepki), var(--emal);
+    box-shadow: 0 6px 18px #000b, inset 0 1px 0 #ffffff1c, inset 0 -2px 0 #0009;
+  }
+  body.vid-iso[data-panel="a"] #pad { bottom: var(--nizP); }
+  /* Медная перемычка через шов: две половины щитка — одна панель. */
+  body.vid-iso[data-panel="a"] #daemons::before {
+    content: '';
+    position: absolute;
+    left: 100%;
+    bottom: 18px;
+    width: calc(var(--sh) + 4px);
+    height: 12px;
+    background: linear-gradient(180deg, var(--med-sv), var(--med) 45%, var(--med-t));
+    box-shadow: 0 2px 4px #0009;
+  }
+  /* Стихии — в гнёздах. */
+  body.vid-iso[data-panel="a"] #daemons .daemon-key {
+    border: 1px solid #000;
+    border-radius: 5px;
+    background: #0b100f;
+    box-shadow: inset 0 2px 5px #000d, 0 1px 0 #ffffff14;
+  }
+  body.vid-iso[data-panel="a"] #daemons .daemon-key:hover { background: #16201d; }
+  body.vid-iso[data-panel="a"] #daemons .daemon-key[data-active="1"] { background: #26332f; box-shadow: inset 0 2px 5px #000d, 0 0 10px currentColor; }
+  /* Действия — карболит с цветным пояском. */
+  body.vid-iso[data-panel="a"] #pad .pad-key,
+  body.vid-iso[data-panel="a"] #btnTaktika {
+    width: 56px;
+    min-width: 56px;
+    height: var(--yach);
+    min-height: var(--yach);
+    padding: 8px 2px 0;
+    border: 1px solid #000;
+    border-bottom: 4px solid var(--poyas, #3dd6c4);
+    border-radius: 5px;
+    background: linear-gradient(180deg, #3d3029, #1c1410);
+    color: #f1e2c0;
+    font: 800 9px/1.1 var(--mono);
+    letter-spacing: .04em;
+    box-shadow: inset 0 1px 0 #ffffff26, 0 2px 0 #000;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="a"] #pad .pad-key:hover,
+  body.vid-iso[data-panel="a"] #btnTaktika:hover { background: linear-gradient(180deg, #4a3a31, #241a15); }
+  body.vid-iso[data-panel="a"] #pad .pad-key.is-held,
+  body.vid-iso[data-panel="a"] #btnTaktika.is-held { transform: translateY(2px); border-bottom-width: 2px; }
+  body.vid-iso[data-panel="a"] #btnStrike { --poyas: #ffc95a; }
+  body.vid-iso[data-panel="a"] #btnTaktika { --poyas: #b483ff; }
+  body.vid-iso[data-panel="a"] #pad .pad-big {
+    --poyas: #4d0a10;
+    padding-top: 0;
+    background: linear-gradient(180deg, #ea5059, #9a1d26);
+    color: #fff4e8;
+    font-size: 11px;
+    text-shadow: 0 1px 0 #5a0b12;
+  }
+  body.vid-iso[data-panel="a"] #pad .pad-big:hover { background: linear-gradient(180deg, #f2646c, #a8242e); }
+  body.vid-iso[data-panel="a"] #btnTaktika[data-on="1"] { background: linear-gradient(180deg, #b483ff, #6d3fc0); color: #0b0713; }
+  body.vid-iso[data-panel="a"] #btnTaktika {
+    bottom: calc(var(--nizP) + 8px);
+    left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 2px + 14px + 56px + 14px + 2px + 8px);
+  }
+  body.vid-iso[data-panel="a"]:has(#btnJump:not([hidden])) #btnTaktika { left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 2px + 14px + 4 * 56px + 3 * 5px + 14px + 2px + 8px); }
+  @supports (anchor-name: --pad) {
+    body.vid-iso[data-panel="a"] #btnTaktika,
+    body.vid-iso[data-panel="a"]:has(#btnJump:not([hidden])) #btnTaktika { left: calc(anchor(right) + 8px); bottom: calc(anchor(bottom) + 8px); }
+  }
+  /* Счётчик заряда в шве: полукруглая шкала, стрелка — заряд, синяя риска
+     — цена того, что в руке; красный сектор — почти пусто. */
+  body.vid-iso[data-panel="a"] #daemons .zaryad {
+    top: auto;
+    right: auto;
+    bottom: 4px;
+    left: calc(100% + 2px + (var(--sh) - 78px) / 2);
+    z-index: 2;
+    width: 78px;
+    height: 46px;
+    box-sizing: border-box;
+    border: 2px solid var(--med);
+    border-bottom-width: 3px;
+    border-radius: 78px 78px 6px 6px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 100%, #f1e7cf 0 24px, transparent 24.5px),
+      repeating-conic-gradient(from -90deg at 50% 100%, #2a241b 0deg 1.4deg, transparent 1.4deg 18deg),
+      conic-gradient(from -90deg at 50% 100%, #d23b3b 0deg 18deg, transparent 18deg),
+      #f1e7cf;
+    box-shadow: 0 4px 10px #000c, inset 0 2px 4px #0006;
+  }
+  body.vid-iso[data-panel="a"] #daemons .zaryad::before {
+    content: 'ЗАРЯД';
+    right: 0;
+    left: 0;
+    top: auto;
+    bottom: 10px;
+    color: #4a3d2c;
+    font: 800 7px/1 var(--mono);
+    letter-spacing: .14em;
+    text-align: center;
+  }
+  body.vid-iso[data-panel="a"] #daemons .zaryad::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, var(--med-sv), var(--med-t));
+  }
+  body.vid-iso[data-panel="a"] #daemons .zaryad i {
+    top: auto;
+    bottom: 0;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 36px;
+    background: #a3121c;
+    box-shadow: none;
+    transform-origin: 50% 100%;
+    transform: rotate(calc(var(--zd, 1) * 180deg - 90deg));
+    transition: transform .2s ease-out;
+  }
+  body.vid-iso[data-panel="a"] #daemons .zaryad b {
+    top: auto;
+    bottom: 0;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 41px;
+    background: linear-gradient(to top, transparent 30px, #0d6e86 30px);
+    transform-origin: 50% 100%;
+    transform: rotate(calc(var(--cd, 0) * 180deg - 90deg));
+  }
+  body.vid-iso[data-panel="a"] #daemons .zaryad[data-pust="1"] { animation: chargePulse .4s linear infinite alternate; }
+  body.vid-iso[data-panel="a"] .hud { bottom: calc(var(--nizP) + 78px); }
+  body.vid-iso[data-panel="a"] #stance { bottom: calc(var(--nizP) + 78px); }
+
+  /* ---------- б · ТИХО ---------- */
+  body.vid-iso[data-panel="b"] { --shov: 110px; --sh: 80px; --yach: 56px; --nizP: 14px; }
+  body.vid-iso[data-panel="b"] #daemons,
+  body.vid-iso[data-panel="b"] #pad {
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key {
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    filter: drop-shadow(0 3px 5px #000d);
+    transition: transform .1s;
+  }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key::after { inset: 2px; }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key:is([data-element="talk"], [data-element="coin"]) { border: 1px solid #7ffcff44; background: #061013d9; }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key:is([data-element="talk"], [data-element="coin"]):hover { background: #0c1c1e; }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key:hover { background: none; transform: translateY(-3px); }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key[data-active="1"] { background: none; transform: translateY(-3px); filter: drop-shadow(0 0 8px currentColor); }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key b {
+    top: auto;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 4px;
+    border: 1px solid #7ffcff33;
+    font-size: 8px;
+  }
+  body.vid-iso[data-panel="b"] #daemons .zaryad { top: auto; bottom: -14px; left: 8px; right: 8px; height: 3px; border-radius: 2px; }
+  body.vid-iso[data-panel="b"] #daemons .zaryad::before { content: none; }
+  body.vid-iso[data-panel="b"] #pad { bottom: calc(var(--nizP) + 5px); align-items: center; }
+  body.vid-iso[data-panel="b"] #pad .pad-small,
+  body.vid-iso[data-panel="b"] #btnTaktika {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    min-height: 46px;
+    padding: 0;
+    border: 1px solid #7ffcff55;
+    border-radius: 50%;
+    background: #061013d9;
+    color: #d9f5f0;
+    font-size: 0;
+    box-shadow: 0 3px 8px #000c;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="b"] #pad .pad-small[hidden],
+  body.vid-iso[data-panel="b"] #btnTaktika[hidden] { display: none; }
+  body.vid-iso[data-panel="b"] #pad .pad-small::before,
+  body.vid-iso[data-panel="b"] #btnTaktika::before {
+    content: '';
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    -webkit-mask: var(--ik) center / contain no-repeat;
+    mask: var(--ik) center / contain no-repeat;
+  }
+  body.vid-iso[data-panel="b"] #btnStrike { color: #ffd98a; border-color: #ffc95a66; }
+  body.vid-iso[data-panel="b"] #btnTaktika { color: #d9c4ff; border-color: #b483ff88; }
+  body.vid-iso[data-panel="b"] #btnTaktika[data-on="1"] { background: #b483ff; color: #0b0713; }
+  body.vid-iso[data-panel="b"] #pad .pad-small:hover,
+  body.vid-iso[data-panel="b"] #btnTaktika:hover { border-color: #7ffcff; color: #fff; }
+  /* Подпись с клавишей — при наведении, над кнопкой. */
+  body.vid-iso[data-panel="b"] #pad .pad-key::after,
+  body.vid-iso[data-panel="b"] #btnTaktika::after {
+    content: attr(data-podpis);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 8px;
+    border: 1px solid #7ffcff55;
+    border-radius: 4px;
+    background: #061013f2;
+    color: #e8fbf6;
+    font: 800 10px/1 var(--mono);
+    letter-spacing: .06em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s;
+  }
+  body.vid-iso[data-panel="b"] #pad .pad-key:hover::after,
+  body.vid-iso[data-panel="b"] #btnTaktika:hover::after { opacity: 1; }
+  /* ПУСК — круг в шве между стихиями и действиями. */
+  body.vid-iso[data-panel="b"] #pad .pad-big {
+    position: fixed;
+    left: calc(50% + var(--shov) + 4px - 32px);
+    bottom: calc(var(--nizP) - 4px);
+    width: 64px;
+    min-width: 64px;
+    height: 64px;
+    min-height: 64px;
+    border: 2px solid #ffd0de66;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff9cbc, #e23a6e 58%, #8f1740);
+    color: #fff;
+    font: 900 12px var(--mono);
+    letter-spacing: .06em;
+    text-shadow: 0 1px 2px #6a0f2c;
+    box-shadow: 0 0 22px #ff2d9555, 0 4px 10px #000b;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="b"] #pad .pad-big:hover { filter: brightness(1.12); }
+  body.vid-iso[data-panel="b"] #btnTaktika {
+    bottom: calc(var(--nizP) + 5px);
+    left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 46px + 8px);
+  }
+  body.vid-iso[data-panel="b"]:has(#btnJump:not([hidden])) #btnTaktika { left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 3 * 46px + 3 * 8px); }
+  @supports (anchor-name: --pad) {
+    body.vid-iso[data-panel="b"] #btnTaktika,
+    body.vid-iso[data-panel="b"]:has(#btnJump:not([hidden])) #btnTaktika { left: calc(anchor(right) + 8px); bottom: anchor(bottom); }
+  }
+  body.vid-iso[data-panel="b"] .hud { bottom: calc(var(--nizP) + var(--yach) + 26px); }
+
+  /* ---------- в · КРИСТАЛЛ ---------- */
+  body.vid-iso[data-panel="c"] {
+    --shov: 70px; --sh: 100px; --yach: 48px; --nizP: 14px;
+    --med: #c8783a; --med-sv: #f6c08a; --med-t: #6b3414;
+    --shina: linear-gradient(180deg, var(--med-sv), var(--med) 50%, var(--med-t));
+  }
+  body.vid-iso[data-panel="c"] #daemons,
+  body.vid-iso[data-panel="c"] #pad {
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* Шина: от левого края ряда — в кристалл, из кристалла — к действиям. */
+  body.vid-iso[data-panel="c"] #daemons::before,
+  body.vid-iso[data-panel="c"] #pad::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    height: 5px;
+    margin-top: -2px;
+    border-radius: 3px;
+    background: var(--shina);
+    box-shadow: 0 0 8px #ff9a4a44, 0 2px 3px #000a;
+  }
+  body.vid-iso[data-panel="c"] #daemons::before { left: -12px; right: calc(-1 * (var(--sh) / 2 - 32px)); }
+  body.vid-iso[data-panel="c"] #pad::before { left: calc(-1 * (var(--sh) / 2 - 32px)); right: 0; }
+  body.vid-iso[data-panel="c"] #pad:not(:has(.pad-small:not([hidden])))::before { content: none; }
+  body.vid-iso[data-panel="c"] #daemons .daemon-key,
+  body.vid-iso[data-panel="c"] #pad .pad-small,
+  body.vid-iso[data-panel="c"] #btnTaktika {
+    z-index: 1;
+    border: 1px solid #c8783a99;
+    border-top: 2px solid var(--med);
+    border-radius: 6px;
+    background: #0b1211;
+    box-shadow: 0 3px 8px #000c;
+  }
+  body.vid-iso[data-panel="c"] #daemons .daemon-key:hover { background: #142020; }
+  body.vid-iso[data-panel="c"] #daemons .daemon-key[data-active="1"] { background: #1d302d; box-shadow: 0 0 12px currentColor; }
+  body.vid-iso[data-panel="c"] #daemons .zaryad { display: none; }
+  body.vid-iso[data-panel="c"] #pad { bottom: var(--nizP); align-items: center; }
+  body.vid-iso[data-panel="c"] #pad .pad-small,
+  body.vid-iso[data-panel="c"] #btnTaktika {
+    width: 54px;
+    min-width: 54px;
+    height: var(--yach);
+    min-height: var(--yach);
+    padding: 8px 2px 0;
+    color: #f0d9b5;
+    font: 800 9px/1.1 var(--mono);
+    letter-spacing: .04em;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="c"] #btnStrike { color: #ffd98a; }
+  body.vid-iso[data-panel="c"] #btnTaktika { color: #d9c4ff; border-top-color: #b483ff; }
+  body.vid-iso[data-panel="c"] #btnTaktika[data-on="1"] { background: #b483ff; color: #0b0713; }
+  body.vid-iso[data-panel="c"] #pad .pad-small:hover,
+  body.vid-iso[data-panel="c"] #btnTaktika:hover { background: #142020; }
+  body.vid-iso[data-panel="c"] #btnTaktika {
+    bottom: var(--nizP);
+    left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 54px + 10px);
+  }
+  body.vid-iso[data-panel="c"]:has(#btnJump:not([hidden])) #btnTaktika { left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 3 * 54px + 3 * 10px); }
+  @supports (anchor-name: --pad) {
+    body.vid-iso[data-panel="c"] #btnTaktika,
+    body.vid-iso[data-panel="c"]:has(#btnJump:not([hidden])) #btnTaktika { left: calc(anchor(right) + 10px); bottom: anchor(bottom); }
+  }
+  /* Кристалл ПУСК: наливается зарядом снизу, светлая черта — цена того,
+     что в руке (налито ниже черты — не хватит). Пусто — мигает. */
+  body.vid-iso[data-panel="c"] #pad .pad-big {
+    position: fixed;
+    left: calc(50% + var(--shov) + 4px - 34px);
+    bottom: calc(var(--nizP) - 14px);
+    z-index: 2;
+    width: 68px;
+    min-width: 68px;
+    height: 76px;
+    min-height: 76px;
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+    background:
+      linear-gradient(118deg, #ffffff55 0 16%, transparent 16% 52%, #00000038 52%),
+      linear-gradient(to top, transparent calc(var(--cd, 0) * 100% - 1px), #fff calc(var(--cd, 0) * 100% - 1px) calc(var(--cd, 0) * 100% + 1px), transparent calc(var(--cd, 0) * 100% + 1px)),
+      linear-gradient(to top, #ff5d8f 0 calc(var(--zd, 1) * 100%), #3a0f22 calc(var(--zd, 1) * 100%));
+    color: #fff;
+    font: 900 11px var(--mono);
+    letter-spacing: .06em;
+    text-shadow: 0 1px 3px #4a0a20, 0 0 6px #4a0a20;
+    box-shadow: none;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="c"] #pad[data-zaryad="net"] .pad-big {
+    background:
+      linear-gradient(118deg, #ffffff55 0 16%, transparent 16% 52%, #00000038 52%),
+      #ff5d8f;
+  }
+  body.vid-iso[data-panel="c"] #pad[data-zaryad="pust"] .pad-big { animation: chargePulse .4s linear infinite alternate; }
+  body.vid-iso[data-panel="c"] #pad .pad-big:hover { filter: brightness(1.15); }
+  body.vid-iso[data-panel="c"] .hud { bottom: calc(var(--nizP) + 76px); }
+  body.vid-iso[data-panel="c"] #stance { bottom: calc(var(--nizP) + 76px); }
+
+  /* ---------- г · ЩИТОК + КРИСТАЛЛ (выбор Сергея 27.10) ----------
+     Корпус «Щитка» (эмаль, медная рамка, клёпки, карболит с пояском) и
+     сердце «Кристалла»: медная шина идёт от стихий через шов в кристалл
+     ПУСК и дальше к действиям; заряд — только налив кристалла (стрелочного
+     счётчика нет: шкала одна, docs/INTERFEYS-PRAVILA.md). СТОП — внутри
+     правой половины щитка. */
+  body.vid-iso[data-panel="d"] {
+    --shov: 58px; --sh: 92px; --yach: 48px; --nizP: 12px;
+    --med: #c8783a; --med-sv: #f2b47c; --med-t: #6b3414;
+    --shina: linear-gradient(180deg, #f6c08a, var(--med) 50%, var(--med-t));
+    --zaklepki:
+      radial-gradient(circle at 5px 5px, var(--med-sv) 0 1.4px, var(--med-t) 2.1px, transparent 2.7px),
+      radial-gradient(circle at calc(100% - 5px) 5px, var(--med-sv) 0 1.4px, var(--med-t) 2.1px, transparent 2.7px),
+      radial-gradient(circle at 5px calc(100% - 5px), var(--med-sv) 0 1.4px, var(--med-t) 2.1px, transparent 2.7px),
+      radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), var(--med-sv) 0 1.4px, var(--med-t) 2.1px, transparent 2.7px);
+    --emal: linear-gradient(180deg, #2f3a35, #1a211f);
+  }
+  body.vid-iso[data-panel="d"] #daemons,
+  body.vid-iso[data-panel="d"] #pad {
+    gap: 4px;
+    padding: 3px 10px;
+    border: 2px solid var(--med);
+    border-radius: 6px;
+    background: var(--zaklepki), var(--emal);
+    box-shadow: 0 5px 14px #000b, inset 0 1px 0 #ffffff1c, inset 0 -2px 0 #0009;
+  }
+  body.vid-iso[data-panel="d"] #pad { bottom: var(--nizP); align-items: center; }
+  /* Место под СТОП внутри правой половины, пока он виден. */
+  body.vid-iso[data-panel="d"]:has(#btnTaktika:not([hidden])) #pad { padding-right: calc(10px + 54px + 4px); }
+  /* Шина: от левого края стихий — в кристалл; из кристалла — к действиям. */
+  body.vid-iso[data-panel="d"] #daemons::before,
+  body.vid-iso[data-panel="d"] #pad::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 3px;
+    background: var(--shina);
+    box-shadow: 0 0 8px #ff9a4a44, 0 2px 3px #000a;
+  }
+  body.vid-iso[data-panel="d"] #daemons::before { left: 6px; right: calc(-2px - (var(--sh) / 2 - 30px)); }
+  body.vid-iso[data-panel="d"] #pad::before { left: calc(-2px - (var(--sh) / 2 - 30px)); right: 6px; }
+  body.vid-iso[data-panel="d"] #daemons .daemon-key {
+    z-index: 1;
+    border: 1px solid #000;
+    border-radius: 5px;
+    background: #0b100f;
+    box-shadow: inset 0 2px 5px #000d, 0 1px 0 #ffffff14;
+  }
+  body.vid-iso[data-panel="d"] #daemons .daemon-key:hover { background: #16201d; }
+  body.vid-iso[data-panel="d"] #daemons .daemon-key[data-active="1"] { background: #26332f; box-shadow: inset 0 2px 5px #000d, 0 0 10px currentColor; }
+  body.vid-iso[data-panel="d"] #daemons .zaryad { display: none; }
+  body.vid-iso[data-panel="d"] #pad .pad-small,
+  body.vid-iso[data-panel="d"] #btnTaktika {
+    z-index: 1;
+    width: 54px;
+    min-width: 54px;
+    height: var(--yach);
+    min-height: var(--yach);
+    padding: 8px 2px 0;
+    border: 1px solid #000;
+    border-bottom: 4px solid var(--poyas, #3dd6c4);
+    border-radius: 5px;
+    background: linear-gradient(180deg, #3d3029, #1c1410);
+    color: #f1e2c0;
+    font: 800 9px/1.1 var(--mono);
+    letter-spacing: .04em;
+    box-shadow: inset 0 1px 0 #ffffff26, 0 2px 0 #000;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="d"] #pad .pad-small[hidden],
+  body.vid-iso[data-panel="d"] #btnTaktika[hidden] { display: none; }
+  body.vid-iso[data-panel="d"] #pad .pad-small:hover,
+  body.vid-iso[data-panel="d"] #btnTaktika:hover { background: linear-gradient(180deg, #4a3a31, #241a15); }
+  body.vid-iso[data-panel="d"] #pad .pad-small.is-held,
+  body.vid-iso[data-panel="d"] #btnTaktika.is-held { transform: translateY(2px); border-bottom-width: 2px; }
+  body.vid-iso[data-panel="d"] #btnStrike { --poyas: #ffc95a; }
+  body.vid-iso[data-panel="d"] #btnTaktika { --poyas: #b483ff; }
+  body.vid-iso[data-panel="d"] #btnTaktika[data-on="1"] { background: linear-gradient(180deg, #b483ff, #6d3fc0); color: #0b0713; }
+  /* СТОП — отдельный элемент поверх правой половины щитка, а не под ней. */
+  body.vid-iso[data-panel="d"] #btnTaktika { z-index: 10; }
+  body.vid-iso[data-panel="d"] #pad .pad-small::after,
+  body.vid-iso[data-panel="d"] #btnTaktika::after {
+    content: attr(data-klav);
+    position: absolute;
+    left: 4px;
+    top: 3px;
+    font: 800 8px/1 var(--mono);
+    letter-spacing: 0;
+    opacity: .7;
+  }
+  /* СТОП — последним местом внутри правой половины: левый край половины
+     плюс рамка, поле и столько кнопок, сколько их видно (0, 1 или 3). */
+  body.vid-iso[data-panel="d"] #btnTaktika {
+    bottom: calc(var(--nizP) + 5px);
+    left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 2px + 10px);
+  }
+  body.vid-iso[data-panel="d"]:has(#btnStrike:not([hidden])) #btnTaktika { left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 2px + 10px + 54px + 4px); }
+  body.vid-iso[data-panel="d"]:has(#btnJump:not([hidden])) #btnTaktika { left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 2px + 10px + 2 * 54px + 2 * 4px); }
+  body.vid-iso[data-panel="d"]:has(#btnJump:not([hidden])):has(#btnStrike:not([hidden])) #btnTaktika { left: calc(50% + var(--shov) + 4px + var(--sh) / 2 + 2px + 10px + 3 * 54px + 3 * 4px); }
+  /* Кристалл ПУСК в шве: наливается снизу, светлая черта — цена в руке. */
+  body.vid-iso[data-panel="d"] #pad .pad-big {
+    position: fixed;
+    left: calc(50% + var(--shov) + 4px - 32px);
+    bottom: calc(var(--nizP) - 4px);
+    z-index: 2;
+    width: 64px;
+    min-width: 64px;
+    height: 72px;
+    min-height: 72px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+    background:
+      linear-gradient(118deg, #ffffff55 0 16%, transparent 16% 52%, #00000038 52%),
+      linear-gradient(to top, transparent calc(var(--cd, 0) * 100% - 1px), #fff calc(var(--cd, 0) * 100% - 1px) calc(var(--cd, 0) * 100% + 1px), transparent calc(var(--cd, 0) * 100% + 1px)),
+      linear-gradient(to top, #ff5d8f 0 calc(var(--zd, 1) * 100%), #3a0f22 calc(var(--zd, 1) * 100%));
+    color: #fff;
+    font: 900 11px var(--mono);
+    letter-spacing: .06em;
+    text-shadow: 0 1px 3px #4a0a20, 0 0 6px #4a0a20;
+    box-shadow: none;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="d"] #pad[data-zaryad="net"] .pad-big {
+    background: linear-gradient(118deg, #ffffff55 0 16%, transparent 16% 52%, #00000038 52%), #ff5d8f;
+  }
+  body.vid-iso[data-panel="d"] #pad[data-zaryad="pust"] .pad-big { animation: chargePulse .4s linear infinite alternate; }
+  body.vid-iso[data-panel="d"] #pad .pad-big:hover { filter: brightness(1.15); }
+  body.vid-iso[data-panel="d"] .hud { bottom: calc(var(--nizP) + 74px); }
+  body.vid-iso[data-panel="d"] #stance { bottom: calc(var(--nizP) + 74px); }
+}
+
+/* =========================================================
+   ТЕЛЕФОН СТОЯ
+   =========================================================
+   Полка в два ряда вместо трёх: сверху стихии (во всю ширину), снизу
+   УДАР · ПРЫГАТЬ · ПРИСЕСТЬ · СБРОС · СТОП (места постоянные — ряд не
+   перестраивается под пальцем) и ПУСК справа. 12 + 52 + 8 + 50 + 16 =
+   138 точек против 170: поле выше на 32 точки. */
+@media (pointer: coarse) and (orientation: portrait),
+       (max-width: 700px) and (orientation: portrait) {
+  body.vid-iso[data-panel] {
+    --r2: 52px;
+    --r1: 50px;
+    --shelf: calc(var(--sb) + 126px);
+    --p5: calc((100vw - 24px - 96px - 8px - 24px) / 5);
+    --lev: max(12px, env(safe-area-inset-left));
+  }
+  /* Ряд стихий. */
+  body.vid-iso[data-panel] #daemons {
+    top: auto;
+    bottom: calc(var(--sb) + var(--r2) + 8px);
+    gap: 4px;
+  }
+  body.vid-iso[data-panel] #daemons .daemon-key {
+    position: relative;
+    height: var(--r1);
+    min-height: var(--r1);
+    padding: 0 0 4px;
+    align-content: end;
+  }
+  body.vid-iso[data-panel] #daemons .daemon-key b { display: none; }
+  body.vid-iso[data-panel] #daemons .daemon-key i { font-size: 9px; }
+  body.vid-iso[data-panel] #daemons .daemon-key[data-element="fire"] { --shildik: url(art/shildik/icon-fire.png); }
+  body.vid-iso[data-panel] #daemons .daemon-key[data-element="water"] { --shildik: url(art/shildik/icon-water.png); }
+  body.vid-iso[data-panel] #daemons .daemon-key[data-element="wind"] { --shildik: url(art/shildik/icon-wind.png); }
+  body.vid-iso[data-panel] #daemons .daemon-key[data-element="earth"] { --shildik: url(art/shildik/icon-earth.png); }
+  body.vid-iso[data-panel] #daemons .daemon-key[data-element="bolt"] { --shildik: url(art/shildik/icon-bolt.png); }
+  body.vid-iso[data-panel] #daemons .daemon-key:is([data-element="fire"], [data-element="water"], [data-element="wind"], [data-element="earth"], [data-element="bolt"])::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    background: var(--shildik) center / contain no-repeat;
+  }
+  body.vid-iso[data-panel] #daemons .daemon-key[data-locked="1"]::after { filter: grayscale(1) brightness(.6); }
+  body.vid-iso[data-panel] #daemons .daemon-key:is([data-element="talk"], [data-element="coin"])::before {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 8px;
+    text-align: center;
+  }
+
+  /* Нижний ряд: пять мест одного размера и ПУСК. */
+  body.vid-iso[data-panel] .pad .pad-small,
+  body.vid-iso[data-panel] .mute.dump-shelf:not([hidden]),
+  body.vid-iso[data-panel] .taktika-btn {
+    position: fixed;
+    top: auto;
+    right: auto;
+    bottom: var(--sb);
+    width: var(--p5);
+    min-width: 44px;
+    height: var(--r2);
+    min-height: var(--r2);
+    box-sizing: border-box;
+    padding: 0;
+    border-radius: 8px;
+    font: 800 8.5px/1.1 var(--mono);
+    letter-spacing: 0;
+  }
+  body.vid-iso[data-panel] #btnStrike { left: var(--lev); }
+  body.vid-iso[data-panel] #btnJump { left: calc(var(--lev) + (var(--p5) + 6px)); }
+  body.vid-iso[data-panel] #btnCrouch { left: calc(var(--lev) + 2 * (var(--p5) + 6px)); }
+  body.vid-iso[data-panel] .mute.dump-shelf:not([hidden]) { left: calc(var(--lev) + 3 * (var(--p5) + 6px)); display: inline-flex; align-items: center; justify-content: center; }
+  body.vid-iso[data-panel] .taktika-btn { left: calc(var(--lev) + 4 * (var(--p5) + 6px)); }
+  body.vid-iso[data-panel] .pad { right: max(12px, env(safe-area-inset-right)); bottom: var(--sb); opacity: 1; }
+  body.vid-iso[data-panel] .pad-big {
+    width: 96px;
+    height: var(--r2);
+    border-radius: 10px;
+    font: 900 14px var(--mono);
+    opacity: 1;
+  }
+  /* Значок над подписью (а и в: подпись есть; б: только значок). */
+  body.vid-iso[data-panel] .pad .pad-small,
+  body.vid-iso[data-panel] .mute.dump-shelf:not([hidden]),
+  body.vid-iso[data-panel] .taktika-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  body.vid-iso[data-panel] .pad .pad-small[hidden],
+  body.vid-iso[data-panel] .taktika-btn[hidden] { display: none; }
+  body.vid-iso[data-panel] .pad .pad-small::before,
+  body.vid-iso[data-panel] .mute.dump-shelf:not([hidden])::before,
+  body.vid-iso[data-panel] .taktika-btn::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    -webkit-mask: var(--ik) center / contain no-repeat;
+    mask: var(--ik) center / contain no-repeat;
+  }
+  /* У СБРОСА знак ✕ — значком, а не буквой в подписи. */
+  body.vid-iso[data-panel] .mute.dump-shelf:not([hidden]) { font-size: 0; }
+  body.vid-iso[data-panel] .mute.dump-shelf:not([hidden])::after { content: 'СБРОС'; display: block; font: 800 8.5px/1.1 var(--mono); }
+  body.vid-iso[data-panel] .mute.dump-shelf[data-empty="1"] { opacity: .55; }
+
+  /* ---------- а · ЩИТОК ---------- */
+  /* Полка — панель щитка: эмаль, медная кромка по верху, клёпки. */
+  body.vid-iso[data-panel="a"] {
+    background:
+      linear-gradient(to top, transparent calc(var(--shelf) - 3px), #c8783a calc(var(--shelf) - 3px), #f2b47c calc(var(--shelf) - 1px), transparent var(--shelf)),
+      radial-gradient(circle at 6px calc(100% - var(--shelf) + 10px), #f2b47c 0 1.5px, #6b3414 2.3px, transparent 2.9px),
+      radial-gradient(circle at calc(100% - 6px) calc(100% - var(--shelf) + 10px), #f2b47c 0 1.5px, #6b3414 2.3px, transparent 2.9px),
+      radial-gradient(circle at 6px calc(100% - 8px), #f2b47c 0 1.5px, #6b3414 2.3px, transparent 2.9px),
+      radial-gradient(circle at calc(100% - 6px) calc(100% - 8px), #f2b47c 0 1.5px, #6b3414 2.3px, transparent 2.9px),
+      linear-gradient(to top, #1a211f 0, #2f3a35 var(--shelf), var(--ink) var(--shelf));
+  }
+  body.vid-iso[data-panel="a"] #daemons .daemon-key {
+    border: 1px solid #000;
+    border-radius: 6px;
+    background: #0b100f;
+    box-shadow: inset 0 2px 5px #000d, 0 1px 0 #ffffff14;
+  }
+  body.vid-iso[data-panel="a"] .pad .pad-small,
+  body.vid-iso[data-panel="a"] .mute.dump-shelf:not([hidden]),
+  body.vid-iso[data-panel="a"] .taktika-btn {
+    border: 1px solid #000;
+    border-bottom: 4px solid var(--poyas, #3dd6c4);
+    background: linear-gradient(180deg, #3d3029, #1c1410);
+    color: #f1e2c0;
+    box-shadow: inset 0 1px 0 #ffffff26, 0 2px 0 #000;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="a"] #btnStrike { --poyas: #ffc95a; }
+  body.vid-iso[data-panel="a"] .mute.dump-shelf { --poyas: #e6a0ad; }
+  body.vid-iso[data-panel="a"] .taktika-btn { --poyas: #b483ff; }
+  body.vid-iso[data-panel="a"] .taktika-btn[data-on="1"] { background: linear-gradient(180deg, #b483ff, #6d3fc0); color: #0b0713; }
+  body.vid-iso[data-panel="a"] .pad-big {
+    border: 1px solid #000;
+    border-bottom: 4px solid #4d0a10;
+    background: linear-gradient(180deg, #ea5059, #9a1d26);
+    color: #fff4e8;
+    text-shadow: 0 1px 0 #5a0b12;
+    box-shadow: inset 0 1px 0 #ffffff33, 0 2px 0 #000;
+  }
+  /* Заряд — линейный счётчик над стихиями, подписан. */
+  body.vid-iso[data-panel="a"] #daemons .zaryad {
+    top: -13px;
+    left: 44px;
+    right: 8px;
+    height: 7px;
+    border: 1px solid #c8783a;
+    border-radius: 2px;
+    background: #120d0a;
+  }
+  body.vid-iso[data-panel="a"] #daemons .zaryad::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #0009 calc(10% - 1px) 10%);
+  }
+  body.vid-iso[data-panel="a"] #daemons .zaryad::before {
+    content: 'ЗАРЯД';
+    position: absolute;
+    right: calc(100% + 6px);
+    top: -2px;
+    color: #f2b47c;
+    font: 800 8px/1 var(--mono);
+    letter-spacing: .08em;
+  }
+
+  /* ---------- б · ТИХО ---------- */
+  body.vid-iso[data-panel="b"] #daemons .daemon-key {
+    border: 0;
+    background: none;
+    filter: drop-shadow(0 2px 4px #000c);
+    padding: 0;
+  }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key i { display: none; }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key:is([data-element="fire"], [data-element="water"], [data-element="wind"], [data-element="earth"], [data-element="bolt"])::after {
+    top: 3px; width: 44px; height: 44px; margin-left: -22px;
+  }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key:is([data-element="talk"], [data-element="coin"]) { border: 1px solid #7ffcff44; border-radius: 50%; background: #061013cc; }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key:is([data-element="talk"], [data-element="coin"])::before { top: 50%; transform: translateY(-50%); font-size: 18px; }
+  body.vid-iso[data-panel="b"] #daemons .daemon-key[data-active="1"] { background: none; filter: drop-shadow(0 0 8px currentColor); }
+  body.vid-iso[data-panel="b"] #daemons .zaryad { top: -9px; left: 8px; right: 8px; height: 3px; border-radius: 2px; }
+  body.vid-iso[data-panel="b"] .pad .pad-small,
+  body.vid-iso[data-panel="b"] .mute.dump-shelf:not([hidden]),
+  body.vid-iso[data-panel="b"] .taktika-btn {
+    border: 1px solid #7ffcff44;
+    border-radius: 50%;
+    background: #061013d9;
+    color: #d9f5f0;
+    font-size: 0;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="b"] .mute.dump-shelf:not([hidden])::after { content: none; }
+  body.vid-iso[data-panel="b"] .pad .pad-small::before,
+  body.vid-iso[data-panel="b"] .mute.dump-shelf:not([hidden])::before,
+  body.vid-iso[data-panel="b"] .taktika-btn::before { width: 24px; height: 24px; }
+  body.vid-iso[data-panel="b"] #btnStrike { color: #ffd98a; }
+  body.vid-iso[data-panel="b"] .mute.dump-shelf { color: #ffb3c2; }
+  body.vid-iso[data-panel="b"] .taktika-btn { color: #d9c4ff; border-color: #b483ff88; }
+  body.vid-iso[data-panel="b"] .taktika-btn[data-on="1"] { background: #b483ff; color: #0b0713; }
+  body.vid-iso[data-panel="b"] .pad-big {
+    border: 2px solid #ffd0de66;
+    border-radius: 26px;
+    background: radial-gradient(circle at 35% 30%, #ff9cbc, #e23a6e 58%, #8f1740);
+    color: #fff;
+    text-shadow: 0 1px 2px #6a0f2c;
+    box-shadow: 0 0 18px #ff2d9555;
+  }
+
+  /* ---------- в · КРИСТАЛЛ ---------- */
+  body.vid-iso[data-panel="c"] #daemons::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    top: 50%;
+    height: 5px;
+    margin-top: -2px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #f6c08a, #c8783a 50%, #6b3414);
+    box-shadow: 0 0 8px #ff9a4a44;
+  }
+  body.vid-iso[data-panel="c"] #daemons .daemon-key,
+  body.vid-iso[data-panel="c"] .pad .pad-small,
+  body.vid-iso[data-panel="c"] .mute.dump-shelf:not([hidden]),
+  body.vid-iso[data-panel="c"] .taktika-btn {
+    z-index: 1;
+    border: 1px solid #c8783a99;
+    border-top: 2px solid #c8783a;
+    border-radius: 6px;
+    background: #0b1211;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="c"] .pad .pad-small,
+  body.vid-iso[data-panel="c"] .mute.dump-shelf:not([hidden]) { color: #f0d9b5; }
+  body.vid-iso[data-panel="c"] #btnStrike { color: #ffd98a; }
+  body.vid-iso[data-panel="c"] .taktika-btn { color: #d9c4ff; border-top-color: #b483ff; }
+  body.vid-iso[data-panel="c"] .taktika-btn[data-on="1"] { background: #b483ff; color: #0b0713; }
+  body.vid-iso[data-panel="c"] #daemons .zaryad { display: none; }
+  /* Кристалл ПУСК лежит на боку: наливается зарядом слева направо. */
+  body.vid-iso[data-panel="c"] .pad-big {
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+    background:
+      linear-gradient(160deg, #ffffff55 0 22%, transparent 22% 55%, #00000038 55%),
+      linear-gradient(to right, transparent calc(var(--cd, 0) * 100% - 1px), #fff calc(var(--cd, 0) * 100% - 1px) calc(var(--cd, 0) * 100% + 1px), transparent calc(var(--cd, 0) * 100% + 1px)),
+      linear-gradient(to right, #ff5d8f 0 calc(var(--zd, 1) * 100%), #3a0f22 calc(var(--zd, 1) * 100%));
+    color: #fff;
+    text-shadow: 0 1px 3px #4a0a20, 0 0 6px #4a0a20;
+    box-shadow: none;
+  }
+  body.vid-iso[data-panel="c"] .pad[data-zaryad="net"] .pad-big {
+    background: linear-gradient(160deg, #ffffff55 0 22%, transparent 22% 55%, #00000038 55%), #ff5d8f;
+  }
+  body.vid-iso[data-panel="c"] .pad[data-zaryad="pust"] .pad-big { animation: chargePulse .4s linear infinite alternate; }
+
+  /* ---------- г · ЩИТОК + КРИСТАЛЛ ---------- */
+  /* Полка — щиток (как «а»), через ряд стихий — шина (как «в»). */
+  body.vid-iso[data-panel="d"] {
+    background:
+      linear-gradient(to top, transparent calc(var(--shelf) - 3px), #c8783a calc(var(--shelf) - 3px), #f2b47c calc(var(--shelf) - 1px), transparent var(--shelf)),
+      radial-gradient(circle at 6px calc(100% - var(--shelf) + 10px), #f2b47c 0 1.5px, #6b3414 2.3px, transparent 2.9px),
+      radial-gradient(circle at calc(100% - 6px) calc(100% - var(--shelf) + 10px), #f2b47c 0 1.5px, #6b3414 2.3px, transparent 2.9px),
+      radial-gradient(circle at 6px calc(100% - 8px), #f2b47c 0 1.5px, #6b3414 2.3px, transparent 2.9px),
+      radial-gradient(circle at calc(100% - 6px) calc(100% - 8px), #f2b47c 0 1.5px, #6b3414 2.3px, transparent 2.9px),
+      linear-gradient(to top, #1a211f 0, #2f3a35 var(--shelf), var(--ink) var(--shelf));
+  }
+  body.vid-iso[data-panel="d"] #daemons::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    top: 50%;
+    height: 5px;
+    margin-top: -2px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #f6c08a, #c8783a 50%, #6b3414);
+    box-shadow: 0 0 8px #ff9a4a44;
+  }
+  body.vid-iso[data-panel="d"] #daemons .daemon-key {
+    z-index: 1;
+    border: 1px solid #000;
+    border-radius: 6px;
+    background: #0b100f;
+    box-shadow: inset 0 2px 5px #000d, 0 1px 0 #ffffff14;
+  }
+  body.vid-iso[data-panel="d"] .pad .pad-small,
+  body.vid-iso[data-panel="d"] .mute.dump-shelf:not([hidden]),
+  body.vid-iso[data-panel="d"] .taktika-btn {
+    border: 1px solid #000;
+    border-bottom: 4px solid var(--poyas, #3dd6c4);
+    background: linear-gradient(180deg, #3d3029, #1c1410);
+    color: #f1e2c0;
+    box-shadow: inset 0 1px 0 #ffffff26, 0 2px 0 #000;
+    opacity: 1;
+  }
+  body.vid-iso[data-panel="d"] #btnStrike { --poyas: #ffc95a; }
+  body.vid-iso[data-panel="d"] .mute.dump-shelf { --poyas: #e6a0ad; }
+  body.vid-iso[data-panel="d"] .taktika-btn { --poyas: #b483ff; }
+  body.vid-iso[data-panel="d"] .taktika-btn[data-on="1"] { background: linear-gradient(180deg, #b483ff, #6d3fc0); color: #0b0713; }
+  body.vid-iso[data-panel="d"] #daemons .zaryad { display: none; }
+  /* Кристалл ПУСК лежит на боку: наливается зарядом слева направо. */
+  body.vid-iso[data-panel="d"] .pad-big {
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+    background:
+      linear-gradient(160deg, #ffffff55 0 22%, transparent 22% 55%, #00000038 55%),
+      linear-gradient(to right, transparent calc(var(--cd, 0) * 100% - 1px), #fff calc(var(--cd, 0) * 100% - 1px) calc(var(--cd, 0) * 100% + 1px), transparent calc(var(--cd, 0) * 100% + 1px)),
+      linear-gradient(to right, #ff5d8f 0 calc(var(--zd, 1) * 100%), #3a0f22 calc(var(--zd, 1) * 100%));
+    color: #fff;
+    text-shadow: 0 1px 3px #4a0a20, 0 0 6px #4a0a20;
+    box-shadow: none;
+  }
+  body.vid-iso[data-panel="d"] .pad[data-zaryad="net"] .pad-big {
+    background: linear-gradient(160deg, #ffffff55 0 22%, transparent 22% 55%, #00000038 55%), #ff5d8f;
+  }
+  body.vid-iso[data-panel="d"] .pad[data-zaryad="pust"] .pad-big { animation: chargePulse .4s linear infinite alternate; }
+}
