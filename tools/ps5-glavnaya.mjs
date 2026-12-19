@@ -68,7 +68,7 @@ g = zamena(g, 'igry-ps5', `const A='https://aka-gst.ru', P='ps5-media/';`, `cons
 g = zamena(g, 'igry-ps5', `const RIMG=r=>P+r.img;`, `const RIMG=r=>'/assets/shots/'+r.img.replace('rabota/','');`);
 g = zamena(g, 'igry-ps5', `ev:r.v?P+r.v:''`, `ev:r.v?'/assets/clips/'+r.v.replace('rabota/',''):''`);
 g = zamena(g, 'igry-ps5', `const OBLK=k=>P+'rasskazy/book-'+k+'.jpg';`, `const OBLK=k=>'/assets/covers/book-'+k+'.jpg';`);
-g = zamena(g, 'igry-ps5', `src="ps5-media/`, `src="/ps5-media/`, 3);
+g = zamena(g, 'igry-ps5', `src="ps5-media/`, `src="/ps5-media/`, 4);
 g = zamena(g, 'igry-ps5', `href="samoe-krutoe.html"`, `href="/samoe-krutoe/"`);
 writeFileSync(path.join(root, 'index.html'), boevaya(g, 'index.html', '/', 'Сергей Гостов — игры, работа, рассказы'));
 
@@ -84,7 +84,7 @@ writeFileSync(path.join(root, 'samoe-krutoe', 'index.html'), boevaya(k, 'samoe-k
 // роняло копирование в другой (ENOENT, 15.12.2026).
 const IGRY = [...g.matchAll(/\{k:'([a-z]+)',/g)].map((m) => m[1]);
 if (IGRY.length !== 12) throw new Error(`ps5-glavnaya: игр ${IGRY.length}, ждали 12`);
-const ps5 = ['muha-yayco.png', 'muha-avatar.png', 'muha-morgnula.png'];
+const ps5 = ['muha-yayco.png', 'muha-avatar.png', 'muha-morgnula.png', 'komnata.webp'];
 for (const x of IGRY) { ps5.push(`ik-${x}.jpg`); if (x !== 'muha') ps5.push(`${x}.mp4`, `${x}.jpg`); }
 const MOM = [...k.matchAll(/\{v:K\+'([a-z]+)'/g)].map((m) => m[1]);
 if (MOM.length !== 7) throw new Error(`ps5-glavnaya: моментов ${MOM.length}, ждали 7`);

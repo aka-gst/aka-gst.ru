@@ -96,13 +96,21 @@
   body[data-r=rabota] #geroy, body[data-r=rasskazy] #geroy { max-width:min(640px, 44vw); }
   @media (max-width:700px) and (min-height:501px) { body[data-r=rabota] #geroy, body[data-r=rasskazy] #geroy { max-width:none; } }
   /* «Рассказы»: три обложки в ряд, название под каждой */
-  #oblozhki { position:fixed; z-index:1; right:4vw; top:92px; display:flex; gap:clamp(10px,1.4vw,22px); align-items:flex-start; }
-  #oblozhki button { all:unset; cursor:pointer; width:min(19vw, calc((100vh - var(--ryad) - 210px) * 809 / 900)); display:flex; flex-direction:column; gap:8px; }
-  #oblozhki i { display:block; aspect-ratio:809/900; border-radius:12px; background:#15151c center/contain no-repeat; box-shadow:0 18px 40px #000b, 0 0 0 1px #fff2; display:flex; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; font:900 clamp(12px,1.3vw,18px)/1.1 system-ui; font-style:normal; text-align:center; color:#fff; }
-  #oblozhki b { font:700 clamp(12px,1vw,15px)/1.2 system-ui; color:#ccc; text-align:center; }
-  #oblozhki button.akt i { box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c), 0 18px 40px #000b; } #oblozhki button.akt b { color:#fff; }
-  @media (max-width:700px) and (min-height:501px) { #ekran { right:16px; left:16px; width:auto; top:116px; } #oblozhki { left:16px; right:16px; top:112px; justify-content:space-between; } #oblozhki button { width:calc((100vw - 32px - 20px) / 3); } #oblozhki b { font-size:11.5px; } }
-  @media (max-height:500px) { #ekran { top:58px; width:min(44vw, calc((100vh - var(--ryad) - 90px) * 16 / 9)); } #oblozhki { top:56px; } #oblozhki button { width:min(13vw, calc((100vh - var(--ryad) - 110px) * 809 / 900)); gap:4px; } #oblozhki b { font-size:10px; } }
+  /* Рассказы (Сергей 18.12): «три книги на полке в комнате стоят. комната моя с маком» — его арт стола с Маком
+     (assets/zal/rabota-stol.webp, был на сайте с 30.11), книги стоят на столе лицом; кадрирование — kadrKomnaty() */
+  #komnata { position:fixed; z-index:0; max-width:none; pointer-events:none; -webkit-mask-image:linear-gradient(#000 88%, transparent); mask-image:linear-gradient(#000 88%, transparent); }
+  body:not([data-r=rasskazy]) #komnata { display:none; }
+  body[data-r=rasskazy] .fon { display:none; }
+  #oblozhki { position:fixed; z-index:1; display:flex; align-items:flex-end; gap:var(--kgap,14px); transform:translateX(-50%); }
+  #oblozhki button { all:unset; cursor:pointer; position:relative; display:block; transition:transform .22s ease; }
+  #oblozhki img { display:block; height:var(--kh,200px); width:auto; border-radius:2px 5px 5px 2px; box-shadow:inset 0 0 0 1px #fff2, 7px 0 0 -1px #2a2230, 10px 6px 18px #000c; transition:box-shadow .22s, filter .22s; }
+  #oblozhki b { position:absolute; left:50%; top:calc(100% + 10px); transform:translateX(-50%); width:max-content; max-width:calc(100% + 8px); text-align:center; font:700 clamp(11px,.95vw,14px)/1.15 system-ui; color:#d8d0e0; text-shadow:0 1px 6px #000; }
+  #oblozhki button:hover, #oblozhki button:focus-visible, #oblozhki button.akt { transform:translateY(calc(var(--kh,200px) * -.08)); }
+  #oblozhki button:hover img, #oblozhki button:focus-visible img, #oblozhki button.akt img { box-shadow:inset 0 0 0 1px #fff6, 0 0 0 3px #fff, 0 0 0 6px var(--c), 0 0 34px 6px color-mix(in srgb, var(--c) 70%, transparent), 10px 16px 24px #000c; }
+  #oblozhki button:hover b, #oblozhki button.akt b { color:#fff; }
+  @media (prefers-reduced-motion:reduce) { #oblozhki button { transition:none; } }
+  @media (max-width:700px) and (min-height:501px) { #ekran { right:16px; left:16px; width:auto; top:116px; } }
+  @media (max-height:500px) { #ekran { top:58px; width:min(44vw, calc((100vh - var(--ryad) - 90px) * 16 / 9)); } }
   /* вход на «Самое крутое» — под переключателем, только на вкладке «Игры» */
   #krut { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:3; display:inline-flex; align-items:center; min-height:36px; padding:0 16px; border-radius:18px; background:#000b; box-shadow:0 0 0 1px #ffd23f88; color:#ffd23f; font:800 13px/1 system-ui; letter-spacing:.03em; text-decoration:none; backdrop-filter:blur(8px); }
   #krut::after { content:""; position:absolute; inset:-5px -2px; }
@@ -117,6 +125,7 @@
 <a class="nav" href="https://aka-gst.ru/">← на сайт</a>
 <nav id="vkladki" role="tablist" aria-label="Разделы"></nav>
 <div id="ekran" hidden><video muted loop playsinline preload="auto"></video></div>
+<img id="komnata" src="ps5-media/komnata.webp" alt="" decoding="async">
 <div id="oblozhki" hidden></div>
 <div id="muhaScena" hidden><div class="mz-svet"></div><img class="mz-yay" src="ps5-media/muha-yayco.png" alt=""><img class="mz-muha" src="ps5-media/muha-avatar.png" alt=""><img class="mz-muha mz-morg" src="ps5-media/muha-morgnula.png" alt=""><div class="mz-pol"><i></i></div><div class="mz-pod"><span class="a">яйцо</span><span class="b">муха</span></div></div>
 <a id="krut" href="samoe-krutoe.html">★ Самое крутое</a>
@@ -181,7 +190,7 @@ function vybrat(i, sam){
   nov.classList.add('vidim'); star.classList.remove('vidim'); sloy=1-sloy;
   clearTimeout(star._t); star._t=setTimeout(()=>{ if(!star.classList.contains('vidim')){ star.pause(); zagruzit(star,SP[(tek+1)%SP.length]); } },450);
   const MZ=document.getElementById('muhaScena'); MZ.hidden=true; if(g.scena){ void MZ.offsetWidth; MZ.hidden=false; } document.getElementById('krut').hidden=R!==0; EK.hidden=!g.tm; if(g.tm){ const ev=EK.querySelector('video'); ev.poster=g.epo; if(g.ev){ if(!ev.src.endsWith(g.ev)){ ev.src=g.ev; } ev.play().catch(()=>{}); } else { ev.removeAttribute('src'); ev.load(); } }
-  OBL3.hidden=!g.obl; if(g.obl){ const idx=[0,1,2]; OBL3.innerHTML=idx.map(j=>{ const x=SP[j]; return `<button data-i="${j}" class="${j===i?'akt':''}"><i style="${x.tile?`background-image:url(${x.tile});font-size:0`:`background:linear-gradient(160deg, color-mix(in srgb, ${x.c} 55%, #111), #111)`}">${x.tile?'':x.t}</i><b>${x.t}</b></button>`; }).join(''); }
+  OBL3.hidden=!g.obl; if(g.obl){ const idx=[0,1,2]; OBL3.innerHTML=idx.map(j=>{ const x=SP[j]; return `<button data-i="${j}" class="${j===i?'akt':''}" style="--c:${x.c}"><img src="${x.tile}" alt="${x.t}"><b>${x.t}</b></button>`; }).join(''); kadrKomnaty(); }
   const t=document.getElementById('gtekst'); t.classList.remove('smena'); void t.offsetWidth; t.classList.add('smena');
   document.documentElement.style.setProperty('--c',g.c);
   t.querySelector('h1').textContent=g.t; t.querySelector('p').textContent=g.g;
@@ -191,6 +200,16 @@ function vybrat(i, sam){
 let avto=true, tAvto;
 function zavestiAvto(){ clearTimeout(tAvto); if(avto) tAvto=setTimeout(()=>{ vybrat(tek+1,true); zavestiAvto(); },6000); }
 function stopAvto(){ avto=false; clearTimeout(tAvto); }
+// Комната: стол (передний край столешницы перед ноутбуком — 0,975 высоты арта, центр ноутбука 0,555 ширины) ставится над рядом плиток; книги — на столе.
+// Обложки разной формы (4:3, 3:4, 1:1) — суммарная ширина при высоте h равна h × SUMA.
+const KOMN=document.getElementById('komnata'), SUMA=1200/900+887/1200+1;
+function kadrKomnaty(){ const W0=innerWidth, H0=innerHeight, ry=ryad.getBoundingClientRect().top, tel=W0<700&&H0>W0, niz=H0<=500;
+  const stol=tel?H0*0.6:ry-6, cx=tel?W0/2:W0*(niz?0.74:0.76), avail=tel?W0-32:W0*(niz?0.46:0.44), gap=tel?10:14;
+  const W=Math.max(W0, stol/0.975/0.5625, cx/0.555, (W0-cx)/0.445)*1.04, H=W*0.5625;
+  Object.assign(KOMN.style,{width:W+'px',height:H+'px',left:(cx-0.555*W)+'px',top:(stol-0.975*H)+'px'});
+  const h=Math.min((avail-2*gap)/SUMA, (tel?0.24:niz?0.42:0.3)*H0);
+  OBL3.style.setProperty('--kh',h+'px'); OBL3.style.setProperty('--kgap',gap+'px'); Object.assign(OBL3.style,{left:cx+'px',top:(stol-h)+'px'}); }
+addEventListener('resize',kadrKomnaty);
 OBL3.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const j=+b.dataset.i; if(j===tek){ const g=SP[j]; if(g.u) location.href=g.u; } else { stopAvto(); vybrat(j); } });
 VK.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ stopAvto(); otkrytRazdel(+b.dataset.r); } });
 ryad.addEventListener('pointerover',e=>{ if(e.pointerType==='touch') return; const b=e.target.closest('.pl'); if(b) vybrat(+b.dataset.i); });
