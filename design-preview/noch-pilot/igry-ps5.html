@@ -164,7 +164,7 @@ const OBLK=k=>P+'rasskazy/book-'+k+'.jpg';
 const POLKI=['Сервисы','Проверка ИИ','Практикумы'];
 const RIMG=r=>P+r.img;
 const RAZ=[
-  {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Все игры сайта списком — и те, что не попали в ряд',u:ssylka('/games.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',...(g.k==='muha'?{v:'',po:'',scena:1}:{v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
+  {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Все игры сайта списком — и те, что не попали в ряд',u:'vse-igry.html',kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',...(g.k==='muha'?{v:'',po:'',scena:1}:{v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
   {id:'rabota', t:'Работа', sp:[...RABOTA].sort((a,b)=>POLKI.indexOf(a.gr)-POLKI.indexOf(b.gr)).map((r,i,m)=>({t:r.t,c:r.c,g:r.d,u:ssylka(r.u),kn:r.kn.toUpperCase(),tile:RIMG(r),v:'',po:RIMG(r),fon:true,polka:i===0||m[i-1].gr!==r.gr?r.gr:'',ev:r.v?P+r.v:'',epo:RIMG(r),tm:1}))},
   {id:'rasskazy', t:'Рассказы', vse:{t:'Все рассказы',c:'#ffffff',g:'Все рассказы и сборники — оглавлением',u:ssylka('/stories.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, nn:RASSKAZY.length, sp:SBORNIKI.map((s,i)=>({t:s.t,c:CV[i%CV.length],g:'Сборник рассказов · '+s.y+' · '+s.n+' рассказов',u:A+'/stories.html#'+s.k,kn:'ЧИТАТЬ',tile:OBLK(s.k),v:'',po:OBLK(s.k),obl:true}))},
 ];

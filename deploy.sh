@@ -47,6 +47,8 @@ PAYLOAD="
 index.html
 arkada
 games.html
+vse-igry
+vse-media
 stories.html
 site.css
 site.js

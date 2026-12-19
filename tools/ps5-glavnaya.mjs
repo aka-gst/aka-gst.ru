@@ -65,6 +65,7 @@ function boevaya(html, file, urlPath, title) {
 let g = readFileSync(path.join(src, 'igry-ps5.html'), 'utf8');
 g = zamena(g, 'igry-ps5', `<a class="nav" href="https://aka-gst.ru/">← на сайт</a>\n`, '');
 g = zamena(g, 'igry-ps5', `const A='https://aka-gst.ru', P='ps5-media/';`, `const A='', P='/ps5-media/';`);
+g = zamena(g, 'igry-ps5', `u:'vse-igry.html'`, `u:'/vse-igry/'`);
 g = zamena(g, 'igry-ps5', `const RIMG=r=>P+r.img;`, `const RIMG=r=>'/assets/shots/'+r.img.replace('rabota/','');`);
 g = zamena(g, 'igry-ps5', `ev:r.v?P+r.v:''`, `ev:r.v?'/assets/clips/'+r.v.replace('rabota/',''):''`);
 g = zamena(g, 'igry-ps5', `const OBLK=k=>P+'rasskazy/book-'+k+'.jpg';`, `const OBLK=k=>'/assets/covers/book-'+k+'.jpg';`);
@@ -99,6 +100,19 @@ for (const [dir, files] of [['ps5-media', ps5], ['krutoe-media', krut]]) {
     if (!existsSync(from)) throw new Error(`ps5-glavnaya: нет ${dir}/${f}`);
     copyFileSync(from, path.join(root, dir, f));
   }
+}
+// «Все игры» (Сергей 18.12: «должен открываться красивый список всех игр») — /vse-igry/ вместо старой /games.html.
+{
+  let v = readFileSync(path.join(src, 'vse-igry.html'), 'utf8');
+  v = zamena(v, 'vse-igry', '<a class="nav" href="https://aka-gst.ru/">', '<a class="nav" href="/">');
+  v = v.replaceAll('"i": "ps5-media/', '"i": "/ps5-media/').replaceAll('"i": "vse-media/', '"i": "/vse-media/');
+  const VSE = [...v.matchAll(/"i": "\/vse-media\/([a-z0-9-]+\.jpg)"/g)].map((m) => m[1]);
+  if (VSE.length < 10) throw new Error(`ps5-glavnaya: vse-igry: кадров ${VSE.length}`);
+  mkdirSync(path.join(root, 'vse-igry'), { recursive: true });
+  writeFileSync(path.join(root, 'vse-igry', 'index.html'), boevaya(v, 'vse-igry', '/vse-igry/', 'Все игры — Сергей Гостов'));
+  mkdirSync(path.join(root, 'vse-media'), { recursive: true });
+  for (const lishnee of readdirSync(path.join(root, 'vse-media')).filter((x) => !VSE.includes(x))) rmSync(path.join(root, 'vse-media', lishnee), { force: true });
+  for (const f of VSE) copyFileSync(path.join(src, 'vse-media', f), path.join(root, 'vse-media', f));
 }
 // Кадры «Работы» и обложки — проверить, что те, на кого ведут ссылки, есть в assets/.
 const RAB = JSON.parse(g.match(/const RABOTA=(\[.*?\]);/)[1]);
