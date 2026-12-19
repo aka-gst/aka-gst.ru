@@ -56,6 +56,23 @@ git diff --cached --name-only --diff-filter=ACM 2>/dev/null \
 # --- Секреты по форме ключа ---
 scan 'похоже на секрет:        ' -E -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60,}|bot[0-9]{8,10}:[A-Za-z0-9_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}'
 
+# Осмотренные ложные срабатывания (.githooks/lozhnye-sekrety.txt): снимаем только находку
+# «похоже на секрет» и только если блоб файла в индексе совпал с записанным хешем.
+allow="$root/.githooks/lozhnye-sekrety.txt"
+if [ -f "$allow" ] && [ -s "$findings" ]; then
+  kept=$(mktemp)
+  while IFS= read -r line; do
+    case "$line" in
+      'похоже на секрет:'*)
+        path=$(printf '%s' "$line" | sed 's|^похоже на секрет: *||; s|:[0-9]*$||')
+        blob=$(git ls-files -s -- "$path" | awk '{print $2}')
+        if [ -n "$blob" ] && grep -qxF "$blob $path" "$allow"; then continue; fi ;;
+    esac
+    printf '%s\n' "$line" >> "$kept"
+  done < "$findings"
+  mv "$kept" "$findings"
+fi
+
 # --- Личные данные из локального списка ---
 if [ -f "$words" ]; then
   while IFS= read -r word || [ -n "$word" ]; do
