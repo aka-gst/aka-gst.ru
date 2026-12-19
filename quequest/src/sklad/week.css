@@ -150,3 +150,22 @@
 .week-pin { top: 66px; width: max-content; }
 @media (max-width: 760px) { .week-pin { top: 112px; font-size: 14px; max-width: calc(100% - 24px); } }
 @media (max-height: 500px) { .week-pin { top: 62px; max-width: min(520px, calc(100% - 330px)); } }
+/* 04.12 (свод п.7ф, a phone on its side 844×390: 686 px of card in 356): on a low screen the card flows into two
+   columns, top to bottom — the day, the boss and the money on the left, ЗАВТРА with Вика's night and the buttons on the right. */
+@media (max-height: 500px) {
+  .pay { padding-top: 56px !important; align-items: start; }
+  .pay__card { width: min(840px, 100%); max-height: calc(100dvh - 66px); column-count: 2; column-gap: 18px; column-fill: balance; padding: 8px 14px; }
+  .pay__card > * { break-inside: avoid; }
+  .pay__card h2 { font-size: 20px; margin: 0 0 4px; }
+  .pay__kicker { margin: 0; }
+  .pay__week { margin-bottom: 4px; }
+  .pay__week li span { display: none; }
+  .pay__quote { margin: 0 0 4px; padding: 4px 8px; font-size: 14px; }
+  .pay__quote em { display: none; }
+  .pay__zavtra { margin-top: 4px; padding: 4px 8px; }
+  .pay__total { margin: 4px 0 0; }
+  .pay__next { margin-top: 6px; min-height: 44px; }
+  .pay__second, .pay__ring { margin-top: 6px; min-height: 44px; }
+  .pay__wallet { display: none; }   /* the HUD shows НА СЧЕТУ */
+  .pay__rows td { padding: 2px; }
+}

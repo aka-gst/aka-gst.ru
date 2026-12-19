@@ -51,6 +51,9 @@
   .game:has(#firstShift:not([hidden])) .touch__use { left: calc(100% - 96px); }
   .game:has(#firstShift:not([hidden])) .touch__punch { left: calc(100% - 184px); }
   .game:has(#firstShift:not([hidden])) .touch__jump { width: 70px; height: 70px; right: auto; left: 132px; bottom: max(16px, env(safe-area-inset-bottom)); }
+  /* 04.12 (reshatel: «ПРЫЖОК» clipped at the circle's lower edge on 390×844): icon and label packed in the middle. */
+  .game:has(#firstShift:not([hidden])) .touch__jump { align-content: center; gap: 2px; }
+  .game:has(#firstShift:not([hidden])) .touch__jump small { font-size: 9px; letter-spacing: .02em; }
 }
 /* 28.11 (dym v1.7.0 --telefon, 844×390: HUD over the frame's centre 52%): a phone on its side keeps the centre for
    the world — ЗЛОСТЬ goes to the top right under the corner row, the controls hint is one short line above the bar. */
@@ -59,4 +62,49 @@
   .first-shift .first-shift__prompt{font-size:12px !important;line-height:1.2;max-width:min(52%,440px);padding:4px 10px;bottom:calc(var(--fs-ctl,0px) + var(--fs-bar) + 4px) !important}
 }
 /* The hall's HUD under Shift 1 (skill recorder, the hall message) is not in play while the shift covers it. */
-body:has(.first-shift:not([hidden])) :is(#skillRecorder,#gameMessage){visibility:hidden}
+body:has(.first-shift:not([hidden])) :is(#skillRecorder,#gameMessage,#gameHud .game-clock,#wallet){visibility:hidden}   /* + #wallet: «СЧЁТ СМЕНЫ 0 ₽» beside the bar's «РУБЛИ 60» (reshatel 04.12) — one money number per frame */   /* 04.12 reshatel: two clocks (11:00 / 09:00) in one frame */
+/* 04.12 (reshatel: ЗЛОСТЬ covered the subtitles in the centre on 1512×860): top right under the corner row on every screen. */
+@media (orientation:landscape){.first-shift .first-shift__anger{left:auto;right:16px;top:calc(max(14px,env(safe-area-inset-top)) + 52px);bottom:auto;transform:none}}
+/* 04.12 (reshatel: the lamp sprite showed through «Ящики — в куче слева»): the task line sits on its own dark strip. */
+#firstShiftStatus{width:fit-content;max-width:100%;padding:2px 6px;background:#000a;text-shadow:0 1px 2px #000}
+/* 04.12 (reshatel, 844×390: ВЗЯТЬ over «СКЛАД 07», the stick over «РУБЛИ»): on a phone on its side the bar's text stays between
+   the stick and the buttons; the shift cell and the face repeat the day badge and the boss, so they go. */
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  .first-shift__bar{padding:0 calc(env(safe-area-inset-right) + 210px) 0 calc(env(safe-area-inset-left) + 160px);gap:0 12px}
+  .first-shift__bar :is(.fsb-shift,.fsb-face){display:none}
+}
+/* 07.12 (Сергей: «интерфейс всё ещё говно», «особенно мелкие внизу объекты и надписи»; Рот: 7 зон → 3).
+   Doom: one strip at the bottom; HRM: the goal in one line at the top; the speech is drawn in the world at the speaker.
+   Gone: the day badge and the clock (the menu ☰ ГЛАВЫ says the day), the flavour title, the keys line, the boss's mood
+   and the shift cell; ЗЛОСТЬ is a fist with three pips next to the face. Strip: digits 30, labels 16, face 68 px. */
+.first-shift :is(.day-badge,.first-shift__hud .game-clock,#firstShiftTitle,.first-shift__control),
+.first-shift__bar :is(.fsb-shift,.fsb-cell:has(#fsbMood)){display:none!important}
+.first-shift__prompt[data-empty="true"]{display:none!important}
+#firstShiftStatus{font:800 24px/1.25 system-ui,sans-serif;padding:6px 12px;max-width:min(92vw,820px)}   /* 07.12 Рот: the goal ≥24 px bold */
+#firstShiftStatus b{color:#ffc857;font-size:30px;font-weight:900}
+.first-shift{--fs-bar:92px}
+.first-shift__bar{gap:6px 28px}
+.first-shift__bar .fsb-cell{gap:4px;min-width:84px}
+.first-shift__bar .fsb-cell small{font-size:16px}
+.first-shift__bar .fsb-cell b,.first-shift__bar #fsbArm{font-size:30px}
+.first-shift__bar .fsb-cell b em{font-size:22px}
+.first-shift__bar .fsb-face{height:68px}
+.first-shift .first-shift__bar .first-shift__anger{position:static!important;inset:auto!important;transform:none!important;margin:0 0 0 -16px;padding:4px 6px;gap:4px;align-self:center;font-size:16px}
+.first-shift__bar .first-shift__anger #firstShiftAngerText{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.first-shift__bar .first-shift__anger .first-shift__fist{width:26px;height:auto}
+.first-shift__bar .first-shift__anger i{width:14px;height:14px}
+@media (orientation:portrait){
+  :root{--fs-top:168px}   /* the title and the day badge are gone: the picture starts under the goal line (two lines of 24 px) */
+  .first-shift{--fs-bar:92px}
+  .first-shift__bar{gap:4px 14px;padding:4px 6px}
+  .first-shift__bar .fsb-cell{min-width:0}
+  .first-shift__bar .fsb-cell b,.first-shift__bar #fsbArm{font-size:28px}
+  .first-shift__bar .fsb-face{height:64px}
+  .first-shift .first-shift__bar .first-shift__anger{margin-left:-8px;flex-direction:column}
+}
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  .first-shift{--fs-bar:56px}
+  .first-shift__bar .fsb-cell small{font-size:12px}
+  .first-shift__bar .fsb-cell b,.first-shift__bar #fsbArm{font-size:20px}
+  .first-shift__bar .first-shift__anger{display:none!important}
+}

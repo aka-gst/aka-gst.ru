@@ -288,6 +288,7 @@
 .reflex-toast b { font: italic 700 17px/1.35 system-ui, sans-serif; }
 .reflex-toast span { color: #b9c6c3; font: 600 14px/1.35 system-ui, sans-serif; }
 .reflex-toast span:empty { display: none; }
+.reflex-toast[data-compact] span, .reflex-toast[data-compact] code { display: none; }   /* 14.12: still over a control — two lines only */
 .reflex-toast code { justify-self: start; padding: 2px 8px; border-radius: 4px; background: #000; color: var(--q-cyan); font: 700 14px ui-monospace, monospace; }
 .reflex-toast[data-kind="saved"] { border-color: #4fae7499; }
 .reflex-toast[data-kind="saved"] small { color: #8fe0ad; }

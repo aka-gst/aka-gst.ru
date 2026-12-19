@@ -141,3 +141,56 @@
   .hk-msg{margin:0 12px}
   .hk__back{font-size:14px;padding:0 10px}
 }
+
+/* 14.12 · perekrytiya: these phone panels lived in demo-hub-host.css, which only the demo hub loads — in the game the
+   tabs САЙТ · ПРИЁМ · ЗАДАЧИ · ВВОДНАЯ · ОТВЕТ were bare grey buttons and every panel was stacked past the screen. */
+/* The same polygon actions in short native panels, without nested scroll areas. */
+.hk-screens{display:none}
+@media(max-width:760px),(max-height:500px){
+ body #hackPolygon .hk-screens{display:flex;gap:4px;flex:0 0 44px}
+ body #hackPolygon .hk-screens button{flex:1 1 auto;min-width:44px;min-height:44px;padding:0 3px;border:1px solid #6b8389;border-radius:6px;background:#0c1b21;color:#def2f0;font:800 14px system-ui,sans-serif}
+ body #hackPolygon .hk-screens button[aria-pressed="true"]{border-color:#ffc857;color:#ffc857}
+ body #hackPolygon .hk__body{gap:6px}
+ body #hackPolygon .hk-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0}
+ body #hackPolygon :is(.hk-stage,.hk-flag,.hk-site,.hk-term,.hk-flags){overflow:visible;max-height:none}
+ body #hackPolygon .hk-flag{display:flex;flex-direction:column;height:100%;gap:0}
+ body #hackPolygon:not([data-hk-panel="intro"]) .hk-intro{display:none}
+ body #hackPolygon[data-hk-panel="intro"] .hk-grid{display:none}
+ body #hackPolygon:not([data-hk-panel="flags"]) .hk-side{display:none}
+ body #hackPolygon[data-hk-panel="flags"] .hk-stage{display:none}
+ body #hackPolygon:not([data-hk-panel="tools"]) .hk-flag__tools{display:none}
+ body #hackPolygon[data-hk-panel="tools"] .hk-win{display:none}
+ body #hackPolygon:not([data-hk-panel="answer"]) .hk-msg{display:none}
+ body #hackPolygon[data-hk-panel="answer"] :is(.hk-shop,.hk-site__nav,.hk-site__page,.hk-site__foot,.hk-win__bar){display:none}
+ body #hackPolygon[data-hk-panel="answer"] .hk-msg:empty{display:block}
+ body #hackPolygon[data-hk-panel="answer"] .hk-msg:empty::before{content:"Отправь заказ на вкладке САЙТ — здесь появится ответ."}
+ body #hackPolygon .hk-side{flex-direction:column;gap:4px}
+ body #hackPolygon .hk-prog{padding:4px 8px}
+ body #hackPolygon .hk-prog b{font-size:22px}
+ body #hackPolygon .hk-prog span,body #hackPolygon .hk-prog i{display:none}
+ body #hackPolygon .hk-flags{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ body #hackPolygon .hk-flags button{min-width:44px;min-height:44px;height:100%;padding:4px 8px}
+ body #hackPolygon .hk-flags span{font-size:14px}
+ body #hackPolygon .hk-win{flex:1}
+ body #hackPolygon .hk-site{flex:1}
+ body #hackPolygon :is(.hk-site__nav,.hk-site__foot,.hk-win__bar){display:none}
+ body #hackPolygon .hk-site__page{padding:6px}
+ body #hackPolygon .hk-shop{padding:8px;gap:6px;max-width:none}
+ body #hackPolygon .hk-shop h4{font-size:18px}
+ body #hackPolygon .hk-shop p{font-size:14px;line-height:1.2}
+ body #hackPolygon .hk-shop input{min-height:44px}
+ body #hackPolygon .hk-shop .hk-go{min-height:44px;padding:6px 12px;font-size:14px}
+ body #hackPolygon .hk-msg{margin:6px;font-size:14px;line-height:1.25}
+ body #hackPolygon .hk-term{padding:8px;gap:6px;line-height:1.25;flex:1}
+ body #hackPolygon .hk-intro{font-size:14px;line-height:1.3}
+ body #hackPolygon .hk-nav{gap:4px}
+ body #hackPolygon .hk-nav button{font-size:14px;padding:0 8px;min-height:44px}
+ body #hackPolygon .hk__top small{line-height:1.35}
+}
+@media(max-width:760px),(max-height:500px){
+ body #hackPolygon:not([data-hk-panel="answer"])>.demo-win{display:none}
+ body #hackPolygon .hk-term p{font-size:14px;line-height:1.2}
+ body #hackPolygon .hk-term .hk-lesson{padding:6px 8px}
+ body #hackPolygon .hk-term .hk-lesson p{margin:2px 0 0}
+ body #hackPolygon .hk-shop{gap:4px;padding:6px}
+}
