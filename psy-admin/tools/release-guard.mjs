@@ -120,7 +120,9 @@ async function main() {
   if (index !== -1 && !liveBase) throw new Error("после --live-base нужен адрес");
 
   const psyAdminDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const pagePaths = [
+  // Помощник для сайта центра едет без страниц витрины: их в репозитории нет.
+  const vidzhet = args.includes("--vidzhet");
+  const pagePaths = vidzhet ? [] : [
     "index.html",
     "consultation/index.html",
     "programs/index.html",
@@ -140,7 +142,7 @@ async function main() {
   const release = extractRelease(app, "кандидат");          // метка контракта, CSS и роутера внутри модуля
   const appRelease = extractAppRelease(loader, "кандидат"); // метка модуля в загрузчике
   const pages = pagePaths.map((path, index) => ({ path, source: pageSources[index] }));
-  const pageRelease = extractRelease(pages[0].source, pages[0].path); // метка загрузчика у страниц
+  const pageRelease = vidzhet ? null : extractRelease(pages[0].source, pages[0].path); // метка загрузчика у страниц
   const errors = [
     ...auditLoader({ loader, appRelease }),
     ...auditRelease({ release, widget, contract, css }),
@@ -149,8 +151,8 @@ async function main() {
   if (errors.length) throw new Error(errors.join("; "));
 
   if (liveBase) {
-    const [livePage, liveApp] = await Promise.all([fetchLiveRelease(liveBase), fetchLiveAppRelease(liveBase)]);
-    if (compareReleaseVersions(pageRelease, livePage) < 0) {
+    const [livePage, liveApp] = await Promise.all([vidzhet ? null : fetchLiveRelease(liveBase), fetchLiveAppRelease(liveBase)]);
+    if (!vidzhet && compareReleaseVersions(pageRelease, livePage) < 0) {
       throw new Error(`страницы ${pageRelease} старее боя ${livePage}: выкладка отменена`);
     }
     if (compareReleaseVersions(appRelease, liveApp) < 0) {

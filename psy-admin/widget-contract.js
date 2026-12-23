@@ -1,5 +1,5 @@
 import { quickQuestions } from "./content.js?v=psy-widget-20260913-24";
-import { answerQuestion } from "./router.js?v=psy-widget-20260913-26";
+import { answerQuestion } from "./router.js?v=psy-widget-20261224-1";
 
 const preparedAnswerLabels = {
   boundary: "граница безопасности",
@@ -91,6 +91,20 @@ export function reduceWidgetState(state, action) {
       : { open: false, panelVisible: false, fullScreen: false, returnFocusToTrigger: true };
   }
   return state;
+}
+
+// Настоящий помощник — только на сайте центра. Везде ещё (витрина портфолио,
+// локальная копия) это показ: заявку он не отправляет.
+export function isClinicHost(hostname) {
+  return /(^|\.)orion-center\.ru$/i.test(String(hostname || ""));
+}
+
+// Форма записи общая с центром, поэтому ссылка с витрины несёт метку показа.
+export function markDemoLink(url, clinic) {
+  if (clinic || !/\/psy-admin\/booking\//.test(url)) return url;
+  const marked = new URL(url);
+  marked.searchParams.set("demo", "1");
+  return marked.href;
 }
 
 export function createHandoffPayload(fields) {

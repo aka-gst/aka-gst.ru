@@ -1,0 +1,11 @@
+# Эти файлы грузит сайт центра orion-center.ru. Выкладка портфолио (deploy.sh,
+# tools/vylozhit.sh) их не везёт; своя команда — sh psy-admin/tools/vylozhit-vidzhet.sh
+psy-admin/psy-widget.js
+psy-admin/psy-widget-app.js
+psy-admin/widget-contract.js
+psy-admin/content.js
+psy-admin/router.js
+psy-admin/intents.js
+psy-admin/voice-bank.js
+psy-admin/widget.css
+psy-admin/audio/

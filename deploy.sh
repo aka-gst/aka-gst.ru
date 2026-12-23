@@ -18,7 +18,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 # Без таймаута недоступный сервер вешает выкладку на минуты.
 SSHOPTS="-o ConnectTimeout=15 -o BatchMode=yes"
 # Один список исключений на все вызовы rsync (и у сторожа копий игр), иначе разойдутся молча.
-RSYNC_EXCL="--exclude=.DS_Store --exclude=**/.gitignore --exclude=**/.githooks --exclude=**/.githooks/** --exclude=psy-admin/tools/** --exclude=*/vendor/**/README.md --include=*/vendor/** --exclude=README.md --exclude=test.mjs --exclude=*.test.mjs --exclude=ФИНИШ.md --exclude=proizvodnye.json"
+RSYNC_EXCL="--exclude-from=psy-admin/tools/fayly-kliniki.txt --exclude=.DS_Store --exclude=**/.gitignore --exclude=**/.githooks --exclude=**/.githooks/** --exclude=psy-admin/tools/** --exclude=*/vendor/**/README.md --include=*/vendor/** --exclude=README.md --exclude=test.mjs --exclude=*.test.mjs --exclude=ФИНИШ.md --exclude=proizvodnye.json"
 export HOST ROOT RSYNC_EXCL
 cd "$HERE"
 

@@ -1,7 +1,8 @@
-import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, nextConversationContext, normalizeAssistantResult, preparedQuestionCases, reduceWidgetState, routeWidgetQuestion, sanitizeSpokenText, shouldKeepVerifiedAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20260913-26";
-import { resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20260913-26";
+import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, isClinicHost, markDemoLink, nextConversationContext, normalizeAssistantResult, preparedQuestionCases, reduceWidgetState, routeWidgetQuestion, sanitizeSpokenText, shouldKeepVerifiedAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-1";
+import { resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-1";
 import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261003-2";
 
+const isClinic = isClinicHost(location.hostname);
 const bookingApiUrl = new URL("./booking/api/requests", import.meta.url).href;
 const assistantApiUrl = new URL("./booking/api/ask", import.meta.url).href;
 const eventsApiUrl = new URL("./booking/api/events", import.meta.url).href;
@@ -24,7 +25,7 @@ const pageKey = () => {
 
 const stylesheet = document.createElement("link");
 stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("./widget.css?v=psy-widget-20260913-26&theme=orion-blue-20260908", import.meta.url).href;
+stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-1&theme=orion-blue-20260908", import.meta.url).href;
 document.head.append(stylesheet);
 
 // Правка хедера и заголовка героя переехала в отдельный, не-модульный
@@ -244,7 +245,7 @@ const voiceCapabilities = {
   recognitionAvailable: Boolean(Recognition),
   speechAvailable: typeof replyAudio.play === "function",
 };
-const widgetPublicUrl = (value) => resolveWidgetPublicUrl(value, import.meta.url);
+const widgetPublicUrl = (value) => markDemoLink(resolveWidgetPublicUrl(value, import.meta.url), isClinic);
 
 function handoffKindFor(answer) {
   const context = [answer.title, answer.text, answer.url, answer.action?.url]
@@ -588,6 +589,7 @@ function renderHandoffMode() {
 }
 handoffKind.addEventListener("change", renderHandoffMode);
 renderHandoffMode();
+if (!isClinic) handoffStatus.textContent = "Демонстрация: заявка в центр не отправится, можно писать что угодно.";
 handoffForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const fields = new FormData(handoffForm);
@@ -600,6 +602,11 @@ handoffForm.addEventListener("submit", async (event) => {
     contact: String(fields.get("contact") || ""),
     consent: fields.get("consent") === "yes",
   });
+  if (!isClinic) {
+    handoffStatus.dataset.state = "demo";
+    handoffStatus.textContent = "Это демонстрация: заявка в центр не отправлена и нигде не сохранена. На сайте центра её получил бы администратор.";
+    return;
+  }
   const submitButton = handoffForm.querySelector("button[type='submit']");
   submitButton.disabled = true;
   handoffStatus.dataset.state = "pending";

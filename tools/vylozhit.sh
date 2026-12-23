@@ -87,6 +87,7 @@ n=1
 while [ "$n" -le 3 ]; do
   # shellcheck disable=SC2086
   if rsync -avzR --timeout=120 -e "ssh -o ConnectTimeout=25" \
+      --exclude-from=psy-admin/tools/fayly-kliniki.txt \
       --exclude='proizvodnye.json' --exclude='README.md' \
       --exclude='*test*.mjs' --exclude='*.test.js' --exclude='tests/' --exclude='tools/' \
       --exclude='docs/' --exclude='trash/' --exclude='.git*' --exclude='*.md' \
@@ -109,6 +110,11 @@ for x in "$@"; do
     files="$x"
   fi
   for f in $files; do
+    # Файлы сайта центра отсюда не едут — и сверять их здесь нечего.
+    case "/${f#./}" in /psy-admin/audio/*) continue ;; esac
+    if grep -qxF "${f#./}" psy-admin/tools/fayly-kliniki.txt; then
+      echo "  мимо  $f — везёт psy-admin/tools/vylozhit-vidzhet.sh"; continue
+    fi
     seen=$((seen + 1))
     a=$(shasum -a 256 "$f" | cut -c1-12)
     b=$(curl -s --retry 3 --retry-all-errors --max-time 40 \
