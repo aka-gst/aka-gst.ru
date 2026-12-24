@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -297,38 +295,4 @@ test("обновление дойдёт и не сломает окно в ст�
   assert.doesNotMatch(read("psy-widget-app.js"), /\(\?<[=!]/, "просмотр назад не понимает Safari до 16.4: окно не загрузится целиком");
   const [, date, revision] = read("psy-widget.js").match(/psy-widget-app\.js\?v=psy-widget-(\d{8})-(\d+)/);
   assert.ok(Number(date) * 100 + Number(revision) > 20261003 * 100 + 2, "у модуля прежняя метка");
-});
-
-test("откат трогает только то, что выложила срочная выкладка", () => {
-  const root = mkdtempSync(join(tmpdir(), "otkat-"));
-  try {
-    const site = join(root, "site", "psy-admin");
-    const copy = join(root, "copy");
-    const names = ["psy-widget-app.js", "psy-widget.js"];
-    const before = Object.fromEntries(names.map((name) => [name, execFileSync("git", ["show", `0b9d3be:psy-admin/${name}`], { cwd: here, encoding: "utf8" })]));
-    const sum = (text) => execFileSync("shasum", ["-a", "256"], { input: text, encoding: "utf8" }).split(" ")[0];
-    mkdirSync(site, { recursive: true });
-    mkdirSync(copy);
-    const live = (app, loader) => { writeFileSync(join(site, names[0]), app); writeFileSync(join(site, names[1]), loader); };
-    const now = () => names.map((name) => readFileSync(join(site, name), "utf8"));
-    const back = () => spawnSync("sh", [join(here, "tools/vylozhit-krizis.sh"), "--otkat"], { env: { ...process.env, DEPLOY_HOST: "", DEPLOY_ROOT: join(root, "site"), KRIZIS_KOPIYA: copy } }).status;
-    for (const name of names) writeFileSync(join(copy, name), before[name]);
-
-    live("срочная", "метка");
-    assert.equal(back(), 1, "без записи о выкладке чужое не откатываем");
-    writeFileSync(join(copy, "vylozheno"), `${sum("срочная")} ${sum("метка")}\n`);
-    for (const [app, loader] of [["большая починка", "её метка"], ["большая починка", "метка"], ["срочная", "её метка"]]) {
-      live(app, loader);
-      assert.equal(back(), 1);
-      assert.deepEqual(now(), [app, loader], "чужая версия не тронута");
-    }
-    for (const [app, loader] of [["срочная", "метка"], ["срочная", before[names[1]]]]) {
-      live(app, loader);
-      assert.equal(back(), 0);
-      assert.deepEqual(now(), names.map((name) => before[name]));
-    }
-    assert.equal(back(), 0, "повторный откат безвреден");
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
 });

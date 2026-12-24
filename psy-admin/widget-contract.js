@@ -1,6 +1,6 @@
-import { quickQuestions } from "./content.js?v=psy-widget-20261224-11";
-import { asksAboutCenter } from "./intents.js?v=psy-widget-20261224-11";
-import { answerQuestion, approved, asksHelp, createTalk, DOUBT_LINE, NOVYE_SLOVA, openDoor, SAFETY_TEXT, standardFollowUp, urgent, withAlarm } from "./router.js?v=psy-widget-20261224-11";
+import { quickQuestions } from "./content.js?v=psy-widget-20261225-12";
+import { asksAboutCenter } from "./intents.js?v=psy-widget-20261225-12";
+import { answerQuestion, approved, asksHelp, createTalk, DOUBT_LINE, NOVYE_SLOVA, openDoor, SAFETY_TEXT, standardFollowUp, urgent, withAlarm } from "./router.js?v=psy-widget-20261225-12";
 
 export function preparedQuestionCases() {
   return quickQuestions.map(({ category, question }, index) => ({ id: `prepared-question-${index + 1}`, category, question }));
@@ -211,7 +211,7 @@ const EMPTY_KINDS = ["unknown", "fallback", "empty"];
 // ответ сайта для этого вида беды.
 // send({ question, lastTopic }, signal) — ответ сервера.
 export async function resolveAnswer(question, { send, talk = createTalk(), timeoutMs = 10000 }) {
-  const { quiet, grave, ...site } = talk.site(question);
+  const { quiet, grave, settle, ...site } = talk.site(question);
   talk.quiet ||= quiet;
   const own = answerQuestion(question, talk);
   // Границы новой версии сказаны словами, которых на сайте нет: пока они выключены, вместо них
@@ -228,12 +228,16 @@ export async function resolveAnswer(question, { send, talk = createTalk(), timeo
     const more = extra.more || (note ? present({ kind: "route", text: note }) : undefined);
     return { ...present(answer), ...(more ? { more } : {}), ...(extra.later ? { later: extra.later } : {}), ...(bookable() ? { book: true } : {}) };
   };
+  // Память функции сайта: реплика, ушедшая на сервер, попадает в неё, когда он ответил или
+  // отказал. Молчит — в памяти её нет, как у нынешнего сайта. Не уходит на сервер — сразу.
+  if (local || (grave && aboutTrouble(site))) settle?.();
   // Сервер: seen — ответ с учётом тревоги, body — он же без своей фразы про 112. null — не ответил.
   const ask = async () => {
     const controller = new AbortController();
     let timer;
+    let silent = false;
     const late = new Promise((_, reject) => {
-      timer = setTimeout(() => { controller.abort(); reject(new Error("сервер не ответил в срок")); }, timeoutMs);
+      timer = setTimeout(() => { silent = true; controller.abort(); reject(new Error("сервер не ответил в срок")); }, timeoutMs);
     });
     try {
       const result = await Promise.race([send({ question, ...(talk.topic ? { lastTopic: talk.topic } : {}) }, controller.signal), late]);
@@ -245,6 +249,7 @@ export async function resolveAnswer(question, { send, talk = createTalk(), timeo
       return null;
     } finally {
       clearTimeout(timer);
+      if (!silent) settle?.();
     }
   };
 

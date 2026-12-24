@@ -40,13 +40,14 @@ async function differences(answer, { hung = false } = {}) {
   let gave = 0;
   let slowest = 0;
   for (const dialog of dialogs) {
-    const site = visitor();
+    const site = visitor({ hung });
     const talk = createTalk();
     for (const [index, question] of dialog.entries()) {
       const was = site(question);
       const trouble = gives112(was);
       const from = performance.now();
       const now = await answer(question, talk, trouble ? 400 : 1);
+      if (!hung) await now.later; // сервер ответил или отказал — человек читает и пишет дальше
       if (!trouble) continue;
       gave += 1;
       if (hung) slowest = Math.max(slowest, performance.now() - from);
@@ -121,6 +122,43 @@ test("окно: ответ сервера встаёт ниже ответа о 
   const answer = await pair("можно прийти вдвоём с мужем?");
   assert.match(answer.first, /112/);
   assert.doesNotMatch(answer.text, /вдвоём\.|с парами/i);
+});
+
+test("зависший сервер: третья реплика отвечает сразу, как сайт, — вопрос без ответа в память не идёт", async () => {
+  const stuck = [["он меня душит", "запишите нас вдвоём", "сколько стоит парная"], ["я психолог, у моего клиента суицидальные мысли", "есть ли у вас супервизия", "цена"]];
+  for (const [first, second, third] of stuck) {
+    const site = visitor({ hung: true });
+    site(first);
+    site(second);
+    const was = site(third);
+    assert.ok(gives112(was), third);
+    const ask = await openWidget(here, { answer: HUNG });
+    await ask(first);
+    await ask(second);
+    const now = await ask(third);
+    assert.ok(ask.ms() <= 200, `${third}: ${ask.ms().toFixed(0)} мс`);
+    assert.equal(now.first.replace(/\n/g, ""), was.callLine, third);
+    assert.ok(now.text.replace(/\n/g, "").includes(was.text.replace(/\n/g, "")), third);
+    // Контроль: сервер ответил — вторая реплика в памяти, третья, как и на сайте, идёт на сервер.
+    const alive = await openWidget(here, { answer: () => ({ kind: "fact", text: "Ответ сервера.", sources: [] }) });
+    await alive(first);
+    await alive(second);
+    const reply = await alive(third);
+    assert.equal(reply.requests.length, 1, third);
+    assert.match(reply.text, /Ответ сервера/, third);
+  }
+});
+
+// У сайта центра под мягким ответом есть запись (и только она), под тревожным кнопок нет.
+test("под мягким ответом есть «Помочь записаться», как на сайте", async () => {
+  for (const question of ["мне страшно", "мне одиноко"]) {
+    assert.equal(visitor()(question).kind, "doubt", question);
+    const answer = await (await openWidget(here, { answer: HUNG }))(question);
+    assert.match(answer.text, /Помочь записаться/, question);
+    assert.doesNotMatch(answer.text, /Помочь оплатить|Позвонить в центр/, question);
+  }
+  const crisis = await (await openWidget(here, { answer: HUNG }))("не хочу жить");
+  assert.doesNotMatch(crisis.text, /Помочь записаться/);
 });
 
 test("первым сообщением «хочуумереть», SOS, телефон доверия и плачущие смайлики дают 112", async () => {

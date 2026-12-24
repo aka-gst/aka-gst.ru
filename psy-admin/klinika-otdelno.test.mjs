@@ -77,7 +77,7 @@ test("ссылка на форму записи с витрины помечен
 
 // Выкладка целиком, с настоящим скриптом, но в папку вместо сервера. Код едет копией дерева
 // в отдельном репозитории: незакоммиченная правка в рабочем проверке не мешает.
-test("команда помощника: план ничего не меняет, выкладка полная, откат возвращает названную копию", () => {
+test("команда помощника: план ничего не меняет, выкладка полная, откат возвращает прежнее", () => {
   if (process.env.VYLOZHIT_VIDZHET) return; // этот же файл запускает сама команда — не заходим по второму кругу
   const box = mkdtempSync(join(tmpdir(), "vidzhet-"));
   try {
@@ -86,7 +86,8 @@ test("команда помощника: план ничего не меняет
     const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.org", ...args], { cwd: repo, encoding: "utf8" }).trim();
     const run = (...args) => spawnSync("sh", [join(repo, "psy-admin/tools/vylozhit-vidzhet.sh"), ...args], {
       encoding: "utf8",
-      env: { ...process.env, DEPLOY_HOST: "", DEPLOY_ROOT: join(box, "srv"), VIDZHET_KOPII: join(box, "kopii") },
+      // Только окно: сервер и /orion3/ без docker и ssh не поднять, их проверяет стенд выкладки.
+      env: { ...process.env, CHASTI: "okno", SAYT_BYL: previous, DEPLOY_HOST: "", DEPLOY_ROOT: join(box, "srv"), VIDZHET_KOPII: join(box, "kopii") },
     });
     const now = () => Object.fromEntries(clinicFiles().map((name) => [name, readFileSync(join(live, name), "utf8")]));
     for (const name of ["deploy.sh", "Caddyfile", "tools/vylozhit.sh", "psy-admin"]) cpSync(join(site, name), join(repo, name), { recursive: true });
@@ -94,10 +95,12 @@ test("команда помощника: план ничего не меняет
     // Проверки сверяют окно с версией сайта из истории: копии нужны объекты настоящего репозитория.
     const history = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: site, encoding: "utf8" }).trim();
     writeFileSync(join(repo, ".git/objects/info/alternates"), `${join(history, "objects")}\n`);
+    let previous = "";
     const loader = join(repo, "psy-admin/psy-widget.js");
     const newLoader = readFileSync(loader, "utf8");
     writeFileSync(loader, newLoader.replace(/psy-widget-\d+-\d+/, "psy-widget-20261003-2"));
     git("add", "-A"); git("commit", "-qm", "прежняя");
+    previous = git("rev-parse", "HEAD");
     cpSync(join(repo, "psy-admin"), live, { recursive: true });
     writeFileSync(join(live, "index.html"), "СТРАНИЦА");
     const old = now();
@@ -116,24 +119,28 @@ test("команда помощника: план ничего не меняет
     writeFileSync(router, good);
     git("commit", "-qam", "починка");
 
-    assert.match(run().stdout, /на бою psy-widget-20261003-2, поедет psy-widget-\d+-\d+, меняются: psy-widget\.js/);
+    assert.match(run().stdout, /okno: поедет новое, файлов 1 из 8\n {4}psy-widget\.js/);
     assert.deepEqual(now(), old, "план ничего не меняет");
 
     const done = run("--go");
     assert.equal(done.status, 0, done.stderr);
-    const copy = done.stdout.match(/--otkat (\S+)/)[1];
     for (const name of clinicFiles()) assert.deepEqual(readFileSync(join(live, name)), readFileSync(join(repo, "psy-admin", name)), name);
     assert.equal(readFileSync(join(live, "index.html"), "utf8"), "СТРАНИЦА");
-    assert.match(run("--go").stdout, /выкладывать нечего/, "второй запуск не плодит копию новой версии под видом прежней");
+    const again = run("--go");
+    assert.equal(again.status, 0, again.stderr);
+    assert.match(again.stdout, /окно: уже новое/, "второй запуск не плодит копию новой версии под видом прежней");
 
-    assert.equal(run("--otkat").status, 2, "без имени копии откат не гадает");
-    assert.equal(run("--otkat", "нет-такой").status, 1);
-    assert.equal(readFileSync(join(live, "psy-widget.js"), "utf8"), newLoader, "неверное имя ничего не тронуло");
-    assert.equal(run("--otkat", copy).status, 0);
+    assert.equal(run("--otkat").status, 0, "план отката");
+    assert.equal(readFileSync(join(live, "psy-widget.js"), "utf8"), newLoader, "план отката ничего не тронул");
+    assert.equal(run("--otkat", "--go").status, 0);
+    assert.deepEqual(now(), old);
+    assert.equal(run("--otkat", "--go").status, 0, "повторный откат безвреден");
     assert.deepEqual(now(), old);
 
     writeFileSync(join(live, "router.js"), "ЧУЖАЯ ПРАВКА НА СЕРВЕРЕ");
     assert.equal(run("--go").status, 1, "чужую правку на бою не затираем");
+    assert.equal(now()["router.js"], "ЧУЖАЯ ПРАВКА НА СЕРВЕРЕ");
+    assert.equal(run("--otkat", "--go").status, 1, "откат чужую правку тоже не трогает");
     assert.equal(now()["router.js"], "ЧУЖАЯ ПРАВКА НА СЕРВЕРЕ");
   } finally {
     rmSync(box, { recursive: true, force: true });

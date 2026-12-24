@@ -1493,10 +1493,23 @@ return (question) => {
   const risk = lifeRisk(question);
   const urgent = safetyAnswer(question, risk);
   const fallback = urgent || routeWidgetQuestion(question, context);
-  const result = urgent ? fallback : withSafety(fallback, fallback, risk, question);
-  context = nextConversationContext(result);
-  const { callLine, context: _, ...answer } = result;
-  return { ...answer, ...(callLine ? { line: callLine } : {}), quiet: safety.quiet, grave: risk.level === "crisis" };
+  // За ответом «не нашлось» сайт идёт на сервер и помнит реплику только после его ответа (или
+  // отказа). Пока сервер молчит, её в памяти нет — это отдаётся наружу как settle.
+  const settle = () => {
+    const result = urgent ? fallback : withSafety(fallback, fallback, risk, question);
+    context = nextConversationContext(result);
+    return result;
+  };
+  const waits = !urgent && (!fallback.kind || fallback.kind === "fallback");
+  const memory = { ...safety };
+  const before = context;
+  const { callLine, context: _, ...answer } = settle();
+  const quiet = safety.quiet;
+  if (waits) {
+    Object.assign(safety, memory);
+    context = before;
+  }
+  return { ...answer, ...(callLine ? { line: callLine } : {}), quiet, grave: risk.level === "crisis", ...(waits ? { settle } : {}) };
 };
 }
 // <<< САЙТ

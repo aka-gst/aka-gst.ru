@@ -1,6 +1,6 @@
-import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-11";
-import { createTalk, RECORDED_112, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-11";
-import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261224-11";
+import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261225-12";
+import { createTalk, RECORDED_112, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261225-12";
+import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261225-12";
 
 const isClinic = isClinicHost(location.hostname);
 const PHONE = "+7 (911) 970-97-27";
@@ -29,7 +29,7 @@ const pageKey = () => {
 
 const stylesheet = document.createElement("link");
 stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-11&theme=orion-blue-20260908", import.meta.url).href;
+stylesheet.href = new URL("./widget.css?v=psy-widget-20261225-12&theme=orion-blue-20260908", import.meta.url).href;
 document.head.append(stylesheet);
 
 // Правка хедера и заголовка героя переехала в отдельный, не-модульный
@@ -273,7 +273,9 @@ function openHandoffFor(answer) {
 // Под ответом: записаться и позвонить; про оплату — оплатить. Под тревогой, номером карты
 // и паролем этих кнопок нет: там важно другое.
 function appendSupportActions(article, answer) {
-  if (!answer.book && (["crisis", "doubt", "empty"].includes(answer.kind) || answer.help === false)) return;
+  // Под мягким ответом на сайте центра есть запись — и только она.
+  const soft = answer.kind === "doubt" && !answer.book;
+  if (!answer.book && !soft && (["crisis", "empty"].includes(answer.kind) || answer.help === false)) return;
   const area = document.createElement("div");
   area.className = "psy-widget-followup-actions";
   const actions = document.createElement("div");
@@ -295,7 +297,7 @@ function appendSupportActions(article, answer) {
     second.href = phoneUrl(PHONE);
     second.textContent = "Позвонить в центр";
   }
-  actions.append(booking, second);
+  actions.append(booking, ...(soft ? [] : [second]));
   area.append(actions);
   article.append(area);
 }
