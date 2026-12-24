@@ -1,5 +1,5 @@
-import { quickQuestions } from "./content.js?v=psy-widget-20261224-9";
-import { answerQuestion, createTalk, noAnswer, standardFollowUp, withAlarm } from "./router.js?v=psy-widget-20261224-9";
+import { quickQuestions } from "./content.js?v=psy-widget-20261224-10";
+import { answerQuestion, createTalk, noAnswer, standardFollowUp, withAlarm } from "./router.js?v=psy-widget-20261224-10";
 
 export function preparedQuestionCases() {
   return quickQuestions.map(({ category, question }, index) => ({ id: `prepared-question-${index + 1}`, category, question }));
@@ -105,8 +105,11 @@ export function createHandoffPayload(fields) {
   };
 }
 
-// Можно ли ответить по такому контакту: почта или телефон целиком, с кодом.
-export const reachable = (contact) => /^\S+@\S+\.\S+$/.test(contact) || contact.replace(/\D/g, "").length >= 10;
+// Можно ли ответить по такому контакту: почта, ник в Telegram или телефон целиком, с кодом —
+// в любом месте строки. Та же проверка стоит на сервере (psy-admin-v2/lib/contact.mjs).
+const EMAIL = /[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[^\s@.,;:<>()]{2,}/;
+const TELEGRAM = /(?:^|[\s,;:(])@([a-z]\w{3,31})(?!\w)|(?:t|telegram)\.me\/([a-z]\w{3,31})|(?:^|[\s,;:(])(?:телеграм+[а-я]*|телега|telegram|тг|tg)[^a-z@0-9]{1,20}@?([a-z]\w{3,31})(?!\w)/i;
+export const reachable = (contact) => EMAIL.test(contact) || TELEGRAM.test(contact) || contact.replace(/\D/g, "").length >= 10;
 
 // Ответ для озвучивания должен остаться кратким и не читать адреса ссылок.
 // Вопрос уходит в серверный помощник, но сервер не сохраняет его в базе или журнале.

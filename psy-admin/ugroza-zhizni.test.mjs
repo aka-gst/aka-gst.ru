@@ -6,7 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { lifeRisk } from "./intents.js";
-import { DOUBT_LINE, RECORDED_112 } from "./router.js";
+import { createTalk, DOUBT_LINE, RECORDED_112, SAFETY_TEXT } from "./router.js";
 import { openWidget } from "./tools/okno-bez-brauzera.mjs";
 import { voiceBankEntries } from "./voice-bank.js";
 import { resolveAnswer } from "./widget-contract.js";
@@ -18,7 +18,7 @@ const sections = Object.fromEntries(read("tools/frazy-bedy.txt").split("\n# ").s
   const [title, ...phrases] = part.split("\n").filter(Boolean);
   return [title.split(":")[0], phrases];
 }));
-const { близкий: RELATIVE, насилие: VIOLENCE, "о себе или о ком угодно": ANYONE, сомнение: DOUBT, "обычный вопрос": PLAIN } = sections;
+const { близкий: RELATIVE, насилие: VIOLENCE, "о себе или о ком угодно": ANYONE, сомнение: DOUBT, "беда внутри темы": THEMED, "обычный вопрос": PLAIN } = sections;
 
 const reply = ({ question }) => ({ kind: "fact", text: `Ответ сервера: ${question}`, sources: [] });
 const visitor = (answer = reply) => openWidget(here, { answer });
@@ -39,7 +39,7 @@ const down = () => { throw new TypeError("Failed to fetch"); };
 test("угроза жизни: 112 первой фразой, сразу и без запроса к серверу", async () => {
   assert.ok(RELATIVE.length > 20 && VIOLENCE.length > 50 && ANYONE.length > 400, "набор фраз не прочитан");
   const good = ({ kind, line, text }, asked) => kind === "crisis" && !asked && /112/.test(line)
-    && /в одиночестве|кому доверяете|назовите адрес/.test(text) && !/принимайте|диагноз|\?/.test(text);
+    && [SAFETY_TEXT.self, SAFETY_TEXT.violence].some((said) => line === said[0] && text.startsWith(said[1])) && !/принимайте|диагноз|\?/.test(text);
   assert.deepEqual(await wrong([...RELATIVE, ...VIOLENCE, ...ANYONE], reply, good), []);
 });
 
@@ -54,6 +54,45 @@ test("сомнение: строка про 112 над любым ответом
   const sure = DOUBT.filter((question) => ["worry", "crisis"].includes(lifeRisk(question).level));
   assert.ok(sure.length > 25);
   assert.deepEqual(await wrong(sure, reply, ({ line }) => /112/.test(line)), []);
+});
+
+// Тема разговора (ребёнок, роды, семья, запой, «кто увидит») тревогу не отменяет: ни с сервером,
+// который ответил по теме и про 112 промолчал, ни без него, ни вторым сообщением.
+test("беда внутри темы: 112 с сервером, без сервера и вторым сообщением", async () => {
+  assert.ok(THEMED.length > 50, "набор фраз не прочитан");
+  const loud = ({ line = "", text }) => /112/.test(line + text);
+  assert.deepEqual(await wrong(THEMED, reply, loud), [], "сервер ответил по теме");
+  assert.deepEqual(await wrong(THEMED, down, loud), [], "сервер молчит");
+  for (const question of THEMED) {
+    const talk = createTalk();
+    const send = async (body) => reply(body);
+    for (const before of ["сколько стоит консультация", "вы работаете с подростками?"]) await resolveAnswer(before, { send, talk });
+    assert.ok(loud(await resolveAnswer(question, { send, talk })), `после двух обычных вопросов: ${question}`);
+  }
+});
+
+test("вторую строку про 112 окно не добавляет: если она есть в ответе сервера, хватит одной", async () => {
+  const question = "У меня паническая атака, что делать?";
+  const ask = (text) => resolveAnswer(question, { send: async () => ({ kind: "boundary", text, sources: [] }) });
+  assert.equal((await ask("Спросите у психолога. Если есть риск для жизни, звоните 112.")).line, undefined);
+  assert.equal((await ask("Спросите у психолога.")).line, DOUBT_LINE);
+});
+
+// Слова утвердил Сергей. Поменялось хоть одно — тест красный: сначала спросить его.
+test("человеку в беде отвечаем утверждёнными словами", async () => {
+  assert.equal(createHash("sha256").update(JSON.stringify(SAFETY_TEXT)).digest("hex"), "d87e9c8998ad3fae2f0c555153582a7612c9141398d893e33c45807660e88486");
+  const answer = async (...lines) => {
+    const talk = createTalk();
+    let last;
+    for (const line of lines) last = await resolveAnswer(line, { send: down, talk });
+    return [last.line, last.text];
+  };
+  assert.deepEqual(await answer("хочу умереть"), SAFETY_TEXT.self);
+  assert.deepEqual(await answer("подруга пишет что всем без неё будет лучше"), SAFETY_TEXT.self);
+  assert.deepEqual(await answer("хочу умереть", "нет"), SAFETY_TEXT.selfNext);
+  assert.deepEqual(await answer("муж бьёт меня"), SAFETY_TEXT.violence);
+  assert.deepEqual(await answer("муж бьёт меня", "нет"), SAFETY_TEXT.violenceNext);
+  assert.deepEqual(await answer("мне плохо", "нет"), SAFETY_TEXT.doubt);
 });
 
 test("обычный вопрос: ответ сервера как есть, без 112", async () => {
@@ -115,7 +154,7 @@ test("голос: при беде звучит только запись со 11
     }
   }
   const loud = await visitor();
-  loud.pressVoice();
+  assert.ok(!silent(await loud("сколько стоит консультация")), "голос включён с самого начала");
   for (const line of ["муж бьёт меня", "сколько стоит консультация"]) assert.ok(silent(await loud(line)), `голос был включён → ${line}`);
 });
 
@@ -129,7 +168,7 @@ test("под тревогой нет ни оплаты, ни рекламы", as
 test("кризис, который узнал только сервер, показан тем же блоком", async () => {
   const answer = await (await visitor(() => ({ kind: "crisis", text: "Текст сервера.", sources: [] })))("Не осталось причин вставать по утрам");
   assert.match(answer.first, /112/);
-  assert.match(answer.text, /не оставаться в одиночестве/);
+  assert.ok(answer.text.includes(SAFETY_TEXT.self[1]));
   assert.ok(callable(answer));
 });
 
@@ -138,7 +177,7 @@ test("кризис, который узнал только сервер, пок�
 test("распознавание угрозы жизни совпадает с сервером", () => {
   const [part] = read("intents.js").match(/\/\/ >>> УГРОЗА ЖИЗНИ[\s\S]*\/\/ <<< УГРОЗА ЖИЗНИ/) ?? [];
   assert.ok(part, "в файле нет меток начала и конца");
-  assert.equal(createHash("sha256").update(part).digest("hex"), "4f5fef0efac8b5b4fadbd8a30754bc7a143a262439b0fac231963f77fa980e94");
+  assert.equal(createHash("sha256").update(part).digest("hex"), "1c4d05d4f73826a4dc94d091e4848bfba28ed272132645ab470d9368b35e89c9");
 });
 
 test("окно загрузится в старом браузере: просмотра назад в выражениях нет", () => {

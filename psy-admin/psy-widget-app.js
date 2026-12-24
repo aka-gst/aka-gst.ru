@@ -1,6 +1,6 @@
-import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-9";
-import { createTalk, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-9";
-import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261224-9";
+import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-10";
+import { createTalk, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-10";
+import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261224-10";
 
 const isClinic = isClinicHost(location.hostname);
 const PHONE = "+7 (911) 970-97-27";
@@ -29,7 +29,7 @@ const pageKey = () => {
 
 const stylesheet = document.createElement("link");
 stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-9&theme=orion-blue-20260908", import.meta.url).href;
+stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-10&theme=orion-blue-20260908", import.meta.url).href;
 document.head.append(stylesheet);
 
 // Правка хедера и заголовка героя переехала в отдельный, не-модульный
@@ -50,7 +50,7 @@ mount.innerHTML = `
       <header class="psy-widget-head">
         <div><b>AI-администратор</b><span>Можно написать или спросить голосом</span></div>
         <div class="psy-widget-head-actions">
-          <button class="psy-widget-voice-toggle" type="button">Включить голос</button>
+          <button class="psy-widget-voice-toggle" type="button">Выключить голос</button>
           <button class="psy-widget-fullscreen" type="button"></button>
           <button class="psy-widget-close" type="button" aria-label="Закрыть помощника" title="Закрыть">×</button>
         </div>
@@ -96,8 +96,8 @@ mount.innerHTML = `
             <input name="clientName" maxlength="80" autocomplete="name" placeholder="Как к вам обращаться" required>
           </label>
           </div>
-          <label>Телефон или e-mail
-            <input name="contact" maxlength="160" autocomplete="email" placeholder="Телефон целиком, с кодом, или почта" required>
+          <label>Телефон, почта или Telegram
+            <input name="contact" maxlength="160" autocomplete="email" placeholder="Телефон целиком, с кодом, почта или @ник" required>
           </label>
           <label>Комментарий
             <textarea name="comment" maxlength="500" rows="2" placeholder="Как с вами безопасно связаться. Диагнозы не пишите"></textarea>
@@ -252,8 +252,9 @@ const voiceCapabilities = {
 };
 // Память разговора: о чём спросили и не было ли тревоги. Живёт, пока открыта страница.
 const talk = createTalk();
-// Вслух отвечаем на вопрос голосом и когда человек сам включил звук: рядом могут быть люди.
-let voiceOn = false;
+// Голос включён с самого начала, как решил Сергей и как работает на сайте. Выключает его кнопка
+// сверху, а разговор о насилии — сам: обидчик может быть рядом.
+let voiceOn = true;
 const widgetPublicUrl = (value) => markDemoLink(resolveWidgetPublicUrl(value, import.meta.url), isClinic);
 
 function openHandoffFor(answer) {
@@ -658,7 +659,7 @@ handoffForm.addEventListener("submit", async (event) => {
   });
   if (!reachable(payload.contact)) {
     handoffStatus.dataset.state = "error";
-    handoffStatus.textContent = "По этому контакту не ответить. Укажите телефон целиком, с кодом, или e-mail.";
+    handoffStatus.textContent = "По этому контакту не ответить. Укажите телефон целиком, с кодом, почту или ник в Telegram.";
     handoffForm.querySelector("[name='contact']").focus();
     return;
   }

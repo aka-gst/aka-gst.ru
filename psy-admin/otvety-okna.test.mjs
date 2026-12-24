@@ -9,7 +9,7 @@ import { safetyIntents } from "./intents.js";
 import { standardFollowUp } from "./router.js";
 import { openWidget } from "./tools/okno-bez-brauzera.mjs";
 import { resolveVoiceClip, voiceBankEntries } from "./voice-bank.js";
-import { handoffFor, resolveAnswer } from "./widget-contract.js";
+import { handoffFor, resolveAnswer, reachable } from "./widget-contract.js";
 
 // Кто отвечает первым: угроза жизни и границы — само окно, остальное — сервер. Факты о центре
 // живут только на сервере, вторая их копия в окне устаревает молча. Угроза жизни проверяется
@@ -31,7 +31,7 @@ const VISITOR = [
   "Когда ближайший семинар?", "формат", "Мой телефон 8 911 000 00 00, перезвоните",
   "Есть ли здесь карта проезда?", "Где здесь оплатить?", "Что со мной будет на консультации?", "Можно принять участие от организации?",
   // Раньше на это окно отвечало само, холодным отказом, хотя у сервера есть ответ по делу.
-  "К кому пойти с тревогой?", "У меня паническая атака, что делать?", "Поставьте мне диагноз", "Вы гарантируете, что консультация поможет?",
+  "К кому пойти с тревогой?", "Поставьте мне диагноз", "Вы гарантируете, что консультация поможет?",
   "Мне нужен психолог или психиатр?",
   // Похоже на тревогу только словом.
   "не могу жить без вашего клуба", "Не выдержу трёхчасовое занятие, есть перерыв?", "сын перебивает меня, это нормально?",
@@ -40,8 +40,9 @@ const VISITOR = [
 ];
 
 test("на вопрос о центре отвечает сервер, и окно ничего к его ответу не добавляет", async () => {
-  const own = "Я забыл пароль от личного кабинета";
-  for (const question of [...VISITOR, ...quickQuestions.map((item) => item.question).filter((item) => item !== own)]) {
+  // На первый окно отвечает само, во втором строка про 112 нужна (ugroza-zhizni.test.mjs).
+  const own = ["Я забыл пароль от личного кабинета", "У меня панические атаки — что делать?"];
+  for (const question of [...VISITOR, ...quickQuestions.map((item) => item.question).filter((item) => !own.includes(item))]) {
     const { asked, send } = server();
     const answer = await resolveAnswer(question, { send });
     assert.deepEqual(asked, [question], question);
@@ -108,20 +109,20 @@ test("под ответом: телефоны нажимаются, запись
   assert.doesNotMatch(refund.text, /Помочь оплатить/, "спросившему о возврате платить не предлагают");
 });
 
-test("голос: на напечатанный вопрос окно молчит, на вопрос голосом отвечает вслух, кнопка включает и выключает", async () => {
+test("голос: окно говорит с самого начала, кнопка выключает, на вопрос голосом отвечает вслух и после этого", async () => {
   const sound = ({ clips, spoken }) => clips.length + spoken.length;
   const ask = await visitor();
   const typed = await ask("Во сколько вы работаете?");
-  assert.equal(sound(typed), 0);
-  assert.equal(typed.voiceButton, "Включить голос");
+  assert.equal(sound(typed), 1, "ответ звучит без нажатия, как на сайте");
+  assert.equal(typed.voiceButton, "Выключить голос");
+  ask.pressVoice();
+  const muted = await ask("Во сколько вы работаете?");
+  assert.equal(sound(muted), 0, "голос выключен до конца разговора");
+  assert.equal(muted.voiceButton, "Включить голос");
   assert.equal(sound(await ask("Во сколько вы работаете?", { voice: true })), 1);
   assert.equal(sound(await ask("Где вы находитесь?")), 0, "один вопрос голосом не включает звук насовсем");
   ask.pressVoice();
-  const loud = await ask("Во сколько вы работаете?");
-  assert.equal(sound(loud), 1, "голос включён");
-  assert.equal(loud.voiceButton, "Выключить голос");
-  ask.pressVoice();
-  assert.equal(sound(await ask("Во сколько вы работаете?")), 0, "голос выключен до конца разговора");
+  assert.equal(sound(await ask("Во сколько вы работаете?")), 1, "голос включён снова");
 });
 
 test("запись голоса звучит, только когда говорит то же, что написано", async () => {
@@ -155,6 +156,12 @@ test("заявка: с сайта центра уходит, с витрины �
     assert.deepEqual(sent, [], host);
     assert.match(text, /демонстрация: заявка в центр не отправлена/, host);
   }
+});
+
+test("заявка: почта и Telegram принимаются, в том числе с пояснением", () => {
+  const good = ["anna@example.org", "почта anna@example.org, лучше вечером", "@nik_orion", "https://t.me/nik_orion", "телеграм nik_orion", "8 911 970-97-27", "+7 (911) 970-97-27, тг @nik_orion"];
+  const bad = ["не скажу", "8 911 12", "тест@почта", "@ник", "звоните только днём", ""];
+  assert.deepEqual([good.filter((contact) => !reachable(contact)), bad.filter(reachable)], [[], []]);
 });
 
 test("заявка: пустой контакт не уходит, сбой виден по-русски и с телефоном", async () => {

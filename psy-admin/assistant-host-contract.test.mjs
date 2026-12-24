@@ -182,10 +182,10 @@ try {
   assert.ok(initial.launcherWidth >= 44 && initial.launcherWidth <= 160);
   assert.ok(initial.launcherHeight >= 44);
   assert.deepEqual(initial.voiceLabels, []);
-  assert.equal(initial.voiceText, "Включить голос", "без нажатия окно молчит");
+  assert.equal(initial.voiceText, "Выключить голос", "голос включён с самого начала");
   assert.equal(initial.voiceVisible, true);
   assert.doesNotMatch(initial.text, /естественный голос|голос B|голос Б|голос C|голос В/i);
-  for (const label of ["Что вас интересует?", "К какому психологу? Можно не выбирать", "Желаемые дата и время", "Ваше имя", "Комментарий", "Телефон или e-mail"]) {
+  for (const label of ["Что вас интересует?", "К какому психологу? Можно не выбирать", "Желаемые дата и время", "Ваше имя", "Комментарий", "Телефон, почта или Telegram"]) {
     assert.ok(initial.labels.includes(label), `в форме должна быть подпись «${label}»`);
   }
   assert.match(initial.text, /Я согласен передать указанный контакт администратору центра только для обработки этой заявки\./);
@@ -197,8 +197,8 @@ try {
     const mic = root.querySelector('.psy-widget-mic');
     const voice = root.querySelector('.psy-widget-voice-toggle');
     const before = mic.getBoundingClientRect();
-    voice.click(); const on = voice.textContent;
     voice.click(); const off = voice.textContent;
+    voice.click(); const on = voice.textContent;
     const after = mic.getBoundingClientRect();
     return { on, off, speechStops: window.__speechStops, sameGeometry: before.width === after.width && before.height === after.height && before.x === after.x };
   })()`);
