@@ -239,7 +239,10 @@ echo "== на всё, что лежит на сервере, можно попа
 #
 # flow добавлена 7 сентября 2026: демо для заказчика YSI под кодовым именем.
 # Показ, а не публикация: ссылку Сергей отправляет сам, индексации нет.
-PRIVATE_TEST_DIRS="leela zoo psy-admin-v2 way torgash-gnjeev4lb7 katerina flow"
+PRIVATE_TEST_DIRS="leela zoo psy-admin-v2 way katerina flow"
+# Страница теста: имя со случайным хвостом лежит вне репозитория.
+. "$(dirname "$0")/tools/torgash-adres.sh"
+PRIVATE_TEST_DIRS="$PRIVATE_TEST_DIRS $TORGASH_DIR"
 #
 # OWNER_HIDDEN добавлен 2 октября 2026: при переходе на новую главную Сергей
 # вслух решил вернуть на неё из пропавших только Тетколор. Деревня (coin),
@@ -274,6 +277,8 @@ else
   for d in $SERVER_DIRS; do
     printf '%s\n' "$PRIVATE_TEST_DIRS" | tr ' ' '\n' | grep -qx "$d" && continue
     printf '%s\n' "$OWNER_HIDDEN" | tr ' ' '\n' | grep -qx "$d" && continue
+    # Без файла с адресом отличить страницу теста от сироты нечем — пропускаем, сказав выше.
+    [ -z "$TORGASH_DIR" ] && case "$d" in torgash-*) continue ;; esac
     printf '%s\n' "$LINKED" | grep -qx "$d" && continue
     # Старый адрес, ведущий на новый, — не сирота, а дверь, оставленная для
     # тех, у кого он в закладках. Сиротой считается только то, что отвечает

@@ -79,6 +79,8 @@ g = zamena(g, 'igry-ps5', `href="samoe-krutoe.html"`, `href="/samoe-krutoe/"`);
 // Связь: иконки и форма — те же, что в «Аркадном зале» (адреса из data/site.json); строка «ИИ: …» — его же скрипты.
 g = zamena(g, 'igry-ps5', '<!-- socseti -->', socseti(site.socials));
 g = zamena(g, 'igry-ps5', '<!-- forma -->', forma(site.socials).replace('<h2>Написать</h2>', '<h2>Обсудить проект</h2>'));
+// VOIDWING в ряду игр не показываем (Сергей 24.12): игра сырая. Убрать строку, когда будет готова.
+g = zamena(g, 'igry-ps5', g.match(/ *\{k:'voidwing',[^}]*\},\n/)?.[0] ?? "{k:'voidwing'", '');
 // Порядок важен: данные → отсев длинных (в самой странице) → показ; поэтому без defer.
 g = zamena(g, 'igry-ps5', '<!-- frazy-data -->', '<script src="/arkada/arkada-frazy-data.js"></script>');
 g = zamena(g, 'igry-ps5', '<!-- frazy -->', '<script src="/arkada/arkada-frazy.js"></script>');
@@ -98,7 +100,7 @@ writeFileSync(path.join(root, 'samoe-krutoe', 'index.html'), boevaya(k, 'samoe-k
 // Папку целиком не стираем: тесты запускают сборку параллельно, и стирание одной сборкой
 // роняло копирование в другой (ENOENT, 15.12.2026).
 const IGRY = [...g.matchAll(/\{k:'([a-z]+)',/g)].map((m) => m[1]);
-if (IGRY.length !== 12) throw new Error(`ps5-glavnaya: игр ${IGRY.length}, ждали 12`);
+if (IGRY.length !== 11) throw new Error(`ps5-glavnaya: игр ${IGRY.length}, ждали 11`);
 const ps5 = ['muha-yayco.png', 'muha-avatar.png', 'muha-morgnula.png', 'komnata.webp'];
 for (const x of IGRY) { ps5.push(`ik-${x}.jpg`); if (x !== 'muha') ps5.push(`${x}.mp4`, `${x}.jpg`); }
 const MOM = [...k.matchAll(/\{v:K\+'([a-z]+)'/g)].map((m) => m[1]);

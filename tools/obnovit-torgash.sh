@@ -13,18 +13,18 @@
 #
 #   sh tools/obnovit-torgash.sh
 #
-# Имя папки живёт ОДНОЙ строкой ниже: адрес со случайным хвостом менялся уже
-# раз, и второй переезд должен быть правкой в одном месте, а не поиском по
-# восьми. Те же имена стоят в deploy.sh (PAYLOAD), verify.sh
-# (PRIVATE_TEST_DIRS), .gitignore и в тесте — их правят вместе.
+# Имя папки со случайным хвостом в открытый репозиторий не пишется: оно в файле
+# вне него (см. tools/torgash-adres.sh), оттуда же его берут deploy.sh, verify.sh
+# и тест.
 #
 # Имена переменных латиницей: POSIX-оболочка кириллические не принимает.
 set -eu
 
-DIR="torgash-gnjeev4lb7"
-
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="${TORGASH_SRC:-$HOME/dev/laboratoriya-resheniy/vitrina/index.html}"
+. "$HERE/tools/torgash-adres.sh"
+[ -n "$TORGASH_DIR" ] || { echo "!! без адреса отправлять некуда" >&2; exit 1; }
+DIR="$TORGASH_DIR"
+SRC="${TORGASH_SRC:-$HOME/dev/_games/laboratoriya-resheniy/vitrina/index.html}"
 HOST="${DEPLOY_HOST:-bonita}"
 ROOT="${DEPLOY_ROOT:-/opt/zakriva/caddy/site}"
 ADRES="https://aka-gst.ru/$DIR/"
@@ -47,7 +47,9 @@ cp "$SRC" "$DIR/index.html"
 cmp -s "$SRC" "$DIR/index.html" || { echo "!! копия разошлась с исходником" >&2; exit 1; }
 echo "взято из $SRC ($(wc -c < "$DIR/index.html" | tr -d ' ') байт)"
 
-if ! node --test tests/torgash-stranitsa.test.mjs > /tmp/torgash-test.$$ 2>&1; then
+# Пропущенный тест — не зелёный: сторож обязан был прочитать именно эту страницу.
+if ! node --test --test-reporter=tap tests/torgash-stranitsa.test.mjs > /tmp/torgash-test.$$ 2>&1 \
+   || ! grep -qx '# skipped 0' /tmp/torgash-test.$$; then
   echo "!! сторож страницы красный — на бой не отправляю:" >&2
   grep -E 'not ok|AssertionError|беды|\+ актуальн|- ожидан' /tmp/torgash-test.$$ | head -12 >&2
   rm -f /tmp/torgash-test.$$
@@ -65,6 +67,8 @@ rm -f /tmp/torgash-test.$$
 [ -n "$BYLO" ] && rm -f "$BYLO"
 echo "сторож зелёный"
 
+# После смены адреса папки на сервере ещё нет, а rsync одного файла её не создаёт.
+ssh -o ConnectTimeout=15 -o BatchMode=yes "$HOST" "mkdir -p '$ROOT/$DIR'"
 rsync -az --omit-dir-times "$DIR/index.html" "$HOST:$ROOT/$DIR/index.html"
 
 # Сверка боя по содержимому, а не по «rsync прошёл» (правило 3). Сеть даёт

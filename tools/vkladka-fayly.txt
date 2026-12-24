@@ -33,6 +33,5 @@ vse-igry/index.html
 ps5-media/ik-kinetic.jpg
 ps5-media/ik-muha.jpg
 ps5-media/ik-rifm.jpg
-ps5-media/ik-voidwing.jpg
 ps5-media/komnata.webp
 index.html
