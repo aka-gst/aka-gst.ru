@@ -18,8 +18,15 @@ window.__spokenVoices = [];
 window.__handoffNetworkRequests = [];
 window.__handoffResponseStatus = 201;
 window.fetch = async (url, init = {}) => {
-  window.__handoffNetworkRequests.push({ url: String(url), method: init.method, body: init.body });
+  if (!String(url).endsWith("/booking/api/events")) window.__handoffNetworkRequests.push({ url: String(url), method: init.method, body: init.body });
+  if (String(url).endsWith("/booking/api/events")) return new Response("{}", { status: 200 });
   if (String(url).endsWith("/booking/api/ask")) {
+    const { question } = JSON.parse(init.body);
+    await new Promise((resolve) => setTimeout(resolve, window.__askDelays?.[question] || 0));
+    if (question.includes("мероприятие")) return new Response(JSON.stringify({ kind: "fact", text: "Ближайшее — «Семинар-проба», очно.",
+      sources: [{ url: "https://orion-center.ru/schedule", label: "Открыть расписание" }, { url: "/psy-admin/booking/?kind=seminar", label: "Оставить заявку" }],
+      event: { title: "Семинар-проба", format: "очно" } }), { status: 200, headers: { "content-type": "application/json" } });
+    if (question.startsWith("Вопрос")) return new Response(JSON.stringify({ kind: "fact", text: "Ответ на " + question }), { status: 200, headers: { "content-type": "application/json" } });
     const technicalJunk = "Ответ спокойно backspace backslash бэкспейс обратный слэш \\\\b " + String.fromCharCode(0, 8, 11, 31, 127) + " продолжим?";
     return new Response(JSON.stringify({ text: technicalJunk, kind: "route" }), { status: 200, headers: { "content-type": "application/json" } });
   }
@@ -91,10 +98,12 @@ await new Promise((resolve) => portProbe.listen(0, "127.0.0.1", resolve));
 const debuggingPort = portProbe.address().port;
 await new Promise((resolve) => portProbe.close(resolve));
 const profile = await mkdtemp(join(tmpdir(), "psy-assistant-host-test-"));
-const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
+const chrome = spawn(process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
   "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
   `--user-data-dir=${profile}`,
-  `--remote-debugging-port=${debuggingPort}`, `http://127.0.0.1:${port}/__assistant-host-test.html`,
+  // Имя сайта центра ведёт на этот Мак, всё остальное — в никуда: настоящий сайт проверка не трогает.
+  "--host-resolver-rules=MAP orion-center.ru 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+  `--remote-debugging-port=${debuggingPort}`, `http://orion-center.ru:${port}/__assistant-host-test.html`,
 ], { stdio: "ignore" });
 
 async function waitForTarget() {
@@ -237,19 +246,50 @@ try {
     const sourceBox = links[0].getBoundingClientRect();
     const actionBox = links[1].getBoundingClientRect();
     const followUpBox = eventAnswer.querySelector('[data-supportive-followup]').getBoundingClientRect();
-    const formatAnswer = await submit('формат');
+    eventAnswer.querySelector('[data-support-action="booking"]').click();
+    const form = { kind: root.querySelector('[name="requestKind"]').value, subject: root.querySelector('[name="subject"]').value };
+    root.querySelector('.psy-widget-handoff-toggle').click();
+    window.__handoffNetworkRequests = [];
     return {
       eventText: eventAnswer.textContent,
-      formatText: formatAnswer.textContent,
+      form,
       sourceActionGap: actionBox.top - sourceBox.bottom,
       actionFollowUpGap: followUpBox.top - actionBox.bottom,
     };
   })()`);
-  assert.match(eventContinuity.eventText, /Хотите узнать формат этой программы или оставить заявку\?/);
+  assert.match(eventContinuity.eventText, /^Ближайшее — «Семинар-проба», очно\./, "ответ сервера идёт первым, без вступления окна");
+  assert.deepEqual(eventContinuity.form, { kind: "seminar", subject: "Семинар-проба" }, "заявка открывается на названное событие");
   assert.ok(eventContinuity.sourceActionGap >= 12, `Ссылка и кнопка слиплись: ${eventContinuity.sourceActionGap}px`);
   assert.ok(eventContinuity.actionFollowUpGap >= 14, `Кнопка и вопрос слиплись: ${eventContinuity.actionFollowUpGap}px`);
-  assert.match(eventContinuity.formatText, /«Теория и практика работы с измененными и экстремальными состояниями сознания» проходит онлайн\./);
-  assert.doesNotMatch(eventContinuity.formatText, /формат зависит|если вы назовете программу/i);
+
+  const slow = await evaluate(`(async () => {
+    const root = document.querySelector('[data-psy-widget]');
+    const input = root.querySelector('#psy-widget-question');
+    const list = root.querySelector('.psy-widget-messages');
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const before = list.children.length;
+    window.__askDelays = { 'Вопрос один': 900 };
+    const seen = () => Number(getComputedStyle(list.querySelector('[data-waiting]')).opacity);
+    input.value = 'Вопрос один'; input.form.requestSubmit();
+    const inputAfterSend = input.value;
+    await wait(60);
+    const early = seen();
+    await wait(600);
+    const late = seen();
+    input.value = 'Вопрос два'; input.form.requestSubmit();
+    input.value = 'недописанное';
+    for (let attempt = 0; attempt < 80 && list.querySelector('[data-waiting]'); attempt += 1) await wait(25);
+    const draft = input.value; input.value = '';
+    const spoken = window.__spokenTexts.at(-1);
+    window.__handoffNetworkRequests = [];
+    return { inputAfterSend, early, late, draft, spoken, order: [...list.children].slice(before).map((item) => (item.querySelector('p') || item).textContent) };
+  })()`);
+  assert.equal(slow.inputAfterSend, "", "поле свободно сразу после отправки");
+  assert.ok(slow.early < 0.1, "быстрый ответ не должен мигать словами «Ищу ответ»");
+  assert.ok(slow.late > 0.9, "после трети секунды видно, что помощник ищет ответ");
+  assert.deepEqual(slow.order, ["Вопрос один", "Ответ на Вопрос один", "Вопрос два", "Ответ на Вопрос два"]);
+  assert.equal(slow.draft, "недописанное", "пришедший ответ не стирает следующий вопрос");
+  assert.equal(slow.spoken, "Ответ на Вопрос два", "опоздавший ответ не говорит поверх нового");
   if (process.env.PSY_WIDGET_EVENT_DESKTOP_SCREENSHOT) {
     const shot = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
     await writeFile(process.env.PSY_WIDGET_EVENT_DESKTOP_SCREENSHOT, Buffer.from(shot.data, "base64"));

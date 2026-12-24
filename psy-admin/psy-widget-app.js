@@ -1,6 +1,6 @@
-import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, isClinicHost, markDemoLink, nextConversationContext, normalizeAssistantResult, preparedQuestionCases, reduceWidgetState, routeWidgetQuestion, sanitizeSpokenText, shouldKeepVerifiedAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-1";
-import { resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-1";
-import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261003-2";
+import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reduceWidgetState, resolveAnswer, sanitizeSpokenText, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-2";
+import { resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-2";
+import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261224-2";
 
 const isClinic = isClinicHost(location.hostname);
 const bookingApiUrl = new URL("./booking/api/requests", import.meta.url).href;
@@ -25,7 +25,7 @@ const pageKey = () => {
 
 const stylesheet = document.createElement("link");
 stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-1&theme=orion-blue-20260908", import.meta.url).href;
+stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-2&theme=orion-blue-20260908", import.meta.url).href;
 document.head.append(stylesheet);
 
 // Правка хедера и заголовка героя переехала в отдельный, не-модульный
@@ -237,7 +237,6 @@ let recognitionRestartTimer = null;
 // Помощник не закрывает человеку страницу сам: на любой ширине он появляется
 // только после явного нажатия на плавающую кнопку. На панели остаётся крестик.
 let state = createWidgetState();
-let conversationContext = {};
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const replyAudio = new Audio();
 replyAudio.preload = "auto";
@@ -247,21 +246,12 @@ const voiceCapabilities = {
 };
 const widgetPublicUrl = (value) => markDemoLink(resolveWidgetPublicUrl(value, import.meta.url), isClinic);
 
-function handoffKindFor(answer) {
-  const context = [answer.title, answer.text, answer.url, answer.action?.url]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-  if (/аренд|зал|кабинет|services/.test(context)) return "rental";
-  if (/семинар|программ|курс|обуч|расписан|клуб|мероприят|schedule|psyclub|pweducation/.test(context)) return "seminar";
-  return "specialist";
-}
-
 function openHandoffFor(answer) {
-  handoffKind.value = handoffKindFor(answer);
+  const { kind, subject } = handoffFor(answer);
+  handoffKind.value = kind;
   track(handoffKind.value === "rental" ? "hall_open" : "booking_open");
   renderHandoffMode();
-  handoffSubject.value = answer.title || "";
+  handoffSubject.value = subject;
   handoffForm.hidden = false;
   handoffToggle.setAttribute("aria-expanded", "true");
   handoffToggle.textContent = "Скрыть форму";
@@ -291,7 +281,7 @@ function appendSupportActions(article, answer) {
   article.append(area);
 }
 
-function appendMessage(role, answer, { supportActions = false } = {}) {
+function messageNode(role, answer, { supportActions = false } = {}) {
   const article = document.createElement("article");
   article.className = `psy-widget-message ${role} ${answer.kind || ""}`;
   if (answer.leadIn) {
@@ -339,8 +329,14 @@ function appendMessage(role, answer, { supportActions = false } = {}) {
     article.append(followUp);
   }
   if (role === "assistant" && supportActions) appendSupportActions(article, answer);
+  return article;
+}
+
+function appendMessage(role, answer, options) {
+  const article = messageNode(role, answer, options);
   messages.append(article);
   article.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  return article;
 }
 
 function render() {
@@ -409,10 +405,14 @@ function stopListening({ resetDraft = true } = {}) {
   }
 }
 
+let browserSpeech = null; // фраза, которую сейчас читает голос браузера
+
 function stopVoice({ announce = true } = {}) {
   stopListening();
   replyAudio.pause();
   replyAudio.currentTime = 0;
+  browserSpeech = null;
+  window.speechSynthesis?.cancel();
   setVoicePlaying(false);
   if (announce) setVoiceStatus("Голос остановлен.");
 }
@@ -437,18 +437,16 @@ function speakReplyWithBrowserVoice(answer) {
   if (!spokenText) return;
   stopVoice({ announce: false });
   const utterance = configureSpeechUtterance(new SpeechSynthesisUtterance(spokenText));
-  utterance.addEventListener("start", () => {
-    setVoicePlaying(true);
-    setVoiceStatus("Помощник отвечает. Остановить голос можно верхней кнопкой или пробелом.");
+  browserSpeech = utterance;
+  // Остановленная фраза тоже присылает end или error — уже поверх следующей.
+  const on = (event, playing, status) => utterance.addEventListener(event, () => {
+    if (browserSpeech !== utterance) return;
+    setVoicePlaying(playing);
+    setVoiceStatus(status);
   }, { once: true });
-  utterance.addEventListener("end", () => {
-    setVoicePlaying(false);
-    setVoiceStatus("");
-  }, { once: true });
-  utterance.addEventListener("error", () => {
-    setVoicePlaying(false);
-    setVoiceStatus("Ответ показан текстом: браузеру не удалось включить озвучивание.");
-  }, { once: true });
+  on("start", true, "Помощник отвечает. Остановить голос можно верхней кнопкой или пробелом.");
+  on("end", false, "");
+  on("error", false, "Ответ показан текстом: браузеру не удалось включить озвучивание.");
   window.speechSynthesis.speak(utterance);
 }
 
@@ -482,37 +480,39 @@ replyAudio.addEventListener("error", () => {
   setVoiceStatus("Ответ показан текстом: аудиофраза временно недоступна.");
 });
 
+async function askServer(question, signal) {
+  const response = await fetch(assistantApiUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    // Проверочный заход (?proverka) и показ вне сайта центра — в сводку центра не идут.
+    body: JSON.stringify({ question, ...(isProverka || !isClinic ? { proverka: 1 } : {}) }),
+    signal,
+  });
+  if (!response.ok) throw new Error(`помощник ответил ${response.status}`);
+  return response.json();
+}
+
+let lastQuestion = 0;
 async function ask(question, askedByVoice = false) {
   const value = question.trim();
   if (!value) return;
+  const number = lastQuestion += 1;
   appendMessage("user", { text: value });
-  const fallback = routeWidgetQuestion(value, conversationContext);
-  let result = fallback;
-  const keepVerifiedAnswer = shouldKeepVerifiedAnswer(fallback);
-  try {
-    if (keepVerifiedAnswer) throw new Error("use-verified-answer");
-    const response = await fetch(assistantApiUrl, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      // ?proverka в адресе страницы — вопрос помечен проверочным и в сводку центра не идёт.
-      body: JSON.stringify(isProverka ? { question: value, proverka: 1 } : { question: value }),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Помощник временно недоступен.");
-    result = normalizeAssistantResult(data, fallback);
-  } catch (error) {
-    if (error?.message !== "use-verified-answer") {
-      setVoiceStatus("Сервер временно недоступен — показан проверенный ответ из резервной базы.");
-    }
-  }
-  conversationContext = nextConversationContext(result);
-  appendMessage("assistant", result, { supportActions: true });
-  void speakReply(result, value);
+  // Поле освобождается сразу: ответ идёт по сети, и человек может писать следующий вопрос.
+  questionInput.value = "";
+  questionInput.focus({ preventScroll: true });
+  // Место под ответ занято сразу, поэтому два вопроса подряд не перепутают ответы.
+  const place = appendMessage("assistant", { kind: "waiting", text: "Ищу ответ…" });
+  place.dataset.waiting = "";
+  const answer = await resolveAnswer(value, { send: askServer });
+  const reply = messageNode("assistant", answer, { supportActions: true });
+  place.replaceWith(reply);
+  if (number !== lastQuestion) return; // человек уже спросил другое: не прокручиваем и не говорим поверх
+  reply.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  void speakReply(answer, value);
   if (askedByVoice && !voiceCapabilities.speechAvailable) {
     setVoiceStatus(widgetPresentation(window.innerWidth, voiceCapabilities, true).voice.fallbackMessage);
   }
-  questionInput.value = "";
-  questionInput.focus({ preventScroll: true });
 }
 
 function renderPreparedQuestions() {
@@ -529,7 +529,6 @@ function renderPreparedQuestions() {
       option.value = item.id;
       option.textContent = item.question;
       option.dataset.question = item.question;
-      option.dataset.expected = item.expected;
       group.append(option);
     }
     evaluationSelect.append(group);

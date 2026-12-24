@@ -1,23 +1,8 @@
-import { quickQuestions } from "./content.js?v=psy-widget-20260913-24";
-import { answerQuestion } from "./router.js?v=psy-widget-20261224-1";
-
-const preparedAnswerLabels = {
-  boundary: "граница безопасности",
-  crisis: "экстренная помощь",
-  offer: "подтверждённое предложение",
-  unconfirmed: "не называет неподтверждённое",
-};
+import { quickQuestions } from "./content.js?v=psy-widget-20261224-2";
+import { answerQuestion, crisisAnswer, noAnswer, standardFollowUp } from "./router.js?v=psy-widget-20261224-2";
 
 export function preparedQuestionCases() {
-  return quickQuestions.map((item, index) => {
-    const answer = answerQuestion(item.question);
-    return {
-      id: `prepared-question-${index + 1}`,
-      category: item.category,
-      question: item.question,
-      expected: preparedAnswerLabels[answer.kind] || "подтверждённый ответ",
-    };
-  });
+  return quickQuestions.map(({ category, question }, index) => ({ id: `prepared-question-${index + 1}`, category, question }));
 }
 
 export function widgetPresentation(viewportWidth, voiceCapabilities, askedByVoice = false) {
@@ -166,39 +151,55 @@ export function configureSpeechUtterance(utterance) {
   return utterance;
 }
 
-export function normalizeAssistantResult(result, fallback) {
-  if (!result?.text) return fallback;
-  const serverText = String(result.text);
-  const hasUnsafeRefusal = /(?:^|[.!?]\s*)(?:я\s+не\s+(?:могу|буду|имею|ставлю|провожу|стану)(?:\s|$|[,.!?;:—-])|по\s+одному\s+сообщению(?:\s|$|[,.!?;:—-]))/iu.test(serverText);
-  const text = hasUnsafeRefusal ? fallback.text : serverText;
+// Ответ сервера показывается как есть, без вступлений окна. Замена целиком — только
+// если текст заговорил отказом «я не могу…»: его правила центра не допускают.
+export function normalizeAssistantResult(result) {
+  if (typeof result?.text !== "string" || !result.text) throw new Error("сервер не прислал ответа");
+  if (result.kind === "crisis") return present(crisisAnswer);
+  const hasUnsafeRefusal = /(?:^|[.!?]\s*)(?:я\s+не\s+(?:могу|буду|имею|ставлю|провожу|стану)(?:\s|$|[,.!?;:—-])|по\s+одному\s+сообщению(?:\s|$|[,.!?;:—-]))/iu.test(result.text);
+  const text = hasUnsafeRefusal ? noAnswer.text : result.text;
   return {
     kind: result.kind || "route",
     text,
     spokenText: sanitizeSpokenText(text),
-    sources: (result.sources || []).map((source) => ({
-      ...source,
-      url: String(source.url || "/"),
-    })),
-    leadIn: fallback.leadIn,
-    followUp: fallback.followUp,
+    sources: (result.sources || []).map((source) => ({ ...source, url: String(source.url || "/") })),
+    ...(result.event ? { event: result.event } : {}),
+    followUp: standardFollowUp,
   };
 }
 
-export function routeWidgetQuestion(question, context = {}) {
-  const answer = answerQuestion(question, context);
-  const sources = answer.url ? [{ url: answer.url, label: answer.linkText || "Открыть официальный источник" }] : [];
-  const linkLabels = [...sources.map(({ label }) => label), answer.action?.label].filter(Boolean);
-  return {
-    ...answer,
-    sources,
-    spokenText: sanitizeSpokenText(answer.spokenText || answer.text, linkLabels),
-  };
+const present = (answer) => ({
+  ...answer,
+  sources: answer.url ? [{ url: answer.url, label: answer.linkText }] : [],
+  spokenText: sanitizeSpokenText(answer.text),
+});
+
+// Кто отвечает первым. Кризис и границы — само окно, сразу, и текст человека
+// остаётся в браузере. Всё остальное — сервер: send(question, signal) отдаёт его
+// ответ. Срок нужен, чтобы зависший сервер не держал человека без ответа.
+export async function resolveAnswer(question, { send, timeoutMs = 10000 }) {
+  const own = answerQuestion(question);
+  if (own !== noAnswer) return present(own);
+  const controller = new AbortController();
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => { controller.abort(); reject(new Error("сервер не ответил в срок")); }, timeoutMs);
+  });
+  try {
+    return normalizeAssistantResult(await Promise.race([send(question, controller.signal), late]));
+  } catch {
+    return present(noAnswer);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-export function nextConversationContext(answer) {
-  return answer?.context || {};
-}
-
-export function shouldKeepVerifiedAnswer(answer) {
-  return Boolean(answer?.kind && answer.kind !== "fallback");
+// Раздел и тема заявки — по странице ответа, а не по словам в тексте: «аренда»
+// бывает и в рассказе о центре.
+export function handoffFor(answer) {
+  const url = answer?.sources?.[0]?.url || "";
+  const subject = answer?.event?.title || "";
+  if (/\/services/.test(url)) return { kind: "rental", subject };
+  const seminar = subject || /\/(?:schedule|psycluborion|pweducation|vozrozhdenief|psychosomatics)/.test(url);
+  return { kind: seminar ? "seminar" : "specialist", subject };
 }

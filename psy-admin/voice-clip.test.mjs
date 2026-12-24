@@ -17,9 +17,12 @@ const CASES = [
   ["Какой у вас телефон?", "generic-contacts"],
   ["Какие ближайшие мероприятия?", "generic-schedule"],
   ["Мне очень плохо", null],
+  ["Можно отменить запись?", null],
+  ["Есть свободное время на завтра?", null],
+  ["Когда можно прийти на консультацию?", null],
 ];
 
-test("тема фразы — по вопросу, без ошибок на 12 вопросах", () => {
+test("тема фразы — по вопросу, без ошибок на 15 вопросах", () => {
   const wrong = CASES.filter(([q, want]) => (resolveVoiceClip({ question: q, answer: { text: "Центр указывает адрес и цены." } })?.id ?? null) !== want)
     .map(([q, want]) => `${q} → ${resolveVoiceClip({ question: q, answer: { text: "Центр указывает адрес и цены." } })?.id ?? null} (ждали ${want})`);
   assert.deepEqual(wrong, []);

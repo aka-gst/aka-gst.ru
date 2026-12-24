@@ -653,6 +653,8 @@ html[data-orion-host-polish] #t-header > .orion-mobile-menu-duplicate {
 .psy-widget-message.assistant { justify-self: start; width: fit-content; max-width: min(72%, 28rem); background: #f1edf9; }
 .psy-widget-message.user { justify-self: end; background: #253357; color: #fff; }
 .psy-widget-message.crisis { background: #fff0ee; color: #632d2a; }
+.psy-widget-message.waiting { color: #6a6378; animation: psy-widget-waiting .2s .3s both; } /* обычный ответ приходит раньше, чем она проявится */
+@keyframes psy-widget-waiting { from { opacity: 0; } }
 .psy-widget-links { display: grid; gap: 14px; margin-top: 12px; }
 .psy-widget-links > a { display: block; }
 .psy-widget-links a { color: #4c3682; font-size: .86rem; font-weight: 700; }

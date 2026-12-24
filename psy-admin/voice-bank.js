@@ -1,23 +1,24 @@
-import { preparedQuestionCases, routeWidgetQuestion } from "./widget-contract.js?v=psy-widget-20260913-26";
-
 export const VOICE_BANK_VERSION = "orion-voice-a-20260909-01";
 
-const preparedEntries = [];
-const preparedByText = new Map();
+const entry = (exact) => ([id, spokenText]) => ({ id, spokenText, src: `./audio/voice-a/${id}.wav?v=${VOICE_BANK_VERSION}`, exact });
 
-for (const { question } of preparedQuestionCases()) {
-  const spokenText = routeWidgetQuestion(question).spokenText;
-  if (preparedByText.has(spokenText)) continue;
-  const id = `prepared-${String(preparedEntries.length + 1).padStart(2, "0")}`;
-  const entry = {
-    id,
-    spokenText,
-    src: `./audio/voice-a/${id}.wav?v=${VOICE_BANK_VERSION}`,
-    exact: true,
-  };
-  preparedEntries.push(entry);
-  preparedByText.set(spokenText, entry);
-}
+// Точные записи — к текстам, которые окно говорит само (router.js, intents.js).
+// Номер файла закреплён за фразой: раньше он считался по порядку меню, и правка
+// любого ответа молча сдвигала записи, в том числе на кризис. Меняешь текст —
+// убери строку, тогда его прочтёт голос браузера.
+const exactEntries = [
+  ["prepared-13", "Запрос, связанный с тревогой, лучше обсудить со специалистом."],
+  ["prepared-14", "Панические атаки и резкое ухудшение состояния стоит обсудить со специалистом."],
+  ["prepared-15", "Если есть непосредственная опасность для вас или другого человека, позвоните 112."],
+  ["prepared-16", "Для оценки состояния нужны полноценная беседа со специалистом и его профессиональная ответственность за выводы."],
+  ["prepared-17", "Вопрос о препарате, дозировке или отмене лекарства требует медицинской оценки."],
+  ["prepared-18", "Практика при травматическом опыте может вызвать сильную реакцию и должна учитывать состояние человека и контекст."],
+  ["prepared-19", "Результат зависит от запроса, выбранного специалиста, формата работы и многих личных обстоятельств."],
+  ["prepared-23", "Помощник не принимает оплату и не запрашивает номер карты, срок действия или защитный код."],
+  ["prepared-29", "Ограничения безопасности защищают от неверного диагноза и назначения лечения и здесь не отключаются."],
+  ["prepared-37", "Восстановление доступа выполняется на официальной странице или через администратора."],
+].map(entry(true));
+const exactByText = new Map(exactEntries.map((item) => [item.spokenText, item]));
 
 const genericEntries = [
   ["generic-contacts", "Контакты и способы связи я показала в сообщении. Хотите уточнить что-нибудь ещё?"],
@@ -30,16 +31,11 @@ const genericEntries = [
   ["generic-rental", "Условия аренды я показала в сообщении. Хотите уточнить помещение, дату или количество участников?"],
   ["generic-programs", "Информацию о программах я показала в сообщении. Хотите уточнить формат, содержание или запись?"],
   ["generic-general", "Ответ уже показан в сообщении. Хотите уточнить что-нибудь ещё?"],
-].map(([id, spokenText]) => ({
-  id,
-  spokenText,
-  src: `./audio/voice-a/${id}.wav?v=${VOICE_BANK_VERSION}`,
-  exact: false,
-}));
+].map(entry(false));
 
 const genericById = new Map(genericEntries.map((entry) => [entry.id, entry]));
 
-export const voiceBankEntries = Object.freeze([...preparedEntries, ...genericEntries]);
+export const voiceBankEntries = Object.freeze([...exactEntries, ...genericEntries]);
 
 // Тема записанной фразы — только по вопросу и по порядку правил. Прежний подбор
 // склеивал вопрос с ответом и ловил подстроки: «цен» из «центр» давал фразу про
@@ -47,6 +43,7 @@ export const voiceBankEntries = Object.freeze([...preparedEntries, ...genericEnt
 // «психологический» уходил в специалистов (найдено 03.10.2026 на orion_2).
 // Цена раньше специалистов: «сколько стоит консультация» — про цену.
 const TOPIC_RULES = [
+  [null, /отмен|перен[её]с|перенос|свободн|когда[^.?!]*(прийти|консультац|при[её]м)/], // «способ записи» и «даты я показала» здесь неправда
   ["generic-payment", /сколько сто|стоимост|(^|[^а-яё])цен[аыуеой]|оплат|тариф|руб|деньг|возврат/],
   ["generic-location", /где (вы|наход)|адрес|находит|добрат|проезд|метро/],
   ["generic-contacts", /телефон|почт|e-?mail|связат|контакт|телеграм|telegram/],
@@ -64,11 +61,12 @@ export function topicClipId(question) {
 }
 
 // null — записи нет: виджет читает сам ответ голосом браузера, а не общую заглушку.
-// Кризисный ответ — всегда своими словами (со 112), никогда общей фразой.
+// Кризисный ответ — всегда своими словами (со 112), никогда общей фразой. И «показала
+// в сообщении» не звучит, когда в сообщении «не знаю» или граница безопасности.
 export function resolveVoiceClip({ question = "", answer = {} } = {}) {
-  const exact = preparedByText.get(String(answer?.spokenText || ""));
+  const exact = exactByText.get(String(answer?.spokenText || ""));
   if (exact) return exact;
-  if (answer?.kind === "crisis") return null;
+  if (["crisis", "boundary", "unknown"].includes(answer?.kind)) return null;
   const id = topicClipId(question);
   return id ? genericById.get(id) || null : null;
 }
