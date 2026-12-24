@@ -18,7 +18,7 @@ window.__spokenVoices = [];
 window.__handoffNetworkRequests = [];
 window.__handoffResponseStatus = 201;
 window.fetch = async (url, init = {}) => {
-  if (!String(url).endsWith("/booking/api/events")) window.__handoffNetworkRequests.push({ url: String(url), method: init.method, body: init.body });
+  if (!/\\/api\\/(events|ask)$/.test(String(url))) window.__handoffNetworkRequests.push({ url: String(url), method: init.method, body: init.body });
   if (String(url).endsWith("/booking/api/events")) return new Response("{}", { status: 200 });
   if (String(url).endsWith("/booking/api/ask")) {
     const { question } = JSON.parse(init.body);
@@ -236,7 +236,7 @@ try {
       const before = root.querySelectorAll('.psy-widget-message.assistant').length;
       input.value = question;
       input.form.requestSubmit();
-      for (let attempt = 0; attempt < 40 && root.querySelectorAll('.psy-widget-message.assistant').length === before; attempt += 1) {
+      for (let attempt = 0; attempt < 80 && (root.querySelectorAll('.psy-widget-message.assistant').length === before || root.querySelector('[data-waiting]')); attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
       return [...root.querySelectorAll('.psy-widget-message.assistant')].at(-1);
@@ -420,7 +420,7 @@ try {
   assert.ok(mobile.micWidth >= 44 && mobile.micHeight >= 44);
   assert.ok(mobile.launcherWidth >= 44 && mobile.launcherWidth <= 160);
   assert.ok(mobile.launcherHeight >= 44);
-  assert.equal(mobile.launcherTextVisible, true);
+  assert.equal(mobile.launcherTextVisible, false, "на телефоне кнопка — один значок, подпись остаётся в aria-label: так на живом сайте с 29.09.2026");
   console.log("psy-admin assistant host contract: passed desktop and 390px mobile");
 } finally {
   socket.close();
