@@ -1,5 +1,5 @@
-import { createSite, quickQuestions } from "./content.js?v=psy-widget-20261225-12";
-import { asksAboutCenter, lifeRisk, plainSpeech, safetyIntents } from "./intents.js?v=psy-widget-20261225-12";
+import { createSite, quickQuestions } from "./content.js?v=psy-widget-20261225-13";
+import { asksAboutCenter, lifeRisk, plainSpeech, safetyIntents } from "./intents.js?v=psy-widget-20261225-13";
 
 export function resolveWidgetPublicUrl(value, widgetScriptUrl) {
   // Форма записи — рядом с самим окном: копия в подпапке (/orion3/psy-admin/) не должна вести в форму центра.

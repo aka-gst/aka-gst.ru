@@ -1,6 +1,6 @@
-import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261225-12";
-import { createTalk, RECORDED_112, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261225-12";
-import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261225-12";
+import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261225-13";
+import { createTalk, RECORDED_112, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261225-13";
+import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261225-13";
 
 const isClinic = isClinicHost(location.hostname);
 const PHONE = "+7 (911) 970-97-27";
@@ -29,7 +29,7 @@ const pageKey = () => {
 
 const stylesheet = document.createElement("link");
 stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("./widget.css?v=psy-widget-20261225-12&theme=orion-blue-20260908", import.meta.url).href;
+stylesheet.href = new URL("./widget.css?v=psy-widget-20261225-13&theme=orion-blue-20260908", import.meta.url).href;
 document.head.append(stylesheet);
 
 // Правка хедера и заголовка героя переехала в отдельный, не-модульный

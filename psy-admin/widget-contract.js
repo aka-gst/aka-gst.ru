@@ -1,6 +1,6 @@
-import { quickQuestions } from "./content.js?v=psy-widget-20261225-12";
-import { asksAboutCenter } from "./intents.js?v=psy-widget-20261225-12";
-import { answerQuestion, approved, asksHelp, createTalk, DOUBT_LINE, NOVYE_SLOVA, openDoor, SAFETY_TEXT, standardFollowUp, urgent, withAlarm } from "./router.js?v=psy-widget-20261225-12";
+import { quickQuestions } from "./content.js?v=psy-widget-20261225-13";
+import { asksAboutCenter } from "./intents.js?v=psy-widget-20261225-13";
+import { answerQuestion, approved, asksHelp, createTalk, DOUBT_LINE, NOVYE_SLOVA, openDoor, SAFETY_TEXT, standardFollowUp, urgent, withAlarm } from "./router.js?v=psy-widget-20261225-13";
 
 export function preparedQuestionCases() {
   return quickQuestions.map(({ category, question }, index) => ({ id: `prepared-question-${index + 1}`, category, question }));

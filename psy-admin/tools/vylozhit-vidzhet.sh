@@ -2,7 +2,7 @@
 # Выкладка и откат помощника центра — одна команда на три места:
 #   server  форма записи и ответы: новый образ ПОВЕРХ работающего, только изменившиеся файлы
 #   okno    окно помощника для orion-center.ru и показа /psy-admin/ (deploy.sh его не везёт)
-#   orion3  то же окно в /orion3/ и слова «это показ» в его форме записи
+#   orion3  то же окно в /orion3/, его вид там и слова «это показ» в форме записи
 #
 #   sh psy-admin/tools/vylozhit-vidzhet.sh               план: что на бою и что поедет; только чтение
 #   sh psy-admin/tools/vylozhit-vidzhet.sh --go          копии старого, сервер, окно, orion3, сверка
@@ -28,6 +28,7 @@ cd "$(dirname "$0")/../.."
 # Порядок важен: зависимости, потом модуль окна, загрузчик последним.
 OKNO="widget.css content.js intents.js voice-bank.js router.js widget-contract.js psy-widget-app.js psy-widget.js"
 FORMA="index.html app.js"
+VID=site/public/shapka.css   # вид окна на сайте /orion3/
 # /orion3/: «что там сейчас» и «какой станет форма» — суммами; окно станет тем же, что в этой ветке.
 O3_BYL=psy-admin/tools/orion3-byl.sha256
 
@@ -75,7 +76,7 @@ spiski() {
     [ -s "$T/server.spisok" ] || stop "сервер: от $SERVER_BYL не изменился ни один файл"
   fi
   if est orion3; then
-    : > "$T/orion3.spisok"; mkdir -p "$T/orion3/site/widget" "$T/orion3/backend/v2/public"
+    : > "$T/orion3.spisok"; mkdir -p "$T/orion3/site/widget" "$T/orion3/site/public" "$T/orion3/backend/v2/public"
     while read -r byl stanet f; do
       case "$f" in
         site/widget/*) cp "psy-admin/${f#site/widget/}" "$T/orion3/$f"; stanet=$(summa "$T/orion3/$f") ;;
@@ -218,17 +219,19 @@ vylozhit_okno() {
 }
 vylozhit_orion3() {
   [ "$(skolko "$T/sost.orion3" byl)" != 0 ] || { echo "orion3: уже новое"; return 0; }
-  # форму показа правим из того, что сейчас на бою (или из копии, если она уже новая)
-  na_servere "cd '$K/byl/orion3' && tar cf - backend/v2/public/index.html backend/v2/public/app.js" | tar xf - -C "$T/o3boy"
-  node psy-admin/tools/orion3-pokaz.mjs "$T/o3boy/backend/v2/public" "$T/orion3/backend/v2/public"
-  for f in $FORMA; do
-    [ "$(summa "$T/orion3/backend/v2/public/$f")" = "$(awk -v f="backend/v2/public/$f" '$1==f { print $3 }' "$T/orion3.spisok")" ] || stop "orion3: форма собралась не той, что проверяли ($f)"
+  # форму показа и вид окна правим из отложенной копии прежнего
+  pravim="$VID"; for f in $FORMA; do pravim="$pravim backend/v2/public/$f"; done
+  na_servere "cd '$K/byl/orion3' && tar cf - $pravim" | tar xf - -C "$T/o3boy"
+  node psy-admin/tools/orion3-pokaz.mjs "$T/o3boy" "$T/orion3"
+  for f in $pravim; do
+    [ "$(summa "$T/orion3/$f")" = "$(awk -v f="$f" '$1==f { print $3 }' "$T/orion3.spisok")" ] || stop "orion3: собралось не то, что проверяли ($f)"
   done
   chmod -R u=rwX,go=rX "$T/orion3"
   na_servere "mkdir -p '$K/novoe/orion3'"; poslat "$T/orion3/" "$K/novoe/orion3/"
   IDET=1
   # форма первой: окно ведёт на неё
   vstat "$K/novoe/orion3/backend/v2/public" "$O3/backend/v2/public" $FORMA
+  vstat "$K/novoe/orion3/site/public" "$O3/site/public" "${VID##*/}"
   vstat "$K/novoe/orion3/site/widget" "$O3/site/widget" $OKNO
   sverit orion3 novoe || stop "orion3: на бою не те файлы"
   if [ -n "$HOST" ]; then
@@ -282,6 +285,7 @@ otkat_okno() {
 otkat_orion3() {
   otkat_faylov orion3 "$O3/site/widget" orion3/site/widget $OKNO
   if na_servere "[ -d '$K/byl/orion3/backend' ]"; then vstat "$K/byl/orion3/backend/v2/public" "$O3/backend/v2/public" $FORMA; fi
+  if na_servere "[ -d '$K/byl/orion3/site/public' ]"; then vstat "$K/byl/orion3/site/public" "$O3/site/public" "${VID##*/}"; fi
   sverit orion3 byl || stop "orion3: после отката на бою не прежнее"
   echo "orion3: прежнее"
 }
