@@ -159,8 +159,10 @@ test("заявка: с сайта центра уходит, с витрины �
 });
 
 test("заявка: почта и Telegram принимаются, в том числе с пояснением", () => {
-  const good = ["anna@example.org", "почта anna@example.org, лучше вечером", "@nik_orion", "https://t.me/nik_orion", "телеграм nik_orion", "8 911 970-97-27", "+7 (911) 970-97-27, тг @nik_orion"];
-  const bad = ["не скажу", "8 911 12", "тест@почта", "@ник", "звоните только днём", ""];
+  const good = ["anna@example.org", "почта anna@example.org, лучше вечером", "@nik_orion", "https://t.me/nik_orion", "телеграм nik_orion", "8 911 970-97-27", "+7 (911) 970-97-27, тг @nik_orion",
+    "911 970 97 27", "812 313-23-77", "+49 151 0000000", "тг annapet, Анна", "89119709727 после 18"];
+  const bad = ["не скажу", "8 911 12", "тест@почта", "@ник", "звоните только днём", "",
+    "8 911 000-00-0", "+7 911 000 00 0", "8 911 000-00-0, звонить с 10 до 18", "Telegram: Anna Petrova", "тг Анна"];
   assert.deepEqual([good.filter((contact) => !reachable(contact)), bad.filter(reachable)], [[], []]);
 });
 

@@ -107,21 +107,41 @@ export const noAnswer = Object.freeze({
 // Разговор помнится, только пока открыта страница: topic — о чём был прошлый ответ сервера,
 // alarm — была ли тревога и какая (life, other, violence, doubt), step — сколько раз подряд
 // отвечали о ней, center — сколько вопросов о центре задано после неё, quiet — рядом может
-// быть обидчик, до конца разговора отвечаем без звука.
-export const createTalk = () => ({ topic: "", alarm: "", step: 0, center: 0, quiet: false, risk: "" });
+// быть обидчик, до конца разговора отвечаем без звука. said — последние реплики не о центре:
+// беду досказывают по частям («муж кричит на меня» — «и толкает»). На сервер они не уходят.
+export const createTalk = () => ({ topic: "", alarm: "", step: 0, center: 0, quiet: false, risk: "", asked: false, said: [] });
 
 const REMEMBERED = 5;
 const alarmed = (talk, alarm, step) => Object.assign(talk, { alarm, step, center: 0, topic: "" });
 const grave = (talk) => Boolean(talk.alarm) && talk.alarm !== "doubt";
+
+// Нужна ли строка про 112 над этим ответом. На рассказ о беде — всегда. Если это вопрос («у меня
+// паника, что делать?») и 112 в ответе уже есть, второй раз не повторяем.
+const doubtful = ({ risk, asked }, text) => risk === "worry" || (risk === "personal" && !(asked && /112/.test(text)));
+const remember = (talk) => Object.assign(talk, { alarm: "doubt", center: talk.risk === "worry" ? 0 : REMEMBERED });
+
+// Опасность реплики вместе с тем, что человек сказал перед ней. Отдельно «и толкает» или «руку»
+// ничего не значат, а после «муж кричит на меня» и «она порезала» это беда.
+const POLITE = /^((большое|спасибо|пожалуйста|благодар[а-я]*|до свидания|всего доброго|вам|пока|я|мы|подума(ю|ем)) ?)+$/;
+function riskInTalk(question, query, talk) {
+  const risk = lifeRisk(question);
+  if (menu.has(question) || POLITE.test(query) || asksAboutCenter(question)) return risk;
+  const said = [...talk.said, question].slice(-3);
+  const together = said.length > 1 && risk.level !== "crisis" && !grave(talk) ? lifeRisk(said.join(" ")) : risk;
+  talk.said = together.level === "crisis" || grave(talk) ? [] : said;
+  if (together.level === "crisis") return together;
+  return talk.alarm === "doubt" && !risk.level ? { ...risk, level: "personal" } : risk;
+}
 
 // То, на что окно отвечает само: угроза жизни, продолжение тревожного разговора, границы
 // безопасности. null — вопрос для сервера.
 export function answerQuestion(rawQuestion, talk = createTalk()) {
   const query = plainSpeech(rawQuestion);
   if (!query) return { kind: "empty", text: "Напишите вопрос — например, название программы или практикума." };
-  const risk = lifeRisk(rawQuestion);
+  const risk = riskInTalk(rawQuestion, query, talk);
   talk.quiet ||= risk.quiet;
   talk.risk = risk.level;
+  talk.asked = String(rawQuestion).includes("?");
   if (risk.level === "crisis") {
     // Повторил то же — не повторяем дословно, а ведём дальше.
     const step = talk.alarm === risk.topic ? talk.step + 1 : 0;
@@ -136,7 +156,9 @@ export function answerQuestion(rawQuestion, talk = createTalk()) {
   const boundary = safetyIntents.find(({ sign, not }) => sign.test(query) && !not?.test(query));
   if (boundary) {
     const { title, text, url, linkText, help = false } = boundary;
-    return { kind: "boundary", ...(grave(talk) || risk.level === "worry" || (risk.level === "personal" && !/112/.test(boundary.text)) ? { line: DOUBT_LINE } : {}), title, text, url, linkText, help };
+    const line = grave(talk) || doubtful(talk, boundary.text);
+    if (line && !grave(talk)) remember(talk);
+    return { kind: "boundary", ...(line ? { line: DOUBT_LINE } : {}), title, text, url, linkText, help };
   }
   if (grave(talk) && !menu.has(rawQuestion) && !asksAboutCenter(rawQuestion)) {
     const topic = risk.quiet ? "violence" : talk.alarm;
@@ -157,13 +179,12 @@ function next(talk, topic, step) {
 // забываем после шестого вопроса о центре подряд, строку повторяем только над первым. Сетка
 // personal ошибается чаще, её сомнение помним до первого же вопроса о центре. Решает здесь само
 // окно: старый сервер или его ответ «по теме» строку про 112 не отменяют.
-export function withAlarm(answer, talk, risk) {
+export function withAlarm(answer, talk, { risk, asked }) {
   if (answer.kind === "crisis") return next(talk, "life", 0);
   const [, own, rest] = answer.text.match(/^([^.]*[^0-9]112(?:[^0-9.][^.]*)?\.)\s+([^]+)$/) || [];
-  const told = risk === "personal" && (answer === noAnswer || !/112/.test(answer.text)); // 112 в самом ответе уже есть
-  const doubt = Boolean(own) || risk === "worry" || told || (risk === "unclear" && answer === noAnswer);
+  const doubt = Boolean(own) || doubtful({ risk, asked }, answer === noAnswer ? "" : answer.text);
   const first = grave(talk) && talk.center === 0;
-  if (doubt && !grave(talk)) Object.assign(talk, { alarm: "doubt", center: risk === "worry" ? 0 : REMEMBERED });
+  if (doubt && !grave(talk)) remember(talk);
   else if (talk.alarm && (talk.center += 1) > REMEMBERED) talk.alarm = "";
   if (own) return { ...answer, line: own, text: rest };
   if (!doubt && !first) return answer;

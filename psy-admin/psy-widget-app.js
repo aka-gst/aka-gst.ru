@@ -395,6 +395,7 @@ function transition(action) {
   const wasOpen = state.open;
   state = reduceWidgetState(state, action);
   if (!wasOpen && state.open) track("assistant_open");
+  if (wasOpen && !state.open) stopVoice({ announce: false }); // окно закрыли, чтобы не слышали
   render();
 }
 
@@ -556,10 +557,18 @@ async function ask(question, askedByVoice = false) {
   if (talk.quiet && !quiet) voiceOn = false;
   renderVoiceControl();
   const reply = messageNode("assistant", answer, { supportActions: true });
+  const late = number !== lastQuestion; // человек уже спросил другое: не прокручиваем и не говорим поверх
+  const reading = messages.children[messages.children.length - 1];
+  const before = reading.getBoundingClientRect().top;
   place.replaceWith(reply);
+  if (late) {
+    // Ответ вырос выше того, что человек читает: возвращаем прочитанное на место.
+    scroller.scrollTop += reading.getBoundingClientRect().top - before;
+    return;
+  }
   paymentLink.hidden = answer.kind === "crisis"; // под «звоните 112» предложение оплатить неуместно
-  if (number !== lastQuestion) return; // человек уже спросил другое: не прокручиваем и не говорим поверх
   showFromStart(reply, asked);
+  if (!state.open) return; // ответ пришёл в закрытое окно: вслух не читаем
   if (voiceOn || (askedByVoice && !talk.quiet)) void speakReply(answer, value);
   else if (askedByVoice) setVoiceStatus("Ответ показан текстом, без звука.");
 }

@@ -58,7 +58,9 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
   for (const name of readdirSync(folder)) if (name.endsWith(".js")) cpSync(join(folder, name), join(copy, name));
   const log = { requests: [], clips: [], spoken: [], booked: [] };
   const body = new FakeElement("body");
+  let audio;
   class FakeAudio extends FakeElement {
+    constructor() { super("audio"); audio = this; }
     paused = true;
     async play() { this.paused = false; log.clips.push(this.src.replace(/^.*\/audio\//, "audio/")); }
     pause() { this.paused = true; }
@@ -108,6 +110,7 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
   if (!root) throw new Error(`окно не поднялось: ${folder}`);
   const part = (selector) => root.querySelector(selector);
   const messages = part(".psy-widget-messages");
+  part(".psy-widget-trigger").click(); // посетитель открыл окно
   const settle = () => new Promise((done) => later(done, 1));
   const waiting = () => messages.children.length < 2 || "waiting" in messages.children[1].dataset;
 
@@ -138,6 +141,8 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
       ...structuredClone(log),
     };
   }
+  ask.close = () => part(".psy-widget-close").click();
+  ask.sounding = () => !audio.paused;
   ask.pressVoice = () => part(".psy-widget-voice-toggle").click();
   // Заявка из окна: поля — как их заполнил человек. Возвращает, что ушло и что он увидел.
   ask.book = async (fields) => {

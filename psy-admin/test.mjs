@@ -79,7 +79,7 @@ assert.doesNotMatch(widgetSource, /psyadmin-D\.ogg/);
 assert.match(widgetSource, /Можно написать или спросить голосом<\/span>/);
 assert.doesNotMatch(widgetSource, /будет озвучен/);
 assert.doesNotMatch(widgetSource, /естественный голос/i);
-assert.match(widgetSource, /class="psy-widget-voice-toggle" type="button">Включить голос<\/button>/);
+assert.match(widgetSource, /class="psy-widget-voice-toggle" type="button">Выключить голос<\/button>/);
 assert.match(widgetSource, /event\.code === "Space"/);
 assert.match(widgetSource, /voiceToggle\.addEventListener/);
 assert.match(widgetSource, /function renderVoiceControl\(\)/);

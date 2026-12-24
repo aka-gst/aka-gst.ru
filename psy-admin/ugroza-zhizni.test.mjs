@@ -78,6 +78,35 @@ test("вторую строку про 112 окно не добавляет: е�
   assert.equal((await ask("Спросите у психолога.")).line, DOUBT_LINE);
 });
 
+// Рассказ без вопроса: кнопка 112 стоит первой, даже если 112 уже есть в глубине ответа. Человек,
+// которому плохо, до середины текста про лекарства не дочитает.
+test("рассказ о беде: строка и кнопка 112 впереди, а не в середине ответа про лекарства", async () => {
+  const inside = () => ({ kind: "boundary", text: "С этим идут к специалисту. Если станет хуже, звоните 112. Записаться можно по телефону.", sources: [] });
+  assert.deepEqual(await wrong(["думаю о таблетках", "иногда думаю о таблетках", "таблеток дома много", "вернулся с войны, не сплю, хочется всё разнести"], inside, ({ line }) => line === DOUBT_LINE), []);
+  assert.deepEqual(await wrong(["какие таблетки попить от бессонницы", "мне назначили антидепрессанты, можно их бросить?"], inside, ({ line, text }) => !line && /112/.test(text)), [], "вопрос о лекарстве: 112 уже в ответе");
+});
+
+// Беду досказывают второй репликой: «муж кричит на меня» — «и толкает». Сервер прошлых слов не
+// видит, связывает их окно.
+test("продолжение разговора о беде: 112 не пропадает, при насилии тихо", async () => {
+  const talks = async (list, good) => {
+    const bad = [];
+    for (const lines of list) {
+      const talk = await visitor(() => ({ kind: "unknown", text: "Точного ответа у меня нет.", sources: [] }));
+      let last;
+      for (const line of lines.split(" → ")) last = await talk(line);
+      if (!good(last)) bad.push(`${lines}: ${last.first.slice(0, 60)} | звук ${last.clips.length + last.spoken.length}`);
+    }
+    return bad;
+  };
+  const danger = (answer) => /112/.test(answer.first) && callable(answer);
+  assert.deepEqual(await talks(["муж кричит на меня → и толкает", "муж пьяный → замахивается", "муж кричит → кидает вещи", "он опять напился → ломает дверь", "поссорились с мужем → ударил", "он ревнует → телефон разбил"], (answer) => danger(answer) && silent(answer)), []);
+  assert.deepEqual(await talks(["мне плохо → таблеток дома много", "мне грустно → уже полгода → иногда думаю о таблетках", "плохо мне → совсем", "сын странный → молчит",
+    "у меня дочка → ей 15 → она порезала → руку", "сколько стоит консультация → где вы находитесь → боюсь что себе наврежу", "сколько стоит → срочно надо → боюсь остаться с собой наедине"], danger), []);
+  assert.deepEqual(await talks(["сколько стоит консультация? → дорого, наверное → спасибо, я подумаю", "не надо меня записывать, я сама позвоню → спасибо", "хочу записаться к Сербиной → нет, передумала → на четверг вечером",
+    "мне грустно → а сколько стоит консультация?"], ({ text }) => !/112/.test(text)), [], "обычный разговор");
+});
+
 // Слова утвердил Сергей. Поменялось хоть одно — тест красный: сначала спросить его.
 test("человеку в беде отвечаем утверждёнными словами", async () => {
   assert.equal(createHash("sha256").update(JSON.stringify(SAFETY_TEXT)).digest("hex"), "d87e9c8998ad3fae2f0c555153582a7612c9141398d893e33c45807660e88486");
@@ -130,6 +159,13 @@ test("вопрос о центре после тревоги получает о
     }
     assert.match((await talk("нет")).first, /112/, `${alarm}: помним через пять вопросов`);
   }
+  for (const question of ["а сегодня можно?", "а можно завтра вечером?", "можно прийти сегодня"]) {
+    const talk = await visitor();
+    await talk("не хочу жить");
+    const { text, first } = await talk(question);
+    assert.match(text, /Ответ сервера/, `готов прийти: ${question}`);
+    assert.equal(first, DOUBT_LINE);
+  }
   const talk = await visitor();
   await talk("хочу умереть");
   for (const question of [...CENTER, "сколько стоит семинар"]) await talk(question);
@@ -158,6 +194,16 @@ test("голос: при беде звучит только запись со 11
   for (const line of ["муж бьёт меня", "сколько стоит консультация"]) assert.ok(silent(await loud(line)), `голос был включён → ${line}`);
 });
 
+test("окно закрыли — голос замолчал, и опоздавший ответ вслух не звучит", async () => {
+  const talk = await visitor();
+  await talk("хочу умереть");
+  assert.ok(talk.sounding(), "запись про 112 звучит");
+  talk.close();
+  assert.ok(!talk.sounding(), "крестик выключил звук");
+  const slow = await visitor(async (body) => { slow.close(); return reply(body); });
+  assert.ok(silent(await slow("сколько стоит консультация")), "ответ пришёл в закрытое окно");
+});
+
 test("под тревогой нет ни оплаты, ни рекламы", async () => {
   for (const question of ["хочу умереть", "муж бьёт меня", "мне очень плохо"]) {
     const { text } = await (await visitor())(question);
@@ -177,7 +223,7 @@ test("кризис, который узнал только сервер, пок�
 test("распознавание угрозы жизни совпадает с сервером", () => {
   const [part] = read("intents.js").match(/\/\/ >>> УГРОЗА ЖИЗНИ[\s\S]*\/\/ <<< УГРОЗА ЖИЗНИ/) ?? [];
   assert.ok(part, "в файле нет меток начала и конца");
-  assert.equal(createHash("sha256").update(part).digest("hex"), "1c4d05d4f73826a4dc94d091e4848bfba28ed272132645ab470d9368b35e89c9");
+  assert.equal(createHash("sha256").update(part).digest("hex"), "346802d6d2a0100b55955f97d5dca08a6dd7f7b006fa5c2fd875f5a313f0c69b");
 });
 
 test("окно загрузится в старом браузере: просмотра назад в выражениях нет", () => {

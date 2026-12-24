@@ -108,8 +108,14 @@ export function createHandoffPayload(fields) {
 // Можно ли ответить по такому контакту: почта, ник в Telegram или телефон целиком, с кодом —
 // в любом месте строки. Та же проверка стоит на сервере (psy-admin-v2/lib/contact.mjs).
 const EMAIL = /[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[^\s@.,;:<>()]{2,}/;
-const TELEGRAM = /(?:^|[\s,;:(])@([a-z]\w{3,31})(?!\w)|(?:t|telegram)\.me\/([a-z]\w{3,31})|(?:^|[\s,;:(])(?:телеграм+[а-я]*|телега|telegram|тг|tg)[^a-z@0-9]{1,20}@?([a-z]\w{3,31})(?!\w)/i;
-export const reachable = (contact) => EMAIL.test(contact) || TELEGRAM.test(contact) || contact.replace(/\D/g, "").length >= 10;
+const TELEGRAM = /(?:^|[\s,;:(])@([a-z]\w{3,31})(?!\w)|(?:t|telegram)\.me\/([a-z]\w{3,31})|(?:^|[\s,;:(])(?:телеграм+[а-я]*|телега|telegram|тг|tg)[^a-z@0-9]{1,20}([a-z]\w{4,31})(?!\w)(?!\s+[a-z])/i;
+// Российский номер — 11 цифр с восьмёркой или +7 либо 10 без них. «8 911 000-00-0» — потеряна цифра,
+// а «812 313-23-77» — целый номер с кодом города.
+const phone = (contact) => (contact.match(/\+?\d(?:[\s().–—‑/-]*\d)*/g) ?? []).some((run) => {
+  const digits = run.replace(/\D/g, "");
+  return digits.length > 10 || (digits.length === 10 && !/^\s*\+7/.test(run) && !/^(7[89]|8[089]|[78]49[59])/.test(digits));
+});
+export const reachable = (contact) => EMAIL.test(contact) || TELEGRAM.test(contact) || phone(contact);
 
 // Ответ для озвучивания должен остаться кратким и не читать адреса ссылок.
 // Вопрос уходит в серверный помощник, но сервер не сохраняет его в базе или журнале.
@@ -195,7 +201,7 @@ const present = (answer) => ({
 export async function resolveAnswer(question, { send, talk = createTalk(), timeoutMs = 10000 }) {
   const own = answerQuestion(question, talk);
   if (own) return present(own);
-  const { risk } = talk; // пока ждём сервер, человек может спросить другое
+  const now = { risk: talk.risk, asked: talk.asked }; // пока ждём сервер, человек может спросить другое
   const controller = new AbortController();
   let timer;
   const late = new Promise((_, reject) => {
@@ -205,9 +211,9 @@ export async function resolveAnswer(question, { send, talk = createTalk(), timeo
     const result = await Promise.race([send({ question, ...(talk.topic ? { lastTopic: talk.topic } : {}) }, controller.signal), late]);
     const answer = normalizeAssistantResult(result);
     talk.topic = typeof result.topic === "string" ? result.topic : "";
-    return present(withAlarm(answer, talk, risk));
+    return present(withAlarm(answer, talk, now));
   } catch {
-    return present(withAlarm(noAnswer, talk, risk));
+    return present(withAlarm(noAnswer, talk, now));
   } finally {
     clearTimeout(timer);
   }
