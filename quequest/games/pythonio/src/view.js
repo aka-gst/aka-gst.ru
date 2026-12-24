@@ -37,23 +37,70 @@
     const tone = col => { if (qqRaw || !qqOn()) return col; if (!qqTone.has(col)) qqTone.set(col, toneHex(col)); return qqTone.get(col); };
     g.WorkshopTheme = { toneHex };                                        // tools/pythonio-skin.mjs builds quequest-skin.css from the same rule
     const textScale = size => qqOn() ? Math.round(size < 14 ? size * 1.22 : size * 1.1) : size;
+    const WORLD = { x: 0, y: 0, w: 1380, h: 810 }, FLOOR = { x: 40, y: 280, w: 1294, h: 510 };
     class WorkshopView {
-        constructor(canvas, callbacks) { for (const k of ['tree', 'pot']) { const f = this[k].bind(this); this[k] = (...a) => { qqRaw++; try { return f(...a); } finally { qqRaw--; } }; } this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.cb = callbacks; this.w = 0; this.h = 0; this.zoom = 1; this.pan = { x: 0, y: 0 }; this.hits = []; this.mouse = null; this.drag = null; this.tab = 'factory'; this.tool = 'select'; this.selected = null; this.linkFrom = null; this.held = null; this.hover = null; this.lastSize = ''; this.heat = false; this.pulse = []; new ResizeObserver(() => this.resize()).observe(canvas.parentElement); this.bind(); this.resize(); }
-        resize() { const r = this.canvas.getBoundingClientRect(); this.w = r.width; this.h = r.height; const d = Math.min(2, devicePixelRatio || 1); this.dpr = d; this.canvas.width = Math.round(this.w * d); this.canvas.height = Math.round(this.h * d); this.fitScale = Math.min(this.w / 1380, this.h / 810); }
-        origin() { return { x: (this.w - 1380 * this.scale()) / 2 + this.pan.x, y: (this.h - 810 * this.scale()) / 2 + this.pan.y }; }
-        scale() { return this.fitScale * this.zoom; }
+        constructor(canvas, callbacks) { for (const k of ['tree', 'pot']) { const f = this[k].bind(this); this[k] = (...a) => { qqRaw++; try { return f(...a); } finally { qqRaw--; } }; } this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.cb = callbacks; this.w = 0; this.h = 0; this.zoom = 1; this.pan = { x: 0, y: 0 }; this.hits = []; this.lines = []; this.mouse = null; this.drag = null; this.tab = 'factory'; this.tool = 'select'; this.selected = null; this.linkFrom = null; this.held = null; this.hover = null; this.lastSize = ''; this.heat = false; this.pulse = []; this.hint = null; new ResizeObserver(() => this.resize()).observe(canvas.parentElement); this.bind(); this.resize(); }
+        resize() { const r = this.canvas.getBoundingClientRect(); this.w = r.width; this.h = r.height; const d = Math.min(2, devicePixelRatio || 1); this.dpr = d; this.canvas.width = Math.round(this.w * d); this.canvas.height = Math.round(this.h * d); }
+        /** What fills the map at zoom 1: the whole yard; on a phone only the floor where the machines stand (the board has a page of its own there). */
+        get frame() { return this.tab === 'factory' && this.w < 760 && document.documentElement.dataset.qqLayout ? FLOOR : WORLD; }
+        origin() { const f = this.frame, z = this.scale(); return { x: (this.w - f.w * z) / 2 - f.x * z + this.pan.x, y: (this.h - f.h * z) / 2 - f.y * z + this.pan.y }; }
+        /** fitScale: a plan of another shape sets its own (the crates contract of the warehouse, src/professii/ceh/factory-contract.js). */
+        scale() { const f = this.frame; return (this.fitScale || Math.min(this.w / f.w, this.h / f.h)) * this.zoom; }
         point(e) { const r = this.canvas.getBoundingClientRect(), o = this.origin(), z = this.scale(); return { x: (e.clientX - r.left - o.x) / z, y: (e.clientY - r.top - o.y) / z }; }
         screen(x, y) { const o = this.origin(), r = this.canvas.getBoundingClientRect(); return { x: r.left + o.x + x * this.scale(), y: r.top + o.y + y * this.scale() }; }
-        fit() { this.zoom = 1; this.pan = { x: 0, y: 0 }; }
-        zoomBy(f) { this.zoom = Math.max(.65, Math.min(3.5, this.zoom * f)); }
-        hit(p) { return [...this.hits].reverse().find(h => p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h); }
-        bind() { const c = this.canvas; c.addEventListener('wheel', e => { e.preventDefault(); this.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false }); c.addEventListener('pointerdown', e => { if (e.button > 1)
-            return; const p = this.point(e), h = this.hit(p); this.drag = { start: p, screen: { x: e.clientX, y: e.clientY }, pan: { ...this.pan }, hit: h, moved: false }; c.setPointerCapture(e.pointerId); }); c.addEventListener('pointermove', e => { const p = this.point(e); this.mouse = p; this.hover = this.hit(p); if (this.drag) {
+        fit() { this.goal = null; this.near = false; this.zoom = 1; this.pan = { x: 0, y: 0 }; }
+        /** A phone brings near what the tool in hand is for now, and goes back to the whole floor when there is nothing to do with it.
+         * Two machines too far apart for a small screen come one by one: first the source, then the receiver.
+         * While the player looks for the line himself, all of them come near enough for the pluses not to touch. */
+        follow(s) {
+            this.resize(); if (this.frame !== FLOOR || !this.w) return;
+            const h = this.hint, node = id => s.nodes.find(n => n.id === id), taken = this.linkFrom, asked = h?.kind === 'riddle' && h.of === this.tool && this.tool.startsWith('build:');
+            if (!asked && this.tool !== h?.kind || taken && taken !== h.from) { if (this.near) this.glide(1, { x: 0, y: 0 }); this.near = false; return; }
+            const f = FLOOR, base = this.scale() / this.zoom, one = h.spot && { x: h.spot[0], y: h.spot[1] };
+            let a = one || node(h.from), b = one || node(h.to);
+            if (asked) { const ends = (k, far) => far(...this.lines.map(l => (node(l.from)[k] + node(l.to)[k]) / 2)); a = { x: ends('x', Math.min), y: ends('y', Math.min) }; b = { x: ends('x', Math.max), y: ends('y', Math.max) }; }
+            else if (Math.abs(a.x - b.x) > 620) a = b = taken ? b : a;
+            const z = Math.max(base, Math.min(.9, this.w / Math.max(560, Math.abs(a.x - b.x) + 260), this.h / (Math.abs(a.y - b.y) + 230)));
+            // The edge of the floor stays near the edge of the screen: no empty half of the map, and room for the words over the highest machine.
+            const pan = (mid, start, size, room) => { const most = Math.max(0, (size * z - room) / 2) + 34 * z; return Math.max(-most, Math.min(most, (start + size / 2 - mid) * z)); };
+            this.glide(z / base, { x: pan((a.x + b.x) / 2, f.x, f.w, this.w), y: pan((a.y + b.y) / 2, f.y, f.h, this.h) }); this.near = true;
+        }
+        glide(zoom, pan) { this.goal = { zoom, pan, was: { zoom: this.zoom, pan: this.pan }, at: performance.now() }; if (document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches) this.travel(Infinity); }
+        travel(now = performance.now()) {
+            const g = this.goal; if (!g) return; const t = Math.min(1, (now - g.at) / 260), k = 1 - (1 - t) ** 3, mix = (a, b) => a + (b - a) * k;
+            this.zoom = mix(g.was.zoom, g.zoom); this.pan = { x: mix(g.was.pan.x, g.pan.x), y: mix(g.was.pan.y, g.pan.y) }; if (t === 1) this.goal = null;
+        }
+        /** Closer or farther round `at`, a point of the canvas (a wheel, two fingers). A button has no point: from the whole map it goes to the chosen machine or to the place of the next step. */
+        zoomBy(f, at) {
+            this.goal = null; this.near = false;
+            const was = this.scale(), a = !at && f > 1 && !this.pan.x && !this.pan.y && this.aim(), m = at ? { x: at.x - this.w / 2, y: at.y - this.h / 2 } : { x: 0, y: 0 };
+            this.zoom = Math.max(.65, Math.min(3.5, this.zoom * f)); const z = this.scale(), k = z / was, { x, y, w, h } = this.frame;
+            this.pan = a ? { x: (x + w / 2 - a.x) * z, y: (y + h / 2 - a.y) * z } : { x: m.x - (m.x - this.pan.x) * k, y: m.y - (m.y - this.pan.y) * k };
+        }
+        aim() { const h = this.hint, node = id => this.state?.nodes.find(n => n.id === id); return node(this.selected) || (h?.spot ? { x: h.spot[0], y: h.spot[1] } : node(h?.node) || node(h?.from)); }
+        /** Two fingers move and stretch the map; true while they do, so that no machine is dragged by them. */
+        pinch(e, phase) {
+            const t = this.touches ||= new Map(), r = this.canvas.getBoundingClientRect(), mid = () => { const [a, b] = [...t.values()]; return { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+            if (phase === 'end') { t.delete(e.pointerId); return false; }
+            if (phase === 'move' && !t.has(e.pointerId)) return false;
+            const before = t.size === 2 && phase === 'move' ? mid() : null; t.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (before) { const now = mid(); this.zoomBy(now.d / before.d, now); this.pan.x += now.x - before.x; this.pan.y += now.y - before.y; }
+            if (t.size > 1) { this.drag = this.moveGhost = this.dragWord = this.linkDrag = null; if (this.tool === 'select') this.linkFrom = null; }
+            return t.size > 1;
+        }
+        /** What is under the point: the last drawn lies on top; of the round buttons the nearest answers, and next to one a machine keeps its own body. */
+        hit(p) {
+            const at = this.hits.filter(h => p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h), far = h => Math.hypot(p.x - h.x - h.w / 2, p.y - h.y - h.h / 2);
+            const top = at.filter(h => !h.r).pop(), sign = at.filter(h => h.r).sort((a, b) => far(a) - far(b))[0]; // a round button: r is what the eye sees of it, w and h are for the finger
+            return sign && (top?.kind !== 'node' || far(sign) <= sign.r) ? sign : top;
+        }
+        bind() { const c = this.canvas; c.addEventListener('wheel', e => { e.preventDefault(); this.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, { x: e.offsetX, y: e.offsetY }); }, { passive: false }); c.addEventListener('pointerdown', e => { if (e.button > 1 || this.pinch(e, 'start'))
+            return; const p = this.point(e), h = this.hit(p); this.drag = { start: p, screen: { x: e.clientX, y: e.clientY }, pan: { ...this.pan }, hit: h, moved: false }; c.setPointerCapture(e.pointerId); }); c.addEventListener('pointermove', e => { if (this.pinch(e, 'move')) return; const p = this.point(e); this.mouse = p; this.hover = this.hit(p); if (this.drag) {
             const d = this.drag, dx = e.clientX - d.screen.x, dy = e.clientY - d.screen.y;
             if (Math.hypot(dx, dy) > 6)
                 d.moved = true;
             if (d.moved && (!d.hit || this.tool === 'pan')) {
-                this.pan = { x: d.pan.x + dx, y: d.pan.y + dy };
+                this.goal = null; this.near = false; this.pan = { x: d.pan.x + dx, y: d.pan.y + dy };
             }
             else if (d.moved && d.hit?.kind === 'node' && this.tool === 'move') {
                 this.moveGhost = { id: d.hit.id, x: p.x, y: p.y };
@@ -65,7 +112,7 @@
             else if (d.moved && d.hit?.kind === 'rule') {
                 this.dragWord = d.hit;
             }
-        } c.style.cursor = this.tool === 'link' ? 'crosshair' : this.hover ? 'pointer' : this.tool === 'move' ? 'grab' : 'default'; }); c.addEventListener('pointerup', e => { const d = this.drag; if (!d)
+        } c.style.cursor = this.tool === 'link' ? 'crosshair' : this.hover ? 'pointer' : this.tool === 'move' ? 'grab' : 'default'; }); c.addEventListener('pointerup', e => { this.pinch(e, 'end'); const d = this.drag; if (!d)
             return; this.drag = null; const p = this.point(e); if (d.moved) {
             if (this.moveGhost)
                 this.cb.move(this.moveGhost);
@@ -80,7 +127,7 @@
             }
         }
         else
-            this.cb.click(this.hit(p), p, e); this.moveGhost = null; this.dragWord = null; this.linkDrag = null; if (this.tool === 'select') this.linkFrom = null; }); c.addEventListener('pointercancel', () => { this.drag = null; this.moveGhost = null; this.dragWord = null; this.linkDrag = null; if (this.tool === 'select') this.linkFrom = null; }); c.addEventListener('dragover', e => e.preventDefault()); c.addEventListener('drop', e => { e.preventDefault(); try {
+            this.cb.click(this.hit(p), p, e); this.moveGhost = null; this.dragWord = null; this.linkDrag = null; if (this.tool === 'select') this.linkFrom = null; if (e.pointerType === 'touch') this.mouse = this.hover = null; }); c.addEventListener('pointercancel', e => { this.pinch(e, 'end'); this.drag = null; this.moveGhost = null; this.dragWord = null; this.linkDrag = null; if (this.tool === 'select') this.linkFrom = null; }); c.addEventListener('dragover', e => e.preventDefault()); c.addEventListener('drop', e => { e.preventDefault(); try {
             const word = JSON.parse(e.dataTransfer.getData('text/plain'));
             this.cb.drop(word, this.hit(this.point(e)));
         }
@@ -107,99 +154,44 @@
             this.line([[-4, 1], [3, 1]], '#754880', 1.4);
         } if (p.prepared)
             this.circle(7, 7, 4, p.checked ? '#e9d783' : '#c3e598'); c.restore(); }
-        machineIcon(type, x, y, active, time) {
-            const c = this.ctx;
-            c.save();
-            c.translate(x, y);
-            if (type === 'photo' || type === 'writer') {
-                this.rect(-23, -25, 46, 31, '#d4cfb3', 4, '#e6dfc7');
-                this.rect(-18, -21, 36, 22, type === 'photo' ? '#426a62' : '#675978', 2);
-                if (type === 'photo') {
-                    this.line([[-13, -4], [-4, -14], [5, -5], [11, -10], [16, -4]], '#9ccdc1', 2);
-                    this.circle(10, -16, 3, '#e7d17e');
-                }
-                else
-                    for (let i = 0; i < 3; i++)
-                        this.line([[-12, -16 + i * 6], [12 - i * 4, -16 + i * 6]], '#d1badd', 2);
-                this.rect(-4, 6, 8, 8, '#8f947b', 2);
-                this.rect(-18, 12, 36, 5, '#b9b79d', 2);
-                this.rect(29, -22, 21, 40, '#3a5848', 4, '#67816b');
-                for (let j = 0; j < 3; j++)
-                    this.rect(33, -15 + j * 10, 13, 3, '#94ae8c');
-                this.circle(44, 13, 2, active ? '#d9dd83' : '#638a69');
-            }
-            else if (type === 'router') {
-                this.rect(-28, -21, 58, 41, '#766a40', 5, '#b7a264');
-                for (let i = 0; i < 3; i++)
-                    this.rect(-19, -13 + i * 10, 39, 5, ['#e8cb7c', '#92c9b4', '#d2aed8'][i], 2);
-                this.line([[-39, 0], [-29, 0]], '#d9c588', 3);
-                this.line([[29, 0], [38, -12], [49, -12]], '#d9c588', 3);
-                this.line([[29, 0], [38, 12], [49, 12]], '#d9c588', 3);
-            }
-            else if (type === 'buffer' || type === 'cache') {
-                for (let i = 2; i >= 0; i--) {
-                    this.rect(-27, -20 + i * 13, 56, 15, type === 'cache' ? '#aa7a58' : '#6a7692', 4, '#b9b496');
-                    this.circle(20, -12 + i * 13, 2, i === 0 && active ? '#f2db7d' : '#d8debd');
-                }
-                if (type === 'cache')
-                    this.text('↻', 0, -7, 24, '#f4dec1', 800, 'center');
-            }
-            else if (type === 'check') {
-                this.rect(-24, -22, 50, 42, '#758458', 5, '#b4c17b');
-                this.line([[-12, 0], [-3, 9], [16, -11]], '#e3edc6', 5);
-            }
-            else {
-                for (let i = 0; i < 3; i++)
-                    this.rect(-25 + i * 5, -20 + i * 7, 44, 29, i % 2 ? '#b4935e' : '#ccb078', 3, '#f0d397');
-                this.text(type === 'in' ? '↓' : '✓', 0, 3, 26, '#44533b', 850, 'center');
-            }
-            if (active) {
-                c.save();
-                c.translate(42, 28);
-                c.rotate(time * 2);
-                for (let i = 0; i < 4; i++) {
-                    c.rotate(Math.PI / 2);
-                    this.rect(-2, -10, 4, 20, '#bec495', 1);
-                }
-                this.circle(0, 0, 6, '#324c3a');
-                c.restore();
-            }
-            c.restore();
-        }
+        machineIcon(type, x, y, active, time) { g.WorkshopIcons.draw(this, type, x, y, active, time); }
         drawRuleBoard(s) {
             if(s.program){
                 this.rect(198,36,950,231,'#4b6955',12,'#a2b794');this.rect(209,46,928,210,'#172f24',6);
-                this.text('ПРОГРАММА СОРТИРОВЩИКА',235,68,14,'#d6e5ba',750);
+                this.text('ПРОГРАММА РАЗВИЛКИ',235,68,14,'#d6e5ba',750);
                 this.text('нажми, чтобы открыть редактор',1105,68,12,'#b7c99a',450,'right');
                 const lines=s.program.source.split('\n').filter(l=>!l.trimStart().startsWith('#')).slice(0,7);
                 lines.forEach((l,i)=>{this.text(String(i+1).padStart(2,'0'),234,97+i*21,11,'#8eab89',500);this.text(l.slice(0,85),273,97+i*21,13,'#d7e4b4',550);});
                 this.hits.push({kind:'codeOpen',x:198,y:36,w:950,h:231});return;
             }
- this.rect(205, 45, 950, 231, '#13271dcc', 16); this.rect(198, 36, 950, 231, '#6b6242', 12, '#9a8b5b'); this.rect(209, 46, 928, 210, '#314330', 6, '#475f3e'); this.text('ДОСКА ПРАВИЛ', 235, 68, 14, '#d3d4a6', 750); this.text('слова меняют работу сортировщика', 1105, 68, 12, '#9eb18a', 450, 'right'); s.rules.forEach((r, i) => { const y = 97 + i * 38; this.text(String(i + 1).padStart(2, '0'), 239, y + 12, 12, '#839477', 600); this.text('ЕСЛИ', 291, y + 12, 12, '#b7c49c', 700); this.text('ТО', 564, y + 12, 12, '#b7c49c', 700); this.ruleSlot(i, 'condition', r.condition, 337, y, 195, 30); this.ruleSlot(i, 'action', r.action, 596, y, 245, 30); const enabled = r.condition && r.action; this.circle(881, y + 12, 4, enabled ? '#cad989' : '#6c7a55'); this.text(enabled ? 'ДЕЙСТВУЕТ' : 'нужны два слова', 896, y + 12, 12, enabled ? '#d8dfb4' : '#8ea381', 500); }); this.circle(218, 49, 3, '#c8b582'); this.circle(1125, 49, 3, '#c8b582'); }
+ this.rect(205, 45, 950, 231, '#13271dcc', 16); this.rect(198, 36, 950, 231, '#6b6242', 12, '#9a8b5b'); this.rect(209, 46, 928, 210, '#314330', 6, '#475f3e'); this.text('ДОСКА ПРАВИЛ', 235, 68, 14, '#d3d4a6', 750); this.text('слова меняют работу развилки', 1105, 68, 12, '#9eb18a', 450, 'right'); s.rules.forEach((r, i) => { const y = 97 + i * 38; this.text(String(i + 1).padStart(2, '0'), 239, y + 12, 12, '#839477', 600); this.text('ЕСЛИ', 291, y + 12, 12, '#b7c49c', 700); this.text('ТО', 564, y + 12, 12, '#b7c49c', 700); this.ruleSlot(i, 'condition', r.condition, 337, y, 195, 30); this.ruleSlot(i, 'action', r.action, 596, y, 245, 30); const enabled = r.condition && r.action; this.circle(881, y + 12, 4, enabled ? '#cad989' : '#6c7a55'); this.text(enabled ? 'ДЕЙСТВУЕТ' : 'нужны два слова', 896, y + 12, 12, enabled ? '#d8dfb4' : '#8ea381', 500); }); this.circle(218, 49, 3, '#c8b582'); this.circle(1125, 49, 3, '#c8b582'); }
         ruleSlot(row, part, value, x, y, w, h) { const selected = this.hover?.kind === 'rule' && this.hover.row === row && this.hover.part === part; this.rect(x, y + 3, w, h, '#13251a', 4); this.rect(x, y, w, h, value ? (part === 'condition' ? '#8b7850' : '#527b58') : '#283e2b', 4, selected ? '#f4d599' : value ? '#b3a66d' : '#617250'); this.text(value ? (part === 'condition' ? D.conditions[value] : D.actions[value]) : 'положи слово', x + w / 2, y + h / 2, 13, value ? '#f4eccb' : '#8fa57f', 650, 'center'); this.hits.push({ kind: 'rule', row, part, value, x, y, w, h }); }
-        curve(a, b) { return [{ x: a.x + 72, y: a.y + 6 }, { x: a.x + 130, y: a.y + 6 }, { x: b.x - 130, y: b.y + 6 }, { x: b.x - 72, y: b.y + 6 }]; }
-        bez(points, t) { const u = 1 - t; return { x: u * u * u * points[0].x + 3 * u * u * t * points[1].x + 3 * u * t * t * points[2].x + t * t * t * points[3].x, y: u * u * u * points[0].y + 3 * u * u * t * points[1].y + 3 * u * t * t * points[2].y + t * t * t * points[3].y }; }
+        curve(a, b) { return g.WorkshopFloor.curve(a, b); }
+        bez(points, t) { return g.WorkshopFloor.bez(points, t); }
+        /** Where the machine in hand will stand if put down at this point: a plus is of its own line, elsewhere the nearest line counts. */
+        landing(s, type, p = this.mouse) { const F = g.WorkshopFloor, on = this.hit(p), l = on?.kind === 'into' && s.links.find(l => l.from === on.from && l.to === on.to); return l ? { into: l, spot: F.place(s, F.get(s, l.from), F.get(s, l.to), l) } : F.landing(s, type, p.x, p.y, this.lines); }
         drawFactory(s) {
             const c = this.ctx;
-            this.rect(60, 296, 1260, 443, '#12271c', 15);
-            this.rect(53, 282, 1268, 441, '#3c4b36', 15, '#8b855b');
+            this.rect(60, 296, 1260, 505, '#12271c', 15);
+            this.rect(53, 282, 1268, 503, '#3c4b36', 15, '#8b855b');
             c.save();
             c.beginPath();
-            c.roundRect(58, 287, 1258, 430, 12);
+            c.roundRect(58, 287, 1258, 492, 12);
             c.clip();
-            for (let y = 295; y < 730; y += 47) {
+            for (let y = 295; y < 785; y += 47) {
                 this.line([[60, y], [1320, y]], '#526049', 1);
                 for (let x = 60 + (y % 3) * 50; x < 1320; x += 140)
                     this.line([[x, y], [x, y + 47]], '#44573d', 1);
             }
             c.restore();
-            this.rect(56, 722, 1262, 13, '#776748', 4);
-            this.text('ПОСТРОЙ НЕ БОЛЬШЕ МАШИН. ПОСТРОЙ ЛУЧШИЕ СВЯЗИ.', 690, 775, 13, '#7c9371', 600, 'center');
+            this.rect(56, 784, 1262, 13, '#776748', 4);
+            if (!document.documentElement.dataset.qqLayout) // there the next step is written on this place
+                this.text('ПОСТРОЙ НЕ БОЛЬШЕ МАШИН. ПОСТРОЙ ЛУЧШИЕ СВЯЗИ.', 690, 804, 13, '#7c9371', 600, 'center');
             this.tree(42, 168, 1.25);
             this.tree(1333, 179, 1.1);
             this.tree(104, seventy(), .8);
-            this.pot(93, 752);
-            this.pot(1293, 752);
+            this.pot(93, 786);
+            this.pot(1293, 786);
             this.drawRuleBoard(s);
             for (const l of s.links) {
                 const a = s.nodes.find(n => n.id === l.from), b = s.nodes.find(n => n.id === l.to);
@@ -227,23 +219,26 @@
                 const p = this.bez(this.curve(a, b), 1 - t.left / t.duration);
                 this.packet(t.job, p.x, p.y);
             }
+            g.WorkshopMarks.draw(this, s);
             if (this.linkFrom && this.mouse) {
                 const a = s.nodes.find(n => n.id === this.linkFrom);
                 if (a)
                     this.line([[a.x + 72, a.y], [this.mouse.x, this.mouse.y]], '#f3d28a', 3, [7, 6]);
             }
             if (this.moveGhost) {
-                const n = s.nodes.find(n => n.id === this.moveGhost.id);
+                const n = s.nodes.find(n => n.id === this.moveGhost.id), [x, y] = g.WorkshopFloor.near(s, this.moveGhost.x, this.moveGhost.y, this.moveGhost.id) || [this.moveGhost.x, this.moveGhost.y];
                 if (n) {
                     c.globalAlpha = .5;
-                    this.drawNode({ ...n, x: this.moveGhost.x, y: this.moveGhost.y }, s);
+                    this.drawNode({ ...n, x, y }, s);
                     c.globalAlpha = 1;
                 }
             }
             if ((this.tool.startsWith('build:') || this.tool.startsWith('copy:')) && this.mouse) {
+                // The shadow stands where the machine will: in the free place nearest to the pointer, red where there is none.
+                const free = this.hover?.kind === 'hint' ? this.hint?.spot : this.tool.startsWith('copy:') ? g.WorkshopFloor.near(s, this.mouse.x, this.mouse.y) : this.landing(s, this.tool.slice(6)).spot, [x, y] = free || [this.mouse.x, this.mouse.y];
                 c.globalAlpha = .55;
-                this.rect(this.mouse.x - 72, this.mouse.y - 58, 144, 117, '#72986c', 9, '#e6d095');
-                this.machineIcon(this.tool.startsWith('copy:') ? s.nodes.find(n => n.id === this.tool.slice(5))?.type || 'photo' : this.tool.slice(6), this.mouse.x, this.mouse.y, false, s.time);
+                this.rect(x - 72, y - 58, 144, 117, free ? '#72986c' : '#a8483a', 9, '#e6d095');
+                this.machineIcon(this.tool.startsWith('copy:') ? s.nodes.find(n => n.id === this.tool.slice(5))?.type || 'photo' : this.tool.slice(6), x, y, false, s.time);
                 c.globalAlpha = 1;
             }
         }
@@ -310,7 +305,7 @@
             }
  }
         draw(s) { if (!this.w || !s)
-            return; this.state = s; const c = this.ctx; this.hits = []; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.w, this.h); c.fillStyle = tone('#263e2b'); c.fillRect(0, 0, this.w, this.h); const o = this.origin(); c.save(); c.translate(o.x, o.y); c.scale(this.scale(), this.scale()); if (this.tab === 'yard')
+            return; this.state = s; this.travel(); const c = this.ctx; this.hits = []; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.w, this.h); c.fillStyle = tone('#263e2b'); c.fillRect(0, 0, this.w, this.h); const o = this.origin(); c.save(); c.translate(o.x, o.y); c.scale(this.scale(), this.scale()); if (this.tab === 'yard')
             this.drawYard(s);
         else if (this.tab === 'town')
             this.drawTown(s);

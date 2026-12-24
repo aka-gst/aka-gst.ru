@@ -56,7 +56,7 @@ for f in $FAYLY; do git cat-file -e "$(git hash-object "$box/boy/$f")" 2>/dev/nu
 [ -z "$(git status --porcelain -- $FAYLY)" ] || stop "в файлах помощника есть незакоммиченное"
 if [ -n "$HOST" ]; then node tools/release-guard.mjs --vidzhet --live-base "$BASE"; else node tools/release-guard.mjs --vidzhet; fi
 unset NODE_TEST_CONTEXT   # с ней node молча пропускает все тесты и выходит с кодом 0
-for t in malaya ugroza-zhizni otvety-okna supportive-followup voice-clip klinika-otdelno; do
+for t in nehuzhe-sayta ugroza-zhizni otvety-okna krizis-srochno demo-ne-v-tsentr supportive-followup voice-clip klinika-otdelno; do
   itog=$(VYLOZHIT_VIDZHET=1 node --test "$t.test.mjs" 2>&1) && echo "$itog" | grep -q '^ℹ pass [1-9]' || stop "проверка красная: node --test psy-admin/$t.test.mjs"
 done
 

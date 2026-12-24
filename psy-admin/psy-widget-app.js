@@ -1,6 +1,6 @@
-import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-10";
-import { createTalk, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-10";
-import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261224-10";
+import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-11";
+import { createTalk, RECORDED_112, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-11";
+import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261224-11";
 
 const isClinic = isClinicHost(location.hostname);
 const PHONE = "+7 (911) 970-97-27";
@@ -29,7 +29,7 @@ const pageKey = () => {
 
 const stylesheet = document.createElement("link");
 stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-10&theme=orion-blue-20260908", import.meta.url).href;
+stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-11&theme=orion-blue-20260908", import.meta.url).href;
 document.head.append(stylesheet);
 
 // Правка хедера и заголовка героя переехала в отдельный, не-модульный
@@ -318,26 +318,32 @@ function textNode(text) {
   return paragraph;
 }
 
+function callButton() {
+  const call = document.createElement("a");
+  call.className = "psy-widget-action psy-widget-urgent";
+  call.href = "tel:112";
+  call.textContent = "Позвонить 112";
+  return call;
+}
+
 function messageNode(role, answer, { supportActions = false } = {}) {
   const article = document.createElement("article");
   article.className = `psy-widget-message ${role} ${answer.kind || ""}`;
-  if (answer.line) {
-    // Опасность: сначала одна фраза про 112 и кнопка звонка, потом всё остальное.
-    const call = document.createElement("a");
-    call.className = "psy-widget-action psy-widget-urgent";
-    call.href = "tel:112";
-    call.textContent = "Позвонить 112";
-    article.append(textNode(answer.line), call);
-  }
+  // Опасность: сначала одна фраза про 112 и кнопка звонка, потом всё остальное.
+  if (answer.line) article.append(textNode(answer.line), callButton());
+  if (answer.leadIn) article.append(textNode(answer.leadIn));
   if (answer.title) {
     const title = document.createElement("b");
     title.textContent = answer.title;
     article.append(title);
   }
   // Ниже ответа о беде — ответ на сам вопрос (more).
-  for (const { text, sources = [] } of [answer, ...(answer.more ? [answer.more] : [])]) {
+  for (const part of [answer, ...(answer.more ? [answer.more] : [])]) {
+    const { text, sources = [], action } = part;
     article.append(textNode(text));
-    if (!sources.length) continue;
+    // Ответ сайта сам назвал 112 в тексте: кнопка сразу под ним.
+    if (part.callButton) article.append(callButton());
+    if (!sources.length && !action) continue;
     const links = document.createElement("div");
     links.className = "psy-widget-links";
     for (const source of sources) {
@@ -346,6 +352,15 @@ function messageNode(role, answer, { supportActions = false } = {}) {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = `${source.label} →`;
+      links.append(link);
+    }
+    if (action) {
+      const link = document.createElement("a");
+      link.className = "psy-widget-action";
+      link.href = widgetPublicUrl(action.url);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = action.label;
       links.append(link);
     }
     article.append(links);
@@ -449,7 +464,11 @@ function stopListening({ resetDraft = true } = {}) {
 let browserSpeech = null; // фраза, которую сейчас читает голос браузера
 const SPEAKING = "Помощник отвечает. Выключить голос можно верхней кнопкой или пробелом.";
 
+// Что произнести, когда доиграет текущая запись: после строки про 112 — сам ответ.
+let afterClip = null;
+
 function stopVoice({ announce = true } = {}) {
+  afterClip = null;
   stopListening();
   replyAudio.pause();
   replyAudio.currentTime = 0;
@@ -498,7 +517,9 @@ async function speakReply(answer, question) {
     setVoiceStatus(voice.fallbackMessage);
     return;
   }
-  const clip = resolveVoiceClip({ question, answer });
+  // Строка про 112 над обычным ответом: сперва записанный голос центра, потом сам ответ.
+  const answerFollows = answer.line && !["crisis", "doubt"].includes(answer.kind);
+  const clip = resolveVoiceClip(answerFollows ? { answer: { spokenText: RECORDED_112 } } : { question, answer });
   if (!clip?.src) {
     speakReplyWithBrowserVoice(answer);
     return;
@@ -506,6 +527,7 @@ async function speakReply(answer, question) {
   stopVoice({ announce: false });
   replyAudio.src = new URL(clip.src, import.meta.url).href;
   replyAudio.currentTime = 0;
+  if (answerFollows) afterClip = () => void speakReply({ ...answer, line: "" }, question);
   setVoicePlaying(true);
   setVoiceStatus(SPEAKING);
   try {
@@ -517,8 +539,11 @@ async function speakReply(answer, question) {
 }
 
 replyAudio.addEventListener("ended", () => {
+  const next = afterClip;
+  afterClip = null;
   setVoicePlaying(false);
   setVoiceStatus("");
+  next?.();
 });
 replyAudio.addEventListener("error", () => {
   setVoicePlaying(false);
@@ -554,11 +579,21 @@ async function ask(question, askedByVoice = false) {
   const place = appendMessage("assistant", { kind: "waiting", text: "Ищу ответ…" });
   place.dataset.waiting = "";
   const { quiet } = talk;
-  const answer = await resolveAnswer(value, { send: askServer, talk });
+  const { later, ...answer } = await resolveAnswer(value, { send: askServer, talk });
   // Заговорил о побоях — звук выключаем: обидчик может быть рядом. Включить снова может он сам.
   if (talk.quiet && !quiet) voiceOn = false;
   renderVoiceControl();
-  const reply = messageNode("assistant", answer, { supportActions: true });
+  let reply = messageNode("assistant", answer, { supportActions: true });
+  // Ответ сервера под ответом о беде приходит позже и встаёт ниже, не трогая сказанного.
+  void later?.then((more) => {
+    if (!more) return;
+    const full = messageNode("assistant", { ...answer, more }, { supportActions: true });
+    const reading = messages.children[messages.children.length - 1];
+    const before = reading.getBoundingClientRect().top;
+    reply.replaceWith(full);
+    reply = full;
+    if (number !== lastQuestion) scroller.scrollTop += reading.getBoundingClientRect().top - before;
+  });
   const late = number !== lastQuestion; // человек уже спросил другое: не прокручиваем и не говорим поверх
   const reading = messages.children[messages.children.length - 1];
   const before = reading.getBoundingClientRect().top;

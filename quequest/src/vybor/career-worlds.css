@@ -163,7 +163,7 @@ body .pyio-dive__surface{font-size:14px}
   body .career-worlds[data-realm="vehicle"][data-inside="vehicle"] .garage-sniffer{display:none}
   body .career-worlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage[data-gtab="log"] .garage-sniffer{display:flex;max-height:calc(100dvh - 430px)}
   body .garage-tabs{display:flex;gap:4px;position:sticky;top:0;z-index:1;background:#0b0e10}
-  body .garage-tabs button{flex:1 1 0;min-height:44px;border:1px solid #ffffff1a;border-radius:8px;background:#0e1316;color:#9fb0ab;font:800 14px ui-monospace,monospace;letter-spacing:.06em}
+  body .garage-tabs button{flex:1 1 auto;padding:0 3px;min-height:44px;border:1px solid #ffffff1a;border-radius:8px;background:#0e1316;color:#9fb0ab;font:800 14px ui-monospace,monospace;letter-spacing:0}   /* 24.12: «ИСТОРИ», «ПРАВИЛ» — the last letter was cut at 390 */
   body .garage-tabs button[aria-selected="true"]{border-color:#ffc857;color:#ffc857;background:#1a140a}
   body .career-stage:not([data-gtab="story"]) .garage-story{display:none}
   body .career-stage[data-gtab="story"] .garage-code,body .career-stage[data-gtab="story"] .garage-pick{display:none}
@@ -318,6 +318,7 @@ body .career-worlds[data-realm="vehicle"][data-inside="vehicle"] .garage-code .c
   body .career-quests li[data-status="locked"]>span{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
   body .career-quests li[data-status="locked"] em{font-size:12px}
 }
+@media(max-width:480px){body .career-worlds .career-head h2{font-size:20px;overflow-wrap:normal}}   /* 24.12: «ПРОФЕСС/ИИ» on 390 */
 @media (min-width:760px){
   body .career-worlds .career-realm-grid button[data-vetka] strong{white-space:nowrap;font-size:13px;letter-spacing:0}   /* whole, not clipped (telefon.e2e) */
   body .career-worlds .career-realm-grid button[data-vetka]{min-height:44px}
@@ -382,4 +383,32 @@ body .career-worlds[data-realm="vehicle"][data-inside="vehicle"] .garage-code .c
 /* A branch door opens its branch at once (no panel), so its own count stays on the tile: «засчитано: 1». */
 @media (max-width:759px),(max-height:500px){
   body .career-worlds .career-realm-grid button[data-vetka] em{display:block;margin:0;font-size:12px}
+}
+/* 14.12 · a low screen (1280×720): the locked levels after the next two fold into «ещё N впереди». */
+body .career-quests li.career-quests__more{display:none}
+@media (max-height:780px){body .career-quests li[data-status="locked"]~li[data-status="locked"]~li[data-status="locked"]{display:none}body .career-quests li.career-quests__more{display:flex;opacity:.6}}
+/* 14.12 · perekrytiya (390×844): the taster's three choices scrolled inside (433 of 338 px) — only the first was seen.
+   On a phone the scene is capped at 150 px high, the client's story at two lines (a tap opens it), the choices tighter. */
+@media(max-width:760px){
+  body .career-worlds[data-taster="true"] #careerVisual .career-preview{width:auto;max-width:100%;max-height:150px}
+  body .taster-story p{-webkit-line-clamp:2}
+  body .taster-choices{gap:6px}
+  body .taster-choices button{min-height:44px;padding:4px 10px;gap:0}
+}
+/* …and on a phone on its side (844×390): the story was six lines and the choices lay below the edge. One line of the
+   story (a tap opens it), the choices tighter. */
+@media(max-height:500px) and (min-width:761px){
+  body .taster-story{padding:4px 10px}
+  body .taster-story p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  body .taster-story[data-open="true"] p{display:block}
+  body .taster-goal{font-size:14px;line-height:1.3}
+  body .taster-choices{gap:4px}
+  body .taster-choices button{min-height:44px;padding:3px 10px;gap:0}
+  body .taster-choices button strong{font-size:14px}
+  body .career-worlds[data-taster="true"] .career-controls>*+*{margin-top:3px}
+  /* the taster's title goes left under ВЫБОР ПРОФЕССИИ: the right column is the controls, top to bottom */
+  body .career-worlds[data-taster="true"] .career-stage{grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"back controls" "head controls" "visual controls" "result controls" "result run";gap:6px 14px;padding:4px 10px}
+  body .career-worlds[data-taster="true"] .career-stage__head h3{font-size:18px}
+  body .taster-story b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body .taster-pips button{min-height:36px;padding:2px 8px}
 }

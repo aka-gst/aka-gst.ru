@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Все игры — Сергей Гостов</title>
+<meta name="description" content="Все игры Сергея Гостова одним экраном: наведи — увидишь, что это, нажми — играй">
+<!-- Сергей 18.12: «по кнопке все игры … должен открываться красивый список всех игр» — вместо старого списка игр.
+     Один экран без скролла, плитки как на главной, неон при наведении. Игры: 12 с главной + остальные из старого списка игр (их подписи и кадры). -->
+<style>
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#07070b; color:#fff; font-family:system-ui,-apple-system,sans-serif; }
+  body { display:flex; flex-direction:column; background:radial-gradient(120% 80% at 70% 0%, #2a1638 0%, #0b0a12 55%, #07070b 100%); }
+  header { display:flex; align-items:center; gap:18px; padding:18px 48px 6px; }
+  .nav { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:22px; background:#ffffff14; color:#fff; text-decoration:none; font:600 15px system-ui; }
+  .nav:hover, .nav:focus-visible { background:#ffffff26; outline:none; }
+  h1 { margin:0; font:900 clamp(26px,3vw,44px)/1 system-ui; }
+  h1 sup { font-size:.45em; color:#aaa; font-weight:700; margin-left:4px; }
+  #podpis { margin:0 48px; min-height:1.4em; font-size:clamp(14px,1.2vw,18px); color:#ddd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  main { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:8px 48px 20px; }
+  #setka { --kol:7; --ryadov:4; --s:min(calc((100vw - 96px - (var(--kol) - 1) * 18px) / var(--kol)), calc((100vh - 150px - var(--ryadov) * 42px) / var(--ryadov)));
+    display:grid; grid-template-columns:repeat(var(--kol), var(--s)); gap:34px 18px; }
+  .pl { position:relative; display:block; width:var(--s); height:var(--s); border-radius:16px; text-decoration:none; color:#fff; transition:transform .2s ease, box-shadow .2s ease; box-shadow:0 10px 26px #000a; }
+  .pl img { width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block; }
+  .pl span { position:absolute; left:-8px; right:-8px; top:calc(100% + 8px); text-align:center; font:700 clamp(11px,.95vw,14px)/1.1 system-ui; color:#ccc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl b { position:absolute; top:6px; right:6px; font:800 9px/1 system-ui; letter-spacing:.06em; padding:3px 5px; border-radius:6px; background:#000a; color:#bbb; }
+  .pl:hover, .pl:focus-visible { transform:translateY(-6px) scale(1.06); z-index:1; outline:none; box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c), 0 0 34px 8px color-mix(in srgb, var(--c) 60%, transparent); }
+  .pl:hover span, .pl:focus-visible span { color:#fff; }
+  .pl.skoro { cursor:default; }
+  @media (max-width:700px) and (min-height:501px) { header { padding:14px 14px 4px; gap:12px; } #podpis { margin:0 14px; font-size:13px; } main { padding:6px 12px 14px; }
+    #setka { --kol:4; --ryadov:7; --s:min(calc((100vw - 24px - 3 * 12px) / 4), calc((100vh - 130px - 7 * 30px) / 7)); gap:28px 12px; } .pl span { font-size:10.5px; top:calc(100% + 5px); left:-5px; right:-5px; } }
+  @media (max-height:500px) { header { padding:8px 20px 2px; } h1 { font-size:22px; } .nav { min-height:36px; } #podpis { margin:0 20px; font-size:13px; } main { padding:4px 20px 8px; }
+    #setka { --kol:9; --ryadov:3; --s:min(calc((100vw - 40px - 8 * 12px) / 9), calc((100vh - 90px - 3 * 26px) / 3)); gap:24px 12px; } .pl span { font-size:10px; top:calc(100% + 4px); left:-5px; right:-5px; } }
+  @media (prefers-reduced-motion:reduce) { .pl { transition:none; } }
+</style>
+<link rel="canonical" href="https://aka-gst.ru/vse-igry/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="aka-gst">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://aka-gst.ru/vse-igry/">
+<meta property="og:title" content="Все игры — Сергей Гостов">
+<meta property="og:description" content="Все игры Сергея Гостова одним экраном: наведи — увидишь, что это, нажми — играй">
+<meta property="og:image" content="https://aka-gst.ru/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aka-gst.ru/og.png">
+<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+<link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
+</head>
+<body>
+<header><a class="nav" href="/">← на главную</a><h1>Все игры<sup id="n"></sup></h1></header>
+<p id="podpis"></p>
+<main><div id="setka"></div></main>
+<script>
+const IGRY=[{"k": "muha", "t": "МУХА", "c": "#c46bff", "u": "/muha/", "g": "Вырасти свою муху — и сразись с ней", "i": "/ps5-media/ik-muha.jpg"}, {"k": "qq", "t": "QUEQUEST", "c": "#3dff8a", "u": "/quequest/", "g": "Таскаешь ящики за бабки. Мож научишься прогать, чтоб tаskали за тебя?", "i": "/ps5-media/ik-qq.jpg"}, {"k": "fight", "t": "FIGHT BODY", "c": "#ff4fa8", "u": "/fight-body/", "g": "Подойди к груше и бей: она даёт сдачи", "i": "/ps5-media/ik-fight.jpg"}, {"k": "pulse", "t": "PULSE ARENA", "c": "#3fd8ff", "u": "/pulse-arena/", "g": "Бой с ботами, у которых мозг мухи", "i": "/ps5-media/ik-pulse.jpg"}, {"k": "grom", "t": "ГРОМОЛЕСЬЕ", "c": "#ff9a3c", "u": "/gromolesye/", "g": "Школа магии, чудо, тайна", "i": "/ps5-media/ik-grom.jpg"}, {"k": "znaki", "t": "ЗНАКИ", "c": "#ffe14a", "u": "", "g": "Глазами ребёнка забор — не помеха", "i": "/ps5-media/ik-znaki.jpg"}, {"k": "uno", "t": "УНО", "c": "#ff5a4a", "u": "/acid/", "g": "Карты, ставки и сюжет за столом", "i": "/ps5-media/ik-uno.jpg"}, {"k": "match", "t": "МАТЧ РПГ", "c": "#9d7bff", "u": "/puzzle-quest/", "g": "Три в ряд — и камни бьют за тебя", "i": "/ps5-media/ik-match.jpg"}, {"k": "kinetic", "t": "KINETIC", "c": "#ff8a1f", "u": "", "g": "Мотоцикл, трамплины и соперники на хвосте", "i": "/ps5-media/ik-kinetic.jpg"}, {"k": "rifm", "t": "РИФМАНТИЯ", "c": "#4fe0d0", "u": "", "g": "Скажи слово — и стена станет водой", "i": "/ps5-media/ik-rifm.jpg"}, {"k": "tehno", "t": "ТЕХНОМАГИЯ", "c": "#5dff6a", "u": "/technomagic/", "g": "Огонь и химия против двери", "i": "/ps5-media/ik-tehno.jpg"}, {"k": "beatdancer", "t": "BEATDANCER", "u": "/beatdancer/", "g": "Ритм-игра для веб-камеры: отбиваешь бит пальцами, кулаками и всем телом. Камера работает только в браузере", "c": "#ff6b3d", "i": "/vse-media/beatdancer.jpg"}, {"k": "black-ice", "t": "Black Ice", "u": "/black-ice/", "g": "Рельсы, прыжки и бой на скорости: движение помогает выживать", "c": "#3cebff", "i": "/vse-media/black-ice.jpg"}, {"k": "afterflow-prism", "t": "Afterflow", "u": "/afterflow/", "g": "Загрузи свой трек — музыка становится трассой. Название пока рабочее", "c": "#c6ff3d", "i": "/vse-media/afterflow-prism.jpg"}, {"k": "neon-lines", "t": "Неон Линии", "u": "/lines/", "g": "Собирай линии, пока поле не заполнилось. Бомба, камень и волшебный шар — чтобы дожить до следующего этапа", "c": "#ff7ad9", "i": "/vse-media/neon-lines.jpg"}, {"k": "tetcolor", "t": "Тетколор", "u": "/tetcolor/", "g": "Та самая цветная головоломка из 90-х, только фишки каждую партию другие, их одиннадцать наборов. Складывай, пока поле не съело тебя", "c": "#ffb020", "i": "/vse-media/tetcolor.jpg"}, {"k": "odin-udar", "t": "HOTLINE ABAKAN", "u": "/hotline-abakan/", "g": "Бей в долю музыки, и враг падает с одного касания вместо двух. Промахнулся по такту — дерись как все", "c": "#b47cff", "i": "/vse-media/odin-udar.jpg"}, {"k": "sdvig-21", "t": "Сдвиг 21", "u": "/sdvig/", "g": "Собирай строки и столбцы с суммой 21; находи цепочки ради большего счёта", "c": "#3dffb0", "i": "/vse-media/sdvig-21.jpg"}, {"k": "stealth", "t": "МГС", "u": "/stealth/", "g": "Холодная ночь в Сибири. Ты бежишь из тюрьмы, и тебя уже ищут. Крадись, гаси свет, снимай часовых — тебя убивают с одного касания, их тоже", "c": "#ff6b3d", "i": "/vse-media/stealth.jpg"}, {"k": "nochnaya-smena", "t": "Ночная смена", "u": "/nochnaya-smena/", "g": "Три вызова за ночь", "c": "#3cebff", "i": "/vse-media/nochnaya-smena.jpg"}, {"k": "snos", "t": "СНОС!", "u": "/snos/", "g": "Выбивай опоры. Клей заряды. Запускай цепные реакции", "c": "#c6ff3d", "i": "/vse-media/snos.jpg"}, {"k": "noxi", "t": "NOXI", "u": "/noxi/", "g": "Потраченная жизнь останется потраченной", "c": "#ff7ad9", "i": "/vse-media/noxi.jpg"}, {"k": "pauk", "t": "Паук", "u": "/pauk/", "g": "Петербург · На паутине", "c": "#ffb020", "i": "/vse-media/pauk.jpg"}, {"k": "kick-boom", "t": "KICK//BOOM", "u": "/kick-boom/", "g": "Двор, толпа и ты один. Бей туда, куда смотришь", "c": "#b47cff", "i": "/vse-media/kick-boom.jpg"}];
+const setka=document.getElementById('setka'), podpis=document.getElementById('podpis');
+document.getElementById('n').textContent=IGRY.length;
+const TEKST='Наведи на игру — здесь будет, что это. Нажми — играй';
+podpis.textContent=TEKST;
+setka.innerHTML=IGRY.map(g=>(g.u?`<a class="pl" href="${g.u}"`:`<a class="pl skoro" aria-disabled="true"`)+` style="--c:${g.c}" data-g="${g.g.replace(/"/g,'&quot;')}"><img src="${g.i}" alt="${g.t}" loading="lazy">${g.u?'':'<b>СКОРО</b>'}<span>${g.t}</span></a>`).join('');
+setka.addEventListener('pointerover',e=>{ const a=e.target.closest('.pl'); if(a) podpis.textContent=a.querySelector('span').textContent+' — '+a.dataset.g; });
+setka.addEventListener('focusin',e=>{ const a=e.target.closest('.pl'); if(a) podpis.textContent=a.querySelector('span').textContent+' — '+a.dataset.g; });
+setka.addEventListener('pointerleave',()=>{ podpis.textContent=TEKST; });
+setka.addEventListener('click',e=>{ const a=e.target.closest('.pl.skoro'); if(a) e.preventDefault(); });
+</script>
+<script>addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a)return;try{window.umami&&umami.track('otkryt',{kuda:a.getAttribute('href').split('/')[1]||'/',otkuda:'/vse-igry/'})}catch(_){}},{capture:true});</script>
+</body>
+</html>

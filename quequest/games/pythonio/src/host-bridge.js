@@ -11,7 +11,9 @@
                     welcome and the PYTHON-СМЫСЛ card say «уже знаешь».
    Pythonio → host  {source:'pythonio', type:'ready', protocol:1, version}
                     {source:'pythonio', type:'order-complete', protocol:1,
-                     id:'order-NN', index, name, reward, rep, finale}
+                     id:'order-NN', index, name, reward, rep, finale, method}
+                    method = who chose the way of each file: 'rules' (the words of the
+                    board) or 'def' (the player's own program).
                     sent once per real (not demo/puzzle) claimed campaign order;
                     the host must treat `id` as an idempotency key. */
 (function(g,f){if(typeof module==='object'&&module.exports)module.exports=f();else g.PythonioHost=f();})(globalThis,function(){
@@ -39,13 +41,14 @@
         return n;
     }
     function knownFor(chapter,known){const need=CONCEPT_MOVES[chapter]||[];return need.length>0&&need.every(m=>known.includes(m))?need:[];}
-    function orderMessage(chapter,contract){
-        return {source:'pythonio',type:'order-complete',protocol:PROTOCOL,id:orderId(chapter),index:chapter,name:String(contract?.name||''),reward:Math.max(0,Number(contract?.reward)||0),rep:Math.max(0,Number(contract?.rep)||0),finale:Boolean(contract?.finale)};
+    const METHODS=['manual','rules','table','def'];
+    function orderMessage(chapter,contract,method){
+        return {source:'pythonio',type:'order-complete',protocol:PROTOCOL,id:orderId(chapter),index:chapter,name:String(contract?.name||''),reward:Math.max(0,Number(contract?.reward)||0),rep:Math.max(0,Number(contract?.rep)||0),finale:Boolean(contract?.finale),method:METHODS.includes(method)?method:'manual'};
     }
     const api={PROTOCOL,MOVES,CONCEPT_MOVES,orderId,normalizeHello,applyStory,knownFor,orderMessage,host:null,listeners:[],
         embedded(){try{return typeof window!=='undefined'&&window.parent&&window.parent!==window;}catch(_){return false;}},
         post(msg){if(!api.embedded())return false;try{window.parent.postMessage(msg,window.location.origin);return true;}catch(_){return false;}},
-        orderDone(chapter,contract){return api.post(orderMessage(chapter,contract));},
+        orderDone(chapter,contract,method){return api.post(orderMessage(chapter,contract,method));},
         activeIndex:null,
         orderActive(chapter){if(!api.host||!Number.isInteger(chapter)||chapter<0||chapter===api.activeIndex)return false;const sent=api.post({source:'pythonio',type:'order-active',protocol:PROTOCOL,id:orderId(chapter),index:chapter});if(sent)api.activeIndex=chapter;return sent;},
         onHello(fn){api.listeners.push(fn);if(api.host)fn(api.host);},

@@ -47,6 +47,8 @@ PAYLOAD="
 index.html
 arkada
 games.html
+vse-igry
+vse-media
 stories.html
 site.css
 site.js
@@ -76,10 +78,21 @@ ysi
 photodata
 maketchik
 way
-torgash-gnjeev4lb7
 flow
 birzha
+samoe-krutoe
+ps5-media
+krutoe-media
+orion-sait
 "
+# Страница теста: имя папки вне репозитория. Нет имени или папки — остальное выкладывается,
+# а страница на сервере остаётся как была (лишнего rsync не стирает); обновляет её obnovit-torgash.sh.
+. "$HERE/tools/torgash-adres.sh"
+if [ -n "$TORGASH_DIR" ] && [ -d "$TORGASH_DIR" ]; then
+  PAYLOAD="$PAYLOAD $TORGASH_DIR"
+else
+  echo "  страницу теста эта выкладка не трогает"
+fi
 
 echo "== незакоммиченное в выкладке =="
 # Выкладка шлёт файлы С ДИСКА, а не из коммита, поэтому «в main чисто» ничего
@@ -99,6 +112,11 @@ echo "== сборка =="
 echo "== PsyAdmin: защита от старой выкладки =="
 node psy-admin/tools/release-guard.mjs --live-base "${PSY_ADMIN_LIVE_BASE:-https://aka-gst.ru}"
 node build.mjs
+# Услуги без цены — макет: «от … ₽ (цена Сергея)» наружу не выпускать (24.12.2026).
+if grep -qE 'cena:null|слово Сергея</i>' index.html; then
+  echo "!! на главной услуги без цены или срока ответа — их называет Сергей; выкладка остановлена" >&2
+  exit 1
+fi
 
 # Набор тестов — ВОРОТА выкладки, а не примечание в отчёте.
 #

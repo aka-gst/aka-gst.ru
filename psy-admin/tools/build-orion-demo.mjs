@@ -91,14 +91,14 @@ function sanitise(html, widgetPath) {
        Отступ относится только к списку расписания, не меняя сам текст. */
     #rec1773853311 .t522>.t-container:not(.t-section__container){padding-top:26px}
   </style></head>`);
-  page = page.replace(/<body\b([^>]*)>/i, `<body$1><aside id="psy-demo-notice"><b>Это показ помощника, а не сайт центра «Орион-С».</b> Заявки отсюда в центр не уходят. Настоящая запись: <a href="https://orion-center.ru/">orion-center.ru</a>, <a href="tel:+79119709727">+7 (911) 970-97-27</a></aside>`);
+  page = page.replace(/<body\b([^>]*)>/i, `<body$1><aside id="psy-demo-notice"><b>Это показ помощника, а не сайт центра «Орион-С».</b> Это показ: заявки никуда не отправляются; настоящая запись: <a href="https://orion-center.ru/">orion-center.ru</a>, <a href="tel:+79119709727">+7 (911) 970-97-27</a></aside>`);
   // Счётчик страниц. Он БЫЛ здесь (коммит f565a17) и пропал, когда страницу
   // пересобрали поверх снимка сайта заказчицы: sanitise вырезает из снимка
   // все script и возвращает только виджет. Возвращён 6 сентября по правилу 30
   // вместе со снятием слова «аналитика» из предупреждения — иначе страница
   // обещала бы человеку то, чего на ней уже нет.
   const счётчик = '<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>';
-  const widget = `${счётчик}<script type="module" src="${widgetPath}?v=psy-widget-20261224-10&theme=orion-blue-20260908"></script>`;
+  const widget = `${счётчик}<script type="module" src="${widgetPath}?v=psy-widget-20261224-11&theme=orion-blue-20260908"></script>`;
   const complete = page.includes("</body>") ? page.replace("</body>", `${widget}</body>`) : `${page}${widget}`;
   return complete.replace(/[ \t]+$/gm, "");
 }

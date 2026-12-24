@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Самое крутое — aka-gst (пилот)</title>
+<meta name="description" content="Лучшие моменты из игр Сергея Гостова — каждая открывается в браузере.">
+<style>
+  html,body { margin:0; height:100%; overflow:hidden; background:#07070a; color:#fff; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  a { color:inherit; }
+  .nav { position:fixed; left:28px; top:20px; z-index:5; color:#fff; text-decoration:none; font:600 14px system-ui; background:#000e; padding:8px 14px; border-radius:18px; box-shadow:0 0 0 1px #fff3, 0 4px 18px #000c; backdrop-filter:blur(6px); }
+  /* один экран: выбранный момент на весь экран, лента моментов снизу (как ряд PS5) */
+  :root { --kw:min(200px, calc((100vw - 112px - 6 * 14px) / 7)); --lenta:calc(var(--kw) * 9 / 16 + 44px); }
+  .fon { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .4s; background:#000 center/cover; }
+  .fon.vidim { opacity:1; }
+  #ten { position:fixed; inset:0; pointer-events:none; background: linear-gradient(0deg, #07070a 0%, #000d 20%, #0006 42%, #0000 62%), linear-gradient(90deg, #000a 0%, #0000 50%), linear-gradient(180deg, #0008 0%, #0000 14%); }
+  #tekst { position:fixed; left:56px; bottom:calc(var(--lenta) + 34px); max-width:min(980px, 78vw); z-index:2; }
+  #tekst.smena { animation:poyav .4s ease; } @keyframes poyav { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .metka { display:inline-block; font:800 12px/1 system-ui; letter-spacing:.14em; color:#000; background:var(--c); padding:6px 9px; border-radius:6px; }
+  #tekst h1 { margin:14px 0 10px; font:900 clamp(34px,5vw,76px)/.95 system-ui; letter-spacing:-.01em; text-shadow:0 4px 30px #000c; }
+  #tekst p { margin:0 0 20px; font-size:clamp(15px,1.4vw,21px); color:#eee; text-shadow:0 2px 12px #000; }
+  .kn { display:inline-flex; align-items:center; min-height:48px; padding:0 30px; border-radius:26px; font:800 17px/1 system-ui; letter-spacing:.06em; text-decoration:none; background:#fff; color:#000; box-shadow:0 0 0 3px var(--c); }
+  #lenta { position:fixed; left:0; right:0; bottom:0; z-index:2; display:flex; gap:14px; padding:12px 56px 24px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x proximity; }
+  #lenta::-webkit-scrollbar { display:none; }
+  .mom { flex:0 0 var(--kw); aspect-ratio:16/9; position:relative; border:0; padding:0; border-radius:12px; overflow:hidden; background:#000 center/cover; cursor:pointer; scroll-snap-align:center; color:#fff; text-align:left;
+    box-shadow:0 8px 24px #000a, inset 0 0 0 1px #ffffff1a; transition:transform .22s, box-shadow .22s; }
+  .mom video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .mom::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg, #000e 0%, #0007 40%, #0000 70%); pointer-events:none; }
+  .mom span { position:absolute; left:9px; right:9px; bottom:7px; z-index:1; font:800 11px/1.1 system-ui; letter-spacing:.1em; color:var(--c); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mom.akt { box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c), 0 12px 30px color-mix(in srgb, var(--c) 45%, #000); }
+  .mom:not(.akt):hover { transform:translateY(-4px); }
+  @media (max-width:700px) and (min-height:501px) { :root { --kw:150px; } #lenta { padding:10px 22px max(22px, env(safe-area-inset-bottom)); gap:10px; } #tekst { left:22px; right:22px; max-width:none; } .nav { left:16px; top:max(14px, env(safe-area-inset-top)); } }
+  @media (max-height:500px) { :root { --kw:min(128px, calc((100vw - 56px - 6 * 10px) / 7)); --lenta:calc(var(--kw) * 9 / 16 + 32px); } #lenta { padding:8px 28px 16px; gap:10px; } #tekst { left:32px; bottom:calc(var(--lenta) + 18px); } #tekst h1 { font-size:30px; margin:8px 0 6px; } #tekst p { font-size:14px; margin:0 0 10px; } .kn { min-height:44px; padding:0 22px; font-size:15px; } .mom span { font-size:9px; left:6px; bottom:5px; } }
+  @media (prefers-reduced-motion: reduce) { .fon, .mom, #tekst.smena { transition:none; animation:none; } }
+</style></head><body>
+<a class="nav" href="https://aka-gst.ru/">← на сайт</a>
+<video class="fon" id="f0" muted loop playsinline preload="auto"></video><video class="fon" id="f1" muted loop playsinline preload="auto"></video>
+<div id="ten"></div>
+<div id="tekst"><span class="metka"></span><h1></h1><p>Лучшие моменты из игр, которые здесь сделаны — каждая открывается в браузере.</p><a class="kn" href="#">▶ ИГРАТЬ</a></div>
+<nav id="lenta" aria-label="Моменты"></nav>
+<script>
+const A='https://aka-gst.ru', K='krutoe-media/';
+// Момент: петля самого эффектного места + фраза-крючок. Выбранный — на весь экран, остальные — лентой снизу.
+const MOM = [
+  {v:K+'snos',     c:'#ffb02e', igra:'СНОС',        u:'/snos/',        f:'Ракета в опору\u00a0— дом осыпается'},
+  {v:K+'pauk',     c:'#ff4a4a', igra:'ПАУК',        u:'/pauk/',        f:'На тросе над Невским'},
+  {v:K+'qq',       c:'#3dff8a', igra:'QUEQUEST',    u:'/quequest/',    f:'Написал строку\u00a0— склад работает сам'},
+  {v:K+'fight',    c:'#ff4fa8', igra:'FIGHT BODY',  u:'/fight-body/',  f:'Груша бьёт в ответ\u00a0— прямо в лицо'},
+  {v:K+'muha',     c:'#c46bff', igra:'МУХА',        u:'/muha/',        f:'Муха учится на твоих партиях'},
+  {v:K+'tehno',    c:'#5dff6a', igra:'ТЕХНОМАГИЯ',  u:'/technomagic/', f:'Молния в воду\u00a0— цепью по всем врагам'},
+  {v:K+'voidwing', c:'#7fb8ff', igra:'VOIDWING',    u:'/voidwing/',    f:'Догнал пирата\u00a0— огонь'},
+];
+const F=[f0,f1], L=document.getElementById('lenta'), T=document.getElementById('tekst'); let tek=-1, sloy=0, avto=true, tA;
+MOM.forEach((m,i)=>{ const b=document.createElement('button'); b.className='mom'; b.style.setProperty('--c',m.c); b.style.backgroundImage=`url(${m.v}.jpg)`; b.setAttribute('aria-label',m.igra+': '+m.f.replace(/\u00a0/g,' '));
+  b.innerHTML=`<span>${m.igra}</span>`; b.onclick=()=>{ if(i===tek && matchMedia('(hover:none)').matches) location.href=A+m.u; else { stop(); vybrat(i); } };
+  b.onpointerenter=e=>{ if(e.pointerType==='mouse' && i!==tek && !b.querySelector('video')){ b.insertAdjacentHTML('afterbegin',`<video muted loop playsinline autoplay src="${m.v}.mp4"></video>`); } };
+  b.onpointerleave=()=>{ const v=b.querySelector('video'); if(v) v.remove(); };
+  L.appendChild(b); });
+const K2=[...L.children];
+function vybrat(i){ i=(i+MOM.length)%MOM.length; if(i===tek) return; tek=i; const m=MOM[i];
+  const nov=F[1-sloy], star=F[sloy]; nov.poster=m.v+'.jpg'; nov.src=m.v+'.mp4'; nov.play().catch(()=>{}); nov.classList.add('vidim'); star.classList.remove('vidim'); sloy=1-sloy; setTimeout(()=>{ if(!star.classList.contains('vidim')) star.pause(); },450);
+  K2[i].querySelector('video')?.remove(); K2.forEach((b,j)=>{ b.classList.toggle('akt',j===i); b.setAttribute('aria-current',j===i); }); if(L.scrollWidth>L.clientWidth) K2[i].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  document.documentElement.style.setProperty('--c',m.c); T.classList.remove('smena'); void T.offsetWidth; T.classList.add('smena');
+  T.querySelector('.metka').textContent=m.igra; T.querySelector('h1').textContent=m.f; T.querySelector('.kn').href=A+m.u; }
+function stop(){ avto=false; clearTimeout(tA); }
+function krutit(){ clearTimeout(tA); if(avto) tA=setTimeout(()=>{ vybrat(tek+1); krutit(); },5500); }
+addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){ stop(); vybrat(tek+1); } else if(e.key==='ArrowLeft'){ stop(); vybrat(tek-1); } });
+vybrat(0); krutit();
+window.__kr={vybrat, get tek(){return tek}};
+</script>
+</body></html>

@@ -17,7 +17,8 @@
         for(const n of s.nodes){n.queue=[];n.active=null;}
         // Equipment is supplied as this level's starting conditions, never a claimed prior order.
         const types=index===1?['router','photo']:['router','photo','writer'];
-        s.coins+=types.reduce((sum,t)=>sum+D.machines[t].price,0);
+        // The later levels need more machines than the first line earns: the money of the orders before comes along.
+        s.coins+=types.reduce((sum,t)=>sum+D.machines[t].price,0)+(index>2?D.contracts.slice(0,index).reduce((sum,c)=>sum+c.reward,0):0);
         const positions={router:[550,450],photo:[900,450],writer:[750,650]},ids={};
         for(const type of types){const r=E.build(s,type,...positions[type]);if(!r.ok)throw Error(r.message);ids[type]=r.id;}
         for(const [a,b]of[['in',ids.router],[ids.router,ids.photo],[ids.photo,'out']])E.connect(s,a,b);

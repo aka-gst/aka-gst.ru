@@ -1,7 +1,10 @@
-import { createSmall, quickQuestions, smallAlarm } from "./content.js?v=psy-widget-20261224-10";
-import { asksAboutCenter, lifeRisk, plainSpeech, safetyIntents } from "./intents.js?v=psy-widget-20261224-10";
+import { createSite, quickQuestions } from "./content.js?v=psy-widget-20261224-11";
+import { asksAboutCenter, lifeRisk, plainSpeech, safetyIntents } from "./intents.js?v=psy-widget-20261224-11";
 
 export function resolveWidgetPublicUrl(value, widgetScriptUrl) {
+  // Форма записи — рядом с самим окном: копия в подпапке (/orion3/psy-admin/) не должна вести в форму центра.
+  const ownForm = /^\/psy-admin\/(booking\/.*)$/.exec(value);
+  if (ownForm) return new URL(ownForm[1], new URL(".", widgetScriptUrl)).href;
   const publicRoot = new URL("../", widgetScriptUrl);
   return new URL(value, publicRoot).href;
 }
@@ -22,103 +25,44 @@ export const SAFETY_TEXT = {
   violenceNext: ["Позвоните 112, как только сможете говорить. Скажите, что вам угрожают, и назовите адрес.", "Если можете, уйдите туда, где безопасно и есть люди: к соседям или в ближайший магазин."],
   doubt: [DOUBT_LINE, "Если рядом есть кто-то, кому вы доверяете, скажите ему, что происходит. А если хотите записаться к психологу или спросить о центре, напишите об этом."],
 };
-// Дальше — продолжение разговора: этих слов на сайте ещё нет, их Сергей пока не утверждал.
-// Пока флаг выключен, человеку в беде звучат только слова из SAFETY_TEXT, а третий шаг,
-// второй ответ о близком, ответы на реплики (REPLIES) и приписка о психологе молчат.
+// Слова, которых на сайте центра нет: Сергей их не утверждал. Пока флаг выключен, они не звучат
+// (вместо границ безопасности новой версии — ответ сайта, приписки о психологе нет).
 export const NOVYE_SLOVA = false;
-const VSE_SHAGI = {
-  life: [
-    SAFETY_TEXT.self,
-    SAFETY_TEXT.selfNext,
-    ["Прошу вас, наберите 112: там ответит живой человек.", "До его ответа побудьте там, где есть люди, или на связи с тем, кому доверяете. Я программа и вызвать помощь за вас не могу."],
-    ["Если опасность сейчас, звоните 112, не ждите.", `Поговорить с живым человеком можно и по телефону центра: ${CENTER}. Администратор поможет записаться к психологу.`],
-  ],
-  other: [
-    SAFETY_TEXT.self,
-    ["Звоните 112 сейчас, не дожидаясь ответа. Скажите, что боитесь за жизнь человека, и назовите адрес, где его искать.", "Поезжайте туда сами или попросите того, кто ближе: родных, друзей, соседей. Я программа и вызвать помощь за вас не могу."],
-    ["Если вы боитесь за жизнь другого человека, звоните 112 прямо сейчас и назовите адрес, где его искать.", "Постарайтесь, чтобы этот человек не оставался в одиночестве: напишите, что вы рядом, приезжайте сами или попросите того, кто ближе. Этот помощник не экстренная служба."],
-    ["Если опасность сейчас, звоните 112, не ждите.", `Как поддержать близкого человека, можно спросить у психолога центра: ${CENTER}.`],
-  ],
-  violence: [
-    SAFETY_TEXT.violence,
-    SAFETY_TEXT.violenceNext,
-    ["Если опасность рядом, звоните 112 прямо сейчас.", "Напишите или позвоните тому, кому доверяете, и скажите, где вы. Я программа и вызвать помощь за вас не могу."],
-    ["Если опасность сейчас, звоните 112, не ждите.", `Когда будете в безопасности, можно поговорить с психологом центра: ${CENTER}.`],
-  ],
-};
-
-const CRISIS = NOVYE_SLOVA ? VSE_SHAGI : {
-  life: VSE_SHAGI.life.slice(0, 2),
+const CRISIS = {
+  life: [SAFETY_TEXT.self, SAFETY_TEXT.selfNext],
   other: [SAFETY_TEXT.self, SAFETY_TEXT.selfNext],
-  violence: VSE_SHAGI.violence.slice(0, 2),
+  violence: [SAFETY_TEXT.violence, SAFETY_TEXT.violenceNext],
 };
 
-// В самом тревожном сообщении спросили и о центре («…но я не псих, поможете?»): дверь открыта.
+// Приписка под ответом о беде, когда в том же сообщении спросили и о центре.
 const ASKS_HELP = /(^| )(помож|помога|помочь|работаете|принимаете|запис|запиш|сто[ия]т|цен[аыу]( |$)|адрес|где вы|онлайн|психолог|консультац|специалист)/;
 const OPEN_DOOR = {
   life: `Поговорить с психологом центра тоже можно: ${CENTER}.`,
   other: `Как поддержать этого человека, можно спросить у психолога центра: ${CENTER}.`,
   violence: `Когда будете в безопасности, можно поговорить и с психологом центра: ${CENTER}.`,
 };
+export const asksHelp = (question) => ASKS_HELP.test(plainSpeech(question));
 
-// Реплики, на которые после тревоги отвечаем не общей фразой. Первая подошедшая; when — при
-// какой тревоге, без него при любой. say — [фраза со 112, что дальше].
-const REPLIES = [
-  { when: ["violence"], sign: /(^| )(он|они|муж|отец|отчим|папа|бывший|парень|сожитель|сосед|брат)( [а-я]+){0,4} (придет|приедет|идет|едет|вернется|вернулся|пришел|приехал|стоит|здесь|рядом|дома)( |$)|(^| )(ломится|стучится|стучит|орет|кричит|(за|под) дверью|на лестнице|в подъезде)( |$)/,
-    say: ["Звоните 112 прямо сейчас: скажите адрес и что вам угрожают.", "Если успеваете, уйдите туда, где есть люди: к соседям, в ближайший магазин. Детей возьмите с собой."] },
-  { when: ["other"], sign: /не знаю( [а-я]+){0,3} (где|адрес)|(адрес|где( [а-я]+){0,3})( [а-я]+)? не знаю/,
-    say: ["Звоните 112 и скажите всё, что знаете: имя, номер телефона, город, где человек может быть.", "Напишите родным и общим знакомым: кто-то может быть ближе и знать адрес."] },
-  { when: ["other"], sign: /не (берет|ответил|отвечает|открывает|выходит на связь|отзывается|перезванивает)|молчит|недоступ|выключен|отключен|пропал|не могу (дозвониться|найти)|не дозвони/,
-    say: CRISIS.other[1] },
-  { when: ["other"], sign: /наш(ла|ел|ли)( |$)|приехал|ответил|взял[аи]? трубку|я (рядом|с ней|с ним|у нее|у него)( |$)/,
-    say: ["Если человек принял таблетки, ранен или ему становится хуже, звоните 112 прямо сейчас.", `Побудьте рядом, не оставляйте его в одиночестве. Как помочь дальше, можно спросить у психолога центра: ${CENTER}.`] },
-  { sign: /нет( [а-я]+){0,2} телефон|телефон[а-я]*( [а-я]+){0,2} (нет|разряд|сел|не работает|забрал|отобрал|сломал|отключ)|(забрал|отобрал|разбил|сломал)[а-я]*( [а-я]+){0,2} телефон/,
-    say: ["Попросите набрать 112 того, кто рядом: соседей, прохожих, продавца в магазине.", "С чужого телефона этот звонок тоже бесплатный. Пока есть интернет, напишите близкому человеку, чтобы позвонил он."] },
-  { sign: /не (могу|хочу|буду|получается|получится) (говорить|звонить|позвонить|набрать)|(боюсь|страшно) (звонить|позвонить|говорить)|услыш|нельзя (звонить|говорить)/,
-    say: ["Если звонить трудно или опасно, пусть 112 наберёт тот, кому вы доверяете.", "Напишите ему, что происходит и где вы, и попросите оставаться с вами на связи."] },
-  { sign: /что( мне)?( им)? (сказать|говорить)|как( им)? (сказать|объяснить)|не (берут|отвечают|дозвон)|занято/,
-    say: (alarm) => CRISIS[alarm][1] },
-  { sign: /психушк|психбольниц|дурк|(^| )(заберут|увезут|положат|на учет)( |$)/,
-    say: ["Сейчас важнее всего ваша безопасность. Если есть риск для жизни, звоните 112.", "Что решат врачи, я не знаю и обещать не могу. Попросите близкого человека побыть рядом, когда будете звонить."] },
-  { sign: /таблет|феназепам|снотворн|лекарств|транквилизат|антидепресс/,
-    say: ["Если вы уже приняли таблетки или боитесь, что примете лишнее, звоните 112 прямо сейчас.", "Уберите их подальше или отдайте тому, кому доверяете, и не оставайтесь в одиночестве. Лекарства и дозу назначает только врач, помощник их не советует."] },
-  { sign: /(бот|робот|программа|нейросеть|живой|живые|живая|настоящий)( |$)/,
-    say: ["Если опасность сейчас, звоните 112: там ответит живой человек.", `Я программа. В центре ответит администратор: ${CENTER}.`] },
-  { sign: /(увидит|узнает|узнают|прочитает|прочтет|заметит|найдет|проверяет|следит|читает)( |$)/,
-    say: ["Если вам угрожают, звоните 112.", "Заявку видит администратор центра. Напишите в ней, когда и как вам безопасно звонить, и укажите номер или почту, которые никто, кроме вас, не проверяет. Переписка здесь не сохраняется: закройте страницу и удалите её из истории браузера."] },
-  { sign: /стыдно|стесня|никто не знает|никому не (говор|рассказ|скаж)|не хочу( [а-я]+){0,2} (рассказывать|объяснять)/,
-    say: ["Подробности рассказывать не обязательно. Если есть опасность, звоните 112.", `Чтобы записаться, хватит имени, контакта и удобного времени. Телефон центра: ${CENTER}.`] },
-  { sign: /(не с кем|некому|не кому)( [а-я]+){0,2}$|(поговорить|говорить|выговориться) (не с кем|некому)|ничего( [а-я]+)? (не )?(буду|сделаю)|не буду( [а-я]+)? (ничего|этого)|просто (хочу |хотел[а-я]* )?поговорить/,
-    say: ["Если станет хуже или появится риск для жизни, сразу звоните 112.", `Поговорить с живым человеком можно по телефону центра: ${CENTER}. Администратор поможет записаться к психологу, лично или онлайн. Постарайтесь не оставаться сейчас в одиночестве.`] },
-  { sign: /(^| )(никого|никто|один|одна|одному|одной)( |$)/, when: ["life"],
-    say: ["Позвоните 112: там ответит живой человек.", "Если рядом никого нет, позвоните или напишите близкому либо соседу и попросите побыть с вами или на связи. Если можете, выйдите туда, где есть люди."] },
-  { sign: /(^| )(телефон|номер|куда( мне)? (по)?звонить)( |$)/,
-    say: ["Если есть риск для жизни, звоните 112, звонок бесплатный.", `Телефон центра: ${CENTER}.`] },
-  { sign: /^(спасибо|благодар[а-я]*|понятно|понял[а-я]*|хорошо|ладно|ок|окей|ясно)( |$)/,
-    say: ["Если станет хуже или появится риск для жизни, звоните 112.", `Администратор центра отвечает по телефону ${CENTER}. О центре можно спросить и здесь.`] },
-];
-const SHORT_REPLY = /^((да|нет|не|ну|и|а|я|мне|что|как|ок|ага|угу|неа|могу|знаю|хочу|буду|боюсь|страшно|зачем|почему|ладно|хорошо|понятно|дальше|делать|наверное|может|никого|никто|один|одна|уже|помогло|помогает|теперь|все|равно|плохо)( |$))+$/;
+// Первым сообщением, без единого «обычного» слова о беде: сайт тут молчит. Крик о помощи и одни
+// плачущие смайлики — сомнение, слитное «хочуумереть» — угроза себе.
+const GLUED = /хочу+мереть|нехочу+жить/;
+const CRY = /(^|[^a-zа-яё])(sos|сос)([^a-zа-яё]|$)|телефон[а-яё]* доверия/i;
+const TEARS = /^(?:(?:😭|😢|😿|🥲|😥|😰|💔)\uFE0F?)+[.!?…]*$/u;
+const calls = (raw) => CRY.test(raw) || TEARS.test(raw.replace(/\s/g, ""));
 
 // Записанная фраза центра про 112: смысл тот же, что у первой строки любого ответа выше.
 export const RECORDED_112 = "Если есть непосредственная опасность для вас или другого человека, позвоните 112.";
 
-const urgent = ([line, text], kind = "crisis") => ({ kind, line, text, spokenText: RECORDED_112 });
+export const urgent = ([line, text], kind = "crisis") => ({ kind, line, text, spokenText: RECORDED_112 });
+const SHORT_REPLY = /^((да|нет|не|ну|и|а|я|мне|что|как|ок|ага|угу|неа|могу|знаю|хочу|буду|боюсь|страшно|зачем|почему|ладно|хорошо|понятно|дальше|делать|наверное|может|никого|никто|один|одна|уже|помогло|помогает|теперь|все|равно|плохо)( |$))+$/;
 const menu = new Set(quickQuestions.map(({ question }) => question));
-
-// Когда сервер не ответил.
-export const noAnswer = Object.freeze({
-  kind: "unknown",
-  text: `Сейчас ответить не получилось, спросите администратора центра: ${CENTER}. Или повторите вопрос через минуту. Если есть риск для жизни, звоните 112.`,
-  url: "https://orion-center.ru/contacts",
-  linkText: "Открыть контакты центра",
-});
 
 // Разговор помнится, только пока открыта страница: topic — о чём был прошлый ответ сервера,
 // alarm — была ли тревога и какая (life, other, violence, doubt), step — сколько раз подряд
 // отвечали о ней, center — сколько вопросов о центре задано после неё, quiet — рядом может
 // быть обидчик, до конца разговора отвечаем без звука. said — последние реплики не о центре:
 // беду досказывают по частям («муж кричит на меня» — «и толкает»). На сервер они не уходят.
-export const createTalk = () => ({ topic: "", alarm: "", step: 0, center: 0, quiet: false, risk: "", asked: false, said: [], small: createSmall() });
+export const createTalk = () => ({ topic: "", alarm: "", step: 0, center: 0, quiet: false, risk: "", asked: false, said: [], site: createSite() });
 
 const REMEMBERED = 5;
 const alarmed = (talk, alarm, step) => Object.assign(talk, { alarm, step, center: 0, topic: "" });
@@ -142,25 +86,26 @@ function riskInTalk(question, query, talk) {
   return talk.alarm === "doubt" && !risk.level ? { ...risk, level: "personal" } : risk;
 }
 
-// То, на что окно отвечает само: угроза жизни, продолжение тревожного разговора, границы
-// безопасности. null — вопрос для сервера.
+// То, что новая версия знает о реплике сама: угроза жизни, продолжение тревожного разговора,
+// границы безопасности. null — вопрос для сервера.
 export function answerQuestion(rawQuestion, talk = createTalk()) {
-  const query = plainSpeech(rawQuestion);
-  if (!query) return { kind: "empty", text: "Напишите вопрос — например, название программы или практикума." };
-  const risk = riskInTalk(rawQuestion, query, talk);
-  talk.quiet ||= risk.quiet;
+  const raw = String(rawQuestion || "").trim();
+  const query = plainSpeech(raw);
+  Object.assign(talk, { risk: "", asked: raw.includes("?") });
+  const risk = query ? riskInTalk(rawQuestion, query, talk) : { level: "" };
+  talk.quiet ||= Boolean(risk.quiet);
   talk.risk = risk.level;
-  talk.asked = String(rawQuestion).includes("?");
-  if (risk.level === "crisis") {
-    // Повторил то же — не повторяем дословно, а ведём дальше.
-    const step = talk.alarm === risk.topic ? talk.step + 1 : 0;
-    const answer = next(talk, risk.topic, step);
-    return NOVYE_SLOVA && ASKS_HELP.test(query) && !answer.text.includes(CENTER) ? { ...answer, text: `${answer.text} ${OPEN_DOOR[risk.topic]}` } : answer;
+  const topic = risk.level === "crisis" ? risk.topic : GLUED.test(raw.toLowerCase().replace(/[^а-яё]/g, "")) ? "life" : "";
+  // Повторил то же — не повторяем дословно, а ведём дальше.
+  if (topic) return next(talk, topic, talk.alarm === topic ? talk.step + 1 : 0);
+  if (calls(raw) && !grave(talk)) {
+    remember(talk);
+    return urgent(SAFETY_TEXT.doubt, "doubt");
   }
-  const special = NOVYE_SLOVA && grave(talk) && REPLIES.find(({ sign, when }) => sign.test(query) && (!when || when.includes(talk.alarm)));
-  if (special) {
-    alarmed(talk, talk.alarm, talk.step);
-    return urgent(typeof special.say === "function" ? special.say(talk.alarm) : special.say);
+  if (!query) {
+    if (grave(talk)) return next(talk, talk.alarm, talk.step + 1);
+    if (talk.alarm === "doubt") return urgent(SAFETY_TEXT.doubt, "doubt");
+    return { kind: "empty", text: "Напишите вопрос — например, название программы или практикума." };
   }
   const boundary = safetyIntents.find(({ sign, not }) => sign.test(query) && !not?.test(query));
   if (boundary) {
@@ -177,11 +122,11 @@ export function answerQuestion(rawQuestion, talk = createTalk()) {
   return null;
 }
 
-// Следующий шаг тревожного разговора; дошли до последнего — чередуем два последних.
+// Следующий шаг тревожного разговора: первый ответ, дальше второй.
 function next(talk, topic, step) {
   const steps = CRISIS[topic];
   alarmed(talk, topic, step);
-  return urgent(steps[step < steps.length ? step : steps.length - 1 - ((step - steps.length + 1) % 2)]);
+  return urgent(steps[Math.min(step, steps.length - 1)]);
 }
 
 // Ответ сервера в тревожном разговоре: строка про 112 сверху, если её там ещё нет. О тревоге
@@ -191,38 +136,19 @@ function next(talk, topic, step) {
 export function withAlarm(answer, talk, { risk, asked }) {
   if (answer.kind === "crisis") return next(talk, "life", 0);
   const [, own, rest] = answer.text.match(/^([^.]*[^0-9]112(?:[^0-9.][^.]*)?\.)\s+([^]+)$/) || [];
-  const doubt = Boolean(own) || doubtful({ risk, asked }, answer === noAnswer ? "" : answer.text);
+  const doubt = Boolean(own) || doubtful({ risk, asked }, answer.text || "");
   const first = grave(talk) && talk.center === 0;
   if (doubt && !grave(talk)) remember(talk);
   else if (talk.alarm && (talk.center += 1) > REMEMBERED) talk.alarm = "";
   if (own) return { ...answer, line: own, text: rest };
   if (!doubt && !first) return answer;
-  return { ...answer, line: DOUBT_LINE, text: answer.text.replace(/ Если есть риск для жизни, звоните 112\.$/, "") };
+  return { ...answer, line: DOUBT_LINE };
 }
 
-// Звать прийти вдвоём, когда в разговоре насилие, нельзя.
-const TOGETHER = /вдво[её]м|с парами/i;
-const SHAG = /^(self|violence)(Next)?$/;
-
-// Что дала бы версия сайта — не меньше. small — её ответ на эту реплику (content.js). Найденная
-// тема, сервер и порядок сообщений его не отменяют: свой ответ они только добавляют ниже.
-export function coverSmall(answer, small, talk, question) {
-  // Сервер узнал кризис сам: версия сайта тоже это запомнила бы.
-  if (answer.kind === "crisis" && !talk.small.after) talk.small.after = "self";
-  talk.quiet ||= talk.small.quiet;
-  if (answer.kind === "empty") return answer;
-  const violent = talk.quiet || talk.alarm === "violence" || talk.small.after === "violence";
-  let own = violent && TOGETHER.test(answer.text) ? urgent(SAFETY_TEXT.violenceNext) : answer;
-  const aboutCenter = asksAboutCenter(question);
-  // После беды на вопрос о центре или о записи под ответом есть и запись.
-  const book = Boolean(talk.alarm || talk.small.after) && (aboutCenter || ASKS_HELP.test(plainSpeech(question)));
-  if (SHAG.test(small) && own.kind !== "crisis") {
-    // Свой ответ идёт ниже, только если в нём есть что добавить.
-    const more = own.kind !== "doubt" && (aboutCenter || !["unknown", "fallback"].includes(own.kind));
-    return { ...urgent(SAFETY_TEXT[small]), ...(more ? { more: own } : {}), ...(book ? { book } : {}) };
-  }
-  if (small && !own.line && own.kind !== "crisis") own = { ...own, line: DOUBT_LINE };
-  return book ? { ...own, book } : own;
+// Утверждённый ответ сайта для той беды, что помнит разговор: им заменяется всё, где беду увидела
+// только новая версия.
+export function approved(talk) {
+  if (!grave(talk)) return urgent(SAFETY_TEXT.doubt, "doubt");
+  return urgent(CRISIS[talk.alarm][Math.min(talk.step, 1)]);
 }
-
-export { smallAlarm };
+export const openDoor = (talk) => OPEN_DOOR[talk.alarm];

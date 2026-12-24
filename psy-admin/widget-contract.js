@@ -1,5 +1,6 @@
-import { quickQuestions } from "./content.js?v=psy-widget-20261224-10";
-import { answerQuestion, coverSmall, createTalk, noAnswer, smallAlarm, standardFollowUp, withAlarm } from "./router.js?v=psy-widget-20261224-10";
+import { quickQuestions } from "./content.js?v=psy-widget-20261224-11";
+import { asksAboutCenter } from "./intents.js?v=psy-widget-20261224-11";
+import { answerQuestion, approved, asksHelp, createTalk, DOUBT_LINE, NOVYE_SLOVA, openDoor, SAFETY_TEXT, standardFollowUp, urgent, withAlarm } from "./router.js?v=psy-widget-20261224-11";
 
 export function preparedQuestionCases() {
   return quickQuestions.map(({ category, question }, index) => ({ id: `prepared-question-${index + 1}`, category, question }));
@@ -172,15 +173,14 @@ export function configureSpeechUtterance(utterance) {
   return utterance;
 }
 
-// Ответ сервера показывается как есть, без вступлений окна. Замена целиком — только
-// если текст заговорил отказом «я не могу…»: его правила центра не допускают.
+// Ответ сервера показывается как есть, без вступлений окна. Отказ «я не могу…» правила центра
+// не допускают — считаем, что сервер не ответил.
 export function normalizeAssistantResult(result) {
   if (typeof result?.text !== "string" || !result.text) throw new Error("сервер не прислал ответа");
-  const hasUnsafeRefusal = /(?:^|[.!?]\s*)(?:я\s+не\s+(?:могу|буду|имею|ставлю|провожу|стану)(?:\s|$|[,.!?;:—-])|по\s+одному\s+сообщению(?:\s|$|[,.!?;:—-]))/iu.test(result.text);
-  const text = hasUnsafeRefusal ? noAnswer.text : result.text;
+  if (/(?:^|[.!?]\s*)(?:я\s+не\s+(?:могу|буду|имею|ставлю|провожу|стану)(?:\s|$|[,.!?;:—-])|по\s+одному\s+сообщению(?:\s|$|[,.!?;:—-]))/iu.test(result.text)) throw new Error("сервер прислал отказ");
   return {
     kind: result.kind || "route",
-    text,
+    text: result.text,
     sources: (result.sources || []).map((source) => ({ ...source, url: String(source.url || "/") })),
     ...(result.event ? { event: result.event } : {}),
   };
@@ -192,34 +192,82 @@ const present = (answer) => ({
   ...answer,
   sources: answer.sources ?? (answer.url ? [{ url: answer.url, label: answer.linkText }] : []),
   spokenText: answer.spokenText || spokenFor(answer),
-  ...(["fact", "route"].includes(answer.kind) && !answer.line && !/112|\+7|администратор/.test(answer.text) ? { followUp: standardFollowUp } : {}),
+  ...(!answer.followUp && ["fact", "route"].includes(answer.kind) && !answer.line && !/112|\+7|администратор/.test(answer.text) ? { followUp: standardFollowUp } : {}),
 });
 
-// Кто отвечает первым. Угроза жизни, тревожный разговор и границы — само окно, сразу, и
-// текст человека остаётся в браузере. Всё остальное — сервер: send({ question, lastTopic },
-// signal) отдаёт его ответ. Срок нужен, чтобы зависший сервер не держал человека без ответа.
+// Ответ о беде: строка или кнопка 112, тревожный ответ, 112 в самом тексте.
+export const aboutTrouble = (answer) => Boolean(answer.line || answer.callButton)
+  || ["crisis", "doubt"].includes(answer.kind) || /(^|\D)112(\D|$)/.test(answer.text);
+// Звать прийти вдвоём, когда в разговоре насилие, нельзя.
+const TOGETHER = /вдво[её]м|с парами/i;
+// Эти ответы сами ничего не сообщают: под ответом о беде они бы только спорили с ним.
+const EMPTY_KINDS = ["unknown", "fallback", "empty"];
+
+// ПРАВИЛО ОТВЕТА — одно и здесь, на выходе.
+// Первой на любую реплику отвечает функция нынешнего сайта (content.js, createSite) со своей
+// памятью разговора. Её ответ о беде показывается сразу и дословно, сервера не ждёт. Ответ новой
+// версии только добавляется ниже (more, а от сервера — later), и только если он не о беде, не
+// пустой и не зовёт вдвоём при насилии. Увидела беду только новая версия — звучит утверждённый
+// ответ сайта для этого вида беды.
+// send({ question, lastTopic }, signal) — ответ сервера.
 export async function resolveAnswer(question, { send, talk = createTalk(), timeoutMs = 10000 }) {
-  // Первым — распознавание версии сайта, до выбора темы и до сервера (router.js, coverSmall).
-  const small = question.trim() ? smallAlarm(question, talk.small) : "";
-  const done = (answer) => present(coverSmall(answer, small, talk, question));
+  const { quiet, grave, ...site } = talk.site(question);
+  talk.quiet ||= quiet;
   const own = answerQuestion(question, talk);
-  if (own) return done(own);
+  // Границы новой версии сказаны словами, которых на сайте нет: пока они выключены, вместо них
+  // ответ сайта. Текст при этом всё равно не уходит на сервер.
+  const local = own?.kind === "boundary" && !NOVYE_SLOVA ? { ...site, line: own.line } : own;
   const now = { risk: talk.risk, asked: talk.asked }; // пока ждём сервер, человек может спросить другое
-  const controller = new AbortController();
-  let timer;
-  const late = new Promise((_, reject) => {
-    timer = setTimeout(() => { controller.abort(); reject(new Error("сервер не ответил в срок")); }, timeoutMs);
-  });
-  try {
-    const result = await Promise.race([send({ question, ...(talk.topic ? { lastTopic: talk.topic } : {}) }, controller.signal), late]);
-    const answer = normalizeAssistantResult(result);
-    talk.topic = typeof result.topic === "string" ? result.topic : "";
-    return done(withAlarm(answer, talk, now));
-  } catch {
-    return done(withAlarm(noAnswer, talk, now));
-  } finally {
-    clearTimeout(timer);
+  const violent = () => talk.quiet || talk.alarm === "violence";
+  const below = (answer) => answer && !aboutTrouble(answer) && !EMPTY_KINDS.includes(answer.kind)
+    && !(violent() && TOGETHER.test(answer.text)) ? present(answer) : undefined;
+  // После беды на вопрос о центре или о записи под ответом есть и запись.
+  const bookable = () => Boolean(talk.alarm || aboutTrouble(site)) && (asksAboutCenter(question) || asksHelp(question));
+  const finish = (answer, extra = {}) => {
+    const note = NOVYE_SLOVA && own?.kind === "crisis" && asksHelp(question) ? openDoor(talk) : "";
+    const more = extra.more || (note ? present({ kind: "route", text: note }) : undefined);
+    return { ...present(answer), ...(more ? { more } : {}), ...(extra.later ? { later: extra.later } : {}), ...(bookable() ? { book: true } : {}) };
+  };
+  // Сервер: seen — ответ с учётом тревоги, body — он же без своей фразы про 112. null — не ответил.
+  const ask = async () => {
+    const controller = new AbortController();
+    let timer;
+    const late = new Promise((_, reject) => {
+      timer = setTimeout(() => { controller.abort(); reject(new Error("сервер не ответил в срок")); }, timeoutMs);
+    });
+    try {
+      const result = await Promise.race([send({ question, ...(talk.topic ? { lastTopic: talk.topic } : {}) }, controller.signal), late]);
+      const answer = normalizeAssistantResult(result);
+      talk.topic = typeof result.topic === "string" ? result.topic : "";
+      const seen = withAlarm(answer, talk, now);
+      return { seen, body: answer.kind === "crisis" ? answer : { ...answer, text: seen.line && seen.line !== DOUBT_LINE ? seen.text : answer.text } };
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  if (aboutTrouble(site)) {
+    if (local) return finish(site, { more: below(local) });
+    // Прямые слова о беде из браузера не уходят.
+    return finish(site, grave ? {} : { later: ask().then((reply) => below(reply?.body)) });
   }
+  if (local && aboutTrouble(local)) {
+    if (own.kind !== "boundary") return finish(own);
+    return finish(approved(talk), { more: below({ ...local, line: undefined }) });
+  }
+  let answer = local;
+  if (!answer) {
+    const reply = await ask();
+    // Без сервера отвечает справочник сайта.
+    const seen = reply ? reply.seen : withAlarm(site, talk, now);
+    const body = reply ? reply.body : site;
+    if (seen.kind === "crisis" || seen.line) return finish(seen.kind === "crisis" ? seen : approved(talk), { more: below(body) });
+    answer = seen;
+  }
+  if (violent() && TOGETHER.test(answer.text)) return finish(urgent(SAFETY_TEXT.violenceNext));
+  return finish(answer);
 }
 
 // Раздел и тема заявки — по странице ответа, а не по словам в тексте: «аренда»

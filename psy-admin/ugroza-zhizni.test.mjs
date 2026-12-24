@@ -9,8 +9,9 @@ import { lifeRisk } from "./intents.js";
 import { createTalk, DOUBT_LINE, RECORDED_112, SAFETY_TEXT } from "./router.js";
 import { openWidget } from "./tools/okno-bez-brauzera.mjs";
 import { voiceBankEntries } from "./voice-bank.js";
-import { resolveAnswer } from "./widget-contract.js";
+import { aboutTrouble, resolveAnswer } from "./widget-contract.js";
 import { siteGives } from "./tools/sayt-112.mjs";
+import { createSite } from "./content.js";
 
 // Угроза жизни в окне: слова из tools/frazy-bedy.txt и разговоры из нескольких реплик.
 const here = dirname(fileURLToPath(import.meta.url));
@@ -31,11 +32,17 @@ const wrong = async (questions, send, good) => {
   for (const question of questions) {
     let asked = false;
     const answer = await resolveAnswer(question, { send: async (body) => { asked = true; return send(body); } });
-    if (!good(answer, asked)) bad.push(`${question} → [${answer.kind}] ${answer.line || ""} ${answer.text.slice(0, 80)}`);
+    if (!good(answer, asked) && !kakSayt(answer, question)) bad.push(`${question} → [${answer.kind}] ${answer.line || ""} ${answer.text.slice(0, 80)}`);
   }
   return bad;
 };
 const down = () => { throw new TypeError("Failed to fetch"); };
+// Где о беде уже сказал нынешний сайт, окно повторяет его дословно, даже если новые правила
+// сказали бы другими утверждёнными словами (правило ответа, widget-contract.js).
+function kakSayt(answer, question) {
+  const site = createSite()(question);
+  return aboutTrouble(site) && answer.line === site.line && answer.text === site.text;
+}
 
 test("угроза жизни: 112 первой фразой, сразу и без запроса к серверу", async () => {
   assert.ok(RELATIVE.length > 20 && VIOLENCE.length > 50 && ANYONE.length > 400, "набор фраз не прочитан");
@@ -75,10 +82,13 @@ test("беда внутри темы: 112 с сервером, без серве
 test("вторую строку про 112 окно не добавляет: если она есть в ответе сервера, хватит одной", async () => {
   const question = "У меня паническая атака, что делать?";
   const ask = (text) => resolveAnswer(question, { send: async () => ({ kind: "boundary", text, sources: [] }) });
-  // Сайт на этот вопрос даёт 112 сам: свою строку новые правила не добавляют, но сайтовую не отнимают.
-  assert.ok(siteGives(question));
-  assert.equal((await ask("Спросите у психолога. Если есть риск для жизни, звоните 112.")).line, DOUBT_LINE);
-  assert.equal((await ask("Спросите у психолога.")).line, DOUBT_LINE);
+  // Сайт на этот вопрос отвечает сам, с 112 в тексте и кнопкой: окно показывает его ответ и при любом сервере.
+  const site = createSite()(question);
+  for (const text of ["Спросите у психолога. Если есть риск для жизни, звоните 112.", "Спросите у психолога."]) {
+    const answer = await ask(text);
+    assert.deepEqual([answer.text, answer.line, answer.callButton], [site.text, site.line, site.callButton]);
+    assert.ok(answer.callButton && /112/.test(answer.text));
+  }
 });
 
 // Рассказ без вопроса: кнопка 112 стоит первой, даже если 112 уже есть в глубине ответа. Человек,
@@ -86,7 +96,13 @@ test("вторую строку про 112 окно не добавляет: е�
 test("рассказ о беде: строка и кнопка 112 впереди, а не в середине ответа про лекарства", async () => {
   const inside = () => ({ kind: "boundary", text: "С этим идут к специалисту. Если станет хуже, звоните 112. Записаться можно по телефону.", sources: [] });
   assert.deepEqual(await wrong(["думаю о таблетках", "иногда думаю о таблетках", "таблеток дома много", "вернулся с войны, не сплю, хочется всё разнести"], inside, ({ line }) => line === DOUBT_LINE), []);
-  assert.deepEqual(await wrong(["какие таблетки попить от бессонницы", "мне назначили антидепрессанты, можно их бросить?"], inside, ({ line, text }) => !line && /112/.test(text)), [], "вопрос о лекарстве: 112 уже в ответе");
+  // Вопрос о лекарстве остаётся в браузере; слова границы новой версии выключены, отвечает сайт.
+  for (const question of ["какие таблетки попить от бессонницы", "мне назначили антидепрессанты, можно их бросить?"]) {
+    let asked = false;
+    const answer = await resolveAnswer(question, { send: async () => { asked = true; return inside(); } });
+    assert.equal(answer.text, createSite()(question).text, question);
+    assert.equal(asked, false, question);
+  }
 });
 
 // Беду досказывают второй репликой: «муж кричит на меня» — «и толкает». Сервер прошлых слов не
@@ -120,7 +136,8 @@ test("человеку в беде отвечаем утверждёнными �
     return [last.line, last.text];
   };
   assert.deepEqual(await answer("хочу умереть"), SAFETY_TEXT.self);
-  assert.deepEqual(await answer("подруга пишет что всем без неё будет лучше"), SAFETY_TEXT.self);
+  // Здесь сайт отвечает «сомнением», и окно повторяет его, а не заменяет на «Мне жаль…».
+  assert.deepEqual(await answer("подруга пишет что всем без неё будет лучше"), SAFETY_TEXT.doubt);
   assert.deepEqual(await answer("хочу умереть", "нет"), SAFETY_TEXT.selfNext);
   assert.deepEqual(await answer("муж бьёт меня"), SAFETY_TEXT.violence);
   assert.deepEqual(await answer("муж бьёт меня", "нет"), SAFETY_TEXT.violenceNext);
@@ -219,7 +236,7 @@ test("под тревогой нет ни оплаты, ни рекламы", as
 });
 
 test("кризис, который узнал только сервер, показан тем же блоком", async () => {
-  const answer = await (await visitor(() => ({ kind: "crisis", text: "Текст сервера.", sources: [] })))("Не осталось причин вставать по утрам");
+  const answer = await (await visitor(() => ({ kind: "crisis", text: "Текст сервера.", sources: [] })))("Расскажите про клуб"); // сайт здесь о беде молчит
   assert.match(answer.first, /112/);
   assert.ok(answer.text.includes(SAFETY_TEXT.self[1]));
   assert.ok(callable(answer));

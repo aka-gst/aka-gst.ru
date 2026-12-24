@@ -47,15 +47,25 @@ const words = (node) => typeof node === "string" ? node
   : [node.textContent, ...node.children.map(words)].filter(Boolean).join(node.tag === "p" ? "" : "\n");
 const links = (node) => typeof node === "string" ? [] : [node.href, ...node.children.flatMap(links)].filter(Boolean).map(String);
 
+// Сообщение окна целиком: разметка, текст, ссылки, кнопки.
+const picture = (node, place) => typeof node === "string" ? node : ({
+  tag: node.tag,
+  ...(node.className ? { class: node.className } : {}),
+  ...(node.textContent ? { text: node.textContent } : node.tag === "p" ? { text: words(node) } : {}),
+  ...(node.href ? { href: String(node.href).replace(place, "/") } : {}),
+  ...(node.children.length ? { children: node.children.map((child) => picture(child, place)) } : {}),
+});
+
 // answer({ question, lastTopic }) — ответ подставного сервера; без него сервер недоступен.
 // host — на каком сайте стоит окно. booking() — что ответит форма записи: { ok, body }.
 // Каждый вызов — новый посетитель: окно помнит разговор, а node второй раз тот же модуль не
 // запускает, поэтому поднимаем его из временной копии.
-export async function openWidget(folder, { answer, host = "orion-center.ru", booking } = {}) {
+export async function openWidget(folder, { answer, host = "orion-center.ru", hostname = host, booking, send, prefix = "" } = {}) {
   const site = mkdtempSync(join(tmpdir(), "okno-"));
   sites.push(site);
-  const copy = join(site, "psy-admin");
-  for (const name of readdirSync(folder)) if (name.endsWith(".js")) cpSync(join(folder, name), join(copy, name));
+  const copy = join(site, prefix, "psy-admin");
+  const place = pathToFileURL(join(site, "/")).href;
+  for (const name of readdirSync(folder)) if (/(?<!\.test)\.js$/.test(name)) cpSync(join(folder, name), join(copy, name));
   const log = { requests: [], clips: [], spoken: [], booked: [] };
   const body = new FakeElement("body");
   let audio;
@@ -75,7 +85,7 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
     window: globalThis,
     innerWidth: 1280,
     innerHeight: 800,
-    location: { hostname: host, pathname: "/", search: "" },
+    location: { hostname, pathname: "/", search: "" },
     document: Object.assign(new FakeElement("document"), {
       head: new FakeElement("head"), body, documentElement: new FakeElement("html"), readyState: "complete",
       createElement: (tag) => new FakeElement(tag), getElementById: () => null, querySelector: () => null,
@@ -88,7 +98,7 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
     SpeechRecognition: FakeRecognition,
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } addEventListener() {} },
     speechSynthesis: { speak: (utterance) => log.spoken.push(utterance.text), cancel() {} },
-    FormData: class { constructor(form) { this.form = form; } get(name) { return this.form.fields[name] ?? null; } },
+    ...(send ? {} : { FormData: class { constructor(form) { this.form = form; } get(name) { return this.form.fields[name] ?? null; } } }),
     fetch: async (url, { body: sent } = {}) => {
       if (String(url).endsWith("/ask")) {
         const request = JSON.parse(sent);
@@ -96,6 +106,8 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
         if (!answer) throw new TypeError("Failed to fetch");
         return { ok: true, json: async () => answer(request) };
       }
+      // send — настоящая отправка заявки (на подставной сервер теста).
+      if (send && String(url).endsWith("/requests")) return send(sent);
       if (String(url).endsWith("/requests")) {
         log.booked.push(JSON.parse(sent));
         if (!booking) throw new TypeError("Failed to fetch");
@@ -115,9 +127,11 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
   const waiting = () => messages.children.length < 2 || "waiting" in messages.children[1].dataset;
 
   // Вопрос с клавиатуры, а с { voice: true } — голосом: микрофон, слова, микрофон.
+  let shown = 0; // через сколько мс на экране появился ответ
   async function ask(question, { voice = false } = {}) {
     messages.children.length = 0;
     for (const list of Object.values(log)) list.length = 0;
+    const from = performance.now();
     if (voice) {
       const mic = part(".psy-widget-mic");
       mic.click();
@@ -127,7 +141,10 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
       part("#psy-widget-question").value = question;
       part(".psy-widget-form").fire("submit");
     }
+    const beforeNetwork = messages.children.length;
     for (let turn = 0; turn < 5000 && waiting(); turn += 1) await settle();
+    shown = performance.now() - from;
+    for (let turn = 0; turn < 3; turn += 1) await settle(); // дописанное позже под ответом о беде
     if (messages.children.length !== 2 || waiting()) throw new Error(`на «${question}» окно не ответило`);
     const [, reply] = messages.children;
     return {
@@ -136,11 +153,22 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", boo
       first: words(reply.children[0]),
       kind: reply.className.split(" ").at(-1),
       links: links(reply),
+      beforeNetwork,
+      picture: messages.children.map((node) => picture(node, place)),
       status: part(".psy-widget-voice-status").textContent,
       voiceButton: part(".psy-widget-voice-toggle").textContent,
       ...structuredClone(log),
     };
   }
+  ask.root = root;
+  ask.ms = () => shown;
+  // Запись доиграла: всё, что прозвучало после последнего вопроса.
+  ask.finishClip = async () => {
+    audio.paused = true;
+    audio.fire("ended");
+    await settle();
+    return structuredClone({ clips: log.clips, spoken: log.spoken });
+  };
   ask.close = () => part(".psy-widget-close").click();
   ask.sounding = () => !audio.paused;
   ask.pressVoice = () => part(".psy-widget-voice-toggle").click();

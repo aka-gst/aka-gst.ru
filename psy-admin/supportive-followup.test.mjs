@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { answerQuestion, noAnswer, resolveWidgetPublicUrl } from './router.js';
+import { answerQuestion, resolveWidgetPublicUrl } from './router.js';
 import * as widgetContract from './widget-contract.js';
 import { safetyIntents } from './intents.js';
 
@@ -38,13 +38,15 @@ test('server answer is shown as is, its own lead-in and follow-up are ignored', 
   assert.equal(normalized.followUp, undefined);
 });
 
-test('unsafe server refusal is replaced as a whole and keeps relative sources for widget-host rendering', () => {
+test('unsafe server refusal counts as no answer; normal answers keep relative sources for widget-host rendering', () => {
   const relative = '/psy-admin/booking/?kind=seminar';
   const official = 'https://orion-center.ru/schedule#actual';
+  // Без ответа сервера окно показывает справочник сайта (widget-contract.js, resolveAnswer).
+  assert.throws(() => widgetContract.normalizeAssistantResult({ kind: 'route', text: 'Я не могу ответить по одному сообщению' }));
   const normalized = widgetContract.normalizeAssistantResult(
     {
       kind: 'route',
-      text: 'Я не могу ответить по одному сообщению',
+      text: 'Ответ.',
       sources: [
         { url: relative, label: 'Оставить заявку' },
         { url: official, label: 'Расписание' },
@@ -52,8 +54,6 @@ test('unsafe server refusal is replaced as a whole and keeps relative sources fo
     },
   );
 
-  assert.equal(normalized.text, noAnswer.text, 'unsafe server text must be replaced as a whole, not rewritten');
-  assert.doesNotMatch(normalized.text, /Я не могу ответить по одному сообщению/i);
   assert.equal(normalized.sources[0].url, relative, 'relative URL must survive until render time');
   assert.equal(normalized.sources[1].url, official, 'official absolute URL must stay byte-identical');
   assert.equal(

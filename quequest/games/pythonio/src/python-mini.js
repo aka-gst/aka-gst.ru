@@ -15,6 +15,10 @@
     const error = (code, message, line) => { throw new PythonError(code, message, line); };
     const syntax = (message, line) => error('SyntaxError', message, line);
     const safeName = (s, line) => { if (s.startsWith('__') || ['constructor', 'prototype'].includes(s)) syntax('Служебные имена здесь недоступны.', line); return s; };
+    // Where a file may go, and the words a file is described with: a bare word of these gets the hint about quotes.
+    const ANSWERS = ['photo', 'writer', 'check', 'out', 'cache', 'template', 'table', 'summary', 'schedule', 'csv', 'api', 'retry', 'idempotency', 'monitor', 'folder', 'json', 'mail'], WORDS = [...ANSWERS, 'image', 'text'];
+    // A phone types curly quotes by itself: what opens such a string and what closes it.
+    const QUOTES = { '"': '"', "'": "'", '“': '”“', '”': '”“', '„': '“”', '«': '»', '‘': '’‘', '’': '’‘' };
     const callable = new Set(['range', 'len', 'sum', 'str', 'int', 'bool', 'print']);
     const reserved = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
     function binding(s,line) { safeName(s,line); if(reserved.has(s)||callable.has(s)) syntax('Это имя зарезервировано. Выбери другое имя переменной.',line); return s; }
@@ -25,11 +29,11 @@
             const c = text[i];
             if (/\s/.test(c)) { i++; continue; }
             if (c === '#') break;
-            if (c === '"' || c === "'") {
-                const q = c; let value = ''; i++; let closed = false;
+            if (Object.hasOwn(QUOTES, c)) {
+                const q = QUOTES[c]; let value = ''; i++; let closed = false;
                 while (i < text.length) {
                     const d = text[i++];
-                    if (d === q) { closed = true; break; }
+                    if (q.includes(d)) { closed = true; break; }
                     if (d === '\\') {
                         const e = text[i++], map = {n:'\n', t:'\t', r:'\r', '\\':'\\', "'":"'", '"':'"'};
                         if (e === 'u' && /^[0-9a-f]{4}$/i.test(text.slice(i,i+4))) { value += String.fromCharCode(parseInt(text.slice(i,i+4),16)); i+=4; }
@@ -46,6 +50,7 @@
             if (name) { out.push({t:'name',v:safeName(name[0],line)}); i+=name[0].length; continue; }
             const op = text.slice(i).match(/^(==|!=|<=|>=|\/\/|[+\-*\/%<>()\[\]{},:])/);
             if (op) { out.push({t:'op',v:op[0]}); i+=op[0].length; continue; }
+            if (c === '=') syntax(/^=[<>!]/.test(text.slice(i)) ? 'Знак «равно» стоит вторым: >=, <= или !=.' : 'Сравнение пишут двумя знаками: ==.', line);
             syntax(c === '.' ? 'Атрибуты и методы не входят в этот учебный язык. Используй item["type"].' : 'Неожиданный символ «'+c+'».', line);
         }
         out.push({t:'eof',v:''}); return out;
@@ -81,32 +86,39 @@
         if(!text.trim())syntax('После условия или оператора нужно выражение.',line);
         const value=or();if(peek().t!=='eof')syntax('Лишнее слово или оператор «'+peek().v+'».',line);return value;
     }
-    function stripComment(s){let q=null,escaped=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c===q)q=null;}else if(c==='"'||c==="'")q=c;else if(c==='#')return s.slice(0,i);}return s;}
+    function stripComment(s){let q=null,escaped=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(q.includes(c))q=null;}else if(Object.hasOwn(QUOTES,c))q=QUOTES[c];else if(c==='#')return s.slice(0,i);}return s;}
+    /** The colon of a line like «if …:» or «else:»: the last sign of the line, or what is wrong with it. */
+    function colon(t,word,line){
+        if(t.endsWith(':'))return t.slice(word.length,-1).trim();
+        let depth=0,q=null;for(const c of t){if(q){if(q.includes(c))q=null;}else if(Object.hasOwn(QUOTES,c))q=QUOTES[c];else if('([{'.includes(c))depth++;else if(')]}'.includes(c))depth--;else if(c===':'&&!depth)syntax('После двоеточия перейди на новую строку и сделай отступ в четыре пробела.',line);}
+        syntax('В конце '+word+' нужно двоеточие.',line);
+    }
     function parse(source) {
         if(typeof source!=='string'||source.length>LIMITS.source)error('LimitError','Программа должна быть короче 12 000 символов.',1);
         const raw=source.replace(/\r\n?/g,'\n').split('\n');if(raw.length>LIMITS.lines)error('LimitError','Слишком много строк.',1);
-        const lines=[];raw.forEach((s,i)=>{s=stripComment(s).trimEnd();if(!s.trim())return;if(s.includes('\t'))error('IndentationError','Используй пробелы вместо табуляции. Клавиша Tab в редакторе добавляет четыре пробела.',i+1);lines.push({line:i+1,indent:s.length-s.trimStart().length,text:s.trimStart()});});
+        const lines=[];raw.forEach((s,i)=>{s=stripComment(s).trimEnd().replace(/^\t+/,tabs=>'    '.repeat(tabs.length));if(!s.trim())return;if(s.includes('\t'))error('IndentationError','Используй пробелы вместо табуляции. Клавиша Tab в редакторе добавляет четыре пробела.',i+1);lines.push({line:i+1,indent:s.length-s.trimStart().length,text:s.trimStart()});});
         if(!lines.length||lines[0].indent!==0||!/^def\s+route\s*\(\s*item\s*\)\s*:$/.test(lines[0].text))syntax('Начни с def route(item): — это имя нашей функции.',lines[0]?.line||1);
         let pos=1;
         function block(parent,depth,loop){if(depth>LIMITS.depth)error('LimitError','Слишком много вложенных блоков.',lines[pos]?.line||1);if(pos>=lines.length||lines[pos].indent<=parent)error('IndentationError','Внутри блока нужен отступ и хотя бы одна команда.',lines[pos]?.line||lines[pos-1].line);const indent=lines[pos].indent,body=[];
             while(pos<lines.length&&lines[pos].indent>parent){const l=lines[pos];if(l.indent!==indent)error('IndentationError','Выровняй отступы команд одного блока.',l.line);pos++;const t=l.text;
                 const stmt=(kind,fields={})=>({kind,line:l.line,...fields});
                 if(/^if\b/.test(t)){
-                    if(!t.endsWith(':'))syntax('В конце if нужно двоеточие.',l.line);
-                    const arms=[{test:expression(t.slice(2,-1).trim(),l.line),body:block(indent,depth+1,loop)}];let otherwise=[];
-                    while(pos<lines.length&&lines[pos].indent===indent&&/^elif\b/.test(lines[pos].text)){const a=lines[pos++];if(!a.text.endsWith(':'))syntax('В конце elif нужно двоеточие.',a.line);arms.push({test:expression(a.text.slice(4,-1).trim(),a.line),body:block(indent,depth+1,loop)});}
-                    if(pos<lines.length&&lines[pos].indent===indent&&/^else\b/.test(lines[pos].text)){const a=lines[pos++];if(a.text!=='else:')syntax('Напиши else:',a.line);otherwise=block(indent,depth+1,loop);}
+                    const arms=[{test:expression(colon(t,'if',l.line),l.line),body:block(indent,depth+1,loop)}];let otherwise=[];
+                    while(pos<lines.length&&lines[pos].indent===indent&&/^elif\b/.test(lines[pos].text)){const a=lines[pos++];arms.push({test:expression(colon(a.text,'elif',a.line),a.line),body:block(indent,depth+1,loop)});}
+                    if(pos<lines.length&&lines[pos].indent===indent&&/^else\b/.test(lines[pos].text)){const a=lines[pos++];if(/^else\s+if\b/.test(a.text))syntax('Второе условие начинают словом elif, а не else if.',a.line);if(colon(a.text,'else',a.line))syntax('У else нет условия. Напиши else: или elif с условием.',a.line);otherwise=block(indent,depth+1,loop);}
                     body.push(stmt('if',{arms,otherwise}));
                 } else if(/^for\b/.test(t)){
                     const m=t.match(/^for\s+([A-Za-z_\u0400-\u04ff][\w\u0400-\u04ff]*)\s+in\s+(.+):$/);if(!m)syntax('Напиши for имя in последовательность:',l.line);body.push(stmt('for',{name:binding(m[1],l.line),expr:expression(m[2],l.line),body:block(indent,depth+1,true)}));
                 } else if(/^while\b/.test(t)){
-                    if(!t.endsWith(':'))syntax('В конце while нужно двоеточие.',l.line);body.push(stmt('while',{test:expression(t.slice(5,-1).trim(),l.line),body:block(indent,depth+1,true)}));
-                } else if(/^return(?:\s|$)/.test(t))body.push(stmt('return',{expr:t.slice(6).trim()?expression(t.slice(6).trim(),l.line):{kind:'literal',value:null,line:l.line}}));
+                    body.push(stmt('while',{test:expression(colon(t,'while',l.line),l.line),body:block(indent,depth+1,true)}));
+                } else if(/^return(?![\w\u0400-\u04ff])/.test(t))body.push(stmt('return',{expr:t.slice(6).trim()?expression(t.slice(6).trim(),l.line):{kind:'literal',value:null,line:l.line}}));
                 else if(['pass','break','continue'].includes(t)){if(t!=='pass'&&!loop)syntax(t+' можно писать только внутри цикла.',l.line);body.push(stmt(t));}
                 else {
                     const m=t.match(/^([A-Za-z_\u0400-\u04ff][\w\u0400-\u04ff]*)\s*(\+=|-=|\*=|=(?!=))\s*(.+)$/);
                     if(m){const name=binding(m[1],l.line);if(name==='item')syntax('item — входной файл; используй другое имя для переменной.',l.line);const value=expression(m[3],l.line);body.push(stmt('set',{name,expr:m[2]==='='?value:{kind:'binary',op:m[2][0],a:{kind:'name',name,line:l.line},b:value,line:l.line}}));}
                     else if(/^print\s*\(/.test(t))body.push(stmt('expr',{expr:expression(t,l.line)}));
+                    else if(/^(elif|else)\b/.test(t))syntax('Для '+t.match(/^\w+/)[0]+' не нашлось if. Поставь его на том же отступе, что и if.',l.line);
+                    else if(/^(if|elif|else|for|while|return|pass|break|continue|print)\b/i.test(t))syntax('Команды пишут маленькими буквами: '+t.match(/^\w+/)[0].toLowerCase()+'.',l.line);
                     else syntax('Эта команда не входит в учебный Python. Доступны if, elif, else, for, while, return и присваивание.',l.line);
                 }
             }
@@ -142,10 +154,12 @@
             a=numeric(a,line);b=numeric(b,line);if(['/','//','%'].includes(operator)&&b===0)error('ZeroDivisionError','На ноль делить нельзя.',line);
             return checked(operator==='+'?a+b:operator==='-'?a-b:operator==='*'?a*b:operator==='/'?a/b:operator==='//'?Math.floor(a/b):a-Math.floor(a/b)*b,line);
         }
+        const BIG={true:'True',false:'False',none:'None',null:'None'};
+        const unknown=n=>Object.hasOwn(env.item,n)?'Это свойство файла, пиши item["'+n+'"].':WORDS.includes(n)?'Если это слово, возьми его в кавычки: "'+n+'".':Object.hasOwn(BIG,n)?'В Python это '+BIG[n]+'.':'Проверь написание.';
         function expr(e){if(++exprDepth>LIMITS.expressionDepth)error('LimitError','Слишком сложное выражение.',e.line);try{return checked(evaluate(e),e.line);}finally{exprDepth--;}}
         function evaluate(e){step(e.line);switch(e.kind){
             case 'literal':return e.value;
-            case 'name':if(!Object.hasOwn(env,e.name))error('NameError','Имя «'+e.name+'» ещё не задано. Проверь написание.',e.line);return env[e.name];
+            case 'name':if(!Object.hasOwn(env,e.name))error('NameError','Имя «'+e.name+'» ещё не задано. '+unknown(e.name),e.line);return env[e.name];
             case 'list':return e.values.map(expr);
             case 'dict':{const v=Object.create(null);for(const [k,a] of e.values){const key=expr(k);if(typeof key!=='string')error('TypeError','В учебном словаре ключи — строки.',e.line);v[key]=expr(a);}return v;}
             case 'index':{const v=expr(e.a),rawKey=expr(e.key),k=(Array.isArray(v)||typeof v==='string')&&typeof rawKey==='boolean'?Number(rawKey):rawKey;if(Array.isArray(v)||typeof v==='string'){if(!Number.isInteger(k))error('TypeError','Индекс должен быть целым числом.',e.line);const seq=typeof v==='string'?[...v]:v;const i=k<0?seq.length+k:k;if(i<0||i>=seq.length)error('IndexError','Такого элемента нет.',e.line);return seq[i];}if(v&&typeof v==='object'){if(typeof k!=='string'||!Object.hasOwn(v,k))error('KeyError','В словаре нет ключа «'+String(k)+'». У item есть type, ready и checked.',e.line);return v[k];}error('TypeError','Квадратные скобки нужны для списка, строки или словаря.',e.line);break;}
@@ -162,7 +176,7 @@
             }
         }syntax('Неизвестная операция.',e.line);}
         function body(stmts){for(const s of stmts){step(s.line);switch(s.kind){
-            case 'return':return {kind:'return',value:expr(s.expr)};
+            case 'return':return {kind:'return',value:expr(s.expr),line:s.line};
             case 'set':env[s.name]=expr(s.expr);break;
             case 'expr':expr(s.expr);break;
             case 'break':case 'continue':return {kind:s.kind};
@@ -171,11 +185,20 @@
             case 'while':while(truth(expr(s.test))){step(s.line);const r=body(s.body);if(r?.kind==='return')return r;if(r?.kind==='break')break;}break;
             case 'pass':break;
         }}return null;}
-        const result=body(tree.body);return {value:result?.value??null,steps,output};
+        const result=body(tree.body);return {value:result?.value??null,line:result?.line??1,steps,output};
     }
     function run(source,item){return execute(parse(source),item);}
     const key=item=>`${item.type}:${item.ready?1:0}:${item.checked?1:0}`;
-    function compileRouter(source){const tree=parse(source),table=Object.create(null),cases=[];for(const type of ['image','text'])for(const ready of [false,true])for(const checked of [false,true]){const item={type,ready,checked};const r=execute(tree,item);if(r.value!==null&&!['photo','writer','check','out','cache','template','table'].includes(r.value))error('ValueError','route должна вернуть photo, writer, check, out, cache, template, table или None, а вернула '+(Array.isArray(r.value)?'список':typeof r.value==='object'?'словарь':String(r.value).slice(0,100))+'.',1);table[key(item)]=r.value;cases.push({item,result:r.value,steps:r.steps,output:r.output});}return {source,table,cases};}
+    /** The program as a table: its answer for each of the eight states of a file. A line with its own exits names them; it is told about the function as a whole. */
+    function compileRouter(source, answers = ANSWERS) {
+        const tree = parse(source), table = Object.create(null), cases = [];
+        for (const type of ['image', 'text']) for (const ready of [false, true]) for (const checked of [false, true]) {
+            const item = { type, ready, checked }, r = execute(tree, item);
+            if (r.value !== null && !answers.includes(r.value)) error('ValueError', 'route должна вернуть слово из словаря, например "photo", или None, а вернула ' + (Array.isArray(r.value) ? 'список' : typeof r.value === 'object' ? 'словарь' : typeof r.value === 'boolean' ? (r.value ? 'True' : 'False') : String(r.value).slice(0, 100)) + '.', answers === ANSWERS ? r.line : 1);
+            table[key(item)] = r.value; cases.push({ item, result: r.value, steps: r.steps, output: r.output });
+        }
+        return { source, table, cases };
+    }
     function workerSource(){return 'const P=('+runtime.toString()+')();self.onmessage=e=>{try{self.postMessage({ok:true,result:P.compileRouter(e.data)});}catch(x){self.postMessage({ok:false,error:{code:x.code||"Error",message:x.message,line:x.line||1}});}};';}
     function checkAsync(source){return new Promise((resolve,reject)=>{let worker,url,timer;const clean=()=>{clearTimeout(timer);worker?.terminate();if(url)URL.revokeObjectURL(url);};try{url=URL.createObjectURL(new Blob([workerSource()],{type:'application/javascript'}));worker=new Worker(url);timer=setTimeout(()=>{clean();reject(new PythonError('LimitError','Время проверки истекло. Упрости программу.',1));},2000);worker.onmessage=e=>{clean();if(e.data.ok)resolve(e.data.result);else reject(new PythonError(e.data.error.code,e.data.error.message,e.data.error.line));};worker.onerror=()=>{clean();reject(new PythonError('RuntimeError','Браузер не запустил изолированную проверку. Попробуй другую вкладку или браузер.',1));};worker.postMessage(source);}catch(e){clean();try{resolve(compileRouter(source));}catch(x){reject(x);}}});}
     return {LIMITS,PythonError,parse,run,compileRouter,key,checkAsync};

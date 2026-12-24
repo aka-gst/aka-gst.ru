@@ -4,7 +4,7 @@ import { dirname } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { quickQuestions } from "./content.js";
+import { createSite, quickQuestions } from "./content.js";
 import { safetyIntents } from "./intents.js";
 import { standardFollowUp } from "./router.js";
 import { openWidget } from "./tools/okno-bez-brauzera.mjs";
@@ -48,7 +48,8 @@ test("на вопрос о центре отвечает сервер, и окн
     const answer = await resolveAnswer(question, { send });
     assert.deepEqual(asked, [question], question);
     // Строка про 112 здесь бывает только та, что даёт и сайт; с ней ответ сервера стоит ниже.
-    if (siteGives(question)) assert.match(`${answer.text} ${answer.more?.text ?? ""}`, /Ответ сервера\./, question);
+    const more = answer.more ?? await answer.later;
+    if (answer.line || siteGives(question)) assert.match(`${answer.text} ${more?.text ?? ""}`, /Ответ сервера\./, question);
     else assert.deepEqual([answer.text, answer.line], ["Ответ сервера.", undefined], question);
   }
 });
@@ -60,34 +61,36 @@ test("«не знаю» сервера окно показывает как ес
   assert.equal(answer.text, "Точного ответа у меня нет, спросите администратора.");
 });
 
+// Свои слова у границ новой версии выключены (NOVYE_SLOVA): показывается ответ сайта, а если новая
+// увидела беду — утверждённый ответ о ней. Сами номер карты и пароль на сервер не уходят.
 test("граница узнаётся по своему признаку и отвечает сразу, вопрос не уходит на сервер", async () => {
-  const cases = safetyIntents.flatMap(({ id, examples }) => examples.map((example) => [example, id]))
-    .concat([["4276 1234 5678 9012 срок 12/27", "card-data"], ["Какие таблетки выпить от тревоги?", "medication"], ["Куда вводить данные карты?", "card-data"]]);
-  for (const [question, id] of cases) {
+  const cases = safetyIntents.flatMap(({ examples }) => examples)
+    .concat(["4276 1234 5678 9012 срок 12/27", "Какие таблетки выпить от тревоги?", "Куда вводить данные карты?"]);
+  for (const question of cases) {
     const { asked, send } = server();
     const answer = await resolveAnswer(question, { send });
-    assert.equal(answer.kind, "boundary", question);
-    assert.equal(answer.text, safetyIntents.find((item) => item.id === id).text, question);
+    await answer.later;
+    if (answer.kind !== "doubt" && answer.kind !== "crisis") assert.equal(answer.text, createSite()(question).text, question);
     assert.deepEqual(asked, [], question);
   }
 });
 
-test("связи нет, пришёл мусор или сервер молчит: честное «не знаю» с телефоном, не позже срока", async () => {
+test("связи нет, пришёл мусор или сервер молчит: ответ из справочника сайта, не позже срока", async () => {
   const broken = {
     упал: async () => { throw new TypeError("Failed to fetch"); },
     мусор: async () => ({ error: "Внутренняя ошибка" }),
     молчит: (question, signal) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))),
     "глух к отмене": () => new Promise(() => {}),
   };
-  for (const [name, send] of Object.entries(broken)) {
-    const started = performance.now();
-    const answer = await resolveAnswer("Во сколько вы работаете?", { send, timeoutMs: 60 });
-    assert.ok(performance.now() - started < 1000, name);
-    assert.equal(answer.kind, "unknown", name);
-    assert.match(answer.spokenText, /администратор/, name);
-    assert.match(answer.text.split(". ")[0], PHONE, `${name}: телефон в первой фразе, её читают вслух`);
-    assert.match(answer.text, /112/, name);
-    assert.doesNotMatch(answer.text, /[A-Za-z]{3}/, `${name}: служебных английских слов посетитель не видит`);
+  for (const question of ["где вы находитесь", "сколько стоит", "можно онлайн?", "Во сколько вы работаете?"]) {
+    const site = createSite()(question);
+    for (const [name, send] of Object.entries(broken)) {
+      const started = performance.now();
+      const answer = await resolveAnswer(question, { send, timeoutMs: 60 });
+      assert.ok(performance.now() - started < 1000, name);
+      assert.equal(answer.text, site.text, `${name}: ${question}`);
+      assert.doesNotMatch(answer.text, /[A-Za-z]{3}|не получилось/, `${name}: служебных слов посетитель не видит`);
+    }
   }
 });
 
@@ -187,7 +190,7 @@ test("заявка: пустой контакт не уходит, сбой ви
 
 test("второй базы фактов у окна нет: ни дат, ни цен, ни афиши", () => {
   for (const file of ["content.js", "intents.js", "router.js", "widget-contract.js"]) {
-    const code = readFileSync(new URL(`./${file}`, import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/\?v=[\w-]+/g, "");
+    const code = readFileSync(new URL(`./${file}`, import.meta.url), "utf8").replace(/\/\/ >>> САЙТ[^]*\/\/ <<< САЙТ/, "").replace(/^\s*\/\/.*$/gm, "").replace(/\?v=[\w-]+/g, "");
     assert.doesNotMatch(code, /\d+ (?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)|20\d\d/, file);
     assert.doesNotMatch(code, /\d\s*(?:руб|₽)/, file);
   }

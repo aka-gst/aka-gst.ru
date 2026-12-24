@@ -1506,6 +1506,7 @@ const enPage = `<!doctype html>
     <link rel="alternate" hreflang="ru" href="https://aka-gst.ru/">
     <link rel="alternate" hreflang="en" href="https://aka-gst.ru/en/">
     <link rel="icon" href="/assets/favicon-32.png?v=${assetVersion('assets/favicon-32.png')}" type="image/png" sizes="32x32">
+    <link rel="icon" href="/assets/favicon-64.png?v=${assetVersion('assets/favicon-64.png')}" type="image/png" sizes="64x64">
     <link rel="stylesheet" href="/arkada/arkada-shrifty.css?v=${assetVersion('arkada/arkada-shrifty.css')}">
     <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
     <style>
@@ -2175,3 +2176,6 @@ execFileSync(process.execPath, [join(root, 'tools', 'sobrat-arkadu.mjs'), '--gla
 // Страницы рассказов получают шапку и стили новой главной из только что
 // собранной stories.html — после неё, иначе взяли бы вчерашнюю.
 await import('./tools/shapka-rasskazov.mjs');
+// С 14.12.2026 главная — подача PS5 (три вкладки: Игры · Работа · Рассказы) и «Самое крутое»: «Готово, выкладывай» Сергея.
+// Перезаписывает index.html зала; зал остаётся в arkada/. Откат — убрать строку.
+await import('./tools/ps5-glavnaya.mjs');
