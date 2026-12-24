@@ -168,7 +168,7 @@ podnyat() {   # $1 проект, $2 папка, $3 файлы compose через
 }
 vylozhit_server() {
   n=$(skolko "$T/sost.server" novoe); b=$(skolko "$T/sost.server" byl); vsego=$(grep -c . "$T/server.spisok")
-  if [ "$n" = "$vsego" ]; then zhiv || stop "форма не отвечает 60 секунд"; echo "сервер: уже новый, отвечает"; return; fi
+  if [ "$n" = "$vsego" ]; then zhiv || { IDET=1; stop "форма не отвечает 60 секунд"; }; echo "сервер: уже новый, отвечает"; return; fi
   [ "$n" = 0 ] && [ "$b" = "$vsego" ] || stop "сервер в смешанном состоянии: ничего не тронуто"
   c=$(kont); IMYA=$(pole "$c" '{{.Config.Image}}'); STARYI=$(pole "$c" '{{.Image}}')
   PROEKT=$(label "$c" project); PAPKA=$(label "$c" project.working_dir); FAYLY=$(label "$c" project.config_files)
