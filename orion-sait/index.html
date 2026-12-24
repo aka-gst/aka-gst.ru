@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сайт психологического центра «Орион-С» — кейс</title>
+<meta name="description" content="Сайт психологического центра в акварельном стиле: админка с предпросмотром, запись без звонка, помощник Лапка. Демо на вымышленных данных">
+<meta property="og:title" content="Сайт, который психологический центр ведёт сам">
+<meta property="og:description" content="Акварельный сайт, админка с предпросмотром, запись без звонка и помощник Лапка">
+<meta property="og:image" content="https://aka-gst.ru/orion-sait/kadry/glavnaya.webp">
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" href="shrifty/manrope-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="shrifty/prata-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* Шрифты сайта центра (OFL), свои файлы — без внешних запросов */
+@font-face{font-family:'Manrope';font-weight:400 700;font-display:swap;src:url(shrifty/manrope-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:400 700;font-display:swap;src:url(shrifty/manrope-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Prata';font-weight:400;font-display:swap;src:url(shrifty/prata-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Prata';font-weight:400;font-display:swap;src:url(shrifty/prata-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+
+/* Палитра — та же, что у сайта центра: шалфейная бумага, глубокий зелёный, охра */
+:root{
+  --bumaga:#f1f4ef; --bumaga-2:#e6ece5; --list:#fbfcfa; --chernila:#1d3328; --chernila-2:#40564b; --tihiy:#5d7068;
+  --zelen:#22392d; --zelen-2:#2f5a45; --shalfey:#c9d8cd; --ohra:#a8742a; --liniya:#d3ddd5;
+  --ten:0 22px 50px -30px rgba(22,44,33,.55);
+  --tekst:'Manrope',system-ui,sans-serif; --zag:'Prata',Georgia,serif;
+  --shir:min(1440px,92vw);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bumaga);color:var(--chernila);font:400 clamp(16px,1.05vw,18px)/1.6 var(--tekst);-webkit-font-smoothing:antialiased}
+::selection{background:var(--shalfey);color:var(--zelen)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ohra);outline-offset:3px;border-radius:6px}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:var(--zag);font-weight:400;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.obertka{width:var(--shir);margin:0 auto}
+.knopka{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color .2s,color .2s,transform .2s}
+.knopka.glavnaya{background:var(--zelen);color:#fff}
+.knopka.glavnaya:hover{background:var(--zelen-2)}
+.knopka.vtoraya{border:1.5px solid var(--zelen);color:var(--zelen)}
+.knopka.vtoraya:hover{background:var(--bumaga-2)}
+.knopka:active{transform:translateY(1px)}
+
+/* верхняя строка */
+.verh{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.verh a.domoy{font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.verh .gde{color:var(--tihiy);font-size:14px}
+
+/* первый экран */
+.pervyy{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(28px,4vw,72px);align-items:center;padding:clamp(8px,2vh,28px) 0 clamp(28px,5vh,56px)}
+.pervyy h1{font-size:clamp(36px,3.9vw,66px);line-height:1.08;margin-bottom:clamp(14px,2.2vh,24px)}
+.pervyy .podvodka{font-size:clamp(17px,1.25vw,21px);color:var(--chernila-2);max-width:34em;margin-bottom:clamp(18px,3vh,30px)}
+.pervyy .knopki{display:flex;flex-wrap:wrap;gap:12px}
+.pervyy .chestno{margin-top:16px;font-size:14px;color:var(--tihiy)}
+.vitrina{position:relative;padding-bottom:4%}
+.brauzer{background:var(--list);border-radius:14px;box-shadow:var(--ten);overflow:hidden;border:1px solid var(--liniya)}
+.brauzer::before{content:"";display:block;height:22px;background:radial-gradient(circle at 14px 11px,#d9c6a2 4px,transparent 5px),radial-gradient(circle at 30px 11px,var(--shalfey) 4px,transparent 5px),radial-gradient(circle at 46px 11px,var(--liniya) 4px,transparent 5px),var(--bumaga-2)}
+.brauzer img{width:100%;max-height:62vh;object-fit:cover;object-position:top}
+.telefon{position:absolute;right:-2%;bottom:-2%;width:clamp(120px,22%,230px);border-radius:26px;border:7px solid var(--zelen);background:var(--zelen);box-shadow:var(--ten);overflow:hidden}
+.telefon img{border-radius:18px;width:100%;aspect-ratio:390/700;object-fit:cover;object-position:top}
+
+/* числа */
+.chisla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,44%),1fr));gap:clamp(12px,1.6vw,24px);padding:clamp(28px,5vh,48px) 0;border-top:1px solid var(--liniya);border-bottom:1px solid var(--liniya)}
+.chislo b{display:block;font:400 clamp(44px,4.6vw,76px)/1 var(--zag);color:var(--zelen);font-variant-numeric:tabular-nums}
+.chislo span{display:block;margin-top:8px;color:var(--chernila-2);max-width:18em}
+.chislo.ohra b{color:var(--ohra)}
+.istochnik{padding:10px 0 0;font-size:13px;color:var(--tihiy)}
+
+/* блоки «что получил центр» */
+.razdel{padding:clamp(44px,8vh,96px) 0 0}
+.razdel>h2{font-size:clamp(30px,2.8vw,48px);line-height:1.12;margin-bottom:clamp(20px,3.5vh,36px);max-width:24em}
+.chast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,72px);align-items:center;margin-bottom:clamp(40px,8vh,96px)}
+.chast:nth-of-type(even){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.chast:nth-of-type(even) .slova{order:2}
+.chast h3{font-size:clamp(26px,2.2vw,38px);line-height:1.15;margin-bottom:14px}
+.chast .slova p{color:var(--chernila-2);max-width:32em}
+.chast ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.chast li{padding-left:28px;position:relative;max-width:30em}
+.chast li::before{content:"";position:absolute;left:0;top:.6em;width:14px;height:2px;background:var(--ohra)}
+.kadr{position:relative;display:grid}
+.kadr>*{grid-area:1/1}
+.kadr .brauzer img{max-height:56vh}
+.kadr .smena{animation:smena 9s ease-in-out infinite}
+@keyframes smena{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+.kadr .telefon{width:clamp(110px,26%,210px)}
+.podpis{margin-top:12px;font-size:13px;color:var(--tihiy)}
+
+/* как устроено: схема */
+.shema{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);position:relative}
+.uzel{background:var(--list);border:1px solid var(--liniya);border-radius:18px;padding:clamp(16px,1.6vw,24px);position:relative}
+.uzel .znak{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bumaga-2);color:var(--zelen);margin-bottom:12px}
+.uzel .znak svg{width:24px;height:24px}
+.uzel h3{font-size:clamp(20px,1.45vw,25px);margin-bottom:6px}
+.uzel p{color:var(--chernila-2);font-size:clamp(15px,.95vw,16px)}
+.uzel:not(:last-child)::after{content:"";position:absolute;right:calc(-1 * clamp(12px,1.4vw,20px));top:44px;width:clamp(12px,1.4vw,20px);height:2px;background:var(--ohra);transform-origin:left;transform:scaleX(var(--ros,1));transition:transform .7s ease .3s}
+.js .shema:not(.vidno) .uzel::after{--ros:0}
+
+/* лента сборки */
+.lenta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative;margin-top:8px}
+.lenta::before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:var(--liniya)}
+.lenta::after{content:"";position:absolute;left:0;top:15px;height:2px;width:100%;background:var(--zelen);transform-origin:left;transform:scaleX(var(--ros,1));transition:transform 1.4s ease}
+.js .lenta:not(.vidno)::after{--ros:0}
+.shag{position:relative;padding:44px 16px 0 0}
+.shag::before{content:"";position:absolute;left:0;top:8px;width:16px;height:16px;border-radius:50%;background:var(--list);border:3px solid var(--zelen);z-index:1}
+.shag.ohra::before{border-color:var(--ohra)}
+.shag time{display:block;font:400 clamp(20px,1.5vw,26px)/1.1 var(--zag);color:var(--zelen);margin-bottom:6px}
+.shag p{color:var(--chernila-2);font-size:clamp(15px,.95vw,16px);max-width:15em}
+
+/* что входит и финал */
+.vhodit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px 28px;margin:0;padding:0;list-style:none}
+.vhodit li{padding:14px 0 14px 34px;border-bottom:1px solid var(--liniya);position:relative}
+.vhodit li::before{content:"";position:absolute;left:0;top:19px;width:18px;height:10px;border-left:2.5px solid var(--zelen);border-bottom:2.5px solid var(--zelen);transform:rotate(-45deg)}
+.final{margin:clamp(56px,10vh,110px) 0 clamp(40px,7vh,72px);padding:clamp(28px,4vw,56px);border-radius:24px;background:var(--zelen);color:#eef4ef;display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:24px;align-items:center}
+.final h2{font-size:clamp(28px,2.6vw,44px);line-height:1.12;color:#fff;margin-bottom:10px}
+.final p{color:#c9d8cd;max-width:36em}
+.final .knopki{display:flex;flex-wrap:wrap;gap:12px}
+.final .knopka.glavnaya{background:#f1f4ef;color:var(--zelen)}
+.final .knopka.glavnaya:hover{background:#fff}
+.final .knopka.vtoraya{border-color:#c9d8cd;color:#fff}
+.final .knopka.vtoraya:hover{background:var(--zelen-2)}
+.niz{padding:0 0 32px;font-size:14px;color:var(--tihiy);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* появление при прокрутке: без скрипта всё видно */
+.js .poyavl{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.js .poyavl.vidno{opacity:1;transform:none}
+
+@media (max-width:1100px){
+  .shema{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .uzel:nth-child(2)::after{display:none}
+  .lenta{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}
+  .lenta::before,.lenta::after{display:none}
+}
+@media (max-width:820px){
+  .pervyy,.chast,.chast:nth-of-type(even),.final{grid-template-columns:1fr}
+  .chast:nth-of-type(even) .slova{order:0}
+  .vitrina{margin-right:8%}
+  .brauzer img,.kadr .brauzer img{max-height:none}
+  .lenta{grid-template-columns:1fr 1fr}
+  .verh .gde{display:none}
+}
+@media (max-width:520px){
+  .shema{grid-template-columns:1fr}
+  .uzel::after{display:none}
+  .lenta{grid-template-columns:1fr}
+  .telefon{width:34%;right:0}
+  .kadr .telefon{width:36%;right:0}
+  .vitrina{margin-right:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .poyavl{opacity:1;transform:none;transition:none}
+  .kadr .smena{animation:none;opacity:0}
+  .uzel::after,.lenta::after{transition:none;--ros:1}
+}
+</style>
+</head>
+<body>
+<div class="obertka">
+  <nav class="verh" aria-label="Навигация">
+    <a class="domoy" href="/">Все работы Сергея Гостова</a>
+    <span class="gde">Кейс: сайт психологического центра</span>
+  </nav>
+
+  <header class="pervyy">
+    <div class="poyavl">
+      <h1>Сайт, который психологический центр ведёт сам</h1>
+      <p class="podvodka">«Орион-С», Санкт-Петербург. Сайт в акварели, админка с предпросмотром, запись без звонка и помощник Лапка — всё собрано и выложено под ключ</p>
+      <div class="knopki">
+        <a class="knopka glavnaya" href="/orion3/">Открыть демо</a>
+        <a class="knopka vtoraya" href="/#kontakt">Обсудить свой проект</a>
+      </div>
+      <p class="chestno">В демо и на кадрах — вымышленные заявки, ведущие и цены. Данные клиентов центра сюда не попадают</p>
+    </div>
+    <div class="vitrina poyavl">
+      <div class="brauzer"><img src="kadry/glavnaya.webp" width="1512" height="860" alt="Главная сайта: акварельная набережная, заголовок «Изменения бывают разными. Маршрут — ваш» и три пути — опора, учёба, бизнес"></div>
+      <div class="telefon"><img src="kadry/glavnaya-telefon.webp" width="520" height="1125" alt="Та же главная на телефоне: заголовок и три пути в первом экране"></div>
+    </div>
+  </header>
+
+  <section class="chisla poyavl" aria-label="Замеры">
+    <div class="chislo"><b data-do="4">4</b><span>клика, чтобы поправить готовую страницу</span></div>
+    <div class="chislo"><b data-do="13">13</b><span>кликов — новая страница с картинкой и записью на программу</span></div>
+    <div class="chislo"><b data-do="5">5</b><span>действий у посетителя от «Записаться» до заявки</span></div>
+    <div class="chislo ohra"><b data-do="0">0</b><span>сдвиг вёрстки при загрузке по CLS, было 0,54</span></div>
+  </section>
+  <p class="istochnik">Замеры прохода по демо-стенду, 21–23 ноября 2026: клики считаны по кадрам, CLS — в Chrome</p>
+
+  <section class="razdel">
+    <h2 class="poyavl">Что получил центр</h2>
+
+    <article class="chast">
+      <div class="slova poyavl">
+        <h3>Сайт в одном стиле — акварель Петербурга</h3>
+        <p>Шесть направлений нарисованы в одной манере. Фото, которые центр загружает сам, получают ту же рваную акварельную рамку автоматически</p>
+        <ul>
+          <li>Направления, встречи и статьи открываются окном поверх страницы, без перехода</li>
+          <li>Текст — колонкой по центру и одним шрифтом на всех страницах</li>
+        </ul>
+      </div>
+      <div class="kadr poyavl">
+        <div class="brauzer"><img src="kadry/akvareli.webp" width="1512" height="860" alt="Ряд акварельных карточек направлений: консультации, клуб, обучение" loading="lazy"></div>
+        <div class="brauzer smena" aria-hidden="true"><img src="kadry/okno-napravleniya.webp" width="1512" height="860" alt="" loading="lazy"></div>
+      </div>
+    </article>
+
+    <article class="chast">
+      <div class="slova poyavl">
+        <h3>Админка, где страницу видно до публикации</h3>
+        <p>Сотрудник собирает страницу из блоков — текст, картинка, цитата, запись, оплата — и смотрит её глазами посетителя</p>
+        <ul>
+          <li>«Посмотреть» показывает несохранённую правку на телефоне и компьютере</li>
+          <li>Черновик посетителю не виден, публикация — отдельной кнопкой</li>
+          <li>Меню, заголовки разделов, специалисты и отзывы правятся там же</li>
+        </ul>
+      </div>
+      <div class="kadr poyavl">
+        <div class="brauzer"><img src="kadry/redaktor.webp" width="1512" height="773" alt="Редактор страницы: заголовок, блоки текста, кнопки «Сохранить черновик», «Опубликовать», «Посмотреть»" loading="lazy"></div>
+        <div class="brauzer smena" aria-hidden="true"><img src="kadry/posmotret-kompyuter.webp" width="1512" height="773" alt="" loading="lazy"></div>
+        <div class="telefon"><img src="kadry/posmotret-telefon.webp" width="1512" height="773" alt="Предпросмотр той же страницы в режиме телефона" loading="lazy" style="object-position:50% 0;aspect-ratio:390/700;object-fit:cover"></div>
+      </div>
+    </article>
+
+    <article class="chast">
+      <div class="slova poyavl">
+        <h3>Запись без звонка</h3>
+        <p>Записаться можно из окна встречи, программы или в свободное время специалиста. Заявка приходит сотрудникам уже с программой, датой и контактом</p>
+        <ul>
+          <li>Прошедшие встречи записи не предлагают</li>
+          <li>Оплата — окном с ценой, условиями и согласием, платёж у провайдера</li>
+        </ul>
+      </div>
+      <div class="kadr poyavl">
+        <div class="brauzer"><img src="kadry/zayavki.webp" width="1512" height="860" alt="Панель сотрудников: очередь заявок с программой, специалистом, контактом и статусом оплаты (демо-данные)" loading="lazy"></div>
+        <div class="telefon"><img src="kadry/zayavka-telefon.webp" width="520" height="1125" alt="Окно встречи на телефоне: «Заявка отправлена» с номером" loading="lazy"></div>
+      </div>
+    </article>
+
+    <article class="chast">
+      <div class="slova poyavl">
+        <h3>Лапка — помощник голосом и текстом</h3>
+        <p>Отвечает на частые вопросы, подсказывает встречи и ведёт к записи или оплате. С подключённой моделью ИИ отвечает своими словами по материалам центра</p>
+        <ul>
+          <li>60 готовых ответов работают и без модели — помощник не молчит</li>
+          <li>Бот центра берёт направления и встречи с сайта: правка в админке доходит и до него</li>
+        </ul>
+      </div>
+      <div class="kadr poyavl">
+        <div class="brauzer"><img src="kadry/lapka-podskazki.webp" width="1512" height="860" alt="Окно Лапки поверх страницы «О центре»: приветствие, кнопки «Оставить заявку», «Перейти к оплате» и частые вопросы" loading="lazy"></div>
+        <div class="telefon"><img src="kadry/lapka-telefon.webp" width="520" height="1125" alt="Лапка на телефоне: ответ о ближайшей программе и кнопка «Оставить заявку на мероприятие»" loading="lazy"></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="razdel">
+    <h2 class="poyavl">Как устроено</h2>
+    <div class="shema poyavl" data-ros>
+      <div class="uzel">
+        <div class="znak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></div>
+        <h3>Сайт</h3>
+        <p>Страницы, окна, акварельная рамка. Загружается без дёрганья</p>
+      </div>
+      <div class="uzel">
+        <div class="znak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg></div>
+        <h3>Админка</h3>
+        <p>Блоки, черновик, предпросмотр, картинки до 10 МБ — сервер сам ужимает</p>
+      </div>
+      <div class="uzel">
+        <div class="znak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></svg></div>
+        <h3>Сервер записи</h3>
+        <p>Окна специалистов, заявки на встречи и программы, панель сотрудников</p>
+      </div>
+      <div class="uzel">
+        <div class="znak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18c-1.5-1.5-2-3.5-2-5.5C3 8 7 5 12 5s9 3 9 7.5S17 20 12 20c-1.3 0-2.6-.2-3.7-.6L4 21z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg></div>
+        <h3>Лапка</h3>
+        <p>Голос и текст, частые вопросы, запись. Модель ИИ подключается ключом</p>
+      </div>
+    </div>
+    <p class="podpis poyavl">Ставится одним контейнером на сервер центра. Перед каждой выкладкой — 38 автотестов и проход записи «как человек» на компьютере и телефоне</p>
+  </section>
+
+  <section class="razdel">
+    <h2 class="poyavl">Сколько заняло</h2>
+    <div class="lenta poyavl" data-ros>
+      <div class="shag"><time datetime="2026-10-02">2 октября</time><p>Первая версия: сайт, помощник с записью, тексты со старого сайта</p></div>
+      <div class="shag"><time datetime="2026-10-12">12 октября</time><p>Конструктор страниц, роли сотрудников, кнопка оплаты</p></div>
+      <div class="shag"><time datetime="2026-11-21">21 ноября</time><p>Третья версия: акварель, админка с блоками и предпросмотром</p></div>
+      <div class="shag ohra"><time datetime="2026-11-23">23 ноября</time><p>На третий день — на живом адресе, показ для центра</p></div>
+      <div class="shag"><time datetime="2026-11-27">23–27 ноября</time><p>Правки по живому показу — каждая в тот же день</p></div>
+    </div>
+  </section>
+
+  <section class="razdel">
+    <h2 class="poyavl">Что входит под ключ</h2>
+    <ul class="vhodit poyavl">
+      <li>Дизайн и иллюстрации в одном стиле</li>
+      <li>Перенос текстов и страниц со старого сайта</li>
+      <li>Админка с блоками, черновиком и предпросмотром</li>
+      <li>Запись в окна специалистов, на встречи и программы</li>
+      <li>Окно оплаты со ссылкой вашей кассы</li>
+      <li>Помощник Лапка: голос, текст, частые вопросы</li>
+      <li>Выкладка на ваш сервер и проверка на живом адресе</li>
+      <li>Проверка на телефоне и компьютере после каждой правки</li>
+    </ul>
+  </section>
+
+  <section class="final poyavl" aria-label="Связаться">
+    <div>
+      <h2>Нужен такой же сайт для вашего центра или студии</h2>
+      <p>Покажу демо и расскажу, как это ляжет на ваши направления и запись</p>
+    </div>
+    <div class="knopki">
+      <a class="knopka glavnaya" href="/#kontakt">Обсудить проект</a>
+      <a class="knopka vtoraya" href="/orion3/">Открыть демо</a>
+    </div>
+  </section>
+
+  <footer class="niz">
+    <span>Сергей Гостов</span>
+    <span>Название центра — с согласия руководителя. Кадры — демо-стенд, ноябрь 2026</span>
+  </footer>
+</div>
+<script>
+// Появление при прокрутке — один раз; числа досчитываются до значения ~600 мс
+(() => {
+  const tiho = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const schet = (b) => { const k = +b.dataset.do; if (tiho || !k) return; const t0 = performance.now(); const shag = (t) => { const p = Math.min(1, (t - t0) / 600); b.textContent = Math.round(k * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(shag); }; b.textContent = '0'; requestAnimationFrame(shag); };
+  if (!('IntersectionObserver' in window)) { document.querySelectorAll('.poyavl').forEach((e) => e.classList.add('vidno')); return; }
+  const io = new IntersectionObserver((zapisi) => { for (const z of zapisi) { if (!z.isIntersecting) continue; z.target.classList.add('vidno'); z.target.querySelectorAll('b[data-do]').forEach(schet); io.unobserve(z.target); } }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.poyavl').forEach((e) => io.observe(e));
+  // страховка: через 4 с видно всё, даже если прокрутки не было (печать, кадр, слабый браузер)
+  setTimeout(() => document.querySelectorAll('.poyavl:not(.vidno)').forEach((e) => { e.classList.add('vidno'); io.unobserve(e); }), 4000);
+})();
+</script>
+</body>
+</html>

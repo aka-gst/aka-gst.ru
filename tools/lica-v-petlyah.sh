@@ -60,7 +60,11 @@ for klip in assets/clips/*; do
   nayden=$(ls "$KADRY/$osnova"-*.png | tr '\n' '\0' | xargs -0 "$BIN" | awk -F'\t' '$1 > 0' || true)
   lic=$(printf '%s' "$nayden" | grep -c . || true)
   sha=$(shasum -a 256 "$klip" | cut -c1-16)
-  if [ "$lic" -gt 0 ]; then
+  if [ "$lic" -gt 0 ] && grep -q "^$sha $imya $lic " data/petli-lica-glazami.txt 2>/dev/null; then
+    # Осмотрено глазами и записано с хешем этой петли (data/petli-lica-glazami.txt): ложное срабатывание.
+    echo "  $imya — $lic из $kadrov: ложное, осмотрено глазами (data/petli-lica-glazami.txt)"
+    lic=0
+  elif [ "$lic" -gt 0 ]; then
     plohie=$((plohie + 1))
     echo "!! $imya — лицо в кадре, $lic из $kadrov кадров:" >&2
     printf '%s\n' "$nayden" | sed 's|^|   |' >&2

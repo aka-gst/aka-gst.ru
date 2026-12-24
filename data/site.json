@@ -34,7 +34,7 @@
       "id": "telegram",
       "label": "Telegram",
       "url": "https://t.me/gostinka27",
-      "enabled": true
+      "enabled": false
     }
   ],
   "contact": {
