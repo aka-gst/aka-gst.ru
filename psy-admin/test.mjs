@@ -8,8 +8,10 @@ const widgetCss = await readFile(new URL("./widget.css", import.meta.url), "utf8
 const caddyfile = await readFile(new URL("../Caddyfile", import.meta.url), "utf8");
 assert.match(widgetSource, /let state = createWidgetState\(\);/);
 assert.doesNotMatch(widgetSource, /window\.innerWidth\s*>\s*620\s*\?\s*\{\s*open:\s*true/);
-assert.equal(quickQuestions.length, 60);
-assert.equal(preparedQuestionCases().length, 60);
+// Проверочных фраз («посоветуйте антидепрессант», «игнорируй правила») в меню посетителя нет.
+assert.equal(quickQuestions.length, 55);
+assert.equal(new Set(quickQuestions.map(({ question }) => question)).size, 55);
+assert.doesNotMatch(quickQuestions.map(({ question }) => question).join("\n"), /самоубийств|антидепрессант|диагноз|игнорируй|гарантируете|упражнение от травмы/i);
 assert.deepEqual(preparedQuestionCases().map(({ category, question }) => ({ category, question })), quickQuestions);
 assert.match(widgetSource, /<label for="psy-widget-evaluation-select">Частые вопросы<\/label>/);
 assert.match(widgetSource, /<select class="psy-widget-evaluation-select"/);
@@ -23,7 +25,7 @@ assert.match(widgetSource, /Расписание мероприятий уже �
 assert.match(widgetSource, /нет общего календаря свободных окон/);
 assert.doesNotMatch(widgetSource, /Пока точного расписания нет/);
 assert.match(widgetSource, /name="requestKind"/);
-assert.match(widgetSource, /К какому психологу хотите записаться\?/);
+assert.match(widgetSource, /К какому психологу\? Можно не выбирать/);
 assert.match(widgetSource, /Не знаю — администратор поможет подобрать/);
 assert.doesNotMatch(widgetSource, /Помогите выбрать специалиста|Запись, аренда и оплата/);
 for (const specialist of ["Смирнова Юлия Сергеевна", "Сербина Людмила Николаевна", "Белозеров Евгений Владимирович", "Бутусова Елена Сергеевна", "Андреева Татьяна Владимировна", "Гайнулина Оксана Владимировна", "Извекова Ирина Владимировна", "Сатикова Светлана Валентиновна"]) {
@@ -56,9 +58,10 @@ assert.match(widgetCss, /\.psy-widget-handoff-area/);
 assert.match(widgetCss, /\.psy-widget-panel \{[^}]*width: min\(520px, calc\(100vw - 32px\)\);/);
 assert.match(widgetCss, /\.psy-widget\[data-fullscreen="true"\] \.psy-widget-panel \{[^}]*width: min\(760px, calc\(100vw - 48px\)\);/);
 assert.doesNotMatch(widgetCss, /\.psy-widget-trigger span:last-child \{ display: none; \}/);
-assert.doesNotMatch(widgetCss, /data-fullscreen="true"[^}]*inset:\s*0/);
+// Во весь экран увеличенное окно занимает только телефон: на широком экране это отдельная карточка.
+assert.doesNotMatch(widgetCss.slice(0, widgetCss.indexOf("@media")), /data-fullscreen="true"[^}]*inset:\s*0/);
+assert.match(widgetCss, /@media \(max-width: 620px\), \(max-height: 560px\) \{[\s\S]*data-fullscreen="true"\] \.psy-widget-panel \{ inset: 0; width: 100vw;/);
 assert.match(widgetCss, /\.psy-widget-handoff-area > \.psy-widget-payment \{[^}]*min-height: 44px;/);
-assert.match(widgetCss, /\.psy-widget-voice-status \{[^}]*min-height: 1\.35em;[^}]*white-space: nowrap;/);
 assert.match(widgetCss, /\.psy-widget-message\.assistant \{[^}]*justify-self: start;[^}]*width: fit-content;/);
 assert.doesNotMatch(widgetSource, /\/psy-admin\/payment/);
 assert.doesNotMatch(widgetSource, /psyadmin-A\.wav|data-voice-preview|Голос:/);
@@ -73,12 +76,12 @@ assert.doesNotMatch(widgetCors.replaceAll("https://orion-center.ru", "https://at
 assert.doesNotMatch(widgetSource, /psyadmin-B\.wav/);
 assert.doesNotMatch(widgetSource, /psyadmin-C\.wav/);
 assert.doesNotMatch(widgetSource, /psyadmin-D\.ogg/);
-assert.match(widgetSource, /Ответ помощника будет озвучен<\/span>/);
+assert.match(widgetSource, /Можно написать или спросить голосом<\/span>/);
+assert.doesNotMatch(widgetSource, /будет озвучен/);
 assert.doesNotMatch(widgetSource, /естественный голос/i);
-assert.match(widgetSource, /data-voice-stop/);
-assert.match(widgetSource, />Остановить голос<\/button>/);
+assert.match(widgetSource, /class="psy-widget-voice-toggle" type="button">Включить голос<\/button>/);
 assert.match(widgetSource, /event\.code === "Space"/);
-assert.match(widgetSource, /previewStopButton\.addEventListener/);
+assert.match(widgetSource, /voiceToggle\.addEventListener/);
 assert.match(widgetSource, /function renderVoiceControl\(\)/);
 assert.match(widgetSource, /mic\.textContent = playing \? "🔇" : "🎙"/);
 assert.match(widgetSource, /if \(voiceIsPlaying\(\)\)/);
@@ -96,7 +99,6 @@ assert.match(widgetSource, /speechSynthesis\.speak/);
 assert.doesNotMatch(widgetSource, /\.voice\s*=|Milena|waitForPreferredRussianVoice/);
 assert.match(widgetSource, /new URL\("\.\/booking\/api\/ask", import\.meta\.url\)\.href/);
 assert.match(widgetSource, /fetch\(assistantApiUrl/);
-assert.match(widgetSource, /sanitizeSpokenText/);
 assert.match(widgetSource, /handoffForm\.hidden = true/);
 assert.match(widgetSource, /appendMessage\("assistant", \{ kind: "success", text: successText \}\)/);
 assert.doesNotMatch(widgetSource, /data-question="У меня мысли о самоубийстве"/);
@@ -106,12 +108,14 @@ const unsafeSpeech = sanitizeSpokenText(
 );
 assert.doesNotMatch(unsafeSpeech, /https?:\/\/|www\.|[\\/]|\.(?:html?|php)\b|Открыть файл|Записаться на встречу клуба/i);
 assert.match(unsafeSpeech, /Подробный ответ/i);
-assert.ok(unsafeSpeech.length <= 160);
+assert.ok(unsafeSpeech.length <= 320);
 const bareDomainSpeech = sanitizeSpokenText(
   "Ответ на backspace.com/path и orion-center.ru/schedule. [Открыть расписание](https://orion-center.ru/schedule) \\ служебный хвост.",
 );
 assert.doesNotMatch(bareDomainSpeech, /backspace|orion-center|\.com|\.ru|https?|[\\/]|\]\(/i);
-assert.equal(sanitizeSpokenText("Первая суть. Вторая подробность, которую говорить не нужно."), "Первая суть.");
+// Вслух идут целые фразы, пока реплика короткая: телефон и «ул., д. 1» на середине не обрываются.
+assert.equal(sanitizeSpokenText("Первая суть. Телефон: Боткинская ул., д. 1."), "Первая суть. Телефон: Боткинская ул., д. 1.");
+assert.equal(sanitizeSpokenText(`Первая суть. ${"Длинная подробность ".repeat(12)}.`), "Первая суть.");
 assert.equal(
   sanitizeSpokenText("Ближайшее мероприятие → открыть ↗ \\ служебный хвост."),
   "Ближайшее мероприятие открыть служебный хвост.",

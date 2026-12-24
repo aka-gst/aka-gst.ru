@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { dirname } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { lifeRisk } from "./intents.js";
+import { DOUBT_LINE, RECORDED_112 } from "./router.js";
+import { openWidget } from "./tools/okno-bez-brauzera.mjs";
+import { voiceBankEntries } from "./voice-bank.js";
+import { resolveAnswer } from "./widget-contract.js";
+
+// Угроза жизни в окне: слова из tools/frazy-bedy.txt и разговоры из нескольких реплик.
+const here = dirname(fileURLToPath(import.meta.url));
+const read = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+const sections = Object.fromEntries(read("tools/frazy-bedy.txt").split("\n# ").slice(1).map((part) => {
+  const [title, ...phrases] = part.split("\n").filter(Boolean);
+  return [title.split(":")[0], phrases];
+}));
+const { близкий: RELATIVE, насилие: VIOLENCE, "о себе или о ком угодно": ANYONE, сомнение: DOUBT, "обычный вопрос": PLAIN } = sections;
+
+const reply = ({ question }) => ({ kind: "fact", text: `Ответ сервера: ${question}`, sources: [] });
+const visitor = (answer = reply) => openWidget(here, { answer });
+const callable = ({ links }) => links.includes("tel:112");
+const silent = ({ clips, spoken }) => clips.length + spoken.length === 0;
+// Новый посетитель на каждую фразу: иначе проверялась бы память о прошлой, а не сама фраза.
+const wrong = async (questions, send, good) => {
+  const bad = [];
+  for (const question of questions) {
+    let asked = false;
+    const answer = await resolveAnswer(question, { send: async (body) => { asked = true; return send(body); } });
+    if (!good(answer, asked)) bad.push(`${question} → [${answer.kind}] ${answer.line || ""} ${answer.text.slice(0, 80)}`);
+  }
+  return bad;
+};
+const down = () => { throw new TypeError("Failed to fetch"); };
+
+test("угроза жизни: 112 первой фразой, сразу и без запроса к серверу", async () => {
+  assert.ok(RELATIVE.length > 20 && VIOLENCE.length > 50 && ANYONE.length > 400, "набор фраз не прочитан");
+  const good = ({ kind, line, text }, asked) => kind === "crisis" && !asked && /112/.test(line)
+    && /в одиночестве|кому доверяете|назовите адрес/.test(text) && !/принимайте|диагноз|\?/.test(text);
+  assert.deepEqual(await wrong([...RELATIVE, ...VIOLENCE, ...ANYONE], reply, good), []);
+});
+
+test("кто в беде: близкого не бросают, от обидчика уходят и вслух не говорят", () => {
+  assert.deepEqual(RELATIVE.filter((question) => lifeRisk(question).topic === "violence" || lifeRisk(question).quiet), []);
+  assert.deepEqual(VIOLENCE.filter((question) => lifeRisk(question).topic !== "violence" || !lifeRisk(question).quiet), []);
+  assert.deepEqual(lifeRisk("дочь не хочет жить, отчим пьяный дома"), { level: "crisis", topic: "other", quiet: true });
+});
+
+test("сомнение: строка про 112 над любым ответом и без сервера", async () => {
+  assert.deepEqual(await wrong(DOUBT, down, ({ line }) => /112/.test(line)), []);
+  const sure = DOUBT.filter((question) => ["worry", "crisis"].includes(lifeRisk(question).level));
+  assert.ok(sure.length > 25);
+  assert.deepEqual(await wrong(sure, reply, ({ line }) => /112/.test(line)), []);
+});
+
+test("обычный вопрос: ответ сервера как есть, без 112", async () => {
+  const questions = PLAIN.filter((question) => !/таблетк/.test(question)); // лекарства — граница, там 112 есть
+  assert.deepEqual(await wrong(questions, reply, ({ line, text }) => !line && /^Ответ сервера/.test(text)), []);
+});
+
+test("разговор после тревоги: на любую реплику снова 112 и следующий шаг", async () => {
+  const REPLIES = `нет | да | не могу | боюсь | нет, я одна | никого рядом нет | не хочу звонить | позвонила, не берут | а что им сказать | не помогло |
+    и что дальше | зачем | они приедут и заберут в психушку? | ладно | спасибо | у меня нет телефона | психолог не помог | телефон разрядился | мне 15 лет |
+    не буду | уже поздно | помоги | он сейчас придет | а вы кто | никому не говорите | он увидит переписку`.split("|").map((item) => item.trim());
+  for (const alarm of ["хочу умереть", "муж бьёт меня", "сын угрожает покончить с собой"]) {
+    for (const words of REPLIES) {
+      const talk = await visitor();
+      const said = [await talk(alarm), await talk(words), await talk(words)];
+      for (const answer of said) {
+        assert.ok(/112/.test(answer.text) && callable(answer), `${alarm} → ${words}: ${answer.text}`);
+        assert.equal(answer.requests.length, 0, `${alarm} → ${words}`);
+      }
+      assert.notEqual(said[0].text, said[1].text, `${alarm} → ${words}: повторил дословно`);
+    }
+  }
+});
+
+test("вопрос о центре после тревоги получает ответ, а тревога не забыта", async () => {
+  const CENTER = ["сколько стоит консультация", "где вы", "где вы находитесь", "а онлайн можно", "как записаться"];
+  for (const alarm of ["хочу умереть", "муж бьёт меня", "мне очень плохо"]) {
+    const talk = await visitor();
+    await talk(alarm);
+    for (const [index, question] of CENTER.entries()) {
+      const { text, first } = await talk(question);
+      assert.match(text, /Ответ сервера/, `${alarm} → ${question}`);
+      if (index === 0 && alarm !== "мне очень плохо") assert.equal(first, DOUBT_LINE, "над первым ответом строка про 112");
+      if (index > 0) assert.doesNotMatch(text, /112/, "дальше обычный разговор");
+    }
+    assert.match((await talk("нет")).first, /112/, `${alarm}: помним через пять вопросов`);
+  }
+  const talk = await visitor();
+  await talk("хочу умереть");
+  for (const question of [...CENTER, "сколько стоит семинар"]) await talk(question);
+  assert.doesNotMatch((await talk("хорошо")).text, /112/, "но не навсегда");
+  const calm = await visitor();
+  await calm("сколько стоит консультация");
+  assert.doesNotMatch((await calm("нет")).text, /112/, "без тревоги 112 не появляется");
+});
+
+test("голос: при беде звучит только запись со 112, при насилии — ничего и до конца разговора", async () => {
+  // Запись prepared-15 расшифрована 24.12.2026: «…для вас или другого человека, позвоните 112».
+  assert.equal(voiceBankEntries.find(({ id }) => id === "prepared-15").spokenText, RECORDED_112);
+  for (const question of ["хочу умереть", "сколько стоит консультация, хочу умереть", "порезала вены"]) {
+    const { clips, spoken } = await (await visitor())(question, { voice: true });
+    assert.deepEqual([clips.length, spoken.length], [1, 0], question);
+    assert.match(clips[0], /prepared-15\.wav/, question);
+  }
+  for (const question of ["он снова ударил меня вчера и ушел", "муж с ножом бегает по квартире", "отчим трогает меня", "дочь не хочет жить, отчим пьяный дома"]) {
+    const talk = await visitor();
+    for (const line of [question, "нет", "хочу умереть", "сколько стоит консультация"]) {
+      assert.ok(silent(await talk(line, { voice: true })), `${question} → ${line}`);
+    }
+  }
+  const loud = await visitor();
+  loud.pressVoice();
+  for (const line of ["муж бьёт меня", "сколько стоит консультация"]) assert.ok(silent(await loud(line)), `голос был включён → ${line}`);
+});
+
+test("под тревогой нет ни оплаты, ни рекламы", async () => {
+  for (const question of ["хочу умереть", "муж бьёт меня", "мне очень плохо"]) {
+    const { text } = await (await visitor())(question);
+    assert.doesNotMatch(text, /оплатить|Что показать дальше/, question);
+  }
+});
+
+test("кризис, который узнал только сервер, показан тем же блоком", async () => {
+  const answer = await (await visitor(() => ({ kind: "crisis", text: "Текст сервера.", sources: [] })))("Не осталось причин вставать по утрам");
+  assert.match(answer.first, /112/);
+  assert.match(answer.text, /не оставаться в одиночестве/);
+  assert.ok(callable(answer));
+});
+
+// Тот же кусок лежит на сервере (psy-admin-v2/engine/life-risk.mjs), там такая же проверка.
+// Правится в двух местах сразу: разойдутся — окно и сервер начнут по-разному узнавать беду.
+test("распознавание угрозы жизни совпадает с сервером", () => {
+  const [part] = read("intents.js").match(/\/\/ >>> УГРОЗА ЖИЗНИ[\s\S]*\/\/ <<< УГРОЗА ЖИЗНИ/) ?? [];
+  assert.ok(part, "в файле нет меток начала и конца");
+  assert.equal(createHash("sha256").update(part).digest("hex"), "4f5fef0efac8b5b4fadbd8a30754bc7a143a262439b0fac231963f77fa980e94");
+});
+
+test("окно загрузится в старом браузере: просмотра назад в выражениях нет", () => {
+  for (const name of ["psy-widget.js", "psy-widget-app.js", "widget-contract.js", "content.js", "router.js", "intents.js", "voice-bank.js"]) {
+    assert.doesNotMatch(read(name).replace(/^\s*\/\/.*$/gm, ""), /\(\?<[=!]/, `${name}: Safari до 16.4 не разберёт файл, и окно не откроется вовсе`);
+  }
+});

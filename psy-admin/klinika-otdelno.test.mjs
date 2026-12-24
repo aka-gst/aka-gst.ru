@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -75,23 +75,63 @@ test("ссылка на форму записи с витрины помечен
   assert.equal(markDemoLink("https://orion-center.ru/schedule", false), "https://orion-center.ru/schedule");
 });
 
-test("команда помощника выкладывает его и возвращает прежнюю версию", () => {
-  if (process.env.VIDZHET_KOPII) return; // этот же файл запускает сама команда — не заходим по второму кругу
+// Выкладка целиком, с настоящим скриптом, но в папку вместо сервера. Код едет копией дерева
+// в отдельном репозитории: незакоммиченная правка в рабочем проверке не мешает.
+test("команда помощника: план ничего не меняет, выкладка полная, откат возвращает названную копию", () => {
+  if (process.env.VYLOZHIT_VIDZHET) return; // этот же файл запускает сама команда — не заходим по второму кругу
   const box = mkdtempSync(join(tmpdir(), "vidzhet-"));
   try {
+    const repo = join(box, "repo");
     const live = join(box, "srv/psy-admin");
-    cpSync(here, live, { recursive: true });
-    writeFileSync(join(live, "psy-widget.js"), "ПРЕЖНЯЯ");
-    writeFileSync(join(live, "index.html"), "СТРАНИЦА");
-    const run = (flag) => execFileSync("sh", [join(here, "tools/vylozhit-vidzhet.sh"), flag], {
+    const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.org", ...args], { cwd: repo, encoding: "utf8" }).trim();
+    const run = (...args) => spawnSync("sh", [join(repo, "psy-admin/tools/vylozhit-vidzhet.sh"), ...args], {
       encoding: "utf8",
-      env: { ...process.env, NODE_TEST_CONTEXT: "", DEPLOY_HOST: "", DEPLOY_ROOT: join(box, "srv"), VIDZHET_KOPII: join(box, "kopii") },
+      env: { ...process.env, DEPLOY_HOST: "", DEPLOY_ROOT: join(box, "srv"), VIDZHET_KOPII: join(box, "kopii") },
     });
-    run("--go");
-    for (const name of clinicFiles()) assert.deepEqual(readFileSync(join(live, name)), readFileSync(join(here, name)), name);
+    const now = () => Object.fromEntries(clinicFiles().map((name) => [name, readFileSync(join(live, name), "utf8")]));
+    for (const name of ["deploy.sh", "Caddyfile", "tools/vylozhit.sh", "psy-admin"]) cpSync(join(site, name), join(repo, name), { recursive: true });
+    git("init", "-q");
+    const loader = join(repo, "psy-admin/psy-widget.js");
+    const newLoader = readFileSync(loader, "utf8");
+    writeFileSync(loader, newLoader.replace(/psy-widget-\d+-\d+/, "psy-widget-20261003-2"));
+    git("add", "-A"); git("commit", "-qm", "прежняя");
+    cpSync(join(repo, "psy-admin"), live, { recursive: true });
+    writeFileSync(join(live, "index.html"), "СТРАНИЦА");
+    const old = now();
+    writeFileSync(loader, newLoader);
+
+    assert.equal(run("--go").status, 1, "незакоммиченное не едет");
+    assert.deepEqual(now(), old);
+    git("commit", "-qam", "новая");
+
+    const router = join(repo, "psy-admin/router.js");
+    const good = readFileSync(router, "utf8");
+    writeFileSync(router, good.replace("const REMEMBERED = 5;", "const REMEMBERED = 0;"));
+    git("commit", "-qam", "поломка: окно забывает тревогу");
+    assert.match(run("--go").stderr, /проверка красная: .*ugroza-zhizni/, "красная проверка останавливает выкладку");
+    assert.deepEqual(now(), old);
+    writeFileSync(router, good);
+    git("commit", "-qam", "починка");
+
+    assert.match(run().stdout, /на бою psy-widget-20261003-2, поедет psy-widget-\d+-\d+, меняются: psy-widget\.js/);
+    assert.deepEqual(now(), old, "план ничего не меняет");
+
+    const done = run("--go");
+    assert.equal(done.status, 0, done.stderr);
+    const copy = done.stdout.match(/--otkat (\S+)/)[1];
+    for (const name of clinicFiles()) assert.deepEqual(readFileSync(join(live, name)), readFileSync(join(repo, "psy-admin", name)), name);
     assert.equal(readFileSync(join(live, "index.html"), "utf8"), "СТРАНИЦА");
-    run("--otkat");
-    assert.equal(readFileSync(join(live, "psy-widget.js"), "utf8"), "ПРЕЖНЯЯ");
+    assert.match(run("--go").stdout, /выкладывать нечего/, "второй запуск не плодит копию новой версии под видом прежней");
+
+    assert.equal(run("--otkat").status, 2, "без имени копии откат не гадает");
+    assert.equal(run("--otkat", "нет-такой").status, 1);
+    assert.equal(readFileSync(join(live, "psy-widget.js"), "utf8"), newLoader, "неверное имя ничего не тронуло");
+    assert.equal(run("--otkat", copy).status, 0);
+    assert.deepEqual(now(), old);
+
+    writeFileSync(join(live, "router.js"), "ЧУЖАЯ ПРАВКА НА СЕРВЕРЕ");
+    assert.equal(run("--go").status, 1, "чужую правку на бою не затираем");
+    assert.equal(now()["router.js"], "ЧУЖАЯ ПРАВКА НА СЕРВЕРЕ");
   } finally {
     rmSync(box, { recursive: true, force: true });
   }

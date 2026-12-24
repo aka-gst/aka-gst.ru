@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outputRoot = resolve(here, "..");
-const snapshot = "/Users/gst/dev/psy-ai-admin/reference/orion-center-public-snapshot";
+const snapshot = "/Users/gst/dev/_services/psy-ai-admin/reference/orion-center-public-snapshot";
 const pages = {
   "index.html": "index.html",
   "schedule/index.html": "schedule.html",
@@ -76,12 +76,13 @@ function sanitise(html, widgetPath) {
       : tag.replace(/\sstyle=(['"])(.*?)\1/i, (_style, quote, body) => ` style=${quote}${body};background-image:url('${original}')${quote}`);
   });
   page = page.replace(/\bhref=(['"])(.*?)\1/gi, (_all, quote, href) => `href=${quote}${localHref(href)}${quote}`);
-  page = page.replace(/<\/head>/i, `<style>
+  // Это копия чужого сайта: в поиске её быть не должно, люди приходили бы сюда вместо центра.
+  page = page.replace(/<\/head>/i, `<meta name="robots" content="noindex"><style>
     /* Снимок больше не исполняет Tilda JS, поэтому раскрываем их стартовые
        hidden/animation-состояния CSS-правил. */
     html,body{max-width:100%;overflow-x:hidden}
     .t-records,.t-records_animated,.t-rec,.t396__elem,.t396__group,.t-animate{opacity:1!important;visibility:visible!important}
-    #psy-demo-notice{position:fixed;z-index:2147482990;left:12px;bottom:12px;max-width:min(390px,calc(100vw - 24px));padding:10px 12px;border-radius:8px;background:#171420e8;color:#fff;font:12px/1.35 Arial,sans-serif;box-shadow:0 8px 28px #0005}#psy-demo-notice b{display:block;margin-bottom:2px}.psy-demo-form{opacity:.58;pointer-events:none}
+    #allrecords{position:relative}#psy-demo-notice{position:relative;z-index:2147482990;padding:10px 16px;background:#171420;color:#fff;font:14px/1.45 Arial,sans-serif;text-align:center}#psy-demo-notice a{display:inline-block;padding:4px 0;color:#fff;text-decoration:underline}.psy-demo-form{opacity:.58;pointer-events:none}
     /* В статической копии Tilda feed не запускается. Пустой контейнер не
        должен оставлять вместо новостей экран пустоты; реальные карточки,
        если они появятся в разметке, автоматически вернут блок. */
@@ -90,14 +91,14 @@ function sanitise(html, widgetPath) {
        Отступ относится только к списку расписания, не меняя сам текст. */
     #rec1773853311 .t522>.t-container:not(.t-section__container){padding-top:26px}
   </style></head>`);
-  page = page.replace(/<body\b([^>]*)>/i, `<body$1><aside id="psy-demo-notice"><b>Тестовая версия PsyAdmin</b>Не официальный сайт «Орион-С». Заявки поступают в тестовую панель; оплата и личный кабинет отключены.</aside>`);
+  page = page.replace(/<body\b([^>]*)>/i, `<body$1><aside id="psy-demo-notice"><b>Это показ помощника, а не сайт центра «Орион-С».</b> Заявки отсюда в центр не уходят. Настоящая запись: <a href="https://orion-center.ru/">orion-center.ru</a>, <a href="tel:+79119709727">+7 (911) 970-97-27</a></aside>`);
   // Счётчик страниц. Он БЫЛ здесь (коммит f565a17) и пропал, когда страницу
   // пересобрали поверх снимка сайта заказчицы: sanitise вырезает из снимка
   // все script и возвращает только виджет. Возвращён 6 сентября по правилу 30
   // вместе со снятием слова «аналитика» из предупреждения — иначе страница
   // обещала бы человеку то, чего на ней уже нет.
   const счётчик = '<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>';
-  const widget = `${счётчик}<script type="module" src="${widgetPath}?v=psy-widget-20260909-08&theme=orion-blue-20260908"></script>`;
+  const widget = `${счётчик}<script type="module" src="${widgetPath}?v=psy-widget-20261224-9&theme=orion-blue-20260908"></script>`;
   const complete = page.includes("</body>") ? page.replace("</body>", `${widget}</body>`) : `${page}${widget}`;
   return complete.replace(/[ \t]+$/gm, "");
 }

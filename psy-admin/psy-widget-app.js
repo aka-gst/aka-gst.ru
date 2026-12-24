@@ -1,8 +1,12 @@
-import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reduceWidgetState, resolveAnswer, sanitizeSpokenText, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-2";
-import { resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-2";
-import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261224-2";
+import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261224-9";
+import { createTalk, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261224-9";
+import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261224-9";
 
 const isClinic = isClinicHost(location.hostname);
+const PHONE = "+7 (911) 970-97-27";
+const CALL_CENTER = `позвоните: ${PHONE}, ежедневно с 10:00 до 22:00`;
+const ANY_SPECIALIST = "Не знаю — администратор поможет подобрать";
+const UNCONFIRMED = `Не удалось подтвердить отправку. Нажмите ещё раз через минуту или ${CALL_CENTER}.`;
 const bookingApiUrl = new URL("./booking/api/requests", import.meta.url).href;
 const assistantApiUrl = new URL("./booking/api/ask", import.meta.url).href;
 const eventsApiUrl = new URL("./booking/api/events", import.meta.url).href;
@@ -25,7 +29,7 @@ const pageKey = () => {
 
 const stylesheet = document.createElement("link");
 stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-2&theme=orion-blue-20260908", import.meta.url).href;
+stylesheet.href = new URL("./widget.css?v=psy-widget-20261224-9&theme=orion-blue-20260908", import.meta.url).href;
 document.head.append(stylesheet);
 
 // Правка хедера и заголовка героя переехала в отдельный, не-модульный
@@ -44,11 +48,11 @@ mount.innerHTML = `
     </button>
     <aside class="psy-widget-panel" id="psy-widget-panel" aria-label="AI-администратор" hidden>
       <header class="psy-widget-head">
-        <div><b>AI-администратор</b><span>Можно спросить голосом или написать. Ответ помощника будет озвучен</span></div>
+        <div><b>AI-администратор</b><span>Можно написать или спросить голосом</span></div>
         <div class="psy-widget-head-actions">
-          <button class="psy-widget-voice-preview-stop" type="button" data-voice-stop aria-label="Остановить голос" title="Остановить голос: пробел">Остановить голос</button>
-          <button class="psy-widget-fullscreen" type="button" aria-label="Увеличить окно помощника">↗</button>
-          <button class="psy-widget-close" type="button" aria-label="Закрыть помощника">×</button>
+          <button class="psy-widget-voice-toggle" type="button">Включить голос</button>
+          <button class="psy-widget-fullscreen" type="button"></button>
+          <button class="psy-widget-close" type="button" aria-label="Закрыть помощника" title="Закрыть">×</button>
         </div>
       </header>
       <div class="psy-widget-scroll">
@@ -71,9 +75,9 @@ mount.innerHTML = `
             </select>
           </label>
           <label><span data-handoff-subject-label>К кому или на что хотите записаться?</span>
-            <input name="subject" list="psy-widget-specialists" maxlength="160" placeholder="Выберите психолога или попросите администратора подобрать" required>
+            <input name="subject" list="psy-widget-specialists" maxlength="160">
             <datalist id="psy-widget-specialists">
-              <option value="Не знаю — администратор поможет подобрать"></option>
+              <option value="${ANY_SPECIALIST}"></option>
               <option value="Смирнова Юлия Сергеевна"></option>
               <option value="Сербина Людмила Николаевна"></option>
               <option value="Белозеров Евгений Владимирович"></option>
@@ -92,15 +96,15 @@ mount.innerHTML = `
             <input name="clientName" maxlength="80" autocomplete="name" placeholder="Как к вам обращаться" required>
           </label>
           </div>
-          <label>Комментарий
-            <textarea name="comment" maxlength="500" rows="2" placeholder="Что важно учесть"></textarea>
-          </label>
           <label>Телефон или e-mail
-            <input name="contact" maxlength="160" autocomplete="email" placeholder="Как с вами связаться" required>
+            <input name="contact" maxlength="160" autocomplete="email" placeholder="Телефон целиком, с кодом, или почта" required>
+          </label>
+          <label>Комментарий
+            <textarea name="comment" maxlength="500" rows="2" placeholder="Как с вами безопасно связаться. Диагнозы не пишите"></textarea>
           </label>
           <label class="psy-widget-consent">
             <input name="consent" type="checkbox" value="yes" required>
-            <span>Я согласен передать указанный контакт администратору центра только для обработки этой заявки.</span>
+            <span>Я согласен передать указанный контакт администратору центра только для обработки этой заявки. <a href="https://orion-center.ru/privacy" target="_blank" rel="noopener noreferrer">Политика центра</a></span>
           </label>
           <button type="submit">Отправить заявку</button>
           <p class="psy-widget-handoff-status" aria-live="polite"></p>
@@ -110,11 +114,11 @@ mount.innerHTML = `
           <small>После выбора и согласования услуги</small>
         </a>
       </section>
-      <p class="psy-widget-voice-status" aria-live="polite"></p>
       </div>
+      <p class="psy-widget-voice-status" aria-live="polite"></p>
       <form class="psy-widget-form">
         <label class="sr-only" for="psy-widget-question">Вопрос помощнику</label>
-        <input id="psy-widget-question" maxlength="500" autocomplete="off" placeholder="Например: где посмотреть расписание?" required>
+        <input id="psy-widget-question" maxlength="500" autocomplete="off" placeholder="Напишите вопрос" required>
         <button class="psy-widget-mic" type="button" aria-label="Задать вопрос голосом" aria-pressed="false">🎙</button>
         <button type="submit">Спросить</button>
       </form>
@@ -146,7 +150,9 @@ const messages = root.querySelector(".psy-widget-messages");
 const questionForm = root.querySelector(".psy-widget-form");
 const questionInput = root.querySelector("#psy-widget-question");
 const mic = root.querySelector(".psy-widget-mic");
-const previewStopButton = root.querySelector("[data-voice-stop]");
+const voiceToggle = root.querySelector(".psy-widget-voice-toggle");
+const scroller = root.querySelector(".psy-widget-scroll");
+const paymentLink = root.querySelector(".psy-widget-payment");
 const voiceStatus = root.querySelector(".psy-widget-voice-status");
 const evaluationSelect = root.querySelector(".psy-widget-evaluation-select");
 const handoffToggle = root.querySelector(".psy-widget-handoff-toggle");
@@ -244,6 +250,10 @@ const voiceCapabilities = {
   recognitionAvailable: Boolean(Recognition),
   speechAvailable: typeof replyAudio.play === "function",
 };
+// Память разговора: о чём спросили и не было ли тревоги. Живёт, пока открыта страница.
+const talk = createTalk();
+// Вслух отвечаем на вопрос голосом и когда человек сам включил звук: рядом могут быть люди.
+let voiceOn = false;
 const widgetPublicUrl = (value) => markDemoLink(resolveWidgetPublicUrl(value, import.meta.url), isClinic);
 
 function openHandoffFor(answer) {
@@ -259,8 +269,10 @@ function openHandoffFor(answer) {
   handoffSubject.focus({ preventScroll: true });
 }
 
+// Под ответом: записаться и позвонить; про оплату — оплатить. Под тревогой, номером карты
+// и паролем этих кнопок нет: там важно другое.
 function appendSupportActions(article, answer) {
-  if (answer.kind === "crisis" || answer.kind === "success") return;
+  if (["crisis", "doubt", "empty"].includes(answer.kind) || answer.help === false) return;
   const area = document.createElement("div");
   area.className = "psy-widget-followup-actions";
   const actions = document.createElement("div");
@@ -270,53 +282,68 @@ function appendSupportActions(article, answer) {
   booking.dataset.supportAction = "booking";
   booking.textContent = "Помочь записаться";
   booking.addEventListener("click", () => openHandoffFor(answer));
-  const payment = document.createElement("a");
-  payment.dataset.supportAction = "payment";
-  payment.href = "https://orion-center.ru/payment";
-  payment.target = "_blank";
-  payment.rel = "noopener noreferrer";
-  payment.textContent = "Помочь оплатить";
-  actions.append(booking, payment);
+  const second = document.createElement("a");
+  if ((answer.sources || []).some(({ url }) => /\/payment$/.test(url))) {
+    second.dataset.supportAction = "payment";
+    second.href = "https://orion-center.ru/payment";
+    second.target = "_blank";
+    second.rel = "noopener noreferrer";
+    second.textContent = "Помочь оплатить";
+  } else {
+    second.dataset.supportAction = "call";
+    second.href = phoneUrl(PHONE);
+    second.textContent = "Позвонить в центр";
+  }
+  actions.append(booking, second);
   area.append(actions);
   article.append(area);
+}
+
+// Телефон и 112 в ответе можно нажать. Сами телефоны их не подчеркнут: страницы центра
+// выключают это для всего сайта (format-detection).
+const phoneUrl = (number) => `tel:${number.replace(/[^+\d]/g, "")}`;
+function textNode(text) {
+  const paragraph = document.createElement("p");
+  let from = 0;
+  for (const { 0: number, index } of text.matchAll(/\+7 \(\d{3}\) \d{3}-\d\d-\d\d|\b112\b/g)) {
+    const link = document.createElement("a");
+    link.className = "psy-widget-call";
+    link.href = phoneUrl(number);
+    link.textContent = number;
+    paragraph.append(text.slice(from, index), link);
+    from = index + number.length;
+  }
+  paragraph.append(text.slice(from));
+  return paragraph;
 }
 
 function messageNode(role, answer, { supportActions = false } = {}) {
   const article = document.createElement("article");
   article.className = `psy-widget-message ${role} ${answer.kind || ""}`;
-  if (answer.leadIn) {
-    const leadIn = document.createElement("p");
-    leadIn.setAttribute("data-supportive-lead-in", "");
-    leadIn.textContent = answer.leadIn;
-    article.append(leadIn);
+  if (answer.line) {
+    // Опасность: сначала одна фраза про 112 и кнопка звонка, потом всё остальное.
+    const call = document.createElement("a");
+    call.className = "psy-widget-action psy-widget-urgent";
+    call.href = "tel:112";
+    call.textContent = "Позвонить 112";
+    article.append(textNode(answer.line), call);
   }
   if (answer.title) {
     const title = document.createElement("b");
     title.textContent = answer.title;
     article.append(title);
   }
-  const paragraph = document.createElement("p");
-  paragraph.textContent = answer.text;
-  article.append(paragraph);
-  if (answer.sources?.length || answer.action) {
+  article.append(textNode(answer.text));
+  if (answer.sources?.length) {
     const links = document.createElement("div");
     links.className = "psy-widget-links";
-    for (const source of answer.sources || []) {
+    for (const source of answer.sources) {
       const link = document.createElement("a");
       link.href = widgetPublicUrl(source.url);
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = `${source.label} →`;
       links.append(link);
-    }
-    if (answer.action) {
-      const action = document.createElement("a");
-      action.className = "psy-widget-action";
-      action.href = widgetPublicUrl(answer.action.url);
-      action.target = "_blank";
-      action.rel = "noopener noreferrer";
-      action.textContent = answer.action.label;
-      links.append(action);
     }
     article.append(links);
   }
@@ -335,8 +362,16 @@ function messageNode(role, answer, { supportActions = false } = {}) {
 function appendMessage(role, answer, options) {
   const article = messageNode(role, answer, options);
   messages.append(article);
-  article.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  showFromStart(article);
   return article;
+}
+
+// Ответ показываем с начала, а если влезает, то вместе с вопросом. Крутим только ленту окна:
+// страница центра под ним стоит на месте.
+function showFromStart(article, question = article) {
+  const top = (node) => node.getBoundingClientRect().top;
+  const both = article.getBoundingClientRect().bottom - top(question) <= scroller.clientHeight - 16;
+  scroller.scrollTo({ top: scroller.scrollTop + top(both ? question : article) - top(scroller) - 8, behavior: "smooth" });
 }
 
 function render() {
@@ -347,8 +382,9 @@ function render() {
   root.style.setProperty("--psy-widget-touch-target", `${presentation.minTouchTarget}px`);
   panel.hidden = !state.panelVisible;
   trigger.setAttribute("aria-expanded", String(state.open));
-  fullScreenButton.setAttribute("aria-label", state.fullScreen ? "Вернуть обычный размер" : "Увеличить окно помощника");
-  fullScreenButton.setAttribute("aria-pressed", String(state.fullScreen));
+  fullScreenButton.title = state.fullScreen ? "Вернуть обычный размер" : "Увеличить окно";
+  fullScreenButton.setAttribute("aria-label", fullScreenButton.title);
+  fullScreenButton.innerHTML = state.fullScreen ? "↙<span>Уменьшить</span>" : "↗<span>Увеличить</span>";
   if (state.open && document.activeElement === trigger) questionInput.focus({ preventScroll: true });
   if (state.returnFocusToTrigger) trigger.focus();
   scheduleTriggerPosition();
@@ -385,6 +421,7 @@ function renderVoiceControl() {
     ? "Выключить звук"
     : (listening ? "Слушаю. Нажмите ещё раз, чтобы остановить запись." : "Задать вопрос голосом"));
   mic.title = playing ? "Выключить звук" : "Задать вопрос голосом";
+  voiceToggle.textContent = voiceOn || playing ? "Выключить голос" : "Включить голос";
 }
 
 function setVoicePlaying(active) {
@@ -406,6 +443,7 @@ function stopListening({ resetDraft = true } = {}) {
 }
 
 let browserSpeech = null; // фраза, которую сейчас читает голос браузера
+const SPEAKING = "Помощник отвечает. Выключить голос можно верхней кнопкой или пробелом.";
 
 function stopVoice({ announce = true } = {}) {
   stopListening();
@@ -433,7 +471,7 @@ function speakReplyWithBrowserVoice(answer) {
     setVoiceStatus("Ответ показан текстом: голос для этой темы ещё не записан.");
     return;
   }
-  const spokenText = answer.spokenText || sanitizeSpokenText(answer.text || "");
+  const { spokenText } = answer;
   if (!spokenText) return;
   stopVoice({ announce: false });
   const utterance = configureSpeechUtterance(new SpeechSynthesisUtterance(spokenText));
@@ -444,15 +482,18 @@ function speakReplyWithBrowserVoice(answer) {
     setVoicePlaying(playing);
     setVoiceStatus(status);
   }, { once: true });
-  on("start", true, "Помощник отвечает. Остановить голос можно верхней кнопкой или пробелом.");
+  on("start", true, SPEAKING);
   on("end", false, "");
   on("error", false, "Ответ показан текстом: браузеру не удалось включить озвучивание.");
   window.speechSynthesis.speak(utterance);
 }
 
 async function speakReply(answer, question) {
-  const presentation = widgetPresentation(window.innerWidth, voiceCapabilities);
-  if (!presentation.voice.shouldSpeakReply) return;
+  const { voice } = widgetPresentation(window.innerWidth, voiceCapabilities);
+  if (!voice.shouldSpeakReply) {
+    setVoiceStatus(voice.fallbackMessage);
+    return;
+  }
   const clip = resolveVoiceClip({ question, answer });
   if (!clip?.src) {
     speakReplyWithBrowserVoice(answer);
@@ -462,7 +503,7 @@ async function speakReply(answer, question) {
   replyAudio.src = new URL(clip.src, import.meta.url).href;
   replyAudio.currentTime = 0;
   setVoicePlaying(true);
-  setVoiceStatus("Помощник отвечает. Остановить голос можно верхней кнопкой или пробелом.");
+  setVoiceStatus(SPEAKING);
   try {
     await replyAudio.play();
   } catch {
@@ -480,12 +521,12 @@ replyAudio.addEventListener("error", () => {
   setVoiceStatus("Ответ показан текстом: аудиофраза временно недоступна.");
 });
 
-async function askServer(question, signal) {
+async function askServer(asked, signal) {
   const response = await fetch(assistantApiUrl, {
     method: "POST",
     headers: { "content-type": "application/json" },
     // Проверочный заход (?proverka) и показ вне сайта центра — в сводку центра не идут.
-    body: JSON.stringify({ question, ...(isProverka || !isClinic ? { proverka: 1 } : {}) }),
+    body: JSON.stringify({ ...asked, ...(isProverka || !isClinic ? { proverka: 1 } : {}) }),
     signal,
   });
   if (!response.ok) throw new Error(`помощник ответил ${response.status}`);
@@ -497,22 +538,29 @@ async function ask(question, askedByVoice = false) {
   const value = question.trim();
   if (!value) return;
   const number = lastQuestion += 1;
-  appendMessage("user", { text: value });
+  stopVoice({ announce: false }); // прошлый ответ вслух больше не дочитываем
+  if (!askedByVoice) setVoiceStatus("");
+  const asked = appendMessage("user", { text: value });
   // Поле освобождается сразу: ответ идёт по сети, и человек может писать следующий вопрос.
+  // На телефоне поле отпускаем: клавиатура закрывает половину ответа.
   questionInput.value = "";
-  questionInput.focus({ preventScroll: true });
+  if (window.matchMedia("(pointer: coarse)").matches) questionInput.blur();
+  else questionInput.focus({ preventScroll: true });
   // Место под ответ занято сразу, поэтому два вопроса подряд не перепутают ответы.
   const place = appendMessage("assistant", { kind: "waiting", text: "Ищу ответ…" });
   place.dataset.waiting = "";
-  const answer = await resolveAnswer(value, { send: askServer });
+  const { quiet } = talk;
+  const answer = await resolveAnswer(value, { send: askServer, talk });
+  // Заговорил о побоях — звук выключаем: обидчик может быть рядом. Включить снова может он сам.
+  if (talk.quiet && !quiet) voiceOn = false;
+  renderVoiceControl();
   const reply = messageNode("assistant", answer, { supportActions: true });
   place.replaceWith(reply);
+  paymentLink.hidden = answer.kind === "crisis"; // под «звоните 112» предложение оплатить неуместно
   if (number !== lastQuestion) return; // человек уже спросил другое: не прокручиваем и не говорим поверх
-  reply.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  void speakReply(answer, value);
-  if (askedByVoice && !voiceCapabilities.speechAvailable) {
-    setVoiceStatus(widgetPresentation(window.innerWidth, voiceCapabilities, true).voice.fallbackMessage);
-  }
+  showFromStart(reply, asked);
+  if (voiceOn || (askedByVoice && !talk.quiet)) void speakReply(answer, value);
+  else if (askedByVoice) setVoiceStatus("Ответ показан текстом, без звука.");
 }
 
 function renderPreparedQuestions() {
@@ -553,7 +601,13 @@ questionForm.addEventListener("submit", (event) => {
   void ask(questionInput.value, false);
 });
 root.querySelectorAll("[data-question]").forEach((button) => button.addEventListener("click", () => void ask(button.dataset.question)));
-previewStopButton.addEventListener("click", () => stopVoice());
+voiceToggle.addEventListener("click", () => {
+  const wasOn = voiceOn || voiceIsPlaying();
+  voiceOn = !wasOn;
+  if (wasOn) stopVoice({ announce: false });
+  renderVoiceControl();
+  setVoiceStatus(wasOn ? "Голос выключен." : "Следующий ответ прозвучит вслух.");
+});
 evaluationSelect.addEventListener("change", () => {
   const option = evaluationSelect.selectedOptions[0];
   if (!option?.dataset.question) return;
@@ -569,8 +623,8 @@ handoffToggle.addEventListener("click", () => {
 });
 const handoffModes = {
   specialist: {
-    label: "К какому психологу хотите записаться?",
-    placeholder: "Выберите имя или попросите администратора подобрать",
+    label: "К какому психологу? Можно не выбирать",
+    placeholder: "Не знаете — оставьте пустым",
   },
   seminar: {
     label: "Какой семинар или программа вас интересует?",
@@ -585,6 +639,7 @@ function renderHandoffMode() {
   const mode = handoffModes[handoffKind.value] || handoffModes.specialist;
   handoffSubjectLabel.textContent = mode.label;
   handoffSubject.placeholder = mode.placeholder;
+  handoffSubject.required = mode !== handoffModes.specialist;
 }
 handoffKind.addEventListener("change", renderHandoffMode);
 renderHandoffMode();
@@ -594,13 +649,19 @@ handoffForm.addEventListener("submit", async (event) => {
   const fields = new FormData(handoffForm);
   const payload = createHandoffPayload({
     requestKind: String(fields.get("requestKind") || ""),
-    subject: String(fields.get("subject") || ""),
+    subject: String(fields.get("subject") || "").trim() || ANY_SPECIALIST,
     requestedTime: String(fields.get("requestedTime") || ""),
     clientName: String(fields.get("clientName") || ""),
     comment: String(fields.get("comment") || ""),
     contact: String(fields.get("contact") || ""),
     consent: fields.get("consent") === "yes",
   });
+  if (!reachable(payload.contact)) {
+    handoffStatus.dataset.state = "error";
+    handoffStatus.textContent = "По этому контакту не ответить. Укажите телефон целиком, с кодом, или e-mail.";
+    handoffForm.querySelector("[name='contact']").focus();
+    return;
+  }
   if (!isClinic) {
     handoffStatus.dataset.state = "demo";
     handoffStatus.textContent = "Это демонстрация: заявка в центр не отправлена и нигде не сохранена. На сайте центра её получил бы администратор.";
@@ -616,18 +677,24 @@ handoffForm.addEventListener("submit", async (event) => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Не удалось отправить заявку.");
-    const successText = `Заявка отправлена. Номер: ${result.publicCode}. ${result.message || "Администратор центра проверит возможность записи и свяжется с вами."}`;
+    const result = await response.json();
+    if (!response.ok) {
+      handoffStatus.dataset.state = "error";
+      handoffStatus.textContent = result.error || UNCONFIRMED;
+      return;
+    }
+    const successText = `Заявка отправлена, её номер ${result.publicCode}. Администратор центра свяжется с вами. Когда именно, на сайте не сказано: если срочно, ${CALL_CENTER}.`;
     handoffForm.reset();
+    handoffStatus.textContent = "";
     renderHandoffMode();
     handoffForm.hidden = true;
     handoffToggle.setAttribute("aria-expanded", "false");
     handoffToggle.textContent = "Оставить заявку";
     appendMessage("assistant", { kind: "success", text: successText });
-  } catch (error) {
+  } catch {
+    // Связь оборвалась: дошла заявка или нет, отсюда не видно. Молчать нельзя.
     handoffStatus.dataset.state = "error";
-    handoffStatus.textContent = error?.message || "Сервис записи временно недоступен. Попробуйте ещё раз позже.";
+    handoffStatus.textContent = UNCONFIRMED;
   } finally {
     submitButton.disabled = false;
   }

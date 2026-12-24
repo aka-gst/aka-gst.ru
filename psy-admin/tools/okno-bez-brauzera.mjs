@@ -1,0 +1,153 @@
+// Поднимает настоящее окно помощника (psy-widget.js → psy-widget-app.js → …) в node, без
+// браузера и без сети: страница, звук и fetch подставные, код окна — тот, что едет на сайт.
+import { cpSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+class FakeElement {
+  constructor(tag = "div") {
+    Object.assign(this, { tag, className: "", textContent: "", value: "", hidden: false, clientHeight: 400, scrollTop: 0, dataset: {}, children: [], attributes: {}, listeners: {}, found: new Map(), selectedOptions: [] });
+    this.style = { setProperty() {}, removeProperty() {} };
+    this.classList = { toggle: () => false, add() {}, remove() {} };
+  }
+  append(...items) {
+    for (const item of items) if (item instanceof FakeElement) item.parent = this;
+    this.children.push(...items);
+  }
+  prepend(...items) { this.children.unshift(...items); }
+  replaceWith(node) {
+    node.parent = this.parent;
+    this.parent.children.splice(this.parent.children.indexOf(this), 1, node);
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  addEventListener(name, listener) { (this.listeners[name] ||= []).push(listener); }
+  fire(name, event = {}) { for (const listener of this.listeners[name] || []) listener({ preventDefault() {}, ...event }); }
+  click() { this.fire("click"); }
+  querySelector(selector) {
+    if (!this.found.has(selector)) this.found.set(selector, new FakeElement(selector));
+    return this.found.get(selector);
+  }
+  querySelectorAll() { return []; }
+  getBoundingClientRect() { return { width: 52, height: 52, top: 0, bottom: 52, left: 0, right: 52 }; }
+  scrollTo() {}
+  scrollIntoView() {}
+  focus() {}
+  blur() {}
+  reset() {}
+}
+
+const { setTimeout: later } = globalThis; // окну часы подменяем, себе оставляем
+const sites = [];
+process.on("exit", () => sites.forEach((site) => rmSync(site, { recursive: true, force: true })));
+
+// Сообщение окна: слова как их видит человек и адреса всех ссылок и кнопок.
+const words = (node) => typeof node === "string" ? node
+  : [node.textContent, ...node.children.map(words)].filter(Boolean).join(node.tag === "p" ? "" : "\n");
+const links = (node) => typeof node === "string" ? [] : [node.href, ...node.children.flatMap(links)].filter(Boolean).map(String);
+
+// answer({ question, lastTopic }) — ответ подставного сервера; без него сервер недоступен.
+// host — на каком сайте стоит окно. booking() — что ответит форма записи: { ok, body }.
+// Каждый вызов — новый посетитель: окно помнит разговор, а node второй раз тот же модуль не
+// запускает, поэтому поднимаем его из временной копии.
+export async function openWidget(folder, { answer, host = "orion-center.ru", booking } = {}) {
+  const site = mkdtempSync(join(tmpdir(), "okno-"));
+  sites.push(site);
+  const copy = join(site, "psy-admin");
+  for (const name of readdirSync(folder)) if (name.endsWith(".js")) cpSync(join(folder, name), join(copy, name));
+  const log = { requests: [], clips: [], spoken: [], booked: [] };
+  const body = new FakeElement("body");
+  class FakeAudio extends FakeElement {
+    paused = true;
+    async play() { this.paused = false; log.clips.push(this.src.replace(/^.*\/audio\//, "audio/")); }
+    pause() { this.paused = true; }
+  }
+  let microphone;
+  class FakeRecognition extends FakeElement {
+    constructor() { super("microphone"); microphone = this; }
+    start() {}
+    abort() {}
+  }
+  Object.assign(globalThis, {
+    window: globalThis,
+    innerWidth: 1280,
+    innerHeight: 800,
+    location: { hostname: host, pathname: "/", search: "" },
+    document: Object.assign(new FakeElement("document"), {
+      head: new FakeElement("head"), body, documentElement: new FakeElement("html"), readyState: "complete",
+      createElement: (tag) => new FakeElement(tag), getElementById: () => null, querySelector: () => null,
+    }),
+    addEventListener() {},
+    setTimeout: () => 0,
+    requestAnimationFrame: () => 0,
+    matchMedia: () => ({ matches: false }),
+    Audio: FakeAudio,
+    SpeechRecognition: FakeRecognition,
+    SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } addEventListener() {} },
+    speechSynthesis: { speak: (utterance) => log.spoken.push(utterance.text), cancel() {} },
+    FormData: class { constructor(form) { this.form = form; } get(name) { return this.form.fields[name] ?? null; } },
+    fetch: async (url, { body: sent } = {}) => {
+      if (String(url).endsWith("/ask")) {
+        const request = JSON.parse(sent);
+        log.requests.push(request);
+        if (!answer) throw new TypeError("Failed to fetch");
+        return { ok: true, json: async () => answer(request) };
+      }
+      if (String(url).endsWith("/requests")) {
+        log.booked.push(JSON.parse(sent));
+        if (!booking) throw new TypeError("Failed to fetch");
+        const { ok, body: result } = booking();
+        return { ok, json: async () => result };
+      }
+      return { ok: true, json: async () => ({}) };
+    },
+  });
+  await import(pathToFileURL(join(copy, "psy-widget.js")).href);
+  const root = body.children[0]?.querySelector("[data-psy-widget]");
+  if (!root) throw new Error(`окно не поднялось: ${folder}`);
+  const part = (selector) => root.querySelector(selector);
+  const messages = part(".psy-widget-messages");
+  const settle = () => new Promise((done) => later(done, 1));
+  const waiting = () => messages.children.length < 2 || "waiting" in messages.children[1].dataset;
+
+  // Вопрос с клавиатуры, а с { voice: true } — голосом: микрофон, слова, микрофон.
+  async function ask(question, { voice = false } = {}) {
+    messages.children.length = 0;
+    for (const list of Object.values(log)) list.length = 0;
+    if (voice) {
+      const mic = part(".psy-widget-mic");
+      mic.click();
+      microphone.fire("result", { resultIndex: 0, results: [Object.assign([{ transcript: question }], { isFinal: true })] });
+      mic.click();
+    } else {
+      part("#psy-widget-question").value = question;
+      part(".psy-widget-form").fire("submit");
+    }
+    for (let turn = 0; turn < 5000 && waiting(); turn += 1) await settle();
+    if (messages.children.length !== 2 || waiting()) throw new Error(`на «${question}» окно не ответило`);
+    const [, reply] = messages.children;
+    return {
+      text: words(reply),
+      // Первая фраза ответа: при опасности в ней 112.
+      first: words(reply.children[0]),
+      kind: reply.className.split(" ").at(-1),
+      links: links(reply),
+      status: part(".psy-widget-voice-status").textContent,
+      voiceButton: part(".psy-widget-voice-toggle").textContent,
+      ...structuredClone(log),
+    };
+  }
+  ask.pressVoice = () => part(".psy-widget-voice-toggle").click();
+  // Заявка из окна: поля — как их заполнил человек. Возвращает, что ушло и что он увидел.
+  ask.book = async (fields) => {
+    messages.children.length = 0;
+    log.booked.length = 0;
+    const form = part(".psy-widget-handoff");
+    form.fields = { requestKind: "specialist", requestedTime: "вечером", clientName: "Анна", consent: "yes", ...fields };
+    form.fire("submit");
+    await settle();
+    return { sent: structuredClone(log.booked), text: [form.querySelector(".psy-widget-handoff-status"), part(".psy-widget-handoff-status"), ...messages.children].map(words).filter(Boolean).join("\n") };
+  };
+  return ask;
+}

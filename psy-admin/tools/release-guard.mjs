@@ -38,7 +38,7 @@ export function auditRelease({ release, widget, contract, css }) {
   if (/psy-widget-evaluation-toggle|psy-widget-evaluation-content|60 проверочных вопросов/.test(widget)) {
     errors.push("в виджете остался старый проверочный интерфейс");
   }
-  if (!widget.includes("preparedQuestionCases")) errors.push("виджет не подключает 60 подготовленных вопросов");
+  if (!widget.includes("preparedQuestionCases")) errors.push("виджет не подключает меню «Частые вопросы»");
   if (!css.includes("width: min(520px, calc(100vw - 32px));")) errors.push("панель должна быть шириной 520px на десктопе");
   if (css.includes("width: min(360px, calc(100vw - 32px));")) errors.push("в CSS осталась устаревшая панель 360px");
   if (!css.includes("grid-template-columns: repeat(4, minmax(0, 1fr));")) errors.push("на десктопе должны быть четыре равные кнопки записи");

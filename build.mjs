@@ -2139,7 +2139,8 @@ const pageUrls = [
   ...courses.map((p) => p.courseFeed.mount),
   ...db.projects
     .flatMap((p) => p.links.map((l) => l.url))
-    .filter((url) => url.startsWith('/')),
+    // Витрина помощника — копия сайта чужого центра, от поиска она закрыта.
+    .filter((url) => url.startsWith('/') && !url.startsWith('/psy-admin/')),
 ];
 
 const today = qa.generated_at.slice(0, 10);

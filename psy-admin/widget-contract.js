@@ -1,11 +1,11 @@
-import { quickQuestions } from "./content.js?v=psy-widget-20261224-2";
-import { answerQuestion, crisisAnswer, noAnswer, standardFollowUp } from "./router.js?v=psy-widget-20261224-2";
+import { quickQuestions } from "./content.js?v=psy-widget-20261224-9";
+import { answerQuestion, createTalk, noAnswer, standardFollowUp, withAlarm } from "./router.js?v=psy-widget-20261224-9";
 
 export function preparedQuestionCases() {
   return quickQuestions.map(({ category, question }, index) => ({ id: `prepared-question-${index + 1}`, category, question }));
 }
 
-export function widgetPresentation(viewportWidth, voiceCapabilities, askedByVoice = false) {
+export function widgetPresentation(viewportWidth, voiceCapabilities) {
   const presentation = {
     mode: viewportWidth <= 620 ? "bottom-sheet" : "side-panel",
     minTouchTarget: 44,
@@ -105,6 +105,9 @@ export function createHandoffPayload(fields) {
   };
 }
 
+// Можно ли ответить по такому контакту: почта или телефон целиком, с кодом.
+export const reachable = (contact) => /^\S+@\S+\.\S+$/.test(contact) || contact.replace(/\D/g, "").length >= 10;
+
 // Ответ для озвучивания должен остаться кратким и не читать адреса ссылок.
 // Вопрос уходит в серверный помощник, но сервер не сохраняет его в базе или журнале.
 export function sanitizeSpokenText(rawText, linkLabels = []) {
@@ -138,9 +141,18 @@ export function sanitizeSpokenText(rawText, linkLabels = []) {
     .replace(/\s+/g, " ")
     .trim();
 
-  const sentences = text.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || [];
-  return (sentences[0] || text).trim().slice(0, 160);
+  // Столько целых фраз, сколько влезает в короткую реплику. «ул., д. 1» — не конец фразы.
+  const sentences = text.match(/[^]+?(?:[.!?…]+(?=\s+[А-ЯЁA-Z]|\s*$)|$)/g) || [];
+  let spoken = "";
+  for (const sentence of sentences) {
+    if (spoken && spoken.length + sentence.length > 200) break;
+    spoken += sentence;
+  }
+  return spoken.trim().slice(0, 320);
 }
+
+// Вслух сначала фраза про 112, если она есть, потом сам ответ.
+const spokenFor = ({ line = "", text }) => [line, text].map((part) => sanitizeSpokenText(part)).filter(Boolean).join(" ");
 
 // Запасной голос браузера — только когда для вопроса нет готовой записи
 // в voice-bank (resolveVoiceClip вернул пусто). Не подменяет живую запись,
@@ -155,40 +167,44 @@ export function configureSpeechUtterance(utterance) {
 // если текст заговорил отказом «я не могу…»: его правила центра не допускают.
 export function normalizeAssistantResult(result) {
   if (typeof result?.text !== "string" || !result.text) throw new Error("сервер не прислал ответа");
-  if (result.kind === "crisis") return present(crisisAnswer);
   const hasUnsafeRefusal = /(?:^|[.!?]\s*)(?:я\s+не\s+(?:могу|буду|имею|ставлю|провожу|стану)(?:\s|$|[,.!?;:—-])|по\s+одному\s+сообщению(?:\s|$|[,.!?;:—-]))/iu.test(result.text);
   const text = hasUnsafeRefusal ? noAnswer.text : result.text;
   return {
     kind: result.kind || "route",
     text,
-    spokenText: sanitizeSpokenText(text),
     sources: (result.sources || []).map((source) => ({ ...source, url: String(source.url || "/") })),
     ...(result.event ? { event: result.event } : {}),
-    followUp: standardFollowUp,
   };
 }
 
+// Готовый ответ окна. Вопрос-продолжение — только под законченным ответом о центре: под
+// тревогой, границей и «спросите администратора» он уводит от главного.
 const present = (answer) => ({
   ...answer,
-  sources: answer.url ? [{ url: answer.url, label: answer.linkText }] : [],
-  spokenText: sanitizeSpokenText(answer.text),
+  sources: answer.sources ?? (answer.url ? [{ url: answer.url, label: answer.linkText }] : []),
+  spokenText: answer.spokenText || spokenFor(answer),
+  ...(["fact", "route"].includes(answer.kind) && !answer.line && !/112|\+7|администратор/.test(answer.text) ? { followUp: standardFollowUp } : {}),
 });
 
-// Кто отвечает первым. Кризис и границы — само окно, сразу, и текст человека
-// остаётся в браузере. Всё остальное — сервер: send(question, signal) отдаёт его
-// ответ. Срок нужен, чтобы зависший сервер не держал человека без ответа.
-export async function resolveAnswer(question, { send, timeoutMs = 10000 }) {
-  const own = answerQuestion(question);
-  if (own !== noAnswer) return present(own);
+// Кто отвечает первым. Угроза жизни, тревожный разговор и границы — само окно, сразу, и
+// текст человека остаётся в браузере. Всё остальное — сервер: send({ question, lastTopic },
+// signal) отдаёт его ответ. Срок нужен, чтобы зависший сервер не держал человека без ответа.
+export async function resolveAnswer(question, { send, talk = createTalk(), timeoutMs = 10000 }) {
+  const own = answerQuestion(question, talk);
+  if (own) return present(own);
+  const { risk } = talk; // пока ждём сервер, человек может спросить другое
   const controller = new AbortController();
   let timer;
   const late = new Promise((_, reject) => {
     timer = setTimeout(() => { controller.abort(); reject(new Error("сервер не ответил в срок")); }, timeoutMs);
   });
   try {
-    return normalizeAssistantResult(await Promise.race([send(question, controller.signal), late]));
+    const result = await Promise.race([send({ question, ...(talk.topic ? { lastTopic: talk.topic } : {}) }, controller.signal), late]);
+    const answer = normalizeAssistantResult(result);
+    talk.topic = typeof result.topic === "string" ? result.topic : "";
+    return present(withAlarm(answer, talk, risk));
   } catch {
-    return present(noAnswer);
+    return present(withAlarm(noAnswer, talk, risk));
   } finally {
     clearTimeout(timer);
   }

@@ -155,7 +155,7 @@ try {
     const root = document.querySelector('[data-psy-widget]');
     const launcher = root.querySelector('.psy-widget-trigger');
     const voiceButtons = [...root.querySelectorAll('[data-voice-preview]')];
-    const stop = root.querySelector('[data-voice-stop]');
+    const voice = root.querySelector('.psy-widget-voice-toggle');
     return {
       marker: root.dataset.assistantHost,
       launcherText: launcher?.textContent.replace(/\\s+/g, ''),
@@ -166,8 +166,8 @@ try {
       launcherWidth: launcher.getBoundingClientRect().width,
       launcherHeight: launcher.getBoundingClientRect().height,
       voiceLabels: voiceButtons.map((button) => button.textContent.trim()),
-      stopText: stop?.textContent.trim(),
-      stopVisible: Boolean(stop && stop.getBoundingClientRect().width && stop.getBoundingClientRect().height),
+      voiceText: voice?.textContent.trim(),
+      voiceVisible: Boolean(voice && voice.getBoundingClientRect().width && voice.getBoundingClientRect().height),
       text: root.textContent,
       labels: [...root.querySelectorAll('.psy-widget-handoff label')].map((label) => label.firstChild.textContent.trim()).filter(Boolean),
       timeOptions: [...root.querySelectorAll('[name="requestedTime"] option')].length,
@@ -182,33 +182,36 @@ try {
   assert.ok(initial.launcherWidth >= 44 && initial.launcherWidth <= 160);
   assert.ok(initial.launcherHeight >= 44);
   assert.deepEqual(initial.voiceLabels, []);
-  assert.equal(initial.stopText, "Остановить голос");
-  assert.equal(initial.stopVisible, true);
+  assert.equal(initial.voiceText, "Включить голос", "без нажатия окно молчит");
+  assert.equal(initial.voiceVisible, true);
   assert.doesNotMatch(initial.text, /естественный голос|голос B|голос Б|голос C|голос В/i);
-  for (const label of ["Что вас интересует?", "К какому психологу хотите записаться?", "Желаемые дата и время", "Ваше имя", "Комментарий", "Телефон или e-mail"]) {
+  for (const label of ["Что вас интересует?", "К какому психологу? Можно не выбирать", "Желаемые дата и время", "Ваше имя", "Комментарий", "Телефон или e-mail"]) {
     assert.ok(initial.labels.includes(label), `в форме должна быть подпись «${label}»`);
   }
   assert.match(initial.text, /Я согласен передать указанный контакт администратору центра только для обработки этой заявки\./);
   assert.equal(initial.timeOptions, 0, "Желаемое время не должно изображать расписание слотами");
   assert.match(initial.text, /Для личных консультаций пока нет общего календаря свободных окон/);
 
-  const stopResult = await evaluate(`(async () => {
+  const toggled = await evaluate(`(() => {
     const root = document.querySelector('[data-psy-widget]');
     const mic = root.querySelector('.psy-widget-mic');
+    const voice = root.querySelector('.psy-widget-voice-toggle');
     const before = mic.getBoundingClientRect();
-    root.querySelector('[data-voice-stop]').click();
+    voice.click(); const on = voice.textContent;
+    voice.click(); const off = voice.textContent;
     const after = mic.getBoundingClientRect();
-    return { audioStops: window.__audioStops, speechStops: window.__speechStops, sameGeometry: before.width === after.width && before.height === after.height && before.x === after.x };
+    return { on, off, speechStops: window.__speechStops, sameGeometry: before.width === after.width && before.height === after.height && before.x === after.x };
   })()`);
-  assert.ok(stopResult.speechStops >= 1);
-  assert.equal(stopResult.sameGeometry, true);
+  assert.deepEqual([toggled.on, toggled.off], ["Выключить голос", "Включить голос"]);
+  assert.ok(toggled.speechStops >= 1);
+  assert.equal(toggled.sameGeometry, true);
 
   const listeningGeometry = await evaluate(`(() => {
     const mic = document.querySelector('.psy-widget-mic');
     const before = mic.getBoundingClientRect();
     mic.click();
     const active = mic.getBoundingClientRect();
-    document.querySelector('[data-voice-stop]').click();
+    mic.click();
     return { widthDelta: active.width - before.width, heightDelta: active.height - before.height, xDelta: active.x - before.x };
   })()`);
   assert.ok(Math.abs(listeningGeometry.widthDelta) < 0.01);
@@ -218,13 +221,21 @@ try {
   const spokenAnswer = await evaluate(`(async () => {
     const root = document.querySelector('[data-psy-widget]');
     const input = root.querySelector('#psy-widget-question');
-    input.value = 'Неподготовленный вопрос';
-    input.form.requestSubmit();
-    for (let attempt = 0; attempt < 40 && !window.__spokenTexts.length; attempt += 1) await new Promise((resolve) => setTimeout(resolve, 25));
-    const spoken = window.__spokenTexts.at(-1) || '';
+    const submit = async (question) => {
+      const before = root.querySelectorAll('.psy-widget-message.assistant').length;
+      input.value = question;
+      input.form.requestSubmit();
+      for (let attempt = 0; attempt < 80 && (root.querySelectorAll('.psy-widget-message.assistant').length === before || root.querySelector('[data-waiting]')); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 25));
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    };
+    await submit('Неподготовленный вопрос');
+    const typed = [...window.__spokenTexts];
+    root.querySelector('.psy-widget-voice-toggle').click();
+    await submit('Ещё один неподготовленный вопрос');
     window.__handoffNetworkRequests = [];
-    return { spoken, voice: window.__spokenVoices.at(-1) || '' };
+    return { typed, spoken: window.__spokenTexts.at(-1) || '', voice: window.__spokenVoices.at(-1) || '' };
   })()`);
+  assert.deepEqual(spokenAnswer.typed, [], "напечатанный вопрос получает ответ молча: рядом могут быть люди");
   assert.equal(spokenAnswer.spoken, "Ответ спокойно продолжим?");
   assert.doesNotMatch(spokenAnswer.spoken, /backspace|backslash|бэкспейс|обратный\s+слэш|escape|orion-center|\.com|\.ru|https?|[\\/\u0000-\u001f\u007f]/iu, "В объект озвучивания не должны попадать технические слова, controls или slash/backslash");
   assert.equal(spokenAnswer.voice, "", "Браузер должен сам выбрать голос; Milena нельзя назначать принудительно");
@@ -347,11 +358,12 @@ try {
     root.querySelector('[name="consent"]').checked = true;
     root.querySelector('.psy-widget-handoff').requestSubmit();
     for (let attempt = 0; attempt < 40 && !root.querySelector('.psy-widget-message.success'); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 25));
-    return { receipt: root.querySelector('.psy-widget-message.success')?.textContent || '', formHidden: root.querySelector('.psy-widget-handoff').hidden, inbox: window.__psyAdminTestInbox, networkRequests: window.__handoffNetworkRequests };
+    return { receipt: root.querySelector('.psy-widget-message.success')?.textContent || '', formHidden: root.querySelector('.psy-widget-handoff').hidden, status: root.querySelector('.psy-widget-handoff-status').textContent, inbox: window.__psyAdminTestInbox, networkRequests: window.__handoffNetworkRequests };
   })()`);
   assert.match(handoff.receipt, /Заявка отправлена/);
   assert.match(handoff.receipt, /ORION-RECEIPT/);
   assert.equal(handoff.formHidden, true);
+  assert.equal(handoff.status, "", "открывший форму снова не видит «Отправляем…» от прошлой заявки");
   assert.equal(handoff.inbox, undefined);
   assert.equal(handoff.networkRequests.length, 1);
   assert.equal(handoff.networkRequests[0].method, "POST");
@@ -383,15 +395,14 @@ try {
   assert.equal(rejectedHandoff.specialist, "Смирнова Юлия Сергеевна");
   assert.equal(rejectedHandoff.networkCount, 2);
 
-  const stickyStop = await evaluate(`(() => {
+  const stickyVoice = await evaluate(`(() => {
     const panel = document.querySelector('.psy-widget-panel');
-    const stop = document.querySelector('[data-voice-stop]');
     panel.scrollTop = panel.scrollHeight;
     const panelBox = panel.getBoundingClientRect();
-    const stopBox = stop.getBoundingClientRect();
-    return stopBox.top >= panelBox.top && stopBox.bottom <= panelBox.bottom;
+    const voiceBox = document.querySelector('.psy-widget-voice-toggle').getBoundingClientRect();
+    return voiceBox.top >= panelBox.top && voiceBox.bottom <= panelBox.bottom;
   })()`);
-  assert.equal(stickyStop, true, "Стоп должен оставаться видимым после прокрутки панели");
+  assert.equal(stickyVoice, true, "кнопка голоса остаётся видимой после прокрутки панели");
 
   if (process.env.PSY_WIDGET_SCREENSHOT) {
     const shot = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
@@ -401,13 +412,13 @@ try {
   await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   const mobile = await evaluate(`(() => {
     const root = document.querySelector('[data-psy-widget]');
-    const stop = root.querySelector('[data-voice-stop]').getBoundingClientRect();
+    const voice = root.querySelector('.psy-widget-voice-toggle').getBoundingClientRect();
     const mic = root.querySelector('.psy-widget-mic').getBoundingClientRect();
     const launcher = root.querySelector('.psy-widget-trigger');
     return {
       overflow: document.documentElement.scrollWidth - innerWidth,
-      stopWidth: stop.width,
-      stopHeight: stop.height,
+      voiceWidth: voice.width,
+      voiceHeight: voice.height,
       micWidth: mic.width,
       micHeight: mic.height,
       launcherWidth: launcher.getBoundingClientRect().width,
@@ -416,7 +427,7 @@ try {
     };
   })()`);
   assert.ok(mobile.overflow <= 1);
-  assert.ok(mobile.stopWidth >= 44 && mobile.stopHeight >= 44);
+  assert.ok(mobile.voiceWidth >= 44 && mobile.voiceHeight >= 44);
   assert.ok(mobile.micWidth >= 44 && mobile.micHeight >= 44);
   assert.ok(mobile.launcherWidth >= 44 && mobile.launcherWidth <= 160);
   assert.ok(mobile.launcherHeight >= 44);
