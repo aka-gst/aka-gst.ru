@@ -120,6 +120,8 @@ for (const [dir, files] of [['ps5-media', ps5], ['krutoe-media', krut]]) {
   let v = readFileSync(path.join(src, 'vse-igry.html'), 'utf8');
   v = zamena(v, 'vse-igry', '<a class="nav" href="https://aka-gst.ru/">', '<a class="nav" href="/">');
   v = v.replaceAll('"i": "ps5-media/', '"i": "/ps5-media/').replaceAll('"i": "vse-media/', '"i": "/vse-media/');
+  // VOIDWING в списке не показываем (Сергей 24.12): игра сырая. Убрать строку, когда будет готова.
+  v = v.replace(/\{"k": "voidwing"[^}]*\}, /, '');
   const VSE = [...v.matchAll(/"i": "\/vse-media\/([a-z0-9-]+\.jpg)"/g)].map((m) => m[1]);
   if (VSE.length < 10) throw new Error(`ps5-glavnaya: vse-igry: кадров ${VSE.length}`);
   mkdirSync(path.join(root, 'vse-igry'), { recursive: true });
