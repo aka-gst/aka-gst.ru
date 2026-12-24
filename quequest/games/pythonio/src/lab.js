@@ -9,16 +9,16 @@ else
     const scenarios = [
         { id: 'rush', name: 'Ярмарка фотографий', tag: 'СКОРОСТЬ', client: 'Ася', chapter: 0, demand: 2.2, seed: 1707, seconds: 60,
             story: 'Фотографий больше, чем успевает один компьютер. Найди способ выдавать больше готового, а не просто хранить длиннее очередь.',
-            hint: 'Сравни одну фотомашину, вторую подключённую и улучшение первой. Накопитель не ускоряет распознавание.', goals: [{ key: 'auto', target: 32, label: 'Не меньше 32 готовых' }, { key: 'rejected', target: 0, max: true, label: 'Без возвратов' }] },
+            hint: 'Сравни одну машину «Фото → карточка», вторую рядом и улучшение первой. «Очередь» хранит файлы, но не ускоряет.', goals: [{ key: 'auto', target: 32, label: 'Не меньше 32 готовых' }, { key: 'rejected', target: 0, max: true, label: 'Без возвратов' }] },
         { id: 'mixed', name: 'Два языка лавки', tag: 'РАЗВЕТВЛЕНИЕ', client: 'Марк', chapter: 1, demand: 1.6, seed: 2718, seconds: 60,
             story: 'Половина карточек — фото, половина — текст. Одна лишняя строка правила может остановить оба потока. Раздели работу и сохрани баланс.',
-            hint: 'У каждой ветки свой обработчик и путь на выдачу. Первое подходящее правило имеет приоритет.', goals: [{ key: 'auto', target: 38, label: 'Не меньше 38 карточек' }, { key: 'image', target: 14, label: 'Хотя бы 14 фото' }, { key: 'text', target: 14, label: 'Хотя бы 14 текстов' }, { key: 'rejected', target: 0, max: true, label: 'Без возвратов' }] },
+            hint: 'У каждой ветки свой обработчик и путь в «Готово». Решает первая подходящая строка доски: посмотри, что она забирает.', goals: [{ key: 'auto', target: 38, label: 'Не меньше 38 карточек' }, { key: 'image', target: 14, label: 'Хотя бы 14 фото' }, { key: 'text', target: 14, label: 'Хотя бы 14 текстов' }, { key: 'rejected', target: 0, max: true, label: 'Без возвратов' }] },
         { id: 'archive', name: 'Архив без ошибок', tag: 'НАДЁЖНОСТЬ', client: 'Вера', chapter: 3, demand: 1.3, seed: 3011, seconds: 60,
             story: 'Эти семейные записи должны быть проверены. Быстро отправить непроверенное — не значит выполнить работу. Построй надёжный маршрут.',
-            hint: 'После обоих обработчиков нужна проверка. Убери прямые обходные линии к выдаче.', goals: [{ key: 'checked', target: 25, label: '25 проверенных карточек' }, { key: 'rejected', target: 0, max: true, label: 'Ни одного возврата' }] },
+            hint: 'После обоих обработчиков нужна «Проверка». Прямые линии в «Готово» убери: нажми на машину, потом × рядом с линией.', goals: [{ key: 'checked', target: 25, label: '25 проверенных карточек' }, { key: 'rejected', target: 0, max: true, label: 'Ни одного возврата' }] },
         { id: 'repeats', name: 'Знакомые лица', tag: 'ПЕРЕИСПОЛЬЗОВАНИЕ', client: 'Лида', chapter: 4, demand: 2.2, seed: 4409, seconds: 60,
             story: 'Одинаковые фото и тексты возвращаются. Сократи повторную работу. Но в начале каждого опыта память пуста: один раз всё-таки придётся обработать.',
-            hint: 'Память ставится перед разбором. Новые файлы — обработчикам; знакомые — сразу на выдачу.', goals: [{ key: 'auto', target: 65, label: '65 готовых карточек' }, { key: 'hits', target: 35, label: '35 результатов из памяти' }, { key: 'unitCost', target: 1.1, max: true, label: 'Не дороже 1,1 монеты за сданную' }] }
+            hint: '«Память» стоит до развилки. Новые файлы от неё идут к обработчикам, знакомые — короткой линией сразу в «Готово».', goals: [{ key: 'auto', target: 65, label: '65 готовых карточек' }, { key: 'hits', target: 35, label: '35 результатов из памяти' }, { key: 'unitCost', target: 1.1, max: true, label: 'Не дороже 1,1 монеты за сданную' }] }
     ];
     function scenario(id) { const c = scenarios.find(c => c.id === id); if (!c)
         throw Error('Неизвестное испытание.'); return c; }
@@ -45,11 +45,11 @@ else
             if (n.type === 'out') {
                 output++;
                 if (n.id !== 'out' || n.level !== 1)
-                    bad('Неверная выдача.');
+                    bad('Неверное «Готово».');
             }
         }
         if (input !== 1 || output !== 1)
-            bad('Нужны ровно один вход и одна выдача.');
+            bad('Нужны ровно один «Приём файлов» и одно «Готово».');
         for (let i = 0; i < p.nodes.length; i++)
             for (let j = 0; j < i; j++)
                 if (Math.abs(p.nodes[i].x - p.nodes[j].x) < 132 && Math.abs(p.nodes[i].y - p.nodes[j].y) < 112)
@@ -126,7 +126,7 @@ else
         if (s.time < c.seconds - .00001 || s.time > c.seconds + .051)
             throw Error('Сначала закончи ровно минуту испытания.');
         const q = s.progress[c.chapter], latencies = s.recent.map(r => r.latency).sort((a, b) => a - b);
-        const r = { format: 'zhivoy-tsekh.trial/1', scenario: id, seed: c.seed, seconds: c.seconds, offered: s.feed?.offered || s.nextJob - 1, auto: s.total.auto, image: q.image, text: q.text, checked: q.checked, rejected: s.total.rejected, hits: q.hits,
+        const r = { format: 'zhivoy-tsekh.trial/1', scenario: id, seed: c.seed, seconds: c.seconds, offered: s.feed?.offered || s.nextJob - 1, auto: s.total.auto, image: q.image, text: q.text, checked: q.checked, rejected: s.total.rejected + (s.total.stray || 0), hits: q.hits,
             processingCost: s.total.cost, unitCost: s.total.auto ? +(s.total.cost / s.total.auto).toFixed(3) : null,
             investment: investment(s), machines: s.nodes.length - 2, backlog: E.inFlight(s), quality: s.total.auto + s.total.rejected ? Math.round(100 * s.total.auto / (s.total.auto + s.total.rejected)) : null,
             meanSeconds: latencies.length ? +(latencies.reduce((a, b) => a + b, 0) / latencies.length).toFixed(2) : null,
@@ -141,6 +141,9 @@ else
         p.nodes.push({ id: 'n3', type: 'writer', x: 660, y: 580, level: 1 });
         p.links.push({ from: 'n1', to: 'n3' }, { from: 'n3', to: 'out' });
         p.rules[1] = { condition: 'text', action: 'writer' };
-    } return p; }
+    }
+        // «Одна лишняя строка правила» of the story stands on the board: without it the first measure passes by itself.
+        if (id === 'mixed') p.rules = [{ condition: 'all', action: 'photo' }, ...p.rules.slice(0, 3)];
+        return p; }
     return { scenarios, scenario, capture, readBlueprint, prepare, result, compare, template, investment };
 });

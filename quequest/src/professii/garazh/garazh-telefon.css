@@ -1,0 +1,63 @@
+/* Ноутбук Вити на телефоне: правило, причина отказа и «ПРОВЕРИТЬ НОЧЬЮ» на одном экране, без прокрутки (24.12, приёмка).
+   Раньше такая раскладка была только у каталога «Открыть всё» (vybor/demo-hub-host.css): он грузится позже и остаётся главнее. */
+@media(max-width:760px),(max-height:500px){
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"]{overflow:hidden}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-controls{overflow:visible;padding:0}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage{box-sizing:border-box;margin:0 auto}
+  body #careerStage .garage-ui{height:100%;min-height:0;gap:4px}
+  body #careerStage .garage-tabs{display:flex;gap:4px;flex:0 0 44px;background:#0b0e10}
+  body #careerStage .garage-tabs button{flex:1 1 auto;padding:0 3px;min-height:44px;border:1px solid #ffffff1a;border-radius:8px;background:#0e1316;color:#c9d9cf;font:800 14px ui-monospace,monospace;letter-spacing:0}
+  body #careerStage .garage-tabs button[aria-selected="true"]{border-color:#ffc857;color:#ffc857;background:#1a140a}
+  body #careerStage #garageCodeLabel{display:none}
+  body #careerStage .garage-code{min-height:0}
+  body #careerStage .garage-chips{gap:4px;margin:0}
+  body #careerStage .garage-code .code-editor{flex:1 1 0;min-height:60px;margin-top:4px}
+  body #careerStage .garage-code textarea{min-height:60px!important;height:100%;box-sizing:border-box;padding:6px 8px;font-size:14px;line-height:1.35}
+  body #careerStage .garage-pick textarea{height:96px;min-height:96px!important;padding:4px 8px;font-size:14px;line-height:1.3;box-sizing:border-box}
+  body #careerStage .garage-pick .code-editor{min-height:0}
+  body #careerStage .garage-factory{margin:0;padding:6px 10px;line-height:1.35}
+  body #careerStage .garage-lint{margin:4px 0 0;font-size:14px;line-height:1.2}
+  body #careerStage .garage-to-code{display:block;margin-top:8px;min-height:44px;width:100%;border:1px solid #ffc857;border-radius:8px;background:#2a2010;color:#ffc857;font:900 14px ui-monospace,monospace}
+  /* одна вкладка — одно дело */
+  body #careerStage:not([data-gtab="story"]) .garage-story{display:none}
+  body #careerStage:is([data-gtab="story"],[data-gtab="log"],[data-gtab="result"]) :is(.garage-code,.garage-pick){display:none}
+  body #careerStage:not([data-gtab="words"]) .garage-legend{display:none}
+  body #careerStage[data-gtab="words"] :is(.garage-chips,.code-editor,.garage-pick){display:none}
+  body #careerStage:not([data-gtab="log"]) .garage-sniffer{display:none}
+  body #careerStage:is([data-gtab="log"],[data-gtab="result"]) .garage-ui{height:44px}
+  body #careerStage:not([data-gtab="result"]):not([data-gtab="story"]) #careerResult{display:none}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] #careerResult{max-height:none;overflow:visible;line-height:1.3}
+}
+@media(max-width:760px){
+  body #careerStage:has(.garage-ui[data-phase="pick"]) .garage-pick small{letter-spacing:0;font-size:13px}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage{height:calc(100dvh - var(--corner-top) - 8px)}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] #careerVisual .career-preview{width:auto;max-width:100%;height:clamp(110px,calc(100dvh - 600px),200px)}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage[data-gtab="log"]{grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"surface" "head" "controls" "visual" "run"}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage[data-gtab="log"] .garage-sniffer{max-height:none;min-height:0}
+  body #careerStage[data-gtab="log"] .career-preview{display:none}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage[data-gtab="result"]{grid-template-rows:auto auto auto auto auto minmax(0,1fr);grid-template-areas:"surface" "head" "visual" "controls" "result" "run"}
+  body #careerStage[data-gtab="result"] #careerRun{align-self:start}
+}
+/* Боком: сцена слева, правило справа; ряд «НА САЙТ · ЗВУК · ГЛАВЫ» стоит над правой половиной, слева в той же строке — «ВЫНЫРНУТЬ». */
+@media(min-width:761px) and (max-height:500px){
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"]{padding:6px!important}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage{height:calc(100dvh - 12px);width:100%;max-width:none;padding:6px 8px;gap:6px 10px;grid-template-columns:minmax(0,36fr) minmax(0,64fr);
+    grid-template-rows:48px minmax(0,1fr) 46px;grid-template-areas:"surface surface" "visual controls" "visual run"}
+  body #careerStage .career-stage__head{display:none}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] #careerVisual{justify-content:start}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] #careerVisual .career-preview{width:100%;height:auto}
+  body #careerStage[data-gtab="log"] .career-preview{display:none}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage[data-gtab="story"] #careerResult{display:none}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage[data-gtab="log"]{grid-template-areas:"surface surface" "controls controls" "visual visual" "run run";grid-template-rows:48px 44px minmax(0,1fr) 46px}
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage[data-gtab="result"]{grid-template-areas:"surface surface" "visual controls" "visual result" "visual run";grid-template-rows:48px 44px minmax(0,1fr) 46px}
+  body #careerStage .garage-chips button{padding:2px 4px;letter-spacing:-.02em}
+  body #careerStage #careerVisual{align-self:start}
+  /* ночь 3: прошивка «ТИСКОВ» и свой приём рядом, сцена на это время уступает место */
+  body #careerWorlds[data-realm="vehicle"][data-inside="vehicle"] .career-stage[data-gtab="code"]:has(.garage-ui[data-phase="pick"]){grid-template-areas:"surface surface" "controls controls" "run run"}
+  body #careerStage[data-gtab="code"]:has(.garage-ui[data-phase="pick"]) #careerVisual{display:none}
+  body #careerStage[data-gtab="code"] .garage-ui[data-phase="pick"] .garage-pick{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-auto-flow:column;gap:4px 10px}
+  body #careerStage .garage-pick .garage-picked{grid-column:1/-1;grid-row:3}
+  body #careerStage .garage-pick>small:first-of-type,body #careerStage .garage-factory{grid-column:1}
+  body #careerStage .garage-story{padding:6px 10px;line-height:1.25}
+  body #careerStage .garage-to-code{margin-top:4px}
+}

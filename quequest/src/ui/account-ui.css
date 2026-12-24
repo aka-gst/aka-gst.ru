@@ -3,10 +3,12 @@
 .akk-slot{display:flex;justify-content:center}
 .akk-slot[hidden]{display:none}
 .akk-slot--title{margin-top:10px}
-.akk-pill{display:inline-flex;align-items:baseline;gap:8px;min-height:40px;padding:6px 14px;border:1px solid #64e9ff66;border-radius:999px;background:#0b1013e6;color:#eef1ed;font:800 14px/1.2 ui-monospace,monospace;letter-spacing:.06em;cursor:pointer;white-space:nowrap;max-width:100%}
+/* 24.12: only the live site has accounts — there the start card was 58 px over 844×390; its place is the card's empty corner */
+@media (max-height:520px) and (orientation:landscape){.start-panel .akk-slot--title{position:absolute;right:16px;top:12px;margin:0}}
+.akk-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid #64e9ff66;border-radius:999px;background:#0b1013e6;color:#eef1ed;font:800 14px/1.2 ui-monospace,monospace;letter-spacing:.06em;cursor:pointer;white-space:nowrap;max-width:100%}
 .akk-pill[hidden]{display:none}
 .akk-pill b{color:#ffc857;font-weight:900}
-.akk-pill small{font-size:14px;color:#a9b3b0;letter-spacing:0;font-family:system-ui,sans-serif;font-weight:600}
+.akk-pill small,.start-panel .akk-pill small{margin:0;font-size:14px;color:#a9b3b0;letter-spacing:0;font-family:system-ui,sans-serif;font-weight:600}
 .akk-pill[data-user="true"] b{color:#fff}
 .akk-pill[data-user="true"] small{color:#8ff0a6}
 .akk-pill[data-warn="true"] small{color:#ffc857}

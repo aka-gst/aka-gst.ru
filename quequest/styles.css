@@ -542,7 +542,15 @@ textarea:focus-visible {
 .start-panel, .story-beat { position: absolute; z-index: 9; width: min(560px, calc(100% - 28px)); max-height: calc(100dvh - 150px); overflow-y: auto; touch-action: pan-y; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #0b1522f5; border: 1px solid #76dffb80; border-radius: 14px; padding: clamp(20px, 3vw, 34px); box-shadow: 0 30px 100px #000b; }
 .start-panel h2, .story-beat h2 { margin: 8px 0 18px; font-size: clamp(27px, 3.5vw, 46px); line-height: 1.04; color: #f7eedb; }
 .start-panel p, .story-beat p { font-size: 17px; line-height: 1.5; color: #c0ceda; }
-.start-panel small { display: block; margin-top: 16px; color: #a3bccb; line-height: 1.4; }
+.start-panel small { display: block; margin-top: 16px; color: #cfdde6; font-size: 15px; line-height: 1.4; }
+/* 15.12 · Сергей: «не понимаю в чём разница» — two equal buttons side by side, a line under each: what waits there */
+.start-vybor { display: flex; gap: 10px; margin-top: 12px; }
+.start-vybor__k { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; }
+.start-vybor__k .run-code { margin-top: 0; display: flex; align-items: center; justify-content: center; min-height: 48px; box-sizing: border-box; text-align: center; text-decoration: none; padding: 10px 8px; letter-spacing: .06em; white-space: nowrap; }
+.start-panel .start-vybor__k small { margin-top: 6px; font-size: 13px; line-height: 1.3; color: #cfdde6; }
+.run-code--vtor { background: #6fd3ff; }
+.start-vsyo { display: flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0 12px; border: 1px dashed #6b7c86; border-radius: 6px; color: #cfdde6; font-size: 13px; text-decoration: none; }
+@media (max-height: 500px) { .start-vsyo { position: absolute; right: 16px; top: 58px; max-width: 236px; margin: 0; } }   /* 24.12: a phone on its side, a local copy: the first screen scrolled by 38 px */
 .start-panel .start-panel__pitch { margin: 0 0 10px; font: 900 15px/1.25 ui-monospace, monospace; letter-spacing: .04em; color: #ffc857; }   /* 27.11: what the game teaches, first */
 .story-beat { z-index: 11; }
 /* 20.x (Сергей 22.10 «каэш мешает»): bottom-right like Doom's ammo, not between the fists */
@@ -647,8 +655,10 @@ textarea:focus-visible {
   .comic-copy h2 { font-size: 24px; }
   .comic-copy p { font-size: 13px; }
   .start-panel, .story-beat { max-height: calc(100dvh - 90px); top: 55%; }
+  .start-panel { padding-block: 14px; }
   .start-panel h2, .story-beat h2 { font-size: 26px; }
   .start-panel p, .story-beat p { font-size: 14px; margin: 8px 0; }
+  .start-panel small { font-size: 14px; margin-top: 8px; }
   .machine { width: 52%; height: 100%; padding: 12px; }
   .machine h2, .machine-clue { display: none; }
   .signal-builder { margin-top: 6px; padding: 9px; }
@@ -1434,12 +1444,13 @@ textarea:focus-visible {
 .fp-world__say[hidden]{display:none}
 .fp-world__say b{display:block;color:#ffc857;font-size:11px;letter-spacing:.12em}
 .fp-world[data-era="wolf"] .fp-world__say,.fp-world[data-era="doom"] .fp-world__say{font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.04em}
+.fp-world[data-era] .fp-world__say[data-dlinno="1"]{text-transform:none;letter-spacing:0}   /* a long evening report reads in normal case (игроки A⁵, C⁵) */
+.fp-world__say code{font:inherit;letter-spacing:0;text-transform:none}   /* игрок 40: «МЕН» — code keeps its case */
 .fp-world[data-era="hl"] .fp-world__say b,.fp-world[data-era="hl"] .fp-world__say{border-color:#ff9a28}.fp-world[data-era="hl"] .fp-world__say b{color:#ff9a28}
 .fp-world__prompt{position:relative;max-width:100%;padding:10px 16px;border:1px solid #ffffff22;border-radius:6px;background:#080a0cbd;color:#c9d2cf;font:900 11px ui-monospace,monospace;letter-spacing:.06em;text-align:center;pointer-events:none;backdrop-filter:blur(4px)}
 .fp-world__prompt[data-hot="true"]{border-color:#ffc857;background:#21190bd9;color:#ffe7a1;box-shadow:0 0 28px #ffc8572e}
 .fp-world__prompt[hidden]{display:none}
-.fp-world__control{position:absolute;z-index:3;left:50%;bottom:1.6%;transform:translateX(-50%);margin:0;color:#7f898f;font:9px ui-monospace,monospace;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}
-.fp-world:not([data-phase="walk"]) .fp-world__control,.fp-world:not([data-phase="walk"]) .fp-world__hud,.fp-world:not([data-phase="walk"]) .fp-world__leave{opacity:0;transition:opacity .3s}
+.fp-world:not([data-phase="walk"]) .fp-world__hud,.fp-world:not([data-phase="walk"]) .fp-world__leave{opacity:0;transition:opacity .3s}
 /* The home PC's desktop: DOS → Windows 95 → XP-ish by era. */
 .fp-world__menu{position:absolute;z-index:4;left:50%;top:50%;width:min(720px,calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;transform:translate(-50%,-50%);padding:0 0 14px;border:2px solid #c0c0c0;background:#0000a8;color:#e8e8e8;font:15px/1.45 ui-monospace,monospace;box-shadow:0 30px 90px #000d}
 .fp-world__menu[hidden]{display:none}
@@ -1455,6 +1466,9 @@ textarea:focus-visible {
 .fp-world__menu[data-os="xp"]{background:linear-gradient(160deg,#245edb,#3a8cf0 60%,#5fb0ff);border:0;border-radius:10px;overflow:hidden;font-family:system-ui,sans-serif}
 .fp-world__menu[data-os="xp"] header{background:linear-gradient(#0a246a,#3a6ea5);color:#fff}
 .fp-menu__engine{padding:10px 14px}
+/* reshatel 04.12 (1512×860): the home PC's buttons broke one word per line and «Один раз…» lay over «ОПЛАТИТЬ» — title and note stack. */
+.fp-menu__list button{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.fp-menu__list button>b,.fp-menu__list button>small{display:block;position:static;width:auto;max-width:100%;white-space:normal}
 .fp-menu__engine p{margin:6px 0}
 .fp-menu__learn{color:#ffe7a1}
 .fp-menu__ladder{margin:8px 0;padding-left:22px}
@@ -1470,7 +1484,7 @@ textarea:focus-visible {
 .fp-world__upgrade em{color:#9fe8ff;font:900 12px ui-monospace}
 .fp-world__upgrade p{margin:8px 0 0;color:#d6dbd8}
 @keyframes fpUpgrade{from{transform:translate(-50%,-30px) scale(1.2);opacity:0}to{transform:translateX(-50%);opacity:1}}
-@media(max-width:760px){.fp-world__hud b{font-size:10px;max-width:calc(100vw - 150px)}.fp-world__control{display:none}.fp-world__bottom{bottom:calc(var(--bar) + 8px)}.fp-world__say{font-size:13px}}
+@media(max-width:760px){.fp-world__hud b{font-size:10px;max-width:calc(100vw - 150px)}.fp-world__bottom{bottom:calc(var(--bar) + 8px)}.fp-world__say{font-size:13px}}
 /* Inside the program: the professions stage, full size, as the world you
    dived into -- neon grid, and CRT scanlines in the early eras. */
 .career-surface{min-height:44px;padding:0 16px;border:1px solid #64e9ff;border-radius:6px;background:#08262e;color:#bff8ff;font:900 11px ui-monospace,monospace;letter-spacing:.06em}
@@ -1522,15 +1536,16 @@ body:has(#fpWorld[data-screen="crt-green"]) .career-worlds[data-dive="true"] .co
 .fp-world[data-era="wolf"] .fp-ar,.fp-world[data-era="doom"] .fp-ar{border-width:2px;border-radius:0;background-image:repeating-linear-gradient(0deg,#00000033 0 1px,transparent 1px 3px);text-transform:uppercase}
 .fp-world[data-era="hl"] .fp-ar{border-radius:2px;border-color:#ffa83299;font-family:system-ui,sans-serif}
 .fp-world[data-era="hl"] .fp-ar .code-editor textarea{font-family:ui-monospace,monospace}
-.fp-world[data-editor] .fp-world__control{display:none}
 @keyframes arIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
 @media(max-width:760px){.fp-ar{left:12px;right:12px;width:auto;top:auto;bottom:calc(var(--bar) + 8px);transform:none;max-height:min(70%,calc(100% - 100px))}.fp-ar__brief{font-size:12px}.fp-world__ar{top:auto;bottom:calc(var(--bar) + 110px)}}
 @media(prefers-reduced-motion:reduce){.fp-ar{animation:none}}
 /* 27.11 night: the corner row (.corner-tools, z 150, 44 px tall from max(14px, safe-top)) stays on top; the world's HUD, ВЫЙТИ and AR button sit below it, not under it. */
 .fp-world{--below-corner:calc(max(14px,env(safe-area-inset-top)) + 54px)}
 /* After day 1 the row grows ПОЛИГОН · ДЫРА and wraps to two rows on a phone (44 + 4 + 44): СПАТЬ И НА РАБОТУ lay under ЗАНОВО (Fable 27.11). */
-@media(max-width:759px){html[data-day1-done] .fp-world,html.tester .fp-world{--below-corner:calc(max(14px,env(safe-area-inset-top)) + 102px)}}
+@media(max-width:759px){html.tester .fp-world{--below-corner:calc(max(14px,env(safe-area-inset-top)) + 102px)}}
 .fp-world__hud,.fp-world__leave{top:var(--below-corner)}
+.fp-world__leave[data-dalshe]{min-height:44px;border-color:#ffc857;background:#ffc857;color:#151008;font-size:14px}
+@media(max-width:760px){.fp-world:has([data-dalshe]) .fp-world__hud b{display:none}}   /* the engine line lay under the button */
 .fp-world__ar{top:calc(var(--below-corner) + 48px)}
 @media(max-width:760px){.fp-world__ar{top:auto}}
 .touch .touch__look{top:max(18%,calc(var(--corner-clear,max(14px,env(safe-area-inset-top)) + 54px) + 48px))}   /* the look strip must not lie over the world's ВЫЙТИ (it ends 48 px below the corner row) */
@@ -1539,3 +1554,47 @@ body:has(#fpWorld[data-screen="crt-green"]) .career-worlds[data-dive="true"] .co
 .game[data-scene="automation"] .income-toast{left:clamp(16px,5vw,76px);top:236px;transform:none;transform-origin:left top;width:auto;padding:8px 14px;text-align:left}
 .game[data-scene="automation"] .income-toast b{font-size:clamp(28px,3.4vw,40px)}
 @media (max-width:759px){.game[data-scene="automation"] .income-toast{top:auto;bottom:calc(30% + 70px)}}
+/* 04.12 · Вика's morning (src/professii/ceh/vika-utro.js): one screen, no scroll — face and title, the hall, her words, НА РАБОТУ. */
+.vika-utro{position:absolute;inset:0;z-index:140;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:10px;padding:calc(max(14px,env(safe-area-inset-top)) + 58px) clamp(12px,4vw,48px) 16px;background:#050a12;color:#eafaff}
+.vika-utro[hidden]{display:none}
+.vika-utro header{display:flex;gap:14px;align-items:center}
+.vika-utro header .vika-face{width:72px;height:60px;flex:0 0 auto}
+.vika-utro small{color:#7ceaff;font:800 12px Menlo,Consolas,monospace;letter-spacing:.08em}
+.vika-utro h2{margin:2px 0 0;font-size:clamp(20px,3vw,30px)}
+.vika-utro__hall{width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated;border:1px solid #64dfff55;border-radius:8px;background:#0b1622}
+/* 24.12 · the night's count and money by the crate, against what the evening promised */
+.vika-utro__schet{margin:0 0 0 auto;text-align:right;font:800 clamp(15px,2.2vw,22px)/1.15 system-ui;color:#eafaff;font-variant-numeric:tabular-nums;white-space:nowrap}.vika-utro__schet span{color:#8dff9a}.vika-utro__schet small{display:block;color:#9fd8ff;font:700 13px system-ui;letter-spacing:0}.vika-utro__schet[data-stoit="true"] b{color:#ff8a7a}
+.vika-utro__say{margin:0;font-size:clamp(15px,2vw,18px);line-height:1.4;min-height:2.8em}
+.vika-utro button{justify-self:end;min-height:48px;padding:0 22px;border:1px solid #7ceaff;border-radius:10px;background:#0e2a36;color:#eafaff;font:800 16px system-ui;cursor:pointer}
+@media (max-width:759px){.vika-utro{padding-top:calc(max(14px,env(safe-area-inset-top)) + 110px)}.vika-utro button{justify-self:stretch}}
+.vika-utro__uchi{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;border:1px solid #ffcb6b88;border-radius:10px;background:#1a1606}.vika-utro__uchi[hidden]{display:none}.vika-utro__uchi em{flex-basis:100%;font:700 13px system-ui;color:#ffcb6b;font-style:normal}.vika-utro .vika-utro__gotovo{background:#ffcb6b;border-color:#ffcb6b;color:#1a1206;box-shadow:0 0 0 3px #ffcb6b55}
+.vika-utro__uchi code{font:700 15px Menlo,Consolas,monospace;color:#eafaff}.vika-utro__uchi b{color:#ffcb6b}.vika-utro__uchi span{display:flex;gap:8px}.vika-utro .vika-utro__uchi button{justify-self:auto;min-height:44px;padding:0 14px;font:700 15px Menlo,Consolas,monospace;border-color:#ffcb6b}.vika-utro .vika-utro__uchi button[aria-pressed="true"]{background:#6b5410}
+.vika-utro__btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.vika-utro__btns [data-vu="snova"]{background:transparent;border-color:#7ceaff88}
+@media (max-width:759px){.vika-utro__btns button{flex:1}}
+/* 14.12 · while the night replays: the replay button counts crates and waits, НА РАБОТУ is dim (still a way out). */
+.vika-utro__btns [data-vu="snova"]:disabled{cursor:default;color:#9fd8ff;border-style:dashed;font-variant-numeric:tabular-nums}.vika-utro[data-idyot] [data-vu="dalshe"]{opacity:.55}
+@media (max-height:500px){.vika-utro{padding-top:calc(max(10px,env(safe-area-inset-top)) + 52px);gap:6px}.vika-utro header .vika-face{width:44px;height:36px}.vika-utro h2{font-size:18px}}
+/* 04.12 · the evening monitor in «ЗАВТРА»: Вика's rule and what she does with white · red · white, one line. */
+.pay__vika code{color:#eafaff;font:700 14px Menlo,Consolas,monospace}
+.pay__vika p{margin:2px 0}
+.pay__bloki{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pay__bloki span{color:#9fd8ff;font-weight:700}
+.pay__bloki button{min-height:44px;padding:0 10px;border:1px solid #64dfff88;border-radius:8px;background:#0e2a36;color:#eafaff;font:700 14px Menlo,Consolas,monospace;cursor:pointer}
+.pay__bloki button[aria-pressed="true"]{background:#1f6f86;border-color:#ffcb6b;color:#fff}
+.pay__vika-kod code{white-space:nowrap}
+@media (max-width:480px),(max-height:500px){.pay__vika-lbl{display:none}}
+/* 13.12 · a phone: the two-colour line (`or`) is wider than the card — it shows as Python does, on two lines. */
+.pay__bloki--utro{color:#9fd8ff;font-weight:700;min-height:0}
+@media (max-width:480px),(max-height:500px){.pay__vika-kod code{white-space:pre}.pay__kod2{display:block}.pay__kod2 b{display:none}}
+/* the evening's rule for Вика outranks the boss's teaser on a low screen */
+@media (max-height:860px){.pay__zavtra:has(.pay__vika)>p:not([data-can]){display:none}.pay__card:has(.pay__vika) .pay__quote em{display:none}.pay__card .pay__zavtra:has(.pay__vika){margin-top:6px;padding:6px 10px}.pay__bloki button{padding:0 8px}}
+.pay__mon{margin:3px 0 0;font-size:14px;white-space:normal}.pay__mon span{color:#9fd8ff;margin-right:2px}.pay__noch{display:inline-block;color:#ffb86a;white-space:nowrap}.pay__noch[data-vse="true"]{color:#8dff9a}
+.pay__vika i{display:inline-block;padding:0 5px;margin:0 3px 2px 0;border-radius:4px;font:700 14px system-ui;font-style:normal;background:#e8e8e0;color:#063}
+.pay__vika i[data-cvet="красный"]{background:#d8443a;color:#fff}.pay__vika i[data-cvet="синий"]{background:#2f6fd6;color:#fff}.pay__vika i[data-cvet="зелёный"]{background:#2e9a4e;color:#fff}
+.pay__vika i[data-ok="false"]{outline:2px solid #ff5a52;color:#b00}
+.pay__vika i:not([data-cvet="белый"])[data-ok="false"]{color:#fff}
+/* A short screen: the wallet line repeats the HUD's «НА СЧЕТУ», it gives its line to Вика. */
+@media (max-height:760px){.pay__wallet{display:none}}
+/* A phone on its side (844×390): the words-line of crates wraps to two lines, so the home errand gives its line — the ring button stays on screen. */
+/* …and on a narrow phone (375×812): the 14px crate chips take two lines, day 3's card ran 2 px past the bottom. */
+@media (max-height:520px) and (orientation:landscape),(max-width:480px) and (max-height:860px),(max-height:760px){.pay__zavtra:has(.pay__vika)>p[data-can]{display:none}}
+

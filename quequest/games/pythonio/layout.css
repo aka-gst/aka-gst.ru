@@ -1,0 +1,366 @@
+/* The one-screen layout of the workshop inside QueQuest (src/layout.js). Source of the tail of quequest-skin.css:
+   Q = html[data-qq-layout], Q-wide, Q-flat, Q-tall = the same with that shape. Written out by tools/pythonio-skin.mjs. */
+Q{text-size-adjust:100%;-webkit-text-size-adjust:100%}
+Q body{display:block;height:100dvh;overflow:hidden}
+Q :is(body>.topbar,body>footer,.workspace>.left-panel,.workspace>.right-panel,.map-caption){display:none}
+Q .workspace{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;min-height:0;max-width:none;max-height:none;margin:0;overflow:hidden}
+Q-wide .workspace{grid-template-columns:minmax(0,1fr) clamp(380px,27vw,400px)}
+Q .qq-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 44px;gap:4px;padding:6px;background:#0a141e}
+Q-wide .qq-tabs{grid-area:1/2;grid-template-columns:repeat(4,minmax(0,1fr)) 44px}
+Q-wide .qq-tabs [data-qq-tab="map"]{display:none}
+Q-tall .qq-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+Q .qq-tabs button{min-width:0;min-height:44px;padding:0 2px;border:1px solid #2f5677;border-radius:7px;background:#102330;color:#cfe3f2;font:750 14px/1 system-ui,sans-serif;letter-spacing:0}
+Q .qq-tabs button.call{position:relative;border-color:#ffc35c;color:#ffe2a0}
+Q .qq-tabs button.call::after{content:"";position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:#ffc35c}
+Q .qq-tabs button[aria-pressed="true"]{border-color:#ffc35c;background:#33270f;color:#ffe2a0}
+Q .qq-tabs #menuButton{width:auto;height:44px;font-size:20px}
+Q .qq-tabs #menuButton.alarm{border-color:#ff7a66;color:#ff9b8a}
+Q-flat .workspace{grid-template:minmax(0,1fr)/90px minmax(0,1fr)}
+Q-flat .qq-tabs{grid-template:repeat(6,minmax(0,1fr))/minmax(0,1fr);gap:2px;padding:2px}
+Q-flat .qq-tabs :is(button,#menuButton){min-height:0;height:auto}
+Q .qq-page{min-width:0;min-height:0;box-sizing:border-box;padding:8px 14px 12px;overflow:hidden;display:flex;flex-direction:column;gap:10px;background:#0c1824}
+Q-wide .qq-page{grid-area:2/2}
+Q-wide .qq-page[data-page="map"]{grid-area:1/1/3/2;border-right:1px solid #1f3a55}
+Q .qq-page[data-page="map"]{padding:0}
+Q .qq-page[hidden]{display:none!important}
+Q-tall[data-qq-page="town"] .workspace{grid-template-rows:auto minmax(0,1fr) auto}
+Q-flat[data-qq-page="town"] .workspace{grid-template-columns:90px minmax(0,1fr) 210px}
+Q[data-qq-page="town"] .command-bar{display:none}
+Q :is(.qq-page h1,.qq-page h2,.qq-page h3,.qq-page p){margin:0}
+Q :is(.eyebrow,.section-title){letter-spacing:.04em;font-size:14px;line-height:1.2;margin:0}
+Q :is(.qq-page button:not(.tool-mode,.word),.qq-page select){min-height:44px;font-size:14px;line-height:1.2}
+
+/* ЗАКАЗ: who asks, what is needed, what to do now */
+Q :is(.qq-story,.qq-need,.qq-now){display:flex;flex-direction:column;min-width:0;gap:8px}
+Q .letter-header{margin:0;gap:12px}
+Q .letter-header h1{font-size:20px;line-height:1.2;margin:0 0 2px}
+Q .letter-header #clientPlace{font-size:14px}
+Q .letter{font-size:clamp(14px,2.15vh,18px);line-height:1.42;color:#dbe8f2}
+Q .goals{margin:0;display:grid;gap:clamp(3px,.75vh,6px)}
+Q .goal{position:relative;padding:clamp(4px,.8vh,7px) 10px clamp(7px,1.1vh,10px);border:0;border-radius:6px;background:#132436;font-size:clamp(14px,2vh,16px);line-height:1.22;overflow:hidden}
+Q .goal b{font-size:clamp(14px,2.1vh,17px);font-weight:750;white-space:nowrap}
+Q .goal::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--part,0)*100%);background:#ffc35c;transition:width .3s}
+Q .goal.done::after{background:#5fe3a1}
+Q .qq-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}
+Q .reward{margin:0;font-size:14px;font-weight:700;line-height:1.2;color:#ffd98a}
+Q-wide .qq-now,Q-tall .qq-now{margin-top:auto} /* the big button keeps one place, however long the letter is */
+Q .qq-now{padding:12px;border:1px solid #b98a35;border-radius:10px;background:#1d1a10}
+Q .qq-now .coach{margin:0;padding:0;border:0;background:none;font-size:clamp(14px,2vh,16px);line-height:1.38;color:#f3ead2}
+Q .qq-now .coach strong{display:block;margin-bottom:4px;font-size:clamp(16px,2.3vh,19px);line-height:1.2;color:#ffd98a}
+Q .qq-now .coach br{display:none}
+Q .qq-now :is(#guideAction,#claim,#manual){min-height:48px;margin:0;padding:6px 12px;border-radius:9px;font-size:16px;font-weight:750;justify-content:center;gap:10px}
+Q .qq-now #guideAction{background:#ffc35c;color:#1b2210;border-color:#f4cc7f}
+Q .qq-now .note{display:none}
+Q .qq-now #claim:disabled{display:none}
+Q:not([data-qq-step="manual"]) .qq-now #manual,Q:is([data-qq-step="manual"],[data-qq-step="claim"],[data-qq-step="advance"]) .qq-now #guideAction{display:none}
+Q-tall .letter-header{align-items:center}
+Q-tall .avatar{width:38px;height:42px;font-size:20px}
+Q-tall .letter{line-height:1.36}
+Q-tall .qq-page[data-page="task"]{gap:6px}
+Q-flat .qq-page[data-page="task"]{display:grid;grid-template-columns:1.15fr 1.25fr 1fr;gap:14px}
+Q-flat :is(.qq-head,.avatar){display:none}
+Q-flat .qq-story{gap:5px}
+Q-flat .letter{font-size:14px;line-height:1.27}
+Q-flat .letter-header h1{font-size:17px;margin:0}
+Q:not([data-qq-layout="wide"]) .goal{padding:4px 9px 7px;font-size:14px}
+Q:not([data-qq-layout="wide"]) .goals:has(>:nth-child(4)){gap:2px}
+Q:not([data-qq-layout="wide"]) .goals:has(>:nth-child(4)) .goal{padding:1px 9px 4px}
+Q-tall .qq-story:has(+.qq-need .goals>:nth-child(4)) .letter{line-height:1.28}
+Q-wide .goals:has(>:nth-child(5)){gap:2px}
+Q-wide .goals:has(>:nth-child(5)) .goal{padding:2px 10px 5px;font-size:14px}
+Q-wide .qq-story:has(+.qq-need .goals>:nth-child(5)) .letter{font-size:clamp(14px,1.9vh,16px);line-height:1.36}
+Q-tall .qq-now{padding:6px 12px 7px;gap:5px}
+Q-flat .qq-now{align-self:start;padding:8px 10px;gap:6px}
+Q-flat .qq-now .coach{font-size:14px;line-height:1.3}
+Q-flat .qq-now .coach strong{font-size:16px;margin-bottom:2px}
+
+/* the floor */
+Q .center-panel{display:flex;flex-direction:column;height:100%;min-height:0;border:0;background:none}
+Q .center-panel>:not(.map-area){flex:0 0 auto}
+Q .scorebar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;align-items:baseline;min-height:0;padding:9px 18px;gap:4px 18px}
+Q .scorebar>div{display:flex;align-items:baseline;gap:8px;border:0}
+Q .scorebar small{margin:0;font-size:14px;line-height:1.2}
+Q .scorebar strong{font-size:19px;line-height:1.2;letter-spacing:0}
+Q .scorebar em{font-size:14px}
+Q:not([data-qq-layout="wide"]) .scorebar{padding:0;gap:4px 12px;border:0;background:none}
+Q-tall .scorebar{grid-template-columns:repeat(2,auto)}
+Q-flat .scorebar>div{gap:5px;white-space:nowrap}
+Q-flat .scorebar :is(#auto,#rate) em{display:none}
+Q .map-area{flex:1 1 0;min-height:0}
+Q .map-message{left:12px;right:auto;bottom:10px;max-width:min(620px,calc(100% - 24px));padding:7px 11px;font-size:14px;line-height:1.3}
+Q .map-message:empty{display:none}
+Q-wide .map-message{top:8px;bottom:auto;max-width:calc(100% - 24px)}
+Q .command-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:6px}
+Q .command-bar .quick-manual{display:none}
+Q :is(.tool-modes,.sim-controls,.speeds,.zoom){position:static;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:auto;padding:0;background:none}
+Q .command-bar button{min-width:44px;min-height:44px;margin:0;padding:0 9px;font-size:14px!important;line-height:1.1;white-space:nowrap}
+Q:not([data-qq-layout="wide"]) .command-bar{padding:4px 6px}
+Q:not([data-qq-layout="wide"]) .command-bar button{padding:0 6px}
+Q:not([data-qq-layout="wide"]) .speeds button:not(.active){display:none}
+Q:not([data-qq-layout="wide"]) #fit{font-size:0!important}
+Q:not([data-qq-layout="wide"]) #fit::after{content:"⤢";font-size:19px}
+Q-tall .command-bar>.tool-modes{flex:1 0 100%;justify-content:space-between}
+Q-flat .command-bar{flex-wrap:nowrap}
+Q-flat .map-message{bottom:4px;padding:3px 9px;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+Q .trial-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;padding:6px 10px;border-width:0 0 1px;border-radius:0}
+Q .trial-bar[hidden]{display:none}
+Q .trial-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex:1 1 220px;margin:0}
+Q .trial-heading .eyebrow{display:none}
+Q .trial-heading :is(strong,#trialStatus){font-size:14px;line-height:1.2;margin:0}
+Q .trial-progress{order:3;flex:1 0 100%;margin:0;height:4px}
+Q .trial-buttons{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+Q .trial-buttons button{min-height:44px;margin:0;padding:0 10px;font-size:14px}
+
+/* МАШИНЫ */
+Q .tools-title{margin:0}
+Q #buildTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+Q:not([data-qq-layout="wide"]) #buildTools:not(.roomy){gap:4px}
+Q-flat #buildTools{grid-template-columns:repeat(5,minmax(0,1fr))}
+Q #buildTools .locked{display:none}
+Q #buildTools button{grid-template-columns:38px minmax(0,1fr);gap:0 7px;padding:5px 7px;min-height:50px;font-size:14px;line-height:1.15}
+Q:not([data-qq-layout="wide"]) #buildTools:not(.roomy) button{min-height:44px;padding:3px 6px;gap:0 6px}
+Q #buildTools button img{width:38px;height:24px;grid-row:1/3}
+Q-flat #buildTools button{grid-template-columns:minmax(0,1fr) 34px;gap:0}
+Q-flat #buildTools button span{grid-column:1/3}
+Q-flat #buildTools button img{width:34px;height:21px;grid-area:2/2;align-self:end}
+Q #buildTools button small{display:none}
+Q #buildTools.roomy{grid-template-columns:minmax(0,1fr)}
+Q #buildTools.roomy button{grid-template-columns:46px minmax(0,1fr) auto;min-height:64px}
+Q #buildTools.roomy button img{width:46px;height:29px;grid-area:auto}
+Q #buildTools.roomy button span{font-size:15px;font-weight:700}
+Q #buildTools.roomy button small{display:block;margin-top:2px;font-size:14px;font-weight:400;line-height:1.25;letter-spacing:0;color:#a9bccb}
+Q #buildTools button b{font-size:14px;line-height:1.1}
+Q #buildTools button.next{border-color:#ffc35c;box-shadow:0 0 0 2px #ffc35c66}
+
+/* ДОСКА */
+Q .rule-dock{display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:none}
+Q .rule-top{flex-wrap:wrap;margin:0}
+Q .rule-top #pythonButton{max-width:none;padding:0 4px;white-space:nowrap}
+Q .rule-top h2{margin:4px 0 0;font-size:17px;line-height:1.2}
+Q .rule-edit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin:0}
+Q .rule-edit .row-tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;width:auto}
+Q .rule-edit select{width:100%;min-width:0;padding:0 8px;font-size:15px}
+Q .rule-edit #clearRule{grid-column:1/-1;justify-self:start;padding:0}
+Q-wide .rule-dock{gap:8px}
+Q-wide .rule-edit{grid-template-columns:auto minmax(0,1fr) auto}
+Q-wide .rule-edit .row-tabs{grid-column:1/3}
+Q-wide .rule-edit select{grid-column:2/4}
+Q-wide .rule-edit #clearRule{grid-area:1/3;padding:0 4px}
+Q .syntax{font-size:15px;font-weight:750}
+Q .word-bank{gap:4px}
+Q .word-bank .word{min-height:34px;min-width:0;padding:2px 7px;font-size:14px}
+Q:not([data-qq-layout="wide"]) .word-bank{display:none}
+Q .dock-note{margin:0;font-size:14px;line-height:1.35}
+Q .python-concept{margin:0;padding:6px 10px;font-size:14px;line-height:1.3}
+Q .python-concept :is(b,small,span){font-size:14px}
+Q-flat .rule-edit{grid-template-columns:repeat(4,44px) auto minmax(0,1fr) auto minmax(0,1fr) auto}
+Q-flat .rule-edit .row-tabs{grid-column:1/5}
+Q-flat .rule-edit #clearRule{grid-column:auto}
+
+/* ОСМОТР: the chosen machine, or the whole workshop when nothing is chosen */
+Q #nodeChooser{flex:0 0 auto}
+Q-wide #nodeChooser{display:none}
+Q .qq-node-label{display:flex;align-items:center;gap:8px;font-size:14px}
+Q #qqNodeChoice{flex:1;min-width:0;min-height:44px;padding:0 8px;border:1px solid #2f5677;border-radius:7px;background:#102330;color:#e8f2fa;font-size:15px}
+Q .inspector{margin:0;padding:0;border:0;background:none}
+Q :is(.inspector,.look-what,.look-do){display:flex;flex-direction:column;gap:8px;min-width:0}
+Q .look-head{align-items:baseline}
+Q .look-head #wholeFloor{flex:0 0 auto;padding:0 2px}
+Q:not([data-qq-layout="wide"]) .look-head #wholeFloor{display:none} /* the list of machines has «Весь цех» */
+Q .look-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+Q .inspector h3{font-size:20px;line-height:1.2}
+Q .inspector p{font-size:15px;line-height:1.35}
+Q .inspector .status{margin:0;padding:8px 10px;font-size:15px;line-height:1.3}
+Q :is(.inspector,.diagnostic,.inspector-pulse) .mini-stat{margin:0;font-size:14px;line-height:1.3}
+Q .inspector .links{margin:0;gap:2px 14px}
+Q .inspector .links:has(>:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+Q .inspector .link{padding:0;font-size:15px}
+Q .inspector .link button{min-width:44px;font-size:22px}
+Q .inspector .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+Q .inspector .row button{min-width:0;padding:0 6px}
+Q .inspector-pulse{margin:0;padding:0;border:0;background:none;font-size:14px;line-height:1.35}
+Q .qq-whole{display:flex;flex-direction:column;gap:10px;min-width:0}
+Q[data-qq-node="1"] .qq-whole,Q:not([data-qq-node="1"]) #inspector,Q:not([data-qq-node="1"]) #machinePulse{display:none}
+Q .diagnostic{display:flex;flex-direction:column;gap:6px;margin:0}
+Q .diagnostic #diagnosis{display:flex;flex-direction:column;gap:5px}
+Q .diagnostic p{margin:0;font-size:16px;line-height:1.4;color:#dbe8f2}
+Q .diagnostic .section-title span{display:none}
+Q .advanced-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;background:none}
+Q .advanced-tools[hidden]{display:none}
+Q .advanced-tools>span{display:none}
+Q .advanced-tools button{flex:1 1 auto}
+Q .heat-legend{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0;padding:0;border:0;background:none;font-size:14px;line-height:1.3}
+Q .heat-legend[hidden]{display:none}
+Q .journal{margin:0;font-size:14px}
+Q .journal summary{display:flex;align-items:center;min-height:44px;padding:0}
+Q .journal p{margin:0;padding:3px 0;font-size:14px;line-height:1.3}
+Q .journal p:nth-child(n+5){display:none}
+Q :is(.status.stuck,p.stuck){color:#ffb3a5;border-left:4px solid #ff7a66;padding-left:10px}
+Q-flat .qq-page:not([data-page="map"]){padding:7px 12px 7px;gap:8px}
+Q-flat .qq-whole{gap:5px}
+Q-flat .diagnostic{gap:2px}
+Q-flat .diagnostic #diagnosis{display:grid;grid-template-columns:1.2fr 1fr;gap:3px 18px}
+Q-flat .diagnostic #diagnosis>p{grid-row:1/9}
+Q-flat .journal{display:none}
+Q-flat[data-qq-node="1"] .qq-page[data-page="look"]:not([hidden]){display:grid;grid-template:auto auto minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:4px 18px;padding:6px 12px 2px;align-items:start}
+Q-flat[data-qq-node="1"] .inspector{display:contents}
+Q-flat[data-qq-node="1"] :is(#nodeChooser,.look-what,#machinePulse){grid-column:1}
+Q-flat[data-qq-node="1"] .look-do{grid-area:1/2/4/3}
+Q-flat .look-what{gap:4px}
+Q-flat :is(.inspector p,.inspector-pulse){font-size:14px;line-height:1.24}
+Q-flat .look-what:has(.stuck)>p{display:none} /* what is wrong with it matters more than what it is */
+Q-flat .inspector .status{padding:5px 8px;font-size:14px}
+Q-flat:not([data-qq-node="1"]) #inspector{display:none}
+
+/* town, yard, the end of the day */
+Q .qq-places{display:flex;flex-direction:column;gap:10px}
+Q .qq-places nav{display:flex;gap:4px;margin:0;padding:0;border:0;width:auto}
+Q .qq-places nav button{flex:1;padding:0 6px;font-size:14px}
+Q-flat .qq-places nav{flex-direction:column;align-items:stretch}
+Q .qq-places :is(.album-button,.day-button){margin:0}
+Q .scene-action{margin:6px 0 0;padding:8px 10px}
+Q .scene-action p{margin:2px 0 6px;font-size:14px;line-height:1.3}
+
+Q #toast{bottom:64px;padding:9px 14px;font-size:15px;line-height:1.3}
+Q-tall #toast{top:106px;bottom:auto} /* never over the big button or the line with the words of the tool */
+Q-flat[data-qq-page="map"] #toast{top:8px;bottom:auto}
+Q-wide #toast{bottom:72px;left:calc((100vw - clamp(380px,27vw,400px))/2)}
+/* windows: the whole of it on one screen; a longer one is turned by pages (src/pager.js) */
+Q dialog{max-width:none;max-height:none}
+Q #modal[open]{display:flex;box-sizing:border-box;width:min(760px,calc(100vw - 12px));max-height:calc(100dvh - 12px);padding:16px 20px;overflow:hidden}
+Q #modalContent{flex:1 1 auto;min-width:0;min-height:0;max-height:calc(100dvh - 46px);display:flex;flex-direction:column;gap:10px;overflow:hidden}
+Q #modalContent>*{flex:0 0 auto;margin:0}
+Q #modalContent>.eyebrow{padding-right:44px}
+Q #modal :is(h2,h3,p,blockquote,.badge,.small){margin:0}
+Q #modal h2{padding-right:44px;font-size:clamp(20px,3.3vh,27px);line-height:1.2;letter-spacing:0}
+Q #modal h2 br{display:none}
+Q #modal :is(p,blockquote){font-size:clamp(14px,2.2vh,17px);line-height:1.42}
+Q #modal .small{font-size:14px}
+Q #modal button:not(.close){min-height:44px;padding:6px 14px;font-size:15px;line-height:1.2}
+Q #modal .close{z-index:2;min-width:44px;min-height:44px}
+Q #modal .buttons{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+Q #modal :is(.settings-list,.discovery-grid,.trial-scenarios,.summary-grid){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+Q #modal .settings-list button{text-align:left}
+Q #modal .menu-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:0}
+Q #modal .menu-part{display:grid;gap:6px;align-content:start}
+Q #modal .menu-part h3{font-size:15px;color:#a9bccb}
+Q #modal .menu-part button{text-align:left}
+Q #modal .help-chains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+Q #modal .summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+Q #modal .summary-grid>div{padding:8px 12px}
+Q #modal .summary-grid :is(small,strong){margin:0;font-size:14px;line-height:1.25}
+Q #modal .summary-grid strong{font-size:22px}
+Q #modal :is(.puzzle-card,.discovery,.memory-card,.trial-card){margin:0;padding:10px 14px}
+Q #modal :is(.puzzle-card,.discovery,.memory-card,.trial-card) h3{font-size:16px;line-height:1.25}
+Q #modal :is(.puzzle-card,.discovery,.memory-card,.trial-card) p{font-size:14px!important;line-height:1.35}
+Q #modal :is(.puzzle-card,.trial-card){display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+Q #modal .memory-list{display:grid;gap:8px;margin:0}
+Q #modal :is(.memory-meta,.memory-evidence){margin:0;padding:0;border:0;font-size:14px;line-height:1.3;letter-spacing:0}
+Q #modal pre{margin:0;padding:10px 12px;font-size:14px;line-height:1.3;white-space:pre-wrap}
+Q #modal .trial-table :is(th,td){padding:4px 8px;font-size:14px}
+Q #modal .comparison-bars{margin:0;padding:8px 12px}
+Q #modal .comparison-bars>div{margin:2px 0}
+Q .ending-sky{display:none}
+Q .ending-credit{margin:0;padding-top:8px;font-size:14px}
+Q #modal .qq-off,Q #modal :is(.memory-list,.discovery-grid,.settings-list,.trial-scenarios,.menu-parts,.help-chains):not(:has(>:not(.qq-off))),Q #modal .ending-memories:not(:has(.memory-card:not(.qq-off))),Q #modal .neighbor-memory:not(:has(blockquote:not(.qq-off))){display:none!important}
+Q .qq-pager{display:flex;justify-content:center;align-items:center;gap:14px;font-size:15px}
+Q .qq-pager button{min-width:64px;font-size:18px}
+Q-tall #modal[open]{padding:12px}
+Q-tall #modalContent{max-height:calc(100dvh - 38px)}
+Q-tall #modal :is(.settings-list,.discovery-grid,.trial-scenarios,.menu-parts,.help-chains){grid-template-columns:minmax(0,1fr)}
+Q-tall #modal .menu-part{grid-template-columns:repeat(2,minmax(0,1fr))}
+Q-tall #modal .menu-part h3{grid-column:1/-1}
+Q-tall #modal .menu-part button{padding:4px 10px;font-size:14px}
+Q-tall #modal .buttons:not(.code-buttons,.code-more){display:grid;grid-template-columns:1fr 1fr}
+Q-tall #modal .buttons>:first-child:nth-last-child(odd){grid-column:1/-1}
+Q-tall #modal .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+Q-flat #modal[open]{width:calc(100vw - 8px);max-height:calc(100dvh - 6px);padding:8px 14px}
+Q-flat #modalContent{max-height:calc(100dvh - 24px);gap:7px}
+Q-flat #modalContent>.eyebrow{display:none}
+Q-flat #modal .close{top:2px;right:4px}
+Q-flat #modal h2{display:flex;align-items:center;gap:.28em;min-height:34px;padding-right:230px;font-size:18px}
+Q-flat .qq-pager{position:absolute;top:2px;right:56px;gap:6px}
+Q-flat #modal .qq-pager button{min-width:44px;padding:0}
+Q-flat #modal .settings-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+Q-flat #modal :is(.settings-list,.menu-part) button{padding:3px 10px;font-size:14px}
+Q-flat #modal .menu-parts{grid-template-columns:minmax(0,1fr);gap:7px}
+Q-flat #modal .menu-part{grid-template-columns:96px repeat(3,minmax(0,1fr));align-items:start}
+Q-flat #modal .menu-part h3{align-self:center;font-size:14px}
+Q-flat #modal .menu-part button:nth-of-type(3n+1){grid-column:2}
+Q-flat #modal .memory-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+Q-flat #modal :is(.memory-card,.discovery,.puzzle-card){padding:7px 12px}
+Q-flat #modal .trial-scenarios{grid-template-columns:minmax(0,1fr)}
+Q-flat #modal .trial-card{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:4px 18px;padding:8px 14px}
+Q-flat #modal .trial-card>:not(button){grid-column:1}
+Q-flat #modal .trial-card>button{grid-column:2;margin:0}
+Q-flat #modal .trial-card>.primary{grid-row:1/3}
+Q-flat #modal .trial-card>.primary~button{grid-row:3/5}
+Q-flat #modal .buttons:not(.code-buttons,.code-more) button{flex:1 1 0}
+
+Q #welcome[open]{display:flex;flex-direction:column;box-sizing:border-box;width:min(680px,calc(100vw - 12px));max-height:calc(100dvh - 12px);overflow:hidden}
+Q .welcome-art{padding:clamp(12px,3.4vh,32px) clamp(14px,4vw,34px)}
+Q .welcome-body{padding:clamp(12px,3vh,26px) clamp(14px,4vw,34px)}
+Q #welcome h2{margin:6px 0 clamp(8px,2.4vh,20px);font-size:clamp(19px,3.2vh,28px);line-height:1.2;letter-spacing:0}
+Q #welcome p{margin:0 0 10px;font-size:clamp(14px,2.2vh,17px);line-height:1.4}
+Q #welcome button{min-height:44px}
+Q-flat #welcome[open]{flex-direction:row;width:calc(100vw - 8px);max-height:calc(100dvh - 6px)}
+Q-flat #welcome :is(.welcome-art,.welcome-body){flex:1 1 0;min-width:0;padding:12px 16px;border:0}
+Q-flat #welcome .welcome-body{display:flex;flex-direction:column;justify-content:center}
+Q-flat #welcome h2{font-size:18px}
+
+/* the code window: the task and the program on one side, the answers and the dictionary on the other */
+Q #modal.code-window{width:min(1120px,calc(100vw - 12px));height:min(640px,calc(100dvh - 12px))}
+Q #modalContent:has(.python-editor){display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1.1fr) minmax(0,1fr);gap:10px 18px}
+Q #modalContent:has(.python-editor)>:is(.eyebrow,h2,.code-intro,.code-label){display:none}
+Q .code-lessons{grid-area:1/1/2/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-right:44px}
+Q #modal .code-lessons button{padding:4px 6px;font-size:14px}
+Q .code-task{grid-area:2/1/3/3;padding:8px 12px;font-size:15px;line-height:1.4}
+Q .python-editor{grid-area:3/1;height:100%;min-height:0;max-height:none;padding:10px 12px;font-size:15px;line-height:1.5;resize:none}
+Q #modal .code-buttons{grid-area:4/1;position:static;display:grid;grid-template-columns:1fr 1fr;padding:0;background:none}
+Q #modal .code-more{grid-area:5/1;justify-content:space-between}
+Q #modal .code-more button{padding:4px 6px;font-size:14px}
+Q .code-result{grid-area:3/2;align-self:start;padding:10px 12px;font-size:15px;line-height:1.35}
+Q .code-reference{grid-area:3/2/6/3;align-self:end;font-size:14px;line-height:1.4}
+Q .code-reference summary{list-style:none;padding:0 0 4px;pointer-events:none;font-weight:700}
+Q #modal .code-reference p{padding:3px 0;font-size:14px;line-height:1.4}
+Q .code-cases{margin:8px 0;gap:0}
+Q .code-case{padding:5px 0;font-size:14px}
+Q .code-result:has(.code-cases)~.code-reference{display:none}
+Q-tall #modal.code-window{height:calc(100dvh - 12px)}
+Q:not([data-qq-layout="wide"]) #exportPython{display:none}
+Q-tall #modalContent:has(.python-editor){grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,1fr);gap:7px}
+Q-tall .code-lessons{grid-area:1/1;grid-template-columns:1.25fr .9fr .95fr 1.25fr;gap:4px;padding-right:46px}
+Q:not([data-qq-layout="wide"]) #modal .code-lessons button{padding:2px;line-height:1.1}
+Q-tall .code-task{grid-area:2/1;padding:6px 10px;font-size:14px;line-height:1.33}
+Q-tall #modal .code-more{grid-area:6/1}
+Q-tall .code-result{grid-area:5/1;margin:0;padding:6px 10px;font-size:14px}
+Q-tall .code-result:has(.code-cases){grid-area:2/1}
+Q:not([data-qq-layout="wide"]) .code-cases:has(>:nth-child(3))~.small{display:none}
+Q-tall .code-reference{display:none}
+Q-tall .python-editor{padding:7px 10px;line-height:1.38}
+Q-tall .code-cases{grid-template-columns:1fr 1fr;gap:0 10px;margin:4px 0}
+Q-tall .code-case{flex-direction:column;gap:0;padding:3px 0;line-height:1.2}
+Q-tall .code-case b{text-align:left}
+Q-flat #modalContent:has(.python-editor){grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.05fr);gap:6px 14px;height:100%}
+Q-flat .code-lessons{grid-area:1/2;grid-template-columns:1.25fr .9fr .95fr 1.25fr;gap:4px;padding-right:46px}
+Q-flat .code-task{grid-area:2/2;align-self:start;padding:5px 9px;font-size:14px;line-height:1.3}
+Q-flat .python-editor{grid-area:1/1/3/2;padding:5px 10px;line-height:1.32}
+Q-flat #modal .code-buttons{grid-area:3/1}
+Q-flat #modal .code-more{grid-area:3/2}
+Q-flat .code-result{grid-area:2/2;align-self:end;z-index:1;margin:0;padding:5px 10px;font-size:14px;line-height:1.25}
+Q-flat .code-result:has(.code-cases){grid-row:2/4;align-self:start}
+Q:not([data-qq-layout="wide"]) #modalContent:has(.code-cases) .code-task,Q-flat #modalContent:has(.code-cases) .code-more{display:none}
+Q-flat .code-cases{grid-template-columns:1fr 1fr;gap:0 14px;margin:3px 0}
+Q-flat .code-case{flex-direction:column;gap:0;padding:2px 0;line-height:1.15}
+Q-flat .code-case b{text-align:left}
+Q-flat .code-reference{display:none}
+
+@media (max-height:700px){
+Q-wide :is(.qq-page,.qq-story,.qq-need,.qq-now){gap:7px}
+Q-wide .letter-header h1{font-size:18px}
+Q-wide .qq-now{padding:9px 12px}
+Q-wide :is(.rule-top h2,.dock-note){display:none}
+}
+@media (pointer:fine){
+Q-wide .word-bank .word{min-height:34px}
+}

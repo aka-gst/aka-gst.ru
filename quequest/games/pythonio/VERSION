@@ -22,3 +22,11 @@ local:  QueQuest 20.0 (13.10.2026) — QueQuest theme inside the host only (Се
         Standalone Pythonio looks exactly as upstream.
 local:  QueQuest 20.0 (13.10.2026) — src/qq-guide.js: the step counter is redrawn («0 из 3» stayed); on the
         first rule step only «ФОТО» / «В ФОТО» are offered (17 actions before), the rest return after the step.
+local:  QueQuest 21.3 (24.12.2026) — the workshop plays on one screen and no longer locks up:
+        src/file-rules.js — one list of what every machine accepts and what to say when it refuses; a machine that
+        cannot use a file puts it on the returns table with the reason, fixing the line sends returns back to the start;
+        src/advice.js — the next step for any order, read from the floor itself (guide, mark on the floor, qq-guide);
+        src/engine.js is split into floor, factory, diagnose, save; src/app.js into panels, lab-ui, book, marks, puzzles;
+        layout.css + src/layout.js (all 22 orders: floor + one page) and src/pager.js (long windows turn pages) replace
+        demo-ui; order-complete carries «method» (rules | def); every file carries one stamp ?v=21.3, the same as
+        PYTHONIO_SRC. Judges: tools/pythonio-shemy.mjs, tools/pythonio-sovet.mjs, tools/pythonio-ekran.test.mjs.

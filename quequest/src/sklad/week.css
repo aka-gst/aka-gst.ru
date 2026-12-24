@@ -125,7 +125,11 @@
   .desk__short { display: block; }
   .desk__short p { margin: 4px 0; }
   .desk__tab { display: none; }
+  body:not(:has(#demoBack:not([hidden]))) .desk { padding-top: 112px; }   /* two rows of corner buttons from day 2 (none in the demo): they lay on ✕ */
   .desk__card { padding: 14px 14px; }
+  .desk__card .desk__week { margin: 6px 0; }
+  .desk__feedback:empty { min-height: 0; margin: 0; }
+  .desk__card .desk__actions { margin: 10px -14px -14px; padding: 10px 14px 14px; bottom: -14px; }   /* the footer's margins were the desktop card's: 6 px down and 8 px aside to scroll */
   .desk__head h2 { font-size: 22px; }
   .pay__week, .desk__week { display: flex; }
   .pay__week li, .desk__week li { flex: 1 1 0; min-width: 0; }
@@ -150,3 +154,65 @@
 .week-pin { top: 66px; width: max-content; }
 @media (max-width: 760px) { .week-pin { top: 112px; font-size: 14px; max-width: calc(100% - 24px); } }
 @media (max-height: 500px) { .week-pin { top: 62px; max-width: min(520px, calc(100% - 330px)); } }
+/* 04.12 (свод п.7ф, a phone on its side 844×390: 686 px of card in 356): on a low screen the card flows into two
+   columns, top to bottom — the day, the boss and the money on the left, ЗАВТРА with Вика's night and the buttons on the right. */
+@media (max-height: 500px) {
+  .pay { padding-top: 56px !important; align-items: start; }
+  .pay__card { width: min(840px, 100%); max-height: calc(100dvh - 66px); column-count: 2; column-gap: 18px; column-fill: balance; padding: 8px 14px; }
+  .pay__card > * { break-inside: avoid; }
+  .pay__card h2 { font-size: 20px; margin: 0 0 4px; }
+  .pay__kicker { margin: 0; }
+  .pay__week { margin-bottom: 4px; }
+  .pay__week li span { display: none; }
+  .pay__quote { margin: 0 0 4px; padding: 4px 8px; font-size: 14px; }
+  .pay__quote em { display: none; }
+  .pay__zavtra { margin-top: 4px; padding: 4px 8px; }
+  .pay__total { margin: 4px 0 0; }
+  .pay__next { margin-top: 6px; min-height: 44px; }
+  .pay__second, .pay__ring { margin-top: 6px; min-height: 44px; }
+  .pay__wallet { display: none; }   /* the HUD shows НА СЧЕТУ */
+  .pay__rows td { padding: 2px; }
+}
+/* 24.12 (свод п.7ф): the terminal on a phone on its side was one tall column, 298 px of it below the screen, ✕ under the corner row.
+   Two columns under that row: what to do on the left, the line and ▶ on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .desk { padding: 60px 8px 6px; align-items: start; }
+  .desk__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; width: min(900px, 100%); max-height: calc(100dvh - 66px); padding: 6px 12px 8px; line-height: 1.35; }
+  .desk__head { grid-column: 1 / -1; align-items: center; }
+  .desk__head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  .desk__head h2 { margin: 0; font-size: 20px; }
+  .desk__week, .desk__long, .desk__keys, .desk__tab { display: none; }
+  .desk__short { display: block; }
+  .desk__story p { margin: 2px 0; }
+  .desk__sheet { margin: 4px 0 0; padding: 6px 10px; transform: none; }
+  .desk__sheet > small { display: none; }   /* the card's own title says it */
+  .desk__sheet > code { margin: 4px 0; padding: 4px 8px; font-size: 20px; }
+  .desk__clip { margin-top: 6px; }
+  .desk__work { display: flex; flex-direction: column; gap: 6px; }
+  .desk__tools, .desk .ce { margin-top: 0; }
+  .desk__tools { flex-wrap: nowrap; }
+  .desk__tools button { flex: 1 0 auto; padding: 0 4px; font-size: 13px; }
+  .desk :is(.ce__box, .ce__stack) { min-height: 116px; }
+  .desk[data-step="auto"] .ce__box::after { display: none !important; }   /* it lay on the third line */
+  .desk__feedback { min-height: 0; margin: 0; }
+  .desk__card .desk__actions { position: static; margin: 0; padding: 0; background: none; }
+  .desk[data-step="assemble"] .desk__card { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .desk[data-step="assemble"] :is(.desk__lesson, .desk__work, .desk__torn, .pl) { display: contents; }
+  .desk[data-step="assemble"] :is(.pl__slot, .pl__piece) { min-height: 52px; }
+  .desk[data-step="assemble"] .desk__story { grid-column: 1 / -1; }
+  .desk[data-step="assemble"] .pl__sheet { grid-column: 1; grid-row: 3 / 6; align-self: start; gap: 4px; padding: 4px 10px; }
+  .desk[data-step="assemble"] .pl__tray { grid-column: 2; grid-row: 3; margin: 0; }
+  .desk[data-step="assemble"] .desk__feedback { grid-column: 2; grid-row: 4; }
+  .desk[data-step="assemble"] .desk__actions { grid-column: 2; grid-row: 5; }
+}
+@media (min-width: 761px) and (min-height: 501px) and (max-height: 760px) {   /* 1280×720: day 2 was 54 px taller than the screen, ✕ under the corner row */
+  .desk { padding-top: 62px; padding-bottom: 6px; }
+  .desk__card { max-height: 100%; padding-block: 12px; }
+  .desk__week { margin: 6px 0; }
+  .desk__sheet { margin: 6px 0; padding-block: 8px; }
+  .desk__sheet > small { display: none; }
+  .desk__sheet > code { margin: 4px 0; font-size: 22px; }
+  .desk[data-step="copy"] :is(.ce__box, .ce__stack) { min-height: 96px; }
+  .desk__card .desk__actions { margin-bottom: -12px; bottom: -12px; }
+}
+@media (min-width: 761px) and (min-height: 561px) and (max-height: 760px) { .pay__card { padding-block: 12px; } }   /* 1280×720: day 1 stood 2 px under the edge */

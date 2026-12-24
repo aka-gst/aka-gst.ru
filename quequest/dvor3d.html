@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>QueQuest · двор за гаражами (серая проба 3D)</title>
+<script type="importmap">{"imports":{"three":"./vendor/three@0.170.0/three.module.min.js"}}</script>
+<link rel="stylesheet" href="src/dvor3d/dvor3d.css">
+</head><body>
+<main id="d3"><a id="d3-nazad" href="index.html">← В ГАРАЖ</a><p id="d3-podskazka">тыкни в асфальт — идти · тыкни в чувачка или склад — его код</p></main>
+<aside id="d3-kod" hidden>
+ <header><b data-d3-imya></b><button data-d3-zakryt aria-label="закрыть">×</button></header>
+ <ol data-d3-stroki></ol>
+ <textarea data-d3-pravka spellcheck="false" hidden></textarea>
+ <footer><button data-d3-pravit>Править</button><span data-d3-oshibka></span></footer>
+</aside>
+<script>/* 24.12: no video card for the page, or a file that did not come, left a black screen saying «тыкни в асфальт». Say it, and keep the way back into the yard. */
+addEventListener('error', (e) => { if (window.__dvor3d || (e.target !== window && e.target.tagName !== 'SCRIPT')) return; document.getElementById('d3-podskazka').textContent = '3D здесь не включилось. Двор сверху работает — вернись в гараж.'; document.getElementById('d3-nazad').href = `index.html${location.search}#dvor`; }, true);</script>
+<script type="module" src="dvor3d.VHDFNYR2.js"></script>
+</body></html>
