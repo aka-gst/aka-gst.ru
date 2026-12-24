@@ -47,6 +47,8 @@ PAYLOAD="
 index.html
 arkada
 games.html
+vse-igry
+vse-media
 stories.html
 site.css
 site.js
@@ -79,6 +81,10 @@ way
 torgash-gnjeev4lb7
 flow
 birzha
+samoe-krutoe
+ps5-media
+krutoe-media
+orion-sait
 "
 
 echo "== незакоммиченное в выкладке =="
@@ -99,6 +105,11 @@ echo "== сборка =="
 echo "== PsyAdmin: защита от старой выкладки =="
 node psy-admin/tools/release-guard.mjs --live-base "${PSY_ADMIN_LIVE_BASE:-https://aka-gst.ru}"
 node build.mjs
+# Услуги без цены — макет: «от … ₽ (цена Сергея)» наружу не выпускать (24.12.2026).
+if grep -qE 'cena:null|слово Сергея</i>' index.html; then
+  echo "!! на главной услуги без цены или срока ответа — их называет Сергей; выкладка остановлена" >&2
+  exit 1
+fi
 
 # Набор тестов — ВОРОТА выкладки, а не примечание в отчёте.
 #

@@ -26,6 +26,8 @@ export const беды = (html, образец) => {
   const строки = [
     ...html.matchAll(/<p class="tagline">([^<]*)<\/p>/g),
     ...html.matchAll(/<p class="cab-plaque"><span>([^<]*)<\/span><\/p>/g),
+    // С 14.12.2026 главная — подача PS5: фраза — поле g у игры в списке IGRY (выводится под названием).
+    ...html.matchAll(/\{k:'[a-z]+',[^}\n]*?g:'([^']*)'/g),
   ].map((m) => m[1]);
   if (!строки.length) б.push('на странице нет ни одной строки tagline — ищем не там');
   else if (!строки.includes(образец)) {

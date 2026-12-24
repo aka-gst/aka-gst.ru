@@ -20,7 +20,9 @@ const корень = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Имя папки со случайным хвостом: адрес без ссылки с витрины, хвост снимает
 // обход по словарю. Те же имена стоят в deploy.sh, verify.sh, .gitignore и в
 // tools/obnovit-torgash.sh — при переезде правятся вместе.
-const папка = join(корень, 'torgash-gnjeev4lb7');
+// Папка не в git (.gitignore): в рабочей копии .claude/worktrees/<имя>/ её нет — берём из основной.
+const основная = корень.replace(/\/\.claude\/worktrees\/[^/]+$/, '');
+const папка = existsSync(join(корень, 'torgash-gnjeev4lb7')) ? join(корень, 'torgash-gnjeev4lb7') : join(основная, 'torgash-gnjeev4lb7');
 const естьПапка = existsSync(папка);
 
 // Чистая проверка — чтобы её можно было завалить нарочно.
