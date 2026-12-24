@@ -43,7 +43,7 @@ const words = (node) => [node.textContent, ...node.children.map(words)].filter(B
 // answer(question) — ответ подставного сервера; без него сервер недоступен.
 // Каждый вызов — новый посетитель: окно помнит разговор, а node второй раз тот же модуль не
 // запускает, поэтому поднимаем его из временной копии.
-export async function openWidget(folder, { answer } = {}) {
+export async function openWidget(folder, { answer, hostname = "orion-center.ru", send } = {}) {
   const site = mkdtempSync(join(tmpdir(), "okno-"));
   sites.push(site);
   const copy = join(site, "psy-admin");
@@ -62,7 +62,7 @@ export async function openWidget(folder, { answer } = {}) {
     window: globalThis,
     innerWidth: 1280,
     innerHeight: 800,
-    location: { hostname: "orion-center.ru", pathname: "/", search: "" },
+    location: { hostname, pathname: "/", search: "" },
     document: Object.assign(new FakeElement("document"), {
       head: new FakeElement("head"), body, documentElement: new FakeElement("html"), readyState: "complete",
       createElement: (tag) => new FakeElement(tag), getElementById: () => null,
@@ -75,6 +75,8 @@ export async function openWidget(folder, { answer } = {}) {
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } addEventListener() {} },
     speechSynthesis: { speak: (utterance) => log.spoken.push(utterance.text) },
     fetch: async (url, { body: sent } = {}) => {
+      // send — настоящая отправка заявки (на подставной сервер теста).
+      if (send && String(url).endsWith("/booking/api/requests")) return send(sent);
       if (!String(url).endsWith("/ask")) return { ok: true, json: async () => ({}) };
       const { question } = JSON.parse(sent);
       log.requests.push(question);
@@ -95,6 +97,7 @@ export async function openWidget(folder, { answer } = {}) {
     await new Promise((done) => setImmediate(done));
     return structuredClone({ clips: log.clips, spoken: log.spoken });
   };
+  ask.root = root;
   return ask;
   async function ask(question) {
     messages.children.length = 0;
