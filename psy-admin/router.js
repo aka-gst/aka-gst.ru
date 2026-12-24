@@ -2,6 +2,9 @@ import { approvedOfferings, catalog, CENTER_URL, nextPublishedEvent } from "./co
 import { intents, safetyIntents } from "./intents.js?v=psy-widget-20260913-24";
 
 export function resolveWidgetPublicUrl(value, widgetScriptUrl) {
+  // Форма записи — рядом с самим окном: копия в подпапке (/orion3/psy-admin/) не должна вести в форму центра.
+  const ownForm = /^\/psy-admin\/(booking\/.*)$/.exec(value);
+  if (ownForm) return new URL(ownForm[1], new URL(".", widgetScriptUrl)).href;
   const publicRoot = new URL("../", widgetScriptUrl);
   return new URL(value, publicRoot).href;
 }

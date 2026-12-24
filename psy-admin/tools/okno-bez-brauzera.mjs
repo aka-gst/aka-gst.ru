@@ -43,10 +43,11 @@ const words = (node) => [node.textContent, ...node.children.map(words)].filter(B
 // answer(question) — ответ подставного сервера; без него сервер недоступен.
 // Каждый вызов — новый посетитель: окно помнит разговор, а node второй раз тот же модуль не
 // запускает, поэтому поднимаем его из временной копии.
-export async function openWidget(folder, { answer, hostname = "orion-center.ru", send } = {}) {
+// prefix — подпапка сайта, в которой лежит копия окна (например orion3).
+export async function openWidget(folder, { answer, hostname = "orion-center.ru", send, prefix = "" } = {}) {
   const site = mkdtempSync(join(tmpdir(), "okno-"));
   sites.push(site);
-  const copy = join(site, "psy-admin");
+  const copy = join(site, prefix, "psy-admin");
   for (const name of readdirSync(folder)) if (/(?<!\.test)\.js$/.test(name)) cpSync(join(folder, name), join(copy, name));
   place = pathToFileURL(join(site, "/")).href;
   const log = { requests: [], clips: [], spoken: [] };

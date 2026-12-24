@@ -1,10 +1,12 @@
 // Окно вне orion-center.ru — показ: заявка в центр не уходит. Считаем то, что дошло до
 // подставного сервера, а не то, что написано в окне. DEMO_PAPKA — прогнать старую версию окна.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createServer, request as httpRequest } from "node:http";
 import { fileURLToPath } from "node:url";
 import test, { after, before } from "node:test";
 import { openWidget } from "./tools/okno-bez-brauzera.mjs";
+import { resolveWidgetPublicUrl } from "./router.js";
 
 const folder = process.env.DEMO_PAPKA || fileURLToPath(new URL(".", import.meta.url));
 let arrived = 0;
@@ -52,3 +54,23 @@ for (const host of ["orion-center.ru", "www.orion-center.ru"]) {
     assert.ok(result.links.every((link) => !link.includes("demo")), result.links.join(" "));
   });
 }
+
+// /orion3/ — своя копия окна со своим сервером записи: ссылка на форму не должна уходить
+// от корня сайта в форму центра. В копию доставляется один router.js — он и проверяется отдельно.
+test("копия в /orion3/: router ведёт на форму в своей папке", () => {
+  const url = resolveWidgetPublicUrl("/psy-admin/booking/?kind=seminar", "https://aka-gst.ru/orion3/psy-admin/psy-widget-app.js?v=1");
+  assert.equal(url, "https://aka-gst.ru/orion3/psy-admin/booking/?kind=seminar");
+});
+test("копия в /orion3/: кнопка заявки в разговоре ведёт в /orion3/psy-admin/booking/", async () => {
+  const ask = await openWidget(folder, { hostname: "aka-gst.ru", prefix: "orion3" });
+  const reply = await ask("когда ближайший семинар?");
+  const links = JSON.stringify(reply.picture).match(/[^"]*psy-admin\/booking\/[^"]*/g) || [];
+  assert.ok(links.length, "ссылки на форму в ответе нет");
+  assert.ok(links.every((link) => link.includes("/orion3/psy-admin/booking/")), links.join(" "));
+});
+
+test("плашка показа на страницах /psy-admin/ не обещает тестовую панель", () => {
+  const builder = readFileSync(new URL("./tools/build-orion-demo.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(builder, /Заявки поступают в тестовую панель/);
+  assert.match(builder, /Это показ: заявки никуда не отправляются;/);
+});

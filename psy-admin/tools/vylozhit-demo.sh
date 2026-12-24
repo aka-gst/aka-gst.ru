@@ -1,10 +1,12 @@
 #!/usr/bin/env sh
-# Демонстрация помощника не шлёт заявки в настоящий центр: часть сервера (форма записи) и часть сайта (окно).
+# Демонстрация помощника не шлёт заявки в настоящий центр: сервер (форма записи), сайт (окно),
+# копия окна в /orion3/ (один router.js) и плашка на семи страницах /psy-admin/ (их нет в git).
 # Нужна один раз, до большой починки, потом удалить.
 #
-#   sh psy-admin/tools/vylozhit-demo.sh            план: что на бою и что поедет; только GET, без входа
-#   sh psy-admin/tools/vylozhit-demo.sh --go       копии старого, сервер, потом сайт, сверка
-#   sh psy-admin/tools/vylozhit-demo.sh --otkat    вернуть сайт и прежний образ сервера
+#   sh psy-admin/tools/vylozhit-demo.sh                 план: что на бою и что поедет; только GET, без входа
+#   sh psy-admin/tools/vylozhit-demo.sh --go            копии старого, сервер, сайт, orion3, плашка, сверка
+#   sh psy-admin/tools/vylozhit-demo.sh --otkat         план отката: только GET, ничего не меняет
+#   sh psy-admin/tools/vylozhit-demo.sh --otkat --go    вернуть сайт, orion3, плашку и прежний образ сервера
 #
 # Сервер не пересобирается из своей папки: поверх РАБОТАЮЩЕГО образа кладутся три файла.
 # Так не уедет ничего другого, в том числе невыложенные ответы центра из config/.
@@ -16,11 +18,18 @@ BASE="${PSY_ADMIN_LIVE_BASE:-https://aka-gst.ru}"
 SERVER="${DEMO_SERVER:-/Users/gst/dev/_worktrees/psy-demo-srochno-24-12}"
 cd "$(dirname "$0")/../.."
 
-SAYT_BYL=2b70336
+SAYT_BYL=e1ad7eb
 SERVER_BYL=0369505
 # Порядок важен: новый модуль берёт новые имена из контракта, загрузчик последним.
-SAYT="psy-admin/widget-contract.js psy-admin/psy-widget-app.js psy-admin/psy-widget.js ysi/index.html"
+SAYT="psy-admin/router.js psy-admin/widget-contract.js psy-admin/psy-widget-app.js psy-admin/psy-widget.js ysi/index.html"
 SRV="server.mjs lib/security.mjs public/app.js"
+# /orion3/ — отдельный контейнер со своей копией окна; из всей копии меняется только router.js.
+O3=orion3/psy-admin/router.js
+O3_NOVYI=psy-admin/router.js
+# Плашка на страницах показа: правится одна фраза прямо на сервере.
+STRANICY="psy-admin/index.html psy-admin/consultation/index.html psy-admin/programs/index.html psy-admin/psycluborion/index.html psy-admin/pweducation/index.html psy-admin/schedule/index.html psy-admin/services/index.html"
+PLASHKA_BYLA="Заявки поступают в тестовую панель"
+PLASHKA_STALA="Это показ: заявки никуда не отправляются"
 
 stop() { echo "!! $*" >&2; exit 1; }
 na_servere() { if [ -n "$HOST" ]; then ssh -o ConnectTimeout=15 -o BatchMode=yes "$HOST" "$1"; else sh -c "$1"; fi; }
@@ -32,8 +41,47 @@ na_boyu() {   # путь файла в репозитории сайта → с�
   curl -fsS --retry 3 --max-time 30 "$BASE/$u?sverka=$(date +%s)" | summa
 }
 
-case "${1:-}" in ""|--go|--otkat) ;; *) stop "неизвестный аргумент: $1" ;; esac
+case "$*" in ""|--go|--otkat|"--otkat --go") ;; *) stop "неизвестные аргументы: $*" ;; esac
 MODE="${1:-}"
+PUSK=0; [ "$*" = "--otkat --go" ] && PUSK=1
+
+stranica_na_boyu() {   # содержимое страницы, как отдаётся сейчас
+  if [ -z "$HOST" ]; then cat "$ROOT/$1"; return; fi
+  curl -fsS --retry 3 --max-time 60 "$BASE/${1%index.html}?sverka=$(date +%s)"
+}
+plashka() {   # byla | stala; иначе стоп
+  t=$(stranica_na_boyu "$1") || stop "не открылась $1"
+  b=$(printf '%s' "$t" | grep -o "$PLASHKA_BYLA" | wc -l | tr -d ' ')
+  s=$(printf '%s' "$t" | grep -o "$PLASHKA_STALA" | wc -l | tr -d ' ')
+  case "$b:$s" in 1:0) echo byla ;; 0:1) echo stala ;; *) stop "$1: плашка не найдена ровно один раз (старых $b, новых $s) — остановлено" ;; esac
+}
+zamenit() {   # $1 страница, $2 что, $3 на что — на сервере, права файла сохраняются
+  na_servere "set -e; cd '$ROOT'; sed 's/$2/$3/' '$1' > '$1.novyi'; [ -s '$1.novyi' ]; cat '$1.novyi' > '$1'; rm '$1.novyi'"
+}
+o3_sostoyanie() {
+  b=$(na_boyu "$O3")
+  case "$b" in
+    "$(git show $SAYT_BYL:$O3_NOVYI | summa)") echo byl ;;
+    "$(summa < "$O3_NOVYI")") echo novyi ;;
+    *) stop "$O3: на бою неизвестная версия — остановлено" ;;
+  esac
+}
+o3_put() {   # где лежит router.js копии: путь на сервере (подключённая папка) или внутри контейнера
+  O3C=$(na_servere "{ docker ps -q --filter name='^orion3\$'; docker ps -q --filter label=com.docker.compose.service=orion3; } | sort -u")
+  [ "$(echo "$O3C" | grep -c .)" = 1 ] || stop "контейнер orion3 не найден ровно один: [$O3C]"
+  O3V=$(na_servere "docker exec $O3C find / -type f -path '*/site/widget/router.js' -not -path '/proc/*' 2>/dev/null || true")
+  [ "$(echo "$O3V" | grep -c .)" = 1 ] || stop "в orion3 файл site/widget/router.js не один: [$O3V]"
+  O3H=$(na_servere "docker inspect -f '{{range .Mounts}}{{println .Source .Destination}}{{end}}' $O3C" |
+    awk -v p="$O3V" 'NF==2 && index(p, $2 "/")==1 && length($2)>n { n=length($2); h=$1 substr(p, n+1) } END { print h }')
+}
+o3_polozhit() {   # $1 локальный файл
+  if [ -n "$O3H" ]; then poslat "$1" "$O3H"
+  else
+    poslat "$1" "$KOPIYA/orion3/router.kladu.js"
+    na_servere "docker cp '$KOPIYA/orion3/router.kladu.js' '$O3C:$O3V'"
+    echo "?? orion3: файл положен внутрь контейнера; пересоздание контейнера вернёт старый"
+  fi
+}
 
 kont() {   # единственный контейнер формы записи
   c=$(na_servere "docker ps -q --filter label=com.docker.compose.service=psy-admin-booking")
@@ -58,18 +106,43 @@ zhiv() {   # ждём, пока поднимется; только GET
 }
 
 if [ "$MODE" = "--otkat" ]; then
-  # Сайт: возвращаем только то, что выложил этот скрипт.
+  # Сначала всё проверяется (только GET), потом меняется: чужая версия на бою останавливает целиком.
+  echo "откат (сайт → $SAYT_BYL):"
+  for f in $SAYT; do
+    b=$(na_boyu "$f")
+    case "$b" in
+      "$(git show $SAYT_BYL:$f | summa)") echo "  $f: уже прежняя" ;;
+      "$(git show HEAD:$f | summa)") echo "  $f: на бою новая, вернётся прежняя" ;;
+      *) stop "на бою уже другая версия $f: откат остановлен, ничего не тронуто" ;;
+    esac
+  done
+  O3S=$(o3_sostoyanie); echo "  $O3: $([ "$O3S" = novyi ] && echo "на бою новый, вернётся прежний" || echo "уже прежний")"
+  for p in $STRANICY; do
+    PS=$(plashka "$p"); echo "  $p: плашка $([ "$PS" = stala ] && echo "новая, вернётся прежняя" || echo "уже прежняя")"
+  done
+  echo "сервер: прежний образ вернётся по записи $KOPIYA/server.txt (без входа её не видно)"
+  [ "$PUSK" = 1 ] || { echo "это план отката, ничего не тронуто; выполнить — --otkat --go"; exit 0; }
+
   if na_servere "[ -d '$KOPIYA/sayt' ]"; then
-    for f in $SAYT; do
-      b=$(na_boyu "$f")
-      [ "$b" = "$(git show HEAD:$f | summa)" ] || [ "$b" = "$(git show $SAYT_BYL:$f | summa)" ] || stop "на бою уже другая версия $f: откат остановлен, ничего не тронуто"
-    done
-    for f in psy-admin/psy-widget.js psy-admin/psy-widget-app.js psy-admin/widget-contract.js ysi/index.html; do
+    # Обратный порядок: загрузчик первым, router последним.
+    for f in $(echo $SAYT | tr ' ' '\n' | sed '1!G;h;$!d'); do
       na_servere "set -e; [ -s '$KOPIYA/sayt/$f' ]; cp -p '$KOPIYA/sayt/$f' '$ROOT/$f.otkat'; mv '$ROOT/$f.otkat' '$ROOT/$f'"
     done
     for f in $SAYT; do [ "$(na_boyu "$f")" = "$(git show $SAYT_BYL:$f | summa)" ] || stop "после отката на бою не прежний $f"; done
     echo "сайт: прежняя версия"
   else echo "сайт: копии нет, не выкладывался"; fi
+  if [ "$O3S" = novyi ]; then
+    o3_put
+    na_servere "[ -s '$KOPIYA/orion3/router.js' ]" || stop "копии router.js для orion3 нет"
+    if [ -n "$O3H" ]; then na_servere "cp '$KOPIYA/orion3/router.js' '$O3H'"; else na_servere "docker cp '$KOPIYA/orion3/router.js' '$O3C:$O3V'"; fi
+    [ "$(o3_sostoyanie)" = byl ] || stop "после отката в orion3 не прежний router.js"
+    echo "orion3: прежний router.js"
+  fi
+  for p in $STRANICY; do
+    [ "$(plashka "$p")" = byla ] && continue
+    zamenit "$p" "$PLASHKA_STALA" "$PLASHKA_BYLA"
+    [ "$(plashka "$p")" = byla ] || stop "плашка не вернулась: $p"
+  done
   if na_servere "[ -s '$KOPIYA/server.txt' ]"; then
     read -r IMYA STARYI NOVYI PROEKT PAPKA FAYLY <<EOF
 $(na_servere "cat '$KOPIYA/server.txt'")
@@ -101,6 +174,10 @@ case "$b" in
   "$(summa < "$SERVER/public/app.js")") echo "форма записи: public/app.js уже новый" ;;
   *) stop "public/app.js на бою неизвестный — остановлено" ;;
 esac
+O3S=$(o3_sostoyanie); echo "  $O3: $([ "$O3S" = byl ] && echo "на бою старый, поедет новый (ссылка на форму остаётся внутри /orion3/)" || echo "уже новый")"
+for p in $STRANICY; do
+  PS=$(plashka "$p"); echo "  $p: плашка $([ "$PS" = byla ] && echo "старая, заменится" || echo "уже новая")"
+done
 echo "сервер: поверх работающего образа $SRV из $(git -C "$SERVER" rev-parse --short HEAD); server.mjs и security.mjs без входа не видны, сверятся при --go до любых изменений"
 [ "$MODE" = "--go" ] || { echo "это план; выложить — с ключом --go"; exit 0; }
 
@@ -109,6 +186,9 @@ echo "сервер: поверх работающего образа $SRV из $
 echo "проверки (при загруженном Маке до нескольких минут)…"
 node --test --test-force-exit psy-admin/demo-ne-v-tsentr.test.mjs >/dev/null 2>&1 || stop "красная: node --test psy-admin/demo-ne-v-tsentr.test.mjs"
 (cd "$SERVER" && node --test --test-force-exit test/vitrina-ne-sozdayot-zayavok.test.mjs >/dev/null 2>&1) || stop "красная проверка сервера"
+
+# orion3 осматривается до любых изменений: не нашёлся — ничего не тронуто.
+[ "$O3S" = novyi ] || o3_put
 
 # ── сервер ──
 c=$(kont); novoe=0; staroe=0
@@ -131,9 +211,9 @@ else
   NOVYI=$(na_servere "docker image inspect -f '{{.Id}}' psy-admin-booking:demo-20261224")
   na_servere "echo '$IMYA $STARYI $NOVYI $PROEKT $PAPKA $FAYLY' > '$KOPIYA/server.txt'; docker tag '$NOVYI' '$IMYA'"
   podnyat "$PROEKT" "$PAPKA" "$FAYLY"
-  zhiv || stop "сервер не отвечает. Откат: sh psy-admin/tools/vylozhit-demo.sh --otkat"
+  zhiv || stop "сервер не отвечает. Откат: sh psy-admin/tools/vylozhit-demo.sh --otkat --go"
   c=$(kont)
-  for f in $SRV; do [ "$(v_kontejnere "$c" "$f")" = "$(summa < "$SERVER/$f")" ] || stop "в новом контейнере не тот $f. Откат: --otkat"; done
+  for f in $SRV; do [ "$(v_kontejnere "$c" "$f")" = "$(summa < "$SERVER/$f")" ] || stop "в новом контейнере не тот $f. Откат: --otkat --go"; done
   echo "сервер выложен и сверен"
   # Исходники на сервере: иначе следующая обычная сборка вернёт дыру.
   if [ "$(na_servere "cd '$PAPKA' 2>/dev/null && sha256sum $SRV | cut -d' ' -f1 | tr '\n' ' '" || true)" = "$(for f in $SRV; do git -C "$SERVER" show $SERVER_BYL:$f | summa; done | tr '\n' ' ')" ]; then
@@ -143,10 +223,26 @@ else
 fi
 
 # ── сайт ──
-na_servere "set -e; mkdir -p '$KOPIYA/sayt/psy-admin' '$KOPIYA/sayt/ysi'; cd '$ROOT'; for f in $SAYT; do [ -s '$KOPIYA/sayt/'\$f ] || cp -p \$f '$KOPIYA/sayt/'\$f; done"
+na_servere "set -e; mkdir -p '$KOPIYA/orion3' '$KOPIYA/sayt/psy-admin' '$KOPIYA/sayt/ysi'; cd '$ROOT'; for f in $SAYT; do [ -s '$KOPIYA/sayt/'\$f ] || cp -p \$f '$KOPIYA/sayt/'\$f; done"
 for f in $SAYT; do
   poslat "$f" "$ROOT/$f"
-  [ "$(na_boyu "$f")" = "$(summa < "$f")" ] || stop "на бою не тот $f. Откат: sh psy-admin/tools/vylozhit-demo.sh --otkat"
+  [ "$(na_boyu "$f")" = "$(summa < "$f")" ] || stop "на бою не тот $f. Откат: sh psy-admin/tools/vylozhit-demo.sh --otkat --go"
+done
+
+# ── копия в /orion3/ ──
+if [ "$O3S" = byl ]; then
+  if [ -n "$O3H" ]; then na_servere "[ -s '$KOPIYA/orion3/router.js' ] || cp '$O3H' '$KOPIYA/orion3/router.js'"
+  else na_servere "[ -s '$KOPIYA/orion3/router.js' ] || docker cp '$O3C:$O3V' '$KOPIYA/orion3/router.js'"; fi
+  o3_polozhit "$O3_NOVYI"
+  [ "$(o3_sostoyanie)" = novyi ] || stop "на бою не тот $O3. Откат: sh psy-admin/tools/vylozhit-demo.sh --otkat --go"
+fi
+
+# ── плашка ──
+for p in $STRANICY; do
+  [ "$(plashka "$p")" = stala ] && continue
+  na_servere "set -e; mkdir -p '$KOPIYA/plashka/$(dirname "$p")'; [ -s '$KOPIYA/plashka/$p' ] || cp -p '$ROOT/$p' '$KOPIYA/plashka/$p'"
+  zamenit "$p" "$PLASHKA_BYLA" "$PLASHKA_STALA"
+  [ "$(plashka "$p")" = stala ] || stop "плашка не заменилась: $p. Откат: --otkat --go"
 done
 echo "выложено, бой совпадает; прежнее: $KOPIYA"
-echo "!! до слияния ветки в main полный deploy.sh сайта вернёт старое окно"
+echo "!! до слияния ветки в main полный deploy.sh сайта остановится сторожем release-guard (модуль main старее боя) — это правильно, DEPLOY не обходить, а слить ветку"
