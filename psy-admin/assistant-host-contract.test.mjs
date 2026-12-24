@@ -232,10 +232,13 @@ try {
     const typed = [...window.__spokenTexts];
     root.querySelector('.psy-widget-voice-toggle').click();
     await submit('Ещё один неподготовленный вопрос');
+    const muted = window.__spokenTexts.length - typed.length;
+    root.querySelector('.psy-widget-voice-toggle').click();
     window.__handoffNetworkRequests = [];
-    return { typed, spoken: window.__spokenTexts.at(-1) || '', voice: window.__spokenVoices.at(-1) || '' };
+    return { typed, muted, spoken: window.__spokenTexts.at(-1) || '', voice: window.__spokenVoices.at(-1) || '' };
   })()`);
-  assert.deepEqual(spokenAnswer.typed, [], "напечатанный вопрос получает ответ молча: рядом могут быть люди");
+  assert.deepEqual(spokenAnswer.typed, ["Ответ спокойно продолжим?"], "ответ звучит с первого вопроса, как на сайте");
+  assert.equal(spokenAnswer.muted, 0, "кнопка выключила голос");
   assert.equal(spokenAnswer.spoken, "Ответ спокойно продолжим?");
   assert.doesNotMatch(spokenAnswer.spoken, /backspace|backslash|бэкспейс|обратный\s+слэш|escape|orion-center|\.com|\.ru|https?|[\\/\u0000-\u001f\u007f]/iu, "В объект озвучивания не должны попадать технические слова, controls или slash/backslash");
   assert.equal(spokenAnswer.voice, "", "Браузер должен сам выбрать голос; Milena нельзя назначать принудительно");
