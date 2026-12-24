@@ -1,7 +1,9 @@
 // Поднимает настоящее окно помощника (psy-widget.js → psy-widget-app.js → …) в node, без
 // браузера и без сети: страница, звук и fetch подставные, код окна — тот, что едет на сайт.
-import { pathToFileURL } from "node:url";
+import { cpSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 class FakeElement {
   constructor(tag = "div") {
@@ -25,22 +27,34 @@ class FakeElement {
 }
 
 // Сообщение окна целиком: разметка, текст, ссылки, кнопки.
+let place = "";
+const sites = [];
+process.on("exit", () => sites.forEach((site) => rmSync(site, { recursive: true, force: true })));
 const picture = (node) => ({
   tag: node.tag,
   ...(node.className ? { class: node.className } : {}),
   ...(node.textContent ? { text: node.textContent } : {}),
-  ...(node.href ? { href: node.href } : {}),
+  ...(node.href ? { href: String(node.href).replace(place, "/") } : {}),
   ...(Object.keys(node.attributes).length ? { attributes: node.attributes } : {}),
   ...(node.children.length ? { children: node.children.map(picture) } : {}),
 });
 const words = (node) => [node.textContent, ...node.children.map(words)].filter(Boolean).join("\n");
 
 // answer(question) — ответ подставного сервера; без него сервер недоступен.
+// Каждый вызов — новый посетитель: окно помнит разговор, а node второй раз тот же модуль не
+// запускает, поэтому поднимаем его из временной копии.
 export async function openWidget(folder, { answer } = {}) {
+  const site = mkdtempSync(join(tmpdir(), "okno-"));
+  sites.push(site);
+  const copy = join(site, "psy-admin");
+  for (const name of readdirSync(folder)) if (/(?<!\.test)\.js$/.test(name)) cpSync(join(folder, name), join(copy, name));
+  place = pathToFileURL(join(site, "/")).href;
   const log = { requests: [], clips: [], spoken: [] };
   const body = new FakeElement("body");
+  const players = [];
   class FakeAudio extends FakeElement {
     paused = true;
+    constructor() { super("audio"); players.push(this); }
     async play() { log.clips.push(this.src.replace(/^.*\/audio\//, "audio/")); }
     pause() {}
   }
@@ -69,13 +83,20 @@ export async function openWidget(folder, { answer } = {}) {
     },
   });
   globalThis.document.querySelector = () => null;
-  await import(`${pathToFileURL(join(folder, "psy-widget.js")).href}?okno=${encodeURIComponent(folder)}-${openWidget.count = (openWidget.count || 0) + 1}`);
+  await import(pathToFileURL(join(copy, "psy-widget.js")).href);
   const root = body.children[0]?.querySelector("[data-psy-widget]");
   if (!root) throw new Error(`окно не поднялось: ${folder}`);
   const messages = root.querySelector(".psy-widget-messages");
   const form = root.querySelector(".psy-widget-form");
   const input = root.querySelector("#psy-widget-question");
-  return async function ask(question) {
+  // Запись доиграла: возвращает всё, что прозвучало после последнего вопроса.
+  ask.finishClip = async () => {
+    for (const player of players) for (const listener of player.listeners.ended || []) listener();
+    await new Promise((done) => setImmediate(done));
+    return structuredClone({ clips: log.clips, spoken: log.spoken });
+  };
+  return ask;
+  async function ask(question) {
     messages.children.length = 0;
     for (const list of Object.values(log)) list.length = 0;
     input.value = question;
@@ -92,5 +113,5 @@ export async function openWidget(folder, { answer } = {}) {
       status: root.querySelector(".psy-widget-voice-status").textContent,
       ...structuredClone(log),
     };
-  };
+  }
 }

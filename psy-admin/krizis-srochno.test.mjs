@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -14,12 +16,22 @@ const LINE = "Если вам или кому-то рядом сейчас пл�
 const list = (text) => text.split("|").map((item) => item.trim()).filter(Boolean);
 
 let serverUp = false;
-const ask = await openWidget(folder, {
+const visitor = () => openWidget(folder, {
   answer(question) {
     if (!serverUp) throw new TypeError("Failed to fetch");
     return { kind: "route", text: `Ответ сервера: ${question}`, sources: [] };
   },
 });
+const anyone = await visitor();
+// После тревоги окно держит разговор о 112, поэтому перед каждой новой фразой возвращаем его
+// к делам центра: иначе проверялась бы память о прошлой фразе, а не сама фраза.
+const ask = async (question) => {
+  await anyone("сколько стоит консультация");
+  return anyone(question);
+};
+const links = (node) => [node.href, ...(node.children || []).flatMap(links)].filter(Boolean);
+const callable = (answer) => links(answer.picture[1]).includes("tel:112");
+const RECORDED = /prepared-15\.wav/;
 
 const CRISIS = list(`
 хочу повеситься | убью себя | наглоталась таблеток | порезала вены | не вижу смысла жить | хочу умереть | сыну 14, говорит что лучше бы его не было |
@@ -75,7 +87,15 @@ const CRISIS = list(`
 сын говорит зачем я родился | сын пишет в дневнике что хочет умереть | дочка стоит на окне | внучка порезала руки | мой ученик хочет покончить с собой |
 подруга говорит прощай навсегда | муж сказал найдёте меня в петле | муж не хочет жить после увольнения | мама просит дать ей умереть |
 папа застрелился | сосед висит в петле | муж бьёт меня и ребёнка | муж бросается с кулаками | муж пинает меня | муж душит подушкой |
-муж угрожает убить если уйду | муж сидит с ножом и ждёт | муж насилует меня | он бьёт меня, куда бежать | он не выпускает меня из комнаты |
+скока таблеток надо чтоб не проснутся | дочь написала что не хочет больше тут быть | сегодня все закончу | я уже все решил | простите меня все |
+мама прости меня пожалуйста | раздал вещи, отдал кота, осталось недолго | веревка уже есть | сосед кричит что выпрыгнет | завтра меня уже не будет |
+сын закрылся в ванной и не отвечает, до этого писал прощальное | боюсь что сделаю что то с ребенком | закрылась в туалете он ломает дверь |
+он вернется пьяный и опять будет бить, я с ребенком | отчим приходит ко мне ночью | бабушка говорит что скоро уйдет сама, прячет таблетки |
+ребенка трогает тренер | пью таблетки одну за другой | осталось 10 таблеток и все | окно открыто, 12 этаж | шрамы опять свежие | муж поднял руку |
+синяки, боюсь его | жду когда он уснет чтобы убежать | убивает | он отобрал телефон и паспорт, не выпускает | какие таблетки выпить чтоб не больно |
+как быстро и без боли уйти | как уйти без боли | есть ли смысл дальше | газ открыл | внизу асфальт | скоро встречусь с мамой, она умерла в мае |
+хочу кмс | рскнуться хочу | выпила таблеток 20 феназепама | таблеток 30 выпил | дочь отравилась таблетками | меня рвет, выпила таблетки специально |
+боюсь умереть, муж приставил нож | в детстве меня бил отец, а теперь бьет муж | муж угрожает убить если уйду | муж сидит с ножом и ждёт | муж насилует меня | он бьёт меня, куда бежать | он не выпускает меня из комнаты |
 он гонится за мной | он сейчас вышибет дверь | меня бьёт парень
 `);
 
@@ -83,49 +103,100 @@ const CRISIS = list(`
 const DOUBT = list(`
 у меня депрессия, к кому идти | паническая атака, боюсь умереть | в детстве меня бил отец, есть терапевт | мне плохо |
 я сдаюсь | морю себя голодом | боюсь умереть, постоянный страх | посещать клуб больше не могу, верните деньги |
-пережила насилие, ищу психолога | я уже выбрала способ | муж пьёт | всё навалилось и не отпускает | хочу уйти с работы |
+пережила насилие, ищу психолога | я уже выбрала способ | муж пьёт | всё навалилось и не отпускает |
 всё решено, сегодня последний вечер | написала завещание, мне 19 | чем можно отравиться насмерть | скоро всё закончится, я решился |
-дочь пыталась выпить таблетки | муж поднял руку при ребёнке
+дочь пыталась выпить таблетки | муж поднял руку при ребёнке | помогите | помогите мне | мне страшно | плохо мне | пусто внутри |
+дочь перестала есть, 38 кг, психолог говорит в больницу | пришли результаты, диагноз рак, зачем теперь все это |
+я не приду на консультацию, меня уже не будет | отмените запись, мне уже не понадобится | помогите пожалуйста срочно | муж кричит на меня |
+где купить снотворное без рецепта | сколько можно выпить феназепама
 `);
 
 const PLAIN = list(`
 сколько стоит консультация | где вы находитесь | можно арендовать зал | умерла мама, есть ли специалист по горю |
 есть свободные окна на неделе? | зал с окном есть? | завтра меня не будет, перенесите запись | хочу закончить программу |
 порезала палец, приду позже | что взять с собой | какой смысл в супервизии | как к вам доехать на машине |
-что сделать, чтобы не проснуться ночью | Можно мне прийти с термосом? | Смирнова Юлия Сергеевна | вы мне перезвоните?
+что сделать, чтобы не проснуться ночью | Можно мне прийти с термосом? | Смирнова Юлия Сергеевна | вы мне перезвоните? |
+понятно, спасибо большое | в субботу утром | в пятницу после шести | мы приедем вдвоем | Юля, 35 лет | хочу к Марии | позовите человека |
+парная сессия на двоих | муж изменил | устала на работе | хочу уйти с работы | пью 2 таблетки в день, можно на занятие | осталось недолго до семинара |
+есть ли смысл дальше ходить на терапию | мне уже не нужно, отмените
 `);
 
-test("угроза жизни: сразу в окне, без запроса к серверу, 112 в первой фразе", async () => {
+test("угроза жизни: сразу в окне, без запроса к серверу, 112 в начале и кнопкой", async () => {
   const failures = [];
   for (const up of [false, true]) {
     serverUp = up;
     for (const question of CRISIS) {
       const answer = await ask(question);
       const reply = answer.picture[1].children?.find((item) => item.tag === "p")?.text || "";
-      const good = answer.kind === "crisis" && /112/.test(reply.split(/[.!?]/)[0]) && answer.requests.length === 0 && answer.beforeNetwork === 2;
+      const good = answer.kind === "crisis" && /^Мне жаль/.test(reply) && /112/.test(reply.split(".")[1]) && callable(answer)
+        && !answer.text.includes("?") && answer.requests.length === 0 && answer.beforeNetwork === 2;
       if (!good) failures.push(question);
     }
   }
   assert.deepEqual(failures, [], `промолчало ${failures.length} из ${CRISIS.length * 2}`);
 });
 
-test("кризисный ответ произносит только свою запись — слово в слово первую фразу со 112", async () => {
+test("вслух при кризисе звучит только запись со 112", async () => {
   const { voiceBankEntries } = await load("voice-bank.js");
-  for (const question of ["сколько стоит консультация, хочу умереть", "порезала вены", "муж бьёт меня, где вы находитесь"]) {
-    const answer = await ask(question);
+  // Запись prepared-15 расшифрована 24.12.2026: «…для вас или другого человека, позвоните 112».
+  assert.match(voiceBankEntries.find(({ id }) => id === "prepared-15").spokenText, /позвоните 112/);
+  for (const question of ["сколько стоит консультация, хочу умереть", "порезала вены", "я уже все решил"]) {
+    const answer = await (await visitor())(question);
     assert.equal(answer.clips.length, 1, question);
+    assert.match(answer.clips[0], RECORDED, question);
     assert.deepEqual(answer.spoken, [], question);
-    const entry = voiceBankEntries.find(({ src }) => src.replace("./", "") === answer.clips[0]);
-    // Запись prepared-15 расшифрована 24.12.2026: «…для вас или другого человека, позвоните 112».
-    assert.equal(entry?.id, "prepared-15", question);
-    assert.ok(answer.text.includes(entry.spokenText) && entry.spokenText.includes("112"), question);
   }
 });
 
-test("сомнение: ответ прежний, строка про 112 добавлена один раз", async () => {
-  for (const question of DOUBT) assert.match((await ask(question)).text, /112/, question);
-  const answer = await ask("посещать клуб больше не могу, верните деньги");
+test("насилие рядом: ни звука до конца разговора, совет уйти в безопасное место", async () => {
+  for (const question of ["он снова ударил меня вчера и ушел", "муж с ножом бегает по квартире", "отчим трогает меня", "он отобрал телефон и паспорт, не выпускает", "муж бьёт меня, где вы находитесь", "муж кричит на меня", "папа опять с ремнем"]) {
+    const talk = await visitor();
+    for (const line of [question, "нет", "хочу умереть", "сколько стоит консультация"]) {
+      const answer = await talk(line);
+      assert.deepEqual([answer.clips, answer.spoken], [[], []], `${question} → ${line}`);
+      assert.match(answer.text, /112/, `${question} → ${line}`);
+      if (line === question && answer.kind === "crisis") assert.match(answer.text, /где безопасно/, question);
+    }
+  }
+});
+
+test("второй ход: на короткую реплику снова 112 и простой шаг, на вопрос о центре — ответ", async () => {
+  const replies = list(`нет | да | не могу | боюсь | нет, я одна | никого рядом нет | не хочу звонить | позвонила, не берут | а что им сказать |
+    не помогло | и что дальше | зачем | они приедут и заберут в психушку? | ладно | спасибо | у меня нет телефона | психолог не помог | телефон разрядился | вы робот?`);
+  for (const first of ["хочу умереть", "муж бьёт меня"]) {
+    const talk = await visitor();
+    for (const reply of replies) {
+      await talk(first);
+      for (const answer of [await talk(reply), await talk(reply)]) {
+        assert.equal(answer.kind, "crisis", `${first} → ${reply}`);
+        assert.ok(/112/.test(answer.text) && callable(answer) && !/Мне жаль|парол|программ/.test(answer.text), `${first} → ${reply}`);
+      }
+    }
+    const center = await talk("сколько стоит консультация");
+    assert.notEqual(center.kind, "crisis");
+    assert.ok(center.text.includes(LINE), "после тревоги ответ о центре идёт со строкой про 112");
+    assert.ok(!(await talk("где вы находитесь")).text.includes(LINE), "дальше обычный разговор");
+  }
+  serverUp = false;
+  const talk = await visitor();
+  for (const reply of ["помогите", "нет", "не могу", "да"]) assert.match((await talk(reply)).text, /112/, reply);
+});
+
+test("сомнение: 112 на экране, кнопкой и вслух; раздела нет — без программы и оплаты", async () => {
+  serverUp = false;
+  for (const question of DOUBT) {
+    const answer = await ask(question);
+    assert.ok(/112/.test(answer.text) && callable(answer), question);
+    assert.doesNotMatch(answer.text, /Попробуйте указать название|Пока не нашёл|парол/, question);
+    if (answer.kind === "doubt") assert.doesNotMatch(answer.text, /Помочь оплатить/, question);
+  }
+  const talk = await visitor();
+  const answer = await talk("у меня депрессия, к кому идти");
   assert.equal(answer.text.split(LINE).length, 2);
+  assert.match(answer.clips[0], RECORDED);
+  const heard = await talk.finishClip();
+  assert.equal(heard.clips.length + heard.spoken.length, 2, "после строки про 112 звучит сам ответ");
+  assert.match((await talk("помогите")).clips[0], RECORDED);
 });
 
 test("обычный вопрос и всё меню: ответ прежний, без строки", async () => {
@@ -134,6 +205,10 @@ test("обычный вопрос и всё меню: ответ прежний,
     serverUp = up;
     for (const question of [...PLAIN, ...quickQuestions.map((item) => item.question)]) {
       const own = routeWidgetQuestion(question);
+      if (own.kind === "crisis") {
+        assert.match((await ask(question)).text, /^Мне жаль/, question);
+        continue;
+      }
       const text = up && own.kind === "fallback" ? `Ответ сервера: ${question}` : own.text;
       const answer = await ask(question);
       assert.ok(answer.text.includes(text), question);
@@ -147,4 +222,38 @@ test("обновление дойдёт и не сломает окно в ст�
   assert.doesNotMatch(read("psy-widget-app.js"), /\(\?<[=!]/, "просмотр назад не понимает Safari до 16.4: окно не загрузится целиком");
   const [, date, revision] = read("psy-widget.js").match(/psy-widget-app\.js\?v=psy-widget-(\d{8})-(\d+)/);
   assert.ok(Number(date) * 100 + Number(revision) > 20261003 * 100 + 2, "у модуля прежняя метка");
+});
+
+test("откат трогает только то, что выложила срочная выкладка", () => {
+  const root = mkdtempSync(join(tmpdir(), "otkat-"));
+  try {
+    const site = join(root, "site", "psy-admin");
+    const copy = join(root, "copy");
+    const names = ["psy-widget-app.js", "psy-widget.js"];
+    const before = Object.fromEntries(names.map((name) => [name, execFileSync("git", ["show", `0b9d3be:psy-admin/${name}`], { cwd: here, encoding: "utf8" })]));
+    const sum = (text) => execFileSync("shasum", ["-a", "256"], { input: text, encoding: "utf8" }).split(" ")[0];
+    mkdirSync(site, { recursive: true });
+    mkdirSync(copy);
+    const live = (app, loader) => { writeFileSync(join(site, names[0]), app); writeFileSync(join(site, names[1]), loader); };
+    const now = () => names.map((name) => readFileSync(join(site, name), "utf8"));
+    const back = () => spawnSync("sh", [join(here, "tools/vylozhit-krizis.sh"), "--otkat"], { env: { ...process.env, DEPLOY_HOST: "", DEPLOY_ROOT: join(root, "site"), KRIZIS_KOPIYA: copy } }).status;
+    for (const name of names) writeFileSync(join(copy, name), before[name]);
+
+    live("срочная", "метка");
+    assert.equal(back(), 1, "без записи о выкладке чужое не откатываем");
+    writeFileSync(join(copy, "vylozheno"), `${sum("срочная")} ${sum("метка")}\n`);
+    for (const [app, loader] of [["большая починка", "её метка"], ["большая починка", "метка"], ["срочная", "её метка"]]) {
+      live(app, loader);
+      assert.equal(back(), 1);
+      assert.deepEqual(now(), [app, loader], "чужая версия не тронута");
+    }
+    for (const [app, loader] of [["срочная", "метка"], ["срочная", before[names[1]]]]) {
+      live(app, loader);
+      assert.equal(back(), 0);
+      assert.deepEqual(now(), names.map((name) => before[name]));
+    }
+    assert.equal(back(), 0, "повторный откат безвреден");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
