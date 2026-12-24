@@ -6,7 +6,9 @@
 #   sh psy-admin/tools/vylozhit-demo.sh                 план: что на бою и что поедет; только GET, без входа
 #   sh psy-admin/tools/vylozhit-demo.sh --go            копии старого, сервер, сайт, orion3, плашка, сверка
 #   sh psy-admin/tools/vylozhit-demo.sh --otkat         план отката: только GET, ничего не меняет
-#   sh psy-admin/tools/vylozhit-demo.sh --otkat --go    вернуть сайт, orion3, плашку и прежний образ сервера
+#   sh psy-admin/tools/vylozhit-demo.sh --otkat --go    вернуть прежний образ сервера, потом сайт, orion3 и плашку
+#
+# Форма после --go не ответила за 60 секунд — скрипт сам делает тот же откат.
 #
 # Сервер не пересобирается из своей папки: поверх РАБОТАЮЩЕГО образа кладутся три файла.
 # Так не уедет ничего другого, в том числе невыложенные ответы центра из config/.
@@ -91,72 +93,124 @@ kont() {   # единственный контейнер формы записи
 pole() { na_servere "docker inspect -f '$2' $1"; }
 label() { pole "$1" "{{index .Config.Labels \"com.docker.compose.$2\"}}"; }
 v_kontejnere() { na_servere "docker exec $1 sha256sum /app/v2/$2" | cut -d' ' -f1; }
+sveren() {   # в работающем контейнере ровно новые файлы
+  c=$(na_servere "docker ps -q --filter label=com.docker.compose.service=psy-admin-booking") || return 1
+  for f in $SRV; do [ "$(v_kontejnere "$c" "$f")" = "$(summa < "$SERVER/$f")" ] || return 1; done
+}
 podnyat() {   # $1 проект, $2 папка, $3 файлы compose через запятую
   f=$(echo "$3" | sed 's/,/ -f /g')
   na_servere "cd '$2' && docker compose -p '$1' -f $f up -d --no-build --no-deps --force-recreate psy-admin-booking"
 }
-zhiv() {   # ждём, пока поднимется; только GET
-  i=0
-  while [ $i -lt 20 ]; do
-    c=$(na_servere "docker ps -q --filter label=com.docker.compose.service=psy-admin-booking")
-    [ -n "$c" ] && na_servere "docker exec $c node -e \"fetch('http://127.0.0.1:4180/api/config').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\"" 2>/dev/null && return 0
-    i=$((i+1)); sleep 3
+zhiv() {   # ждём, пока поднимется, не дольше 60 секунд; только GET
+  konec=$(($(date +%s)+60))
+  while :; do
+    c=$(na_servere "docker ps -q --filter label=com.docker.compose.service=psy-admin-booking") || c=""
+    [ -n "$c" ] && na_servere "docker exec $c node -e \"fetch('http://127.0.0.1:4180/api/config',{signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\"" 2>/dev/null && return 0
+    [ "$(date +%s)" -lt "$konec" ] || return 1
+    sleep 3
   done
-  return 1
 }
 
-if [ "$MODE" = "--otkat" ]; then
-  # Сначала всё проверяется (только GET), потом меняется: чужая версия на бою останавливает целиком.
+# ── откат ──
+otkat_server() {   # контейнер может не работать: всё нужное записано в server.txt
+  if ! na_servere "[ -s '$KOPIYA/server.txt' ]"; then
+    na_servere true || stop "сервер недоступен"
+    echo "сервер: записи о выкладке нет"; return 0
+  fi
+  z=$(na_servere "cat '$KOPIYA/server.txt'")
+  read -r IMYA STARYI NOVYI PROEKT PAPKA FAYLY <<EOF
+$z
+EOF
+  [ -n "$FAYLY" ] || stop "запись $KOPIYA/server.txt неполная"
+  # Чужой образ (кто-то выложил после нас) не затираем: смотрим и работающее, и то, что висит на имени.
+  for c in $(na_servere "docker ps -q --filter label=com.docker.compose.service=psy-admin-booking"); do
+    cur=$(pole "$c" '{{.Image}}')
+    [ "$cur" = "$NOVYI" ] || [ "$cur" = "$STARYI" ] || stop "на сервере уже другой образ ($cur): откат сервера остановлен"
+  done
+  cur=$(na_servere "docker image inspect -f '{{.Id}}' '$IMYA' 2>/dev/null || true")
+  case "$cur" in ""|"$NOVYI"|"$STARYI") ;; *) stop "на имени $IMYA уже другой образ ($cur): откат сервера остановлен" ;; esac
+  na_servere "docker tag '$STARYI' '$IMYA'"
+  na_servere "if [ -d '$KOPIYA/ishodniki' ]; then cp -Rp '$KOPIYA/ishodniki/.' '$PAPKA/'; fi"
+  podnyat "$PROEKT" "$PAPKA" "$FAYLY"
+  zhiv || stop "сервер после отката не отвечает"
+  echo "сервер: прежний образ"
+}
+otkat_sayt() {
+  if ! na_servere "[ -d '$KOPIYA/sayt' ]"; then
+    na_servere true || stop "сервер недоступен"
+    echo "сайт: копии нет, не выкладывался"; return 0
+  fi
+  # Сначала все файлы проверяются, потом меняются: чужая версия на бою не затирается.
+  for f in $SAYT; do
+    b=$(na_boyu "$f")
+    case "$b" in "$(git show $SAYT_BYL:$f | summa)"|"$(git show HEAD:$f | summa)") ;; *) stop "на бою уже другая версия $f: сайт не тронут" ;; esac
+  done
+  # Обратный порядок: загрузчик первым, router последним.
+  for f in $(echo $SAYT | tr ' ' '\n' | sed '1!G;h;$!d'); do
+    [ "$(na_boyu "$f")" = "$(git show $SAYT_BYL:$f | summa)" ] && continue
+    na_servere "set -e; [ -s '$KOPIYA/sayt/$f' ]; cp -p '$KOPIYA/sayt/$f' '$ROOT/$f.otkat'; mv '$ROOT/$f.otkat' '$ROOT/$f'"
+  done
+  for f in $SAYT; do [ "$(na_boyu "$f")" = "$(git show $SAYT_BYL:$f | summa)" ] || stop "после отката на бою не прежний $f"; done
+  echo "сайт: прежняя версия"
+}
+otkat_o3() {
+  O3S=$(o3_sostoyanie)
+  [ "$O3S" = novyi ] || { echo "orion3: уже прежний"; return 0; }
+  o3_put
+  na_servere "[ -s '$KOPIYA/orion3/router.js' ]" || stop "копии router.js для orion3 нет"
+  if [ -n "$O3H" ]; then na_servere "cp '$KOPIYA/orion3/router.js' '$O3H'"; else na_servere "docker cp '$KOPIYA/orion3/router.js' '$O3C:$O3V'"; fi
+  [ "$(o3_sostoyanie)" = byl ] || stop "после отката в orion3 не прежний router.js"
+  echo "orion3: прежний router.js"
+}
+otkat_stranicu() {
+  PS=$(plashka "$1")
+  [ "$PS" = byla ] && return 0
+  zamenit "$1" "$PLASHKA_STALA" "$PLASHKA_BYLA"
+  [ "$(plashka "$1")" = byla ] || stop "плашка не вернулась: $1"
+}
+chast() {   # $1 название, дальше команда; беда в одной части не мешает остальным
+  n=$1; shift
+  set +e; ( set -e; "$@" ); rc=$?; set -e
+  [ $rc = 0 ] || BEDY="$BEDY [$n]"
+}
+otkat_vsyo() {   # сервер первым. Вызывать не из if и не через ||, иначе set -e внутри молчит
+  BEDY=""
+  chast "сервер" otkat_server
+  chast "сайт" otkat_sayt
+  chast "orion3" otkat_o3
+  for p in $STRANICY; do chast "плашка $p" otkat_stranicu "$p"; done
+  [ -z "$BEDY" ] || { echo "!! НЕ ВЕРНУЛОСЬ:$BEDY — повторить: sh psy-admin/tools/vylozhit-demo.sh --otkat --go" >&2; return 1; }
+}
+avto_otkat() {   # $1 что случилось
+  echo "!!!! $1 — САМ ВОЗВРАЩАЮ ПРЕЖНЕЕ" >&2
+  set +e; otkat_vsyo; rc=$?; set -e
+  if [ $rc = 0 ]; then echo "!!!! ВЕРНУЛ ПРЕЖНЕЕ: выкладка НЕ состоялась, форма работает на старом образе" >&2
+  else echo "!!!! ОТКАТ НЕ ДОШЁЛ ДО КОНЦА: проверить руками, копии в $KOPIYA" >&2; fi
+  exit 1
+}
+
+if [ "$PUSK" = 1 ]; then
+  set +e; otkat_vsyo; rc=$?; set -e
+  [ $rc = 0 ] && echo "откат выполнен, прежнее на месте"
+  exit $rc
+fi
+
+if [ "$MODE" = "--otkat" ]; then   # план отката: только GET
   echo "откат (сайт → $SAYT_BYL):"
+  echo "сервер (первым): прежний образ вернётся по записи $KOPIYA/server.txt (без входа её не видно)"
   for f in $SAYT; do
     b=$(na_boyu "$f")
     case "$b" in
       "$(git show $SAYT_BYL:$f | summa)") echo "  $f: уже прежняя" ;;
       "$(git show HEAD:$f | summa)") echo "  $f: на бою новая, вернётся прежняя" ;;
-      *) stop "на бою уже другая версия $f: откат остановлен, ничего не тронуто" ;;
+      *) stop "на бою уже другая версия $f: сайт откат не тронет" ;;
     esac
   done
   O3S=$(o3_sostoyanie); echo "  $O3: $([ "$O3S" = novyi ] && echo "на бою новый, вернётся прежний" || echo "уже прежний")"
   for p in $STRANICY; do
     PS=$(plashka "$p"); echo "  $p: плашка $([ "$PS" = stala ] && echo "новая, вернётся прежняя" || echo "уже прежняя")"
   done
-  echo "сервер: прежний образ вернётся по записи $KOPIYA/server.txt (без входа её не видно)"
-  [ "$PUSK" = 1 ] || { echo "это план отката, ничего не тронуто; выполнить — --otkat --go"; exit 0; }
-
-  if na_servere "[ -d '$KOPIYA/sayt' ]"; then
-    # Обратный порядок: загрузчик первым, router последним.
-    for f in $(echo $SAYT | tr ' ' '\n' | sed '1!G;h;$!d'); do
-      na_servere "set -e; [ -s '$KOPIYA/sayt/$f' ]; cp -p '$KOPIYA/sayt/$f' '$ROOT/$f.otkat'; mv '$ROOT/$f.otkat' '$ROOT/$f'"
-    done
-    for f in $SAYT; do [ "$(na_boyu "$f")" = "$(git show $SAYT_BYL:$f | summa)" ] || stop "после отката на бою не прежний $f"; done
-    echo "сайт: прежняя версия"
-  else echo "сайт: копии нет, не выкладывался"; fi
-  if [ "$O3S" = novyi ]; then
-    o3_put
-    na_servere "[ -s '$KOPIYA/orion3/router.js' ]" || stop "копии router.js для orion3 нет"
-    if [ -n "$O3H" ]; then na_servere "cp '$KOPIYA/orion3/router.js' '$O3H'"; else na_servere "docker cp '$KOPIYA/orion3/router.js' '$O3C:$O3V'"; fi
-    [ "$(o3_sostoyanie)" = byl ] || stop "после отката в orion3 не прежний router.js"
-    echo "orion3: прежний router.js"
-  fi
-  for p in $STRANICY; do
-    [ "$(plashka "$p")" = byla ] && continue
-    zamenit "$p" "$PLASHKA_STALA" "$PLASHKA_BYLA"
-    [ "$(plashka "$p")" = byla ] || stop "плашка не вернулась: $p"
-  done
-  if na_servere "[ -s '$KOPIYA/server.txt' ]"; then
-    read -r IMYA STARYI NOVYI PROEKT PAPKA FAYLY <<EOF
-$(na_servere "cat '$KOPIYA/server.txt'")
-EOF
-    c=$(kont)
-    cur=$(pole "$c" '{{.Image}}')
-    [ "$cur" = "$NOVYI" ] || [ "$cur" = "$STARYI" ] || stop "на сервере уже другой образ ($cur): откат сервера остановлен"
-    na_servere "docker tag '$STARYI' '$IMYA'"
-    podnyat "$PROEKT" "$PAPKA" "$FAYLY"
-    zhiv || stop "сервер после отката не отвечает"
-    na_servere "if [ -d '$KOPIYA/ishodniki' ]; then cp -Rp '$KOPIYA/ishodniki/.' '$PAPKA/'; fi"
-    echo "сервер: прежний образ"
-  else echo "сервер: записи о выкладке нет"; fi
-  exit 0
+  echo "это план отката, ничего не тронуто; выполнить — --otkat --go"; exit 0
 fi
 
 # ── план: только GET ──
@@ -198,7 +252,9 @@ for f in $SRV; do
   elif git -C "$SERVER" cat-file -e "$SERVER_BYL:$f" && [ "$h" = "$(git -C "$SERVER" show $SERVER_BYL:$f | summa)" ]; then staroe=$((staroe+1))
   else stop "в работающем сервере $f не из $SERVER_BYL: ничего не тронуто, сверить руками"; fi
 done
-if [ "$novoe" = 3 ]; then echo "сервер: уже новый"
+if [ "$novoe" = 3 ]; then
+  zhiv || avto_otkat "форма не отвечает здоровьем 60 секунд"
+  echo "сервер: уже новый, отвечает"
 else
   [ "$staroe" = 3 ] || stop "сервер в смешанном состоянии: ничего не тронуто"
   IMYA=$(pole "$c" '{{.Config.Image}}'); STARYI=$(pole "$c" '{{.Image}}')
@@ -210,10 +266,8 @@ else
     docker build -q -t psy-admin-booking:demo-20261224 . >/dev/null"
   NOVYI=$(na_servere "docker image inspect -f '{{.Id}}' psy-admin-booking:demo-20261224")
   na_servere "echo '$IMYA $STARYI $NOVYI $PROEKT $PAPKA $FAYLY' > '$KOPIYA/server.txt'; docker tag '$NOVYI' '$IMYA'"
-  podnyat "$PROEKT" "$PAPKA" "$FAYLY"
-  zhiv || stop "сервер не отвечает. Откат: sh psy-admin/tools/vylozhit-demo.sh --otkat --go"
-  c=$(kont)
-  for f in $SRV; do [ "$(v_kontejnere "$c" "$f")" = "$(summa < "$SERVER/$f")" ] || stop "в новом контейнере не тот $f. Откат: --otkat --go"; done
+  if podnyat "$PROEKT" "$PAPKA" "$FAYLY" && zhiv && sveren; then :
+  else avto_otkat "новый контейнер формы не поднялся, не ответил за 60 секунд или в нём не те файлы"; fi
   echo "сервер выложен и сверен"
   # Исходники на сервере: иначе следующая обычная сборка вернёт дыру.
   if [ "$(na_servere "cd '$PAPKA' 2>/dev/null && sha256sum $SRV | cut -d' ' -f1 | tr '\n' ' '" || true)" = "$(for f in $SRV; do git -C "$SERVER" show $SERVER_BYL:$f | summa; done | tr '\n' ' ')" ]; then
