@@ -100,6 +100,7 @@ await new Promise((resolve) => portProbe.close(resolve));
 const profile = await mkdtemp(join(tmpdir(), "psy-assistant-host-test-"));
 const chrome = spawn(process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
   "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+  "--mute-audio", "--disable-audio-output",
   `--user-data-dir=${profile}`,
   // Имя сайта центра ведёт на этот Мак, всё остальное — в никуда: настоящий сайт проверка не трогает.
   "--host-resolver-rules=MAP orion-center.ru 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",

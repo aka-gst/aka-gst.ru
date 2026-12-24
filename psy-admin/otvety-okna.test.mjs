@@ -8,6 +8,7 @@ import { quickQuestions } from "./content.js";
 import { safetyIntents } from "./intents.js";
 import { standardFollowUp } from "./router.js";
 import { openWidget } from "./tools/okno-bez-brauzera.mjs";
+import { siteGives } from "./tools/sayt-112.mjs";
 import { resolveVoiceClip, voiceBankEntries } from "./voice-bank.js";
 import { handoffFor, resolveAnswer, reachable } from "./widget-contract.js";
 
@@ -46,8 +47,9 @@ test("на вопрос о центре отвечает сервер, и окн
     const { asked, send } = server();
     const answer = await resolveAnswer(question, { send });
     assert.deepEqual(asked, [question], question);
-    assert.equal(answer.text, "Ответ сервера.", question);
-    assert.equal(answer.line, undefined, question);
+    // Строка про 112 здесь бывает только та, что даёт и сайт; с ней ответ сервера стоит ниже.
+    if (siteGives(question)) assert.match(`${answer.text} ${answer.more?.text ?? ""}`, /Ответ сервера\./, question);
+    else assert.deepEqual([answer.text, answer.line], ["Ответ сервера.", undefined], question);
   }
 });
 

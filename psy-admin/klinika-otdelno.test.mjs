@@ -91,6 +91,9 @@ test("команда помощника: план ничего не меняет
     const now = () => Object.fromEntries(clinicFiles().map((name) => [name, readFileSync(join(live, name), "utf8")]));
     for (const name of ["deploy.sh", "Caddyfile", "tools/vylozhit.sh", "psy-admin"]) cpSync(join(site, name), join(repo, name), { recursive: true });
     git("init", "-q");
+    // Проверки сверяют окно с версией сайта из истории: копии нужны объекты настоящего репозитория.
+    const history = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: site, encoding: "utf8" }).trim();
+    writeFileSync(join(repo, ".git/objects/info/alternates"), `${join(history, "objects")}\n`);
     const loader = join(repo, "psy-admin/psy-widget.js");
     const newLoader = readFileSync(loader, "utf8");
     writeFileSync(loader, newLoader.replace(/psy-widget-\d+-\d+/, "psy-widget-20261003-2"));

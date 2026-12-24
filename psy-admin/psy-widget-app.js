@@ -273,7 +273,7 @@ function openHandoffFor(answer) {
 // Под ответом: записаться и позвонить; про оплату — оплатить. Под тревогой, номером карты
 // и паролем этих кнопок нет: там важно другое.
 function appendSupportActions(article, answer) {
-  if (["crisis", "doubt", "empty"].includes(answer.kind) || answer.help === false) return;
+  if (!answer.book && (["crisis", "doubt", "empty"].includes(answer.kind) || answer.help === false)) return;
   const area = document.createElement("div");
   area.className = "psy-widget-followup-actions";
   const actions = document.createElement("div");
@@ -334,11 +334,13 @@ function messageNode(role, answer, { supportActions = false } = {}) {
     title.textContent = answer.title;
     article.append(title);
   }
-  article.append(textNode(answer.text));
-  if (answer.sources?.length) {
+  // Ниже ответа о беде — ответ на сам вопрос (more).
+  for (const { text, sources = [] } of [answer, ...(answer.more ? [answer.more] : [])]) {
+    article.append(textNode(text));
+    if (!sources.length) continue;
     const links = document.createElement("div");
     links.className = "psy-widget-links";
-    for (const source of answer.sources) {
+    for (const source of sources) {
       const link = document.createElement("a");
       link.href = widgetPublicUrl(source.url);
       link.target = "_blank";

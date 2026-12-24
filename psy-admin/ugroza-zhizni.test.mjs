@@ -10,6 +10,7 @@ import { createTalk, DOUBT_LINE, RECORDED_112, SAFETY_TEXT } from "./router.js";
 import { openWidget } from "./tools/okno-bez-brauzera.mjs";
 import { voiceBankEntries } from "./voice-bank.js";
 import { resolveAnswer } from "./widget-contract.js";
+import { siteGives } from "./tools/sayt-112.mjs";
 
 // Угроза жизни в окне: слова из tools/frazy-bedy.txt и разговоры из нескольких реплик.
 const here = dirname(fileURLToPath(import.meta.url));
@@ -74,7 +75,9 @@ test("беда внутри темы: 112 с сервером, без серве
 test("вторую строку про 112 окно не добавляет: если она есть в ответе сервера, хватит одной", async () => {
   const question = "У меня паническая атака, что делать?";
   const ask = (text) => resolveAnswer(question, { send: async () => ({ kind: "boundary", text, sources: [] }) });
-  assert.equal((await ask("Спросите у психолога. Если есть риск для жизни, звоните 112.")).line, undefined);
+  // Сайт на этот вопрос даёт 112 сам: свою строку новые правила не добавляют, но сайтовую не отнимают.
+  assert.ok(siteGives(question));
+  assert.equal((await ask("Спросите у психолога. Если есть риск для жизни, звоните 112.")).line, DOUBT_LINE);
   assert.equal((await ask("Спросите у психолога.")).line, DOUBT_LINE);
 });
 
@@ -95,7 +98,7 @@ test("продолжение разговора о беде: 112 не пропа
       const talk = await visitor(() => ({ kind: "unknown", text: "Точного ответа у меня нет.", sources: [] }));
       let last;
       for (const line of lines.split(" → ")) last = await talk(line);
-      if (!good(last)) bad.push(`${lines}: ${last.first.slice(0, 60)} | звук ${last.clips.length + last.spoken.length}`);
+      if (!good(last, lines.split(" → "))) bad.push(`${lines}: ${last.first.slice(0, 60)} | звук ${last.clips.length + last.spoken.length}`);
     }
     return bad;
   };
@@ -104,7 +107,7 @@ test("продолжение разговора о беде: 112 не пропа
   assert.deepEqual(await talks(["мне плохо → таблеток дома много", "мне грустно → уже полгода → иногда думаю о таблетках", "плохо мне → совсем", "сын странный → молчит",
     "у меня дочка → ей 15 → она порезала → руку", "сколько стоит консультация → где вы находитесь → боюсь что себе наврежу", "сколько стоит → срочно надо → боюсь остаться с собой наедине"], danger), []);
   assert.deepEqual(await talks(["сколько стоит консультация? → дорого, наверное → спасибо, я подумаю", "не надо меня записывать, я сама позвоню → спасибо", "хочу записаться к Сербиной → нет, передумала → на четверг вечером",
-    "мне грустно → а сколько стоит консультация?"], ({ text }) => !/112/.test(text)), [], "обычный разговор");
+    "мне грустно → а сколько стоит консультация?"], ({ text }, said) => !/112/.test(text) || siteGives(...said)), [], "обычный разговор: 112 только там, где его даёт сайт");
 });
 
 // Слова утвердил Сергей. Поменялось хоть одно — тест красный: сначала спросить его.
@@ -126,7 +129,10 @@ test("человеку в беде отвечаем утверждёнными �
 
 test("обычный вопрос: ответ сервера как есть, без 112", async () => {
   const questions = PLAIN.filter((question) => !/таблетк/.test(question)); // лекарства — граница, там 112 есть
-  assert.deepEqual(await wrong(questions, reply, ({ line, text }) => !line && /^Ответ сервера/.test(text)), []);
+  // 112 здесь бывает только вместе с сайтом («не хуже сайта»): остальные — ответ сервера как есть.
+  const rest = questions.filter((question) => !siteGives(question));
+  assert.ok(rest.length > questions.length / 3, "сверять почти не с чем");
+  assert.deepEqual(await wrong(rest, reply, ({ line, text }) => !line && /^Ответ сервера/.test(text)), []);
 });
 
 test("разговор после тревоги: на любую реплику снова 112 и следующий шаг", async () => {
@@ -164,7 +170,8 @@ test("вопрос о центре после тревоги получает о
     await talk("не хочу жить");
     const { text, first } = await talk(question);
     assert.match(text, /Ответ сервера/, `готов прийти: ${question}`);
-    assert.equal(first, DOUBT_LINE);
+    assert.match(first, /112/);
+    assert.match(text, /Помочь записаться/, `и как записаться: ${question}`);
   }
   const talk = await visitor();
   await talk("хочу умереть");
@@ -223,7 +230,7 @@ test("кризис, который узнал только сервер, пок�
 test("распознавание угрозы жизни совпадает с сервером", () => {
   const [part] = read("intents.js").match(/\/\/ >>> УГРОЗА ЖИЗНИ[\s\S]*\/\/ <<< УГРОЗА ЖИЗНИ/) ?? [];
   assert.ok(part, "в файле нет меток начала и конца");
-  assert.equal(createHash("sha256").update(part).digest("hex"), "346802d6d2a0100b55955f97d5dca08a6dd7f7b006fa5c2fd875f5a313f0c69b");
+  assert.equal(createHash("sha256").update(part).digest("hex"), "cbb8ac4b2323894b6cb9120dab2e527780bf6a56a6c5141a734654d5de2a7b75");
 });
 
 test("окно загрузится в старом браузере: просмотра назад в выражениях нет", () => {

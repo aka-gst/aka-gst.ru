@@ -1,5 +1,5 @@
 import { quickQuestions } from "./content.js?v=psy-widget-20261224-10";
-import { answerQuestion, createTalk, noAnswer, standardFollowUp, withAlarm } from "./router.js?v=psy-widget-20261224-10";
+import { answerQuestion, coverSmall, createTalk, noAnswer, smallAlarm, standardFollowUp, withAlarm } from "./router.js?v=psy-widget-20261224-10";
 
 export function preparedQuestionCases() {
   return quickQuestions.map(({ category, question }, index) => ({ id: `prepared-question-${index + 1}`, category, question }));
@@ -199,8 +199,11 @@ const present = (answer) => ({
 // текст человека остаётся в браузере. Всё остальное — сервер: send({ question, lastTopic },
 // signal) отдаёт его ответ. Срок нужен, чтобы зависший сервер не держал человека без ответа.
 export async function resolveAnswer(question, { send, talk = createTalk(), timeoutMs = 10000 }) {
+  // Первым — распознавание версии сайта, до выбора темы и до сервера (router.js, coverSmall).
+  const small = question.trim() ? smallAlarm(question, talk.small) : "";
+  const done = (answer) => present(coverSmall(answer, small, talk, question));
   const own = answerQuestion(question, talk);
-  if (own) return present(own);
+  if (own) return done(own);
   const now = { risk: talk.risk, asked: talk.asked }; // пока ждём сервер, человек может спросить другое
   const controller = new AbortController();
   let timer;
@@ -211,9 +214,9 @@ export async function resolveAnswer(question, { send, talk = createTalk(), timeo
     const result = await Promise.race([send({ question, ...(talk.topic ? { lastTopic: talk.topic } : {}) }, controller.signal), late]);
     const answer = normalizeAssistantResult(result);
     talk.topic = typeof result.topic === "string" ? result.topic : "";
-    return present(withAlarm(answer, talk, now));
+    return done(withAlarm(answer, talk, now));
   } catch {
-    return present(withAlarm(noAnswer, talk, now));
+    return done(withAlarm(noAnswer, talk, now));
   } finally {
     clearTimeout(timer);
   }

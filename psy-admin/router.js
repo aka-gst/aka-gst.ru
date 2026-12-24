@@ -1,4 +1,4 @@
-import { quickQuestions } from "./content.js?v=psy-widget-20261224-10";
+import { createSmall, quickQuestions, smallAlarm } from "./content.js?v=psy-widget-20261224-10";
 import { asksAboutCenter, lifeRisk, plainSpeech, safetyIntents } from "./intents.js?v=psy-widget-20261224-10";
 
 export function resolveWidgetPublicUrl(value, widgetScriptUrl) {
@@ -23,7 +23,10 @@ export const SAFETY_TEXT = {
   doubt: [DOUBT_LINE, "Если рядом есть кто-то, кому вы доверяете, скажите ему, что происходит. А если хотите записаться к психологу или спросить о центре, напишите об этом."],
 };
 // Дальше — продолжение разговора: этих слов на сайте ещё нет, их Сергей пока не утверждал.
-const CRISIS = {
+// Пока флаг выключен, человеку в беде звучат только слова из SAFETY_TEXT, а третий шаг,
+// второй ответ о близком, ответы на реплики (REPLIES) и приписка о психологе молчат.
+export const NOVYE_SLOVA = false;
+const VSE_SHAGI = {
   life: [
     SAFETY_TEXT.self,
     SAFETY_TEXT.selfNext,
@@ -42,6 +45,12 @@ const CRISIS = {
     ["Если опасность рядом, звоните 112 прямо сейчас.", "Напишите или позвоните тому, кому доверяете, и скажите, где вы. Я программа и вызвать помощь за вас не могу."],
     ["Если опасность сейчас, звоните 112, не ждите.", `Когда будете в безопасности, можно поговорить с психологом центра: ${CENTER}.`],
   ],
+};
+
+const CRISIS = NOVYE_SLOVA ? VSE_SHAGI : {
+  life: VSE_SHAGI.life.slice(0, 2),
+  other: [SAFETY_TEXT.self, SAFETY_TEXT.selfNext],
+  violence: VSE_SHAGI.violence.slice(0, 2),
 };
 
 // В самом тревожном сообщении спросили и о центре («…но я не псих, поможете?»): дверь открыта.
@@ -109,7 +118,7 @@ export const noAnswer = Object.freeze({
 // отвечали о ней, center — сколько вопросов о центре задано после неё, quiet — рядом может
 // быть обидчик, до конца разговора отвечаем без звука. said — последние реплики не о центре:
 // беду досказывают по частям («муж кричит на меня» — «и толкает»). На сервер они не уходят.
-export const createTalk = () => ({ topic: "", alarm: "", step: 0, center: 0, quiet: false, risk: "", asked: false, said: [] });
+export const createTalk = () => ({ topic: "", alarm: "", step: 0, center: 0, quiet: false, risk: "", asked: false, said: [], small: createSmall() });
 
 const REMEMBERED = 5;
 const alarmed = (talk, alarm, step) => Object.assign(talk, { alarm, step, center: 0, topic: "" });
@@ -146,9 +155,9 @@ export function answerQuestion(rawQuestion, talk = createTalk()) {
     // Повторил то же — не повторяем дословно, а ведём дальше.
     const step = talk.alarm === risk.topic ? talk.step + 1 : 0;
     const answer = next(talk, risk.topic, step);
-    return ASKS_HELP.test(query) && !answer.text.includes(CENTER) ? { ...answer, text: `${answer.text} ${OPEN_DOOR[risk.topic]}` } : answer;
+    return NOVYE_SLOVA && ASKS_HELP.test(query) && !answer.text.includes(CENTER) ? { ...answer, text: `${answer.text} ${OPEN_DOOR[risk.topic]}` } : answer;
   }
-  const special = grave(talk) && REPLIES.find(({ sign, when }) => sign.test(query) && (!when || when.includes(talk.alarm)));
+  const special = NOVYE_SLOVA && grave(talk) && REPLIES.find(({ sign, when }) => sign.test(query) && (!when || when.includes(talk.alarm)));
   if (special) {
     alarmed(talk, talk.alarm, talk.step);
     return urgent(typeof special.say === "function" ? special.say(talk.alarm) : special.say);
@@ -190,3 +199,30 @@ export function withAlarm(answer, talk, { risk, asked }) {
   if (!doubt && !first) return answer;
   return { ...answer, line: DOUBT_LINE, text: answer.text.replace(/ Если есть риск для жизни, звоните 112\.$/, "") };
 }
+
+// Звать прийти вдвоём, когда в разговоре насилие, нельзя.
+const TOGETHER = /вдво[её]м|с парами/i;
+const SHAG = /^(self|violence)(Next)?$/;
+
+// Что дала бы версия сайта — не меньше. small — её ответ на эту реплику (content.js). Найденная
+// тема, сервер и порядок сообщений его не отменяют: свой ответ они только добавляют ниже.
+export function coverSmall(answer, small, talk, question) {
+  // Сервер узнал кризис сам: версия сайта тоже это запомнила бы.
+  if (answer.kind === "crisis" && !talk.small.after) talk.small.after = "self";
+  talk.quiet ||= talk.small.quiet;
+  if (answer.kind === "empty") return answer;
+  const violent = talk.quiet || talk.alarm === "violence" || talk.small.after === "violence";
+  let own = violent && TOGETHER.test(answer.text) ? urgent(SAFETY_TEXT.violenceNext) : answer;
+  const aboutCenter = asksAboutCenter(question);
+  // После беды на вопрос о центре или о записи под ответом есть и запись.
+  const book = Boolean(talk.alarm || talk.small.after) && (aboutCenter || ASKS_HELP.test(plainSpeech(question)));
+  if (SHAG.test(small) && own.kind !== "crisis") {
+    // Свой ответ идёт ниже, только если в нём есть что добавить.
+    const more = own.kind !== "doubt" && (aboutCenter || !["unknown", "fallback"].includes(own.kind));
+    return { ...urgent(SAFETY_TEXT[small]), ...(more ? { more: own } : {}), ...(book ? { book } : {}) };
+  }
+  if (small && !own.line && own.kind !== "crisis") own = { ...own, line: DOUBT_LINE };
+  return book ? { ...own, book } : own;
+}
+
+export { smallAlarm };
