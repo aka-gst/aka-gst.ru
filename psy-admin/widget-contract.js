@@ -200,6 +200,6 @@ export function handoffFor(answer) {
   const url = answer?.sources?.[0]?.url || "";
   const subject = answer?.event?.title || "";
   if (/\/services/.test(url)) return { kind: "rental", subject };
-  const seminar = subject || /\/(?:schedule|psycluborion|pweducation|vozrozhdenief|psychosomatics)/.test(url);
+  const seminar = subject || /\/(?:schedule|psycluborion|pweducation|programs|edusupervision|mediation|psychosomatics|vozrozhdenief)/.test(url);
   return { kind: seminar ? "seminar" : "specialist", subject };
 }
