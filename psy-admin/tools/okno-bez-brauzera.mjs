@@ -58,9 +58,9 @@ const picture = (node, place) => typeof node === "string" ? node : ({
 
 // answer({ question, lastTopic }) — ответ подставного сервера; без него сервер недоступен.
 // host — на каком сайте стоит окно. booking() — что ответит форма записи: { ok, body }.
-// Каждый вызов — новый посетитель: окно помнит разговор, а node второй раз тот же модуль не
+// search — хвост адреса страницы («?proverka»). Каждый вызов — новый посетитель: окно помнит разговор, а node второй раз тот же модуль не
 // запускает, поэтому поднимаем его из временной копии.
-export async function openWidget(folder, { answer, host = "orion-center.ru", hostname = host, booking, send, prefix = "" } = {}) {
+export async function openWidget(folder, { answer, host = "orion-center.ru", hostname = host, booking, send, prefix = "", search = "" } = {}) {
   const site = mkdtempSync(join(tmpdir(), "okno-"));
   sites.push(site);
   const copy = join(site, prefix, "psy-admin");
@@ -85,7 +85,7 @@ export async function openWidget(folder, { answer, host = "orion-center.ru", hos
     window: globalThis,
     innerWidth: 1280,
     innerHeight: 800,
-    location: { hostname, pathname: "/", search: "" },
+    location: { hostname, pathname: "/", search },
     document: Object.assign(new FakeElement("document"), {
       head: new FakeElement("head"), body, documentElement: new FakeElement("html"), readyState: "complete",
       createElement: (tag) => new FakeElement(tag), getElementById: () => null, querySelector: () => null,

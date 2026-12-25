@@ -132,6 +132,14 @@ test("команда помощника: план ничего не меняет
 
     assert.equal(run("--otkat").status, 0, "план отката");
     assert.equal(readFileSync(join(live, "psy-widget.js"), "utf8"), newLoader, "план отката ничего не тронул");
+    // Подсказка отката — готовая команда: выполняем её дословно из другой папки, без своих переменных.
+    // Пустой DEPLOY_HOST даём и сами: подсказка без него пошла бы откатывать настоящий сервер.
+    const hint = done.stdout.match(/откат: (.+--otkat --go)$/m)?.[1] ?? "";
+    for (const name of ["CHASTI='okno'", `SAYT_BYL='${previous}'`, "SERVER_BYL=", "LLM_BYL=", "VIDZHET_SERVER=", `VIDZHET_KOPIYA='${join(box, "kopii")}`, "DEPLOY_HOST=''", `DEPLOY_ROOT='${join(box, "srv")}'`]) assert.ok(hint.includes(name), `в подсказке нет ${name}: ${hint}`);
+    const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(CHASTI|SAYT_BYL|SERVER_BYL|LLM_BYL|DEPLOY_|VIDZHET_)/.test(name)));
+    const hinted = spawnSync("sh", ["-c", hint], { encoding: "utf8", cwd: box, env: { ...clean, DEPLOY_HOST: "" } });
+    assert.equal(hinted.status, 0, hinted.stderr);
+    assert.deepEqual(now(), old, "подсказка вернула прежнее");
     assert.equal(run("--otkat", "--go").status, 0);
     assert.deepEqual(now(), old);
     assert.equal(run("--otkat", "--go").status, 0, "повторный откат безвреден");

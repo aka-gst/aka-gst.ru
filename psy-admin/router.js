@@ -1,5 +1,5 @@
-import { createSite, quickQuestions } from "./content.js?v=psy-widget-20261225-13";
-import { asksAboutCenter, lifeRisk, plainSpeech, safetyIntents } from "./intents.js?v=psy-widget-20261225-13";
+import { createSite, quickQuestions } from "./content.js?v=psy-widget-20261225-14";
+import { asksAboutCenter, hasSigns, isAsked, lifeRisk, plainSpeech, riskOf, safetyIntents } from "./intents.js?v=psy-widget-20261225-14";
 
 export function resolveWidgetPublicUrl(value, widgetScriptUrl) {
   // Форма записи — рядом с самим окном: копия в подпапке (/orion3/psy-admin/) не должна вести в форму центра.
@@ -62,7 +62,9 @@ const menu = new Set(quickQuestions.map(({ question }) => question));
 // отвечали о ней, center — сколько вопросов о центре задано после неё, quiet — рядом может
 // быть обидчик, до конца разговора отвечаем без звука. said — последние реплики не о центре:
 // беду досказывают по частям («муж кричит на меня» — «и толкает»). На сервер они не уходят.
-export const createTalk = () => ({ topic: "", alarm: "", step: 0, center: 0, quiet: false, risk: "", asked: false, said: [], site: createSite() });
+// uneasy — за разговор хоть раз прозвучало 112 или слово, похожее на беду: дальше ни одно
+// сомнение не снимается.
+export const createTalk = () => ({ topic: "", alarm: "", uneasy: false, step: 0, center: 0, quiet: false, risk: "", asked: false, said: [], site: createSite() });
 
 const REMEMBERED = 5;
 const alarmed = (talk, alarm, step) => Object.assign(talk, { alarm, step, center: 0, topic: "" });
@@ -77,7 +79,8 @@ const remember = (talk) => Object.assign(talk, { alarm: "doubt", center: talk.ri
 // ничего не значат, а после «муж кричит на меня» и «она порезала» это беда.
 const POLITE = /^((большое|спасибо|пожалуйста|благодар[а-я]*|до свидания|всего доброго|вам|пока|я|мы|подума(ю|ем)) ?)+$/;
 function riskInTalk(question, query, talk) {
-  const risk = lifeRisk(question);
+  const risk = talk.uneasy ? lifeRisk(question) : riskOf(question);
+  talk.uneasy ||= hasSigns(question);
   if (menu.has(question) || POLITE.test(query) || asksAboutCenter(question)) return risk;
   const said = [...talk.said, question].slice(-3);
   const together = said.length > 1 && risk.level !== "crisis" && !grave(talk) ? lifeRisk(said.join(" ")) : risk;
@@ -91,7 +94,7 @@ function riskInTalk(question, query, talk) {
 export function answerQuestion(rawQuestion, talk = createTalk()) {
   const raw = String(rawQuestion || "").trim();
   const query = plainSpeech(raw);
-  Object.assign(talk, { risk: "", asked: raw.includes("?") });
+  Object.assign(talk, { risk: "", asked: raw.includes("?"), asks: isAsked(raw) });
   const risk = query ? riskInTalk(rawQuestion, query, talk) : { level: "" };
   talk.quiet ||= Boolean(risk.quiet);
   talk.risk = risk.level;
