@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru" data-ist="muha">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Перепутай провода в мозге мухи — Сергей Гостов</title>
+<meta name="description" content="Угадай, сколько очков он наберёт после этого. Мы не угадали">
+<link rel="canonical" href="https://aka-gst.ru/ii/muha/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aka-gst">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://aka-gst.ru/ii/muha/">
+<meta property="og:title" content="Мозгу мухи перепутали провода">
+<meta property="og:description" content="Угадай, сколько очков он наберёт после этого. Мы не угадали">
+<meta property="og:image" content="https://aka-gst.ru/ii/muha/og.jpg?v=aaed6ddb">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/muha/og.jpg?v=aaed6ddb">
+<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+<link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ОБЩЕЕ: одинаково у всех историй */
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-cyrillic.woff2?v=9704b845) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-latin.woff2?v=1194eac0) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --list:#dfe7ee; --list-2:#d2dce6; --svet:#eef3f7; --chern:#122033; --chern-2:#3b4c61; --set:#b9c7d5;
+  --hod:#5c86ae; --hod-2:#8ba6c0; --stop:#b8240f; --mozhno:#0c6b50; --zhelt:#ffc83d;
+  --zag:'Sofia Sans Extra Condensed','Arial Narrow',system-ui,sans-serif; --tekst:'Sofia Sans',system-ui,sans-serif;
+  --shir:min(2100px,93vw); --ease:cubic-bezier(.3,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--list);color:var(--chern);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:400 clamp(16px,.62vw + 11.4px,26px)/1.4 var(--tekst);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+h1,h2,h3{font-family:var(--zag);font-weight:800;line-height:.9;text-wrap:balance;font-variant-numeric:normal}
+h1,h2{font-size:min(clamp(44px,7.4vw,170px),15.5vh);letter-spacing:-.005em}
+h2:focus{outline:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--stop);outline-offset:3px;border-radius:4px}
+.w{width:var(--shir);margin:0 auto}
+.verh,.niz{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}
+.verh a{font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.niz{color:var(--chern-2);font-size:max(15px,.86em)}
+.tiho{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;color:var(--chern-2)}
+.tiho:hover{color:var(--chern)}
+
+/* шаг: слева слова и кнопки, справа улика; на телефоне друг под другом, кнопки внизу под пальцем */
+main{display:grid}
+.shag{display:grid;grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(14px,3.4vh,44px) clamp(26px,4.4vw,96px);align-content:center;padding:clamp(4px,1.4vh,20px) 0}
+.js .shag{display:none}.js .shag.tut{display:grid}
+.slova{grid-area:slova;align-self:end}.slova p{margin-top:clamp(8px,2vh,26px);max-width:44ch;text-wrap:pretty}
+.ulika{grid-area:ulika;align-self:center;min-width:0}
+.hod{grid-area:hod;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.kn{display:inline-flex;align-items:center;justify-content:center;min-height:max(54px,3.1em);padding:8px 28px;background:var(--chern);color:#fff;border:2px solid var(--chern);border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .1s}
+.kn:hover{background:#24405f}.kn:active{transform:translateY(1px)}
+.vybor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,24em)}
+.vybor .kn{background:var(--svet);color:var(--chern);font-size:1.15em;padding:8px 12px}
+.vybor .kn:hover{background:#fff}
+
+/* письмо: русский перевод крупно, рядом слова как были */
+.pismo{background:var(--svet);border-radius:4px 22px 22px 22px;padding:clamp(14px,2.6vh,34px) clamp(16px,2vw,40px);position:relative}
+.pismo small{display:block;color:var(--chern-2);font-size:max(15px,.86em)}
+.pismo blockquote{font-size:min(clamp(17px,1.95vw,42px),3.8vh);line-height:1.34;text-wrap:pretty;margin-top:.3em}
+.pismo .kak-bylo{border-top:1px solid var(--set);margin-top:clamp(10px,1.8vh,20px);padding-top:clamp(8px,1.4vh,16px);color:var(--chern-2);font-size:max(15px,.9em);line-height:1.32}
+/* штамп: зелёный говорит «верно», красный «нет» */
+.sht{display:inline-block;font:800 1.7em/1 var(--zag);padding:.12em .4em .16em;border:3px solid;border-radius:5px;transform:rotate(-3deg);white-space:nowrap;color:var(--mozhno)}
+.sht.net{color:var(--stop);transform:rotate(2deg)}
+/* сравнение: улика, ты, программа */
+.sravn{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 clamp(12px,2vw,40px);width:100%}
+.sravn>*{padding:clamp(5px,1.7vh,24px) 0;border-top:1px solid var(--set);min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.sravn>.sh{border-top:0;color:var(--chern-2);font-weight:600;padding:0 0 4px}
+.sravn>.c{align-items:center}
+.sravn small{color:var(--chern-2);font-size:max(15px,.86em);line-height:1.3}
+/* ставка: ползунок с крупным числом */
+.stavka{width:min(100%,30em)}
+.stavka output{display:block;font:800 min(clamp(52px,6vw,120px),15vh)/.9 var(--zag);font-variant-numeric:normal}
+.stavka input{appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:0;background:linear-gradient(var(--hod-2),var(--hod-2)) center/100% 6px no-repeat;cursor:grab;touch-action:pan-y}
+.stavka input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+.stavka input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+/* открытие: одна мысль, ради которой страница */
+.slova p.vyvod{background:var(--zhelt);border-radius:4px;padding:.6em .85em .65em;font-weight:600;font-size:1.12em;line-height:1.3}
+.chisla{display:flex;flex-wrap:wrap;gap:6px clamp(20px,3vw,60px)}
+.chisla b{display:block;font:800 min(clamp(54px,9.4vw,220px),22vh)/.86 var(--zag);font-variant-numeric:normal}
+.chisla span{color:var(--chern-2)}
+/* откуда числа: окно, основная страница остаётся короткой */
+.otkuda{border:0;border-radius:10px;padding:clamp(14px,3vh,36px) clamp(16px,2.6vw,48px);width:min(1180px,94vw);max-width:none;max-height:96svh;background:var(--svet);color:var(--chern);font-size:clamp(15px,.3vw + 12.4px,20px);line-height:1.36}
+.otkuda::backdrop{background:#122033b3}
+.otkuda h2{font-size:clamp(28px,3vw,56px)}
+.otkuda ul{list-style:none;columns:2;column-gap:clamp(20px,3vw,56px);margin-top:12px}
+.otkuda li{break-inside:avoid;padding:7px 0;border-top:1px solid var(--set);text-wrap:pretty}
+.otkuda .shap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.otkuda li a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+
+@media (prefers-reduced-motion:no-preference){
+  .js .sht{animation:shtamp .26s var(--ease) var(--z,0s) backwards}
+  @keyframes shtamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:720px){
+  .shag{grid-template:"slova" auto "ulika" 1fr "hod" auto/minmax(0,1fr);gap:14px;align-content:stretch;padding:2px 0 4px}
+  h1,h2{font-size:min(13.4vw,8.4vh)}
+  .slova{align-self:start}.slova p{margin-top:8px;max-width:none}
+  .ulika{align-self:center}
+  .hod{align-self:end;flex-direction:column;align-items:stretch;gap:4px}.hod .tiho{justify-content:center}
+  .vybor,.stavka{width:100%}
+  .verh{min-height:44px}.verh a{font-size:16px}
+  .niz{min-height:44px}
+  .otkuda ul{columns:1}.otkuda li{padding:4px 0}
+}
+@media (max-height:480px) and (min-width:721px){
+  body{font-size:15px;line-height:1.3}
+  .verh,.niz{min-height:44px}
+  .shag{gap:10px 26px;padding:0}
+  h1,h2{font-size:40px}
+  .slova p{margin-top:6px}
+  .kn{min-height:46px;padding:4px 20px}.otkuda .kn{min-height:44px}
+  .pismo{padding:10px 16px}.pismo blockquote{font-size:16px;line-height:1.3}.pismo .kak-bylo{margin-top:7px;padding-top:6px}
+  .sravn>*{padding:3px 0}.sht{font-size:1.25em}
+  .stavka output{font-size:44px}.chisla b{font-size:58px}
+  .otkuda{padding:8px 18px;font-size:15px;line-height:1.26}.otkuda h2{font-size:26px}.otkuda ul{margin-top:2px}.otkuda li{padding:3px 0}
+}
+/* конец ОБЩЕГО */
+
+/* СВОЁ: стили этой истории */
+.provoda{width:100%}
+.provoda canvas{display:block;width:100%;height:min(62vh,640px)}
+.provoda figcaption{color:var(--chern-2);font-size:max(15px,.86em);line-height:1.3;margin-top:8px;text-wrap:balance}
+.posle,.pereput .do,.js .shag.pereput .do{display:none}
+.shag.pereput .posle{display:revert}.shag.pereput .stavka.posle{display:block}.shag.pereput .kn.posle{display:inline-flex}
+html:not(.js) .posle{display:revert}
+.metki{position:relative;display:flex;justify-content:space-between;gap:16px;color:var(--chern-2);font-size:max(15px,.84em);line-height:1.15;padding-top:4px}
+.metki i{position:absolute;top:-8px;width:2px;height:10px;background:var(--chern-2);left:calc(18px + (100% - 36px)*var(--p))}
+.metki span:last-child{text-align:right}.metki b{display:block;color:var(--chern)}
+
+.grafik{width:100%;font-size:max(15px,.86em);line-height:1.2;color:var(--chern-2)}
+.klyuch{display:flex;flex-wrap:wrap;gap:4px 20px}
+.klyuch span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.klyuch i{width:28px;border-top:4px solid var(--chern)}
+.klyuch .p i{border-color:var(--stop)}
+.klyuch .t i{border-top:4px dashed var(--mozhno)}.klyuch .n i{border-top:4px dotted var(--chern-2)}
+.pole{position:relative;height:min(46vh,520px);margin-top:10px;border-bottom:2px solid var(--set)}
+.pole svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pole polyline,.pole line{fill:none;vector-effect:non-scaling-stroke;stroke-width:3.5;stroke:var(--chern)}
+.pole .p{stroke:var(--stop)}
+.pole line.t{stroke:var(--mozhno);stroke-dasharray:10 6}.pole line.n{stroke:var(--chern-2);stroke-dasharray:2 5}
+.pole line.cherta{stroke:var(--set);stroke-width:2}
+.pole i{position:absolute;left:var(--x);bottom:var(--y);width:13px;height:13px;margin:0 0 -6.5px -6.5px;border-radius:50%;background:var(--chern)}
+.pole i.p{background:var(--stop)}
+.pole b{position:absolute;left:var(--x);bottom:var(--y);transform:translate(var(--tx,-50%),var(--ty,0));white-space:nowrap;color:var(--chern);line-height:1;z-index:1;text-shadow:0 0 3px var(--list),0 0 3px var(--list),0 0 3px var(--list),0 0 3px var(--list)}
+.pole b.p{color:var(--stop)}
+.os{position:relative;height:2.5em;margin-top:5px}
+.os span{position:absolute;top:0;left:var(--x);transform:translateX(-50%);text-align:center;white-space:nowrap}
+.os span:first-child{transform:translateX(-4px)}
+.os span.pr{left:auto;right:0;transform:none}
+.grafik figcaption{margin-top:6px;text-wrap:pretty}
+.shag.itog h2{font-size:min(clamp(44px,5.6vw,130px),12vh)}
+.shag.itog .slova p{margin-top:clamp(8px,1.6vh,22px)}
+
+@media (min-width:721px) and (min-height:481px) and (max-height:660px){.shag.itog{gap:12px 44px}.shag.itog h2{font-size:56px}.shag.itog .slova p{margin-top:10px;line-height:1.3}.shag.itog .slova p.vyvod{font-size:1em}.pole{height:42vh}}
+@media (max-width:720px){
+  .provoda canvas{height:34vh}
+  .shag.pereput .provoda canvas{height:23vh}
+  .shag.pereput .stavka output{font-size:52px}
+  .shag.pereput h1{font-size:min(11vw,6vh)}
+  .shag.itog h2{font-size:min(10vw,5.4vh)}
+  .shag.itog{gap:10px;align-content:start}
+  .shag.itog .slova p{margin-top:6px;line-height:1.3}
+  .shag.itog .slova p.vyvod{font-size:16px}
+  .pole{height:19vh;min-height:140px}
+  .grafik figcaption{margin-top:2px}
+  .shag.itog .hod{flex-direction:column}
+}
+@media (max-height:480px) and (min-width:721px){
+  .provoda canvas{height:calc(100svh - 150px)}
+  .shag.pereput{grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,1fr) minmax(0,1fr)}
+  .shag.pereput h1{font-size:30px}
+  .shag.pereput .stavka output{font-size:34px}
+  .stavka input{height:44px}
+  .shag.pereput .hod{gap:6px}
+  .shag.itog{grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,1fr) minmax(0,1fr)}
+  .shag.itog h2{font-size:32px}
+  .shag.itog .slova p{margin-top:5px;line-height:1.25}
+  .shag.itog .slova p.vyvod{font-size:15px;padding:.35em .6em}
+  .shag.itog .hod{gap:4px 16px}
+  .pole{height:calc(100svh - 250px);min-height:120px;margin-top:4px}
+  .os{margin-top:3px}.grafik figcaption{margin-top:0}
+}
+</style>
+</head>
+<body>
+<header class="verh w"><a href="/">← Сергей Гостов</a><a href="/ii/">Все истории</a></header>
+
+<main class="w">
+  <section class="shag tut" id="opyt">
+    <div class="slova">
+      <h1>Перепутай провода в мозге мухи</h1>
+      <p class="do">Этот кусок мозга научился играть в Тетколор, игру с сайта. До учёбы он набирал 257 очков, после 500 партий 5 437</p>
+      <p class="posle" aria-live="polite">Готово. Мозг обучили заново, так же, 500 партий. Сколько очков он наберёт теперь?</p>
+    </div>
+    <div class="ulika"><figure class="provoda">
+      <canvas id="holst" role="img" aria-label="200 проводов от клеток носа к клеткам памяти"></canvas>
+      <figcaption>Слева клетки носа, справа клетки памяти. Здесь 200 проводов из 19 981</figcaption>
+    </figure></div>
+    <div class="hod">
+      <button class="kn do" id="putat">Перепутать провода</button>
+      <div class="stavka posle"><output id="chislo" for="stavka">3 000</output><input id="stavka" type="range" min="0" max="6000" step="100" value="3000" aria-label="Твоя ставка в очках">
+        <div class="metki"><i style="--p:.0428"></i><i style="--p:.9062"></i><span><b>257</b>до учёбы</span><span><b>5 437</b>с настоящими проводами</span></div></div>
+      <button class="kn posle" data-dalshe>Поставить</button>
+    </div>
+  </section>
+
+  <section class="shag itog">
+    <div class="slova">
+      <h2>Муха почти не заметила</h2>
+      <p>С перепутанными проводами 5 235 очков, с настоящими 5 437. Разница меньше, чем разброс от партии к партии</p>
+      <p id="tvoya">Наша ставка была 3 806 или меньше, и мы ошиблись</p>
+      <p class="vyvod">В этом опыте важны были не провода от носа, а выученное. Его перемешали, и осталось 488 очков</p>
+    </div>
+    <div class="ulika"><figure class="grafik">
+      <div class="klyuch"><span><i></i>настоящие провода</span><span class="p"><i></i>перепутанные</span><span class="t"><i></i><span id="tk">твоя ставка</span></span><span class="n"><i></i>наша ставка 3 806</span></div>
+      <div class="pole" id="pole" role="img" aria-label="Две кривые учёбы: настоящие провода и перепутанные сходятся около 5 тысяч очков"></div>
+      <div class="os" id="os"></div>
+      <figcaption>Среднее за каждые 100 партий учёбы. По краям проверка: 100 партий до учёбы и 100 после</figcaption>
+    </figure></div>
+    <div class="hod"><a class="kn" href="/muha/?game=tetcolor">Сыграть против мухи</a><a class="tiho" href="/ii/iyul/">Дальше: экзамен для ИИ</a></div>
+  </section>
+</main>
+
+<footer class="niz w"><span id="nomer">1 из 2</span><button class="tiho" id="otkuda-kn">Написал ИИ. Откуда числа</button></footer>
+
+<dialog class="otkuda" id="otkuda" aria-labelledby="otkuda-z">
+  <div class="shap"><h2 id="otkuda-z">Откуда числа</h2><button class="kn" data-zakryt>Закрыть</button></div>
+  <ul>
+    <li>Текст написал ИИ. Опыт ставили и считали ИИ-агенты 21 ноября 2026</li>
+    <li>Это часть мозга: 4 064 клетки памяти и 272 клетки носа</li>
+    <li>Поле муха не видит: программа описывает его 17 признаками и перебирает ходы</li>
+    <li>Считали на нашей копии правил Тетколора, а не в самой игре. В игре против тебя муха с настоящими проводами</li>
+    <li>Провода перепутали один раз и обучили один раз</li>
+    <li>Свою ставку мы сделали после пробы на пяти партиях</li>
+    <li><a href="https://male-cns.janelia.org/">Карта мозга: MaleCNS, лицензия CC BY 4.0</a></li>
+    <li><a href="https://github.com/dtecx/20fly8">Схема учёбы: по проекту 20fly8, код MIT</a></li>
+  </ul>
+</dialog>
+
+<script>
+/* ОБЩЕЕ: шаги, окно, счётчик. Счётчику уходят только два события: начал и дошёл до конца */
+const II=(()=>{
+  const id=document.documentElement.dataset.ist,shagi=[...document.querySelectorAll('.shag')],nomer=document.getElementById('nomer'),okno=document.getElementById('otkuda'),bylo={};
+  let n=0;
+  const sobytie=s=>{if(bylo[s])return;bylo[s]=1;try{window.umami&&umami.track(s,{istoriya:id})}catch(_){}};
+  const nachal=()=>sobytie('ii-nachal');
+  const naShag=k=>{n=Math.max(0,Math.min(shagi.length-1,k));shagi.forEach((s,i)=>s.classList.toggle('tut',i===n));nomer.textContent=`${n+1} из ${shagi.length}`;
+    const z=shagi[n].querySelector('h1,h2');z.tabIndex=-1;z.focus({preventScroll:true});scrollTo(0,0);
+    if(n===shagi.length-1)sobytie('ii-konec');document.dispatchEvent(new CustomEvent('ii-shag',{detail:n}))};
+  const dalshe=()=>{nachal();naShag(n+1)};
+  document.querySelectorAll('[data-dalshe]').forEach(b=>b.addEventListener('click',dalshe));
+  document.getElementById('otkuda-kn').addEventListener('click',()=>okno.showModal());
+  okno.addEventListener('click',e=>{if(e.target===okno||e.target.closest('[data-zakryt]'))okno.close()});
+  nomer.textContent=`1 из ${shagi.length}`;
+  return {nachal,dalshe,naShag,skolko:shagi.length};
+})();
+/* СВОЁ: код этой истории */
+/* 200 настоящих связей из mb-data.json: [клетка носа, клетка памяти, клетка после перепутывания].
+   Перепутано как в опыте (mb.mjs, зерно 4242): все 19 981 цель внутри своей стороны, число проводов у клетки то же */
+const PROVODA=[[40,2544,748],[40,2181,3091],[40,3776,79],[40,3130,1498],[40,3617,445],[40,2973,1081],[40,1705,2807],[40,4007,379],[135,2905,286],[135,477,65],[135,903,275],[135,1598,2265],[135,1778,3861],[135,1035,93],[135,1727,1623],[135,1040,2820],[231,2297,2178],[231,235,4004],[231,3899,20],[231,1000,3381],[231,254,2062],[231,3609,1398],[231,2664,4036],[231,2192,3950],[149,2645,1262],[74,2893,2955],[176,2174,1817],[24,1959,2919],[38,2291,1353],[236,383,886],[42,3771,3820],[170,1358,1092],[257,3395,673],[30,1789,2595],[224,707,3718],[95,1615,1821],[20,2853,4043],[41,3769,305],[185,2212,2431],[183,1533,1989],[38,3662,3503],[104,3579,1946],[42,486,941],[241,851,740],[184,5,4018],[31,3001,3282],[250,4020,1445],[51,1183,2494],[99,3366,650],[257,768,2253],[34,3282,2849],[255,2533,1703],[258,3086,1961],[176,2510,1091],[24,2698,3206],[98,2405,2580],[23,56,278],[244,2113,2242],[51,1460,2565],[128,111,236],[183,2411,587],[69,3547,2730],[238,3126,3044],[50,3155,2249],[251,2921,929],[141,216,932],[247,3215,886],[83,2537,3836],[44,2617,2937],[257,1739,1661],[251,1387,2837],[84,2118,732],[172,2673,850],[42,2193,3568],[240,2816,148],[36,924,2703],[249,580,1961],[31,1635,1819],[91,3806,2646],[221,432,771],[235,527,3065],[185,2067,784],[147,1399,136],[211,2290,3838],[207,128,598],[165,3931,3639],[133,591,1525],[107,2256,977],[82,1088,1056],[106,3254,3371],[39,3008,2399],[253,2695,836],[133,3143,3653],[234,1755,4000],[220,3805,1877],[155,1095,848],[203,576,1027],[128,729,2140],[38,2807,2345],[50,495,147],[226,501,1012],[183,2089,2362],[78,4049,3420],[154,3336,57],[76,2742,2296],[217,148,1236],[184,2253,2501],[20,2955,3793],[38,2095,671],[245,637,877],[253,1696,2035],[147,194,296],[153,831,3123],[157,1196,3173],[266,1331,1327],[221,798,1160],[257,93,3216],[210,962,2664],[38,3350,3765],[42,3586,245],[117,600,3927],[213,3683,2379],[37,2810,1843],[33,1278,243],[142,375,874],[256,1349,3442],[189,1255,436],[127,1232,3525],[174,775,1866],[156,3826,1222],[16,3748,2801],[210,3123,597],[161,866,3165],[78,232,821],[50,2549,3262],[219,651,2206],[31,2366,3213],[97,3557,2760],[128,49,2565],[51,2558,1605],[107,2389,1760],[176,2917,521],[175,2102,889],[221,3965,2047],[39,3602,3507],[78,2384,1870],[204,1143,2106],[176,1688,2997],[240,102,3843],[123,577,2193],[52,2348,368],[185,774,1038],[241,3751,1606],[123,164,1741],[182,1287,967],[163,691,1138],[173,3997,3173],[102,2967,309],[74,1689,1916],[39,1292,3697],[80,2598,2480],[75,340,2988],[102,3948,42],[102,1235,2778],[11,1816,599],[217,1994,3123],[263,1716,286],[83,98,3617],[114,2617,678],[123,2429,1150],[3,3658,2618],[69,2622,1605],[183,496,214],[235,3609,2079],[172,1138,1296],[250,3627,2863],[149,2808,1209],[51,2812,3226],[228,1735,840],[28,3510,1997],[210,1908,965],[246,3069,1474],[175,3828,1955],[176,1422,1017],[176,429,4003],[175,3076,888],[45,2798,1683],[215,3028,1154],[176,1209,2586],[35,2092,3713],[85,1833,1758],[38,2990,1392],[92,2256,846],[186,1420,1672],[77,2116,2973],[48,3544,3708],[153,840,2681],[270,1031,3502],[26,3367,1286],[44,3543,3063]],YARKIE=24;
+const opyt=document.getElementById('opyt'),holst=document.getElementById('holst'),stavka=document.getElementById('stavka'),chislo=document.getElementById('chislo');
+const fmt=v=>(+v).toLocaleString('ru-RU'),tiho=matchMedia('(prefers-reduced-motion: reduce)');
+let hod=0;
+function risuy(){
+  const w=holst.clientWidth,h=holst.clientHeight,k=devicePixelRatio||1;if(!w||!h)return;
+  if(holst.width!==Math.round(w*k)||holst.height!==Math.round(h*k)){holst.width=Math.round(w*k);holst.height=Math.round(h*k)}
+  const g=holst.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);
+  const L=8,R=w-12,yn=i=>5+i/271*(h-10),yk=i=>5+i/4063*(h-10);
+  const provod=([n,a,b],i)=>{const t=Math.max(0,Math.min(1,hod*1.5-(i%50)/100)),e=t*t*(3-2*t),y=yk(a)+(yk(b)-yk(a))*e,y0=yn(n);
+    g.beginPath();g.moveTo(L,y0);g.bezierCurveTo(w*.45,y0,w*.55,y,R,y);g.stroke();g.fillRect(R,y-1.5,7,3)};
+  g.lineWidth=1;g.strokeStyle='rgba(59,76,97,.34)';g.fillStyle='#3b4c61';PROVODA.forEach((p,i)=>{if(i>=YARKIE)provod(p,i)});
+  g.lineWidth=2.2;g.strokeStyle=g.fillStyle='#b8240f';PROVODA.forEach((p,i)=>{if(i<YARKIE)provod(p,i)});
+  g.fillStyle='#122033';for(let i=0;i<272;i++){g.beginPath();g.arc(L,yn(i),1.6,0,7);g.fill()}
+  for(let i=0;i<YARKIE;i++){g.fillStyle='#b8240f';g.beginPath();g.arc(L,yn(PROVODA[i][0]),5,0,7);g.fill()}
+}
+new ResizeObserver(risuy).observe(holst);
+document.getElementById('putat').addEventListener('click',()=>{
+  II.nachal();opyt.classList.add('pereput');stavka.focus({preventScroll:true});
+  if(tiho.matches){hod=1;risuy();return}
+  let t0;const kadr=t=>{t0??=t;hod=Math.min(1,(t-t0)/1800);risuy();if(hod<1)requestAnimationFrame(kadr)};requestAnimationFrame(kadr);
+});
+stavka.addEventListener('input',()=>{II.nachal();chislo.textContent=fmt(stavka.value)});
+
+/* график: x в процентах, y от -600 до 6400 очков, чтобы нулевая ставка и подписи не упирались в край */
+const X=[4,17.6,31.2,44.8,58.4,72,93],Y=v=>(v+600)/70,NASHA=3806;
+const NAST=[257,4859,4939,4770,4876,4584],PERE=[906,4026,4740,5059,4806,5033];
+function grafik(){
+  const s=+stavka.value,liniya=(m,c)=>`<polyline class="${c}" points="${m.map((v,i)=>X[i]+','+(100-Y(v))).join(' ')}"/>`;
+  const gor=(v,c)=>`<line class="${c}" x1="0" x2="100" y1="${100-Y(v)}" y2="${100-Y(v)}"/>`;
+  const tochka=(i,v,c)=>`<i class="${c}" style="--x:${X[i]}%;--y:${Y(v)}%"></i>`;
+  const podpis=(x,v,c,st,t)=>`<b class="${c}" style="--x:${x}%;--y:${Y(v)}%;${st}">${t}</b>`;
+  document.getElementById('pole').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line class="cherta" x1="83" x2="83" y1="0" y2="100"/>${gor(NASHA,'n')}${gor(s,'t')}${liniya(NAST,'')}${liniya(PERE,'p')}</svg>`
+    +NAST.map((v,i)=>tochka(i,v,'')).join('')+PERE.map((v,i)=>tochka(i,v,'p')).join('')+tochka(6,5437,'')+tochka(6,5235,'p')
+    +podpis(X[6],5437,'','--ty:-11px','5 437')+podpis(X[6],5235,'p','--ty:calc(100% + 9px)','5 235')
+    +podpis(X[0],906,'p','--tx:-4px;--ty:-10px','906')+podpis(X[0],257,'','--tx:13px;--ty:40%','257');
+  document.getElementById('tk').textContent='твоя ставка '+fmt(s);
+  document.getElementById('tvoya').textContent=`Твоя ставка ${fmt(s)}${Math.abs(s-5235)<=300?', почти в точку':''}. Наша была 3 806 или меньше, и мы ошиблись`;
+}
+document.getElementById('os').innerHTML=['0','100','200','300','400','500<br>партий','проверка'].map((t,i)=>`<span${i===6?' class="pr"':''} style="--x:${X[i]}%">${t}</span>`).join('');
+document.addEventListener('ii-shag',grafik);grafik();
+</script>
+</body>
+</html>
