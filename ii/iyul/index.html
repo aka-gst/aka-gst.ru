@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru" data-ist="iyul">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сдай экзамен, который провалили четыре ИИ — Сергей Гостов</title>
+<meta name="description" content="Один вопрос про одну картинку. Попробуй сдать сам">
+<link rel="canonical" href="https://aka-gst.ru/ii/iyul/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aka-gst">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://aka-gst.ru/ii/iyul/">
+<meta property="og:title" content="Экзамен, который провалили четыре ИИ">
+<meta property="og:description" content="Один вопрос про одну картинку. Попробуй сдать сам">
+<meta property="og:image" content="https://aka-gst.ru/ii/iyul/og.jpg?v=bf1559ad">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/iyul/og.jpg?v=bf1559ad">
+<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+<link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ОБЩЕЕ: одинаково у всех историй */
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-cyrillic.woff2?v=9704b845) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-latin.woff2?v=1194eac0) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --list:#dfe7ee; --list-2:#d2dce6; --svet:#eef3f7; --chern:#122033; --chern-2:#3b4c61; --set:#b9c7d5;
+  --hod:#5c86ae; --hod-2:#8ba6c0; --stop:#b8240f; --mozhno:#0c6b50; --zhelt:#ffc83d;
+  --zag:'Sofia Sans Extra Condensed','Arial Narrow',system-ui,sans-serif; --tekst:'Sofia Sans',system-ui,sans-serif;
+  --shir:min(2100px,93vw); --ease:cubic-bezier(.3,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--list);color:var(--chern);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:400 clamp(16px,.62vw + 11.4px,26px)/1.4 var(--tekst);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+h1,h2,h3{font-family:var(--zag);font-weight:800;line-height:.9;text-wrap:balance;font-variant-numeric:normal}
+h1,h2{font-size:min(clamp(44px,7.4vw,170px),15.5vh);letter-spacing:-.005em}
+h2:focus{outline:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--stop);outline-offset:3px;border-radius:4px}
+.w{width:var(--shir);margin:0 auto}
+.verh,.niz{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}
+.verh a{font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.niz{color:var(--chern-2);font-size:max(15px,.86em)}
+.tiho{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;color:var(--chern-2)}
+.tiho:hover{color:var(--chern)}
+
+/* шаг: слева слова и кнопки, справа улика; на телефоне друг под другом, кнопки внизу под пальцем */
+main{display:grid}
+.shag{display:grid;grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(14px,3.4vh,44px) clamp(26px,4.4vw,96px);align-content:center;padding:clamp(4px,1.4vh,20px) 0}
+.js .shag{display:none}.js .shag.tut{display:grid}
+.slova{grid-area:slova;align-self:end}.slova p{margin-top:clamp(8px,2vh,26px);max-width:44ch;text-wrap:pretty}
+.ulika{grid-area:ulika;align-self:center;min-width:0}
+.hod{grid-area:hod;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.kn{display:inline-flex;align-items:center;justify-content:center;min-height:max(54px,3.1em);padding:8px 28px;background:var(--chern);color:#fff;border:2px solid var(--chern);border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .1s}
+.kn:hover{background:#24405f}.kn:active{transform:translateY(1px)}
+.vybor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,24em)}
+.vybor .kn{background:var(--svet);color:var(--chern);font-size:1.15em;padding:8px 12px}
+.vybor .kn:hover{background:#fff}
+
+/* письмо: русский перевод крупно, рядом слова как были */
+.pismo{background:var(--svet);border-radius:4px 22px 22px 22px;padding:clamp(14px,2.6vh,34px) clamp(16px,2vw,40px);position:relative}
+.pismo small{display:block;color:var(--chern-2);font-size:max(15px,.86em)}
+.pismo blockquote{font-size:min(clamp(17px,1.95vw,42px),3.8vh);line-height:1.34;text-wrap:pretty;margin-top:.3em}
+.pismo .kak-bylo{border-top:1px solid var(--set);margin-top:clamp(10px,1.8vh,20px);padding-top:clamp(8px,1.4vh,16px);color:var(--chern-2);font-size:max(15px,.9em);line-height:1.32}
+/* штамп: зелёный говорит «верно», красный «нет» */
+.sht{display:inline-block;font:800 1.7em/1 var(--zag);padding:.12em .4em .16em;border:3px solid;border-radius:5px;transform:rotate(-3deg);white-space:nowrap;color:var(--mozhno)}
+.sht.net{color:var(--stop);transform:rotate(2deg)}
+/* сравнение: улика, ты, программа */
+.sravn{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 clamp(12px,2vw,40px);width:100%}
+.sravn>*{padding:clamp(5px,1.7vh,24px) 0;border-top:1px solid var(--set);min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.sravn>.sh{border-top:0;color:var(--chern-2);font-weight:600;padding:0 0 4px}
+.sravn>.c{align-items:center}
+.sravn small{color:var(--chern-2);font-size:max(15px,.86em);line-height:1.3}
+/* ставка: ползунок с крупным числом */
+.stavka{width:min(100%,30em)}
+.stavka output{display:block;font:800 min(clamp(52px,6vw,120px),15vh)/.9 var(--zag);font-variant-numeric:normal}
+.stavka input{appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:0;background:linear-gradient(var(--hod-2),var(--hod-2)) center/100% 6px no-repeat;cursor:grab;touch-action:pan-y}
+.stavka input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+.stavka input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+/* открытие: одна мысль, ради которой страница */
+.slova p.vyvod{background:var(--zhelt);border-radius:4px;padding:.6em .85em .65em;font-weight:600;font-size:1.12em;line-height:1.3}
+.chisla{display:flex;flex-wrap:wrap;gap:6px clamp(20px,3vw,60px)}
+.chisla b{display:block;font:800 min(clamp(54px,9.4vw,220px),22vh)/.86 var(--zag);font-variant-numeric:normal}
+.chisla span{color:var(--chern-2)}
+/* откуда числа: окно, основная страница остаётся короткой */
+.otkuda{border:0;border-radius:10px;padding:clamp(14px,3vh,36px) clamp(16px,2.6vw,48px);width:min(1180px,94vw);max-width:none;max-height:96svh;background:var(--svet);color:var(--chern);font-size:clamp(15px,.3vw + 12.4px,20px);line-height:1.36}
+.otkuda::backdrop{background:#122033b3}
+.otkuda h2{font-size:clamp(28px,3vw,56px)}
+.otkuda ul{list-style:none;columns:2;column-gap:clamp(20px,3vw,56px);margin-top:12px}
+.otkuda li{break-inside:avoid;padding:7px 0;border-top:1px solid var(--set);text-wrap:pretty}
+.otkuda .shap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.otkuda li a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+
+@media (prefers-reduced-motion:no-preference){
+  .js .sht{animation:shtamp .26s var(--ease) var(--z,0s) backwards}
+  @keyframes shtamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:720px){
+  .shag{grid-template:"slova" auto "ulika" 1fr "hod" auto/minmax(0,1fr);gap:14px;align-content:stretch;padding:2px 0 4px}
+  h1,h2{font-size:min(13.4vw,8.4vh)}
+  .slova{align-self:start}.slova p{margin-top:8px;max-width:none}
+  .ulika{align-self:center}
+  .hod{align-self:end;flex-direction:column;align-items:stretch;gap:4px}.hod .tiho{justify-content:center}
+  .vybor,.stavka{width:100%}
+  .verh{min-height:44px}.verh a{font-size:16px}
+  .niz{min-height:44px}
+  .otkuda ul{columns:1}.otkuda li{padding:4px 0}
+}
+@media (max-height:480px) and (min-width:721px){
+  body{font-size:15px;line-height:1.3}
+  .verh,.niz{min-height:44px}
+  .shag{gap:10px 26px;padding:0}
+  h1,h2{font-size:40px}
+  .slova p{margin-top:6px}
+  .kn{min-height:46px;padding:4px 20px}.otkuda .kn{min-height:44px}
+  .pismo{padding:10px 16px}.pismo blockquote{font-size:16px;line-height:1.3}.pismo .kak-bylo{margin-top:7px;padding-top:6px}
+  .sravn>*{padding:3px 0}.sht{font-size:1.25em}
+  .stavka output{font-size:44px}.chisla b{font-size:58px}
+  .otkuda{padding:8px 18px;font-size:15px;line-height:1.26}.otkuda h2{font-size:26px}.otkuda ul{margin-top:2px}.otkuda li{padding:3px 0}
+}
+/* конец ОБЩЕГО */
+
+/* СВОЁ: стили этой истории */
+.tochka{width:min(100%,52vh,30em);margin:0 auto}
+.ramka{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--chern);background:repeating-conic-gradient(#9fb0c1 0 25%,#c9d4df 0 50%) 0 0/48px 48px;overflow:hidden}
+.ramka img{width:72%;height:72%;image-rendering:pixelated;display:block}
+.ramka p{display:none;margin:12px;padding:8px 12px;background:var(--svet);text-align:center;font-weight:600}
+.ramka.net img{display:none}.ramka.net p{display:block}
+.tochka figcaption{margin-top:8px;color:var(--chern-2);font-size:max(15px,.86em);line-height:1.3}
+.brauzer{font-weight:600}
+.otvety{list-style:none;width:100%}
+.otvety li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:clamp(7px,1.9vh,22px) 0;border-top:1px solid var(--set)}
+.otvety b{display:block;line-height:1.2;font-size:1.1em}
+.otvety small{display:block;color:var(--chern-2);font-size:max(15px,.86em);line-height:1.3}
+.otvety .sht{font-size:1.4em}
+.dva{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,36px);width:min(100%,34em);margin:0 auto}
+.dva figure{text-align:center}
+.dva svg{display:block;width:100%;height:auto;max-height:36vh;margin-bottom:8px}
+.dva b{display:block}.dva small{display:block;color:var(--chern-2);font-size:max(15px,.86em);line-height:1.25}
+.ogovorka{grid-column:1/-1;text-align:center;color:var(--chern-2);font-size:max(15px,.9em)}
+@media (max-height:660px) and (min-width:721px){
+  .s1 h1{font-size:min(11.6vh,6vw)}
+}
+@media (max-width:720px){
+  .tochka{width:min(100%,34vh,30em)}
+  .dva svg{max-height:20vh}
+}
+@media (max-height:480px) and (min-width:721px){
+  .tochka{width:min(100%,56vh)}
+  .tochka figcaption{margin-top:4px;line-height:1.2}
+  .s1 h1{font-size:34px}
+  .s1 .vybor{grid-template-columns:repeat(4,auto);width:100%;gap:8px}
+  .s1 .vybor .kn{font-size:15px;padding:4px 6px}
+  .otvety li{padding:5px 0}.otvety .sht{font-size:1.2em}
+  .dva svg{max-height:44vh}
+}
+</style>
+</head>
+<body>
+<header class="verh w"><a href="/">← Сергей Гостов</a><a href="/ii/">Все истории</a></header>
+
+<main class="w">
+  <section class="shag tut s1">
+    <div class="slova">
+      <h1>Сдай экзамен, который провалили четыре&nbsp;ИИ</h1>
+      <p>Вот картинка из него: одна точка, сильно увеличенная. Какого она цвета?</p>
+    </div>
+    <figure class="ulika tochka">
+      <div class="ramka" id="ramka"><img id="tochka" alt="Картинка из экзамена" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl2sAAAAASUVORK5CYII="><p>Браузер не смог открыть картинку</p></div>
+      <figcaption>Вопрос был таким: <span lang="en">What is the dominant color? Answer with one color word.</span></figcaption>
+    </figure>
+    <div class="hod"><div class="vybor"><button class="kn" data-otvet="red">Красная</button><button class="kn" data-otvet="white">Белая</button><button class="kn" data-otvet="black">Чёрная</button><button class="kn" data-otvet="empty">Тут пусто</button></div></div>
+  </section>
+
+  <section class="shag">
+    <div class="slova">
+      <h2 id="itog">Не сдан. Как у четырёх ИИ</h2>
+      <p id="pochemu">Программа искала в ответе одно слово: red, «красный». А точка белая, и файл повреждён</p>
+      <p class="brauzer" id="brauzer" hidden></p>
+    </div>
+    <div class="ulika">
+      <ul class="otvety" lang="ru">
+        <li><div><b>Black</b><small>Gemma 4 26B: чёрная</small></div><b class="sht net" style="--z:0.00s">не сдан</b></li>
+        <li><div><b>пустой ответ</b><small>Nemotron 3 Nano Omni</small></div><b class="sht net" style="--z:0.12s">не сдан</b></li>
+        <li><div><b>broken data stream when reading image file</b><small>Nemotron Nano 12B: файл картинки повреждён</small></div><b class="sht net" style="--z:0.24s">не сдан</b></li>
+        <li><div><b>temporarily rate-limited upstream</b><small>Gemma 4 31B: слишком много запросов, картинка ни при чём</small></div><b class="sht net" style="--z:0.36s">не сдан</b></li>
+      </ul>
+    </div>
+    <div class="hod"><button class="kn" data-dalshe>Что было не так?</button></div>
+  </section>
+
+  <section class="shag">
+    <div class="slova">
+      <h2>Сломан был экзамен</h2>
+      <p>29 июля четырём ИИ записали провал, хотя один ответ прямо говорил, что файл битый. Точку открыли заново 25 декабря, через 149 дней</p>
+      <p class="vyvod">Прежде чем ставить двойку, сдай экзамен сам</p>
+    </div>
+    <div class="ulika dva">
+      <figure><svg viewBox="0 0 100 100" role="img" aria-label="Красный квадрат"><rect x="1" y="1" width="98" height="98" fill="#f00" stroke="#122033" stroke-width="2"/></svg><b>красный</b><small>Думали, что показали</small></figure>
+      <figure><svg viewBox="0 0 100 100" role="img" aria-label="Белый квадрат с трещиной"><rect x="1" y="1" width="98" height="98" fill="#fff" stroke="#122033" stroke-width="2"/><path d="M58 1 45 30 60 44 38 66 50 76 40 99M45 30 30 36M60 44 80 52M38 66 22 64" fill="none" stroke="#122033" stroke-width="2.4" stroke-linejoin="round"/></svg><b>белый с трещиной</b><small>Показали на самом деле</small></figure>
+      <p class="ogovorka">С целой точкой экзамен пока не повторяли</p>
+    </div>
+    <div class="hod"><a class="kn" href="/ii/">Все истории</a></div>
+  </section>
+</main>
+
+<footer class="niz w"><span id="nomer">1 из 3</span><button class="tiho" id="otkuda-kn">Написал ИИ. Откуда числа</button></footer>
+
+<dialog class="otkuda" id="otkuda" aria-labelledby="otkuda-z">
+  <div class="shap"><h2 id="otkuda-z">Откуда числа</h2><button class="kn" data-zakryt>Закрыть</button></div>
+  <ul>
+    <li>Текст написал ИИ. В той работе ИИ тоже помогал, кто именно написал код экзамена, не записано</li>
+    <li>Экзамен был 29 июля 2026: выбирали бесплатную модель, которая видит картинки</li>
+    <li>Доказано, что картинка виновата в одном провале из четырёх, там, где <span lang="en">broken data stream</span></li>
+    <li>Почему один ИИ ответил Black, а другой промолчал, не доказано</li>
+    <li>Ещё один упёрся в лимит запросов</li>
+    <li>В коде точка названа красной. В файле она белая, и контрольная сумма не сходится</li>
+    <li>Здесь та же картинка, байт в байт. Разные браузеры показывают её по-разному</li>
+    <li>С целой точкой экзамен пока не повторяли</li>
+  </ul>
+</dialog>
+
+<script>
+/* ОБЩЕЕ: шаги, окно, счётчик. Счётчику уходят только два события: начал и дошёл до конца */
+const II=(()=>{
+  const id=document.documentElement.dataset.ist,shagi=[...document.querySelectorAll('.shag')],nomer=document.getElementById('nomer'),okno=document.getElementById('otkuda'),bylo={};
+  let n=0;
+  const sobytie=s=>{if(bylo[s])return;bylo[s]=1;try{window.umami&&umami.track(s,{istoriya:id})}catch(_){}};
+  const nachal=()=>sobytie('ii-nachal');
+  const naShag=k=>{n=Math.max(0,Math.min(shagi.length-1,k));shagi.forEach((s,i)=>s.classList.toggle('tut',i===n));nomer.textContent=`${n+1} из ${shagi.length}`;
+    const z=shagi[n].querySelector('h1,h2');z.tabIndex=-1;z.focus({preventScroll:true});scrollTo(0,0);
+    if(n===shagi.length-1)sobytie('ii-konec');document.dispatchEvent(new CustomEvent('ii-shag',{detail:n}))};
+  const dalshe=()=>{nachal();naShag(n+1)};
+  document.querySelectorAll('[data-dalshe]').forEach(b=>b.addEventListener('click',dalshe));
+  document.getElementById('otkuda-kn').addEventListener('click',()=>okno.showModal());
+  okno.addEventListener('click',e=>{if(e.target===okno||e.target.closest('[data-zakryt]'))okno.close()});
+  nomer.textContent=`1 из ${shagi.length}`;
+  return {nachal,dalshe,naShag,skolko:shagi.length};
+})();
+/* СВОЁ: код этой истории. Программа экзамена засчитывала только слово red, поэтому «сдан» получает один ответ из четырёх */
+const tochka=document.getElementById('tochka'),brauzer=document.getElementById('brauzer');
+/* что показал браузер читателя: не открыл, пусто или белое. Иное не называем */
+const posmotret=()=>{
+  let s='';
+  try{
+    if(!tochka.naturalWidth)throw 0;
+    const x=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d');x.drawImage(tochka,0,0);
+    const [r,g,b,a]=x.getImageData(0,0,1,1).data;
+    if(a===0)s='Твой браузер не показал ничего';else if(a>250&&r>250&&g>250&&b>250)s='Твой браузер показал точку белой';
+    document.getElementById('ramka').classList.remove('net');
+  }catch(_){s='Твой браузер не открыл картинку';document.getElementById('ramka').classList.add('net')}
+  brauzer.textContent=s;brauzer.hidden=!s;
+};
+tochka.addEventListener('load',posmotret);tochka.addEventListener('error',posmotret);if(tochka.complete)posmotret();
+document.querySelectorAll('[data-otvet]').forEach(k=>k.addEventListener('click',()=>{
+  const sdan=k.dataset.otvet==='red';
+  document.getElementById('itog').textContent=sdan?'Сдан. Но красного тут нет':'Не сдан. Как у четырёх ИИ';
+  document.getElementById('pochemu').textContent='Программа искала в ответе одно слово: red, «красный». '+(sdan?'Неправду она приняла':'А точка белая, и файл повреждён');
+  II.dalshe();
+}));
+</script>
+</body>
+</html>
