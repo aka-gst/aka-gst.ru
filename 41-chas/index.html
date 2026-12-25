@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>41 час с командой ИИ — Сергей Гостов</title>
+<meta name="description" content="Как Сергей Гостов, Head of AI и геймдизайнер, руководит командой ИИ: 41 час по настоящим записям">
+<link rel="canonical" href="https://aka-gst.ru/41-chas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="aka-gst">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://aka-gst.ru/41-chas/">
+<meta property="og:title" content="41 час с командой ИИ — Сергей Гостов">
+<meta property="og:description" content="Как Сергей Гостов, Head of AI и геймдизайнер, руководит командой ИИ: 41 час по настоящим записям">
+<meta property="og:image" content="https://aka-gst.ru/41-chas/og.jpg?v=da48a0f1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aka-gst.ru/41-chas/og.jpg?v=da48a0f1">
+<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+<link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-cyrillic.woff2?v=9704b845) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-latin.woff2?v=1194eac0) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Лист дежурного диспетчера: холодная бумага, часовая сетка, один красный сигнал */
+:root{
+  --list:#dfe7ee; --list-2:#d2dce6; --svet:#eef3f7; --chern:#122033; --chern-2:#3b4c61; --set:#b9c7d5;
+  --hod:#5c86ae; --hod-2:#8ba6c0; --stop:#c92a14; --mozhno:#0c6b50; --zhelt:#ffc83d;
+  --zag:'Sofia Sans Extra Condensed','Arial Narrow',system-ui,sans-serif; --tekst:'Sofia Sans',system-ui,sans-serif;
+  --shir:min(2300px,93vw); --ease:cubic-bezier(.3,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--list);color:var(--chern);scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--hod-2) var(--list)}
+body{margin:0;font:400 clamp(16px,.35vw + 12.6px,21px)/1.42 var(--tekst);overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure,blockquote,dl,dd,ol,ul{margin:0;padding:0}
+h1,h2,h3{font-family:var(--zag);font-weight:800;line-height:.94;text-wrap:balance;font-variant-numeric:normal}
+time,.mery b,.plo b{font-variant-numeric:normal}
+h2{font-size:min(clamp(38px,4.3vw,84px),10.5vh)}
+a{color:inherit}
+::selection{background:var(--chern);color:#fff}
+:focus-visible{outline:3px solid var(--stop);outline-offset:3px;border-radius:4px}
+.w{width:var(--shir);margin:0 auto}
+section{padding:clamp(26px,5vh,60px) 0}
+.pod{color:var(--chern-2);max-width:88ch;text-wrap:pretty}
+
+/* первый экран */
+.geroy{min-height:100svh;height:100svh;max-height:1300px;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:0 0 14px}
+.verh{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px}
+.verh a{font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.verh span{color:var(--chern-2)}
+.slova{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 clamp(24px,4vw,80px);align-items:end;padding:clamp(4px,1.4vh,18px) 0 clamp(8px,1.6vh,18px)}
+h1{font-size:min(clamp(46px,7.1vw,136px),17.5vh);line-height:.86;letter-spacing:-.01em}
+.slova p{margin-bottom:clamp(10px,1.8vh,20px);text-wrap:pretty}
+.kn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;background:var(--chern);color:#fff;font-weight:700;text-decoration:none;border-radius:6px;transition:background-color .2s,transform .1s}
+.kn:hover{background:#24405f}.kn:active{transform:translateY(1px)}
+.kartina{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
+.pole{position:relative;border-bottom:2px solid var(--chern);background:repeating-linear-gradient(90deg,var(--set) 0 1px,transparent 1px calc(100%/41.47)) ;min-height:0;margin-top:26px}
+.pole u{position:absolute;top:0;bottom:0;left:calc(var(--x)*1%);width:calc(var(--w)*1%);background:rgba(18,32,51,.09)}
+.p{position:absolute;left:calc(var(--x)*1%);width:calc(var(--w)*1%);bottom:calc(var(--y)*1%);height:calc(var(--h)*1%);min-width:2px;background:var(--hod);border-radius:1px;transform-origin:0 50%}
+.p.snyat{background:repeating-linear-gradient(115deg,var(--chern) 0 2px,transparent 2px 6px);box-shadow:inset 0 0 0 1px var(--chern)}
+.pz{position:absolute;left:calc(var(--x)*1%);width:calc(var(--w)*1%);bottom:calc(var(--y)*1%);height:2px;background:var(--hod-2)}
+.p:hover{filter:brightness(.72)}
+.m{position:absolute;left:calc(var(--x)*1%);bottom:calc(var(--y)*1%);width:clamp(7px,.86vw,15px);aspect-ratio:1;transform:translate(-30%,50%);border-radius:50%;background:var(--mozhno);box-shadow:0 0 0 1.5px var(--list);pointer-events:none}
+.m.nelzya{border-radius:2px;background:var(--stop)}
+.stop{position:absolute;left:calc(48.11*1%);top:-24px;bottom:0;width:0;border-left:3px solid var(--stop);pointer-events:none;transform-origin:50% 0}
+.stop b{position:absolute;left:-3px;top:0;background:var(--stop);color:#fff;font:700 clamp(14px,1.1vw,20px)/1 var(--tekst);padding:7px 11px;white-space:nowrap}
+.os{position:relative;height:24px;font-size:14px;color:var(--chern-2)}
+.os span{position:absolute;left:calc(var(--x)*1%);top:4px;transform:translateX(-50%);line-height:1.2;white-space:nowrap}
+.os .n{left:0;transform:none}.os .k{left:auto;right:0;transform:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;font-size:clamp(14px,.95vw,18px);min-height:27px}
+.leg span{display:inline-flex;align-items:center;gap:8px}
+.leg i{display:inline-block;width:26px;height:9px;background:var(--hod)}.leg i.n{width:16px;height:16px;background:rgba(18,32,51,.16)}
+.leg i.s{background:repeating-linear-gradient(115deg,var(--chern) 0 2px,transparent 2px 6px);box-shadow:inset 0 0 0 1px var(--chern)}
+.leg i.z{height:2px;background:var(--hod-2)}.leg i.d{width:12px;height:12px;border-radius:50%;background:var(--mozhno)}.leg i.x{width:12px;height:12px;border-radius:2px;background:var(--stop)}
+#pods{position:absolute;z-index:5;max-width:min(280px,80vw);background:var(--chern);color:#fff;font-size:15px;line-height:1.3;padding:8px 12px;border-radius:5px;pointer-events:none;opacity:0;transition:opacity .15s}
+#pods.vid{opacity:1}
+
+/* перелом */
+.utra{display:grid;grid-template-columns:1.9fr 1fr;gap:clamp(18px,3vw,56px);margin:clamp(12px,2.4vh,26px) 0 clamp(10px,2vh,22px)}
+.utro h3{font-size:clamp(26px,2vw,40px);display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--chern);padding-bottom:7px;margin-bottom:12px}
+.utro h3 small{font:400 clamp(15px,1vw,18px)/1 var(--tekst);color:var(--chern-2)}
+.tuch{--u:min(.62vw,1.12vh);display:flex;flex-wrap:wrap;align-items:flex-end;gap:calc(var(--u)*1.2) calc(var(--u)*1.7);align-content:flex-start}
+.g{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
+.g svg{display:block;width:calc(var(--u)*var(--k));height:calc(var(--u)*var(--s));fill:var(--hod)}
+.g em{font:700 13px/1 var(--tekst);height:14px;color:#fff;border-radius:2px}
+.g.mozhno em,.g.nelzya em{padding:1px 4px 0;height:16px}
+.g.mozhno em{background:var(--mozhno)}.g.nelzya em{background:var(--stop)}
+.g.mozhno em::before{content:"можно"}.g.nelzya em::before{content:"нельзя"}
+.g.snyat svg{fill:var(--hod-2)}.g.snyat em{color:var(--chern-2);font-weight:400;height:16px;padding-top:1px}.g.snyat em::before{content:"снята"}
+.mery{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 30px;border-top:1px solid var(--chern-2);padding-top:clamp(8px,1.4vh,16px)}
+.mery b{display:block;font:800 min(clamp(32px,3.2vw,62px),7.6vh)/1 var(--zag);white-space:nowrap}
+.mery b s{text-decoration:none;color:var(--chern-2);font-weight:600}
+.mery b s::after{content:"";display:inline-block;width:.55em;height:.09em;background:currentColor;vertical-align:.3em;margin:0 .2em}
+.mery span{color:var(--chern-2);font-size:.94em}
+.ogov{margin-top:clamp(8px,1.6vh,18px);border-left:5px solid var(--zhelt);padding:2px 0 2px 14px;max-width:96ch;text-wrap:pretty}
+
+/* три «нельзя» */
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,36px);margin-top:clamp(14px,2.6vh,30px)}
+.sl{background:var(--svet);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.sl .sc{height:min(27vh,300px);min-height:150px;background:var(--chern);position:relative;overflow:hidden}
+.sl .sc svg{position:absolute;inset:0;width:100%;height:100%;font-family:var(--tekst)}
+.sl .tx{padding:clamp(12px,1.9vh,22px) clamp(14px,1.3vw,24px) clamp(14px,2vh,24px)}
+.sl h3{font-size:clamp(25px,2vw,40px);line-height:1;margin-bottom:8px}
+.sl p{text-wrap:pretty}
+.sl p+p{margin-top:8px;color:var(--chern-2)}
+
+/* решения */
+.tem{background:var(--chern);color:#fff;--chern-2:#b4c4d6}
+.resh{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4.4vw,90px);margin-top:clamp(14px,2.8vh,34px)}
+.hod{list-style:none;position:relative;display:grid;gap:clamp(12px,2.4vh,28px);align-content:start}
+.hod li{display:grid;grid-template-columns:clamp(66px,6.6vw,124px) 1fr;gap:clamp(12px,1.4vw,26px);align-items:baseline}
+.hod time,.dr time{font:800 clamp(28px,2.7vw,54px)/.9 var(--zag)}
+.hod blockquote{font:600 min(clamp(28px,2.9vw,58px),7vh)/1 var(--zag);text-wrap:balance}
+.hod p{color:var(--chern-2);text-wrap:pretty}
+.hod blockquote+p{margin-top:6px}
+.hod .zam p{color:#fff}
+.dr{list-style:none;display:grid;gap:clamp(18px,5vh,60px);align-content:space-evenly;border-left:1px solid #405573;padding-left:clamp(16px,2.2vw,44px)}
+.dr time{font-size:clamp(22px,1.7vw,34px);color:var(--zhelt)}
+.dr blockquote{font:600 min(clamp(25px,2.3vw,46px),6vh)/1.02 var(--zag);margin:4px 0 6px;text-wrap:balance}
+.dr p{color:var(--chern-2);text-wrap:pretty}
+
+.nr{white-space:nowrap}
+
+/* плохо */
+.plo{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2vw,44px);margin-top:clamp(14px,3vh,34px)}
+.plo li{list-style:none;border-top:3px solid var(--chern);padding-top:12px}
+.plo b{display:block;font:800 min(clamp(54px,6.4vw,124px),17vh)/.88 var(--zag);white-space:nowrap}
+.plo svg{display:block;width:100%;height:30px;margin:10px 0 12px}
+.plo p{text-wrap:pretty}
+
+/* доехало */
+.doe{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(16px,3vw,56px);align-items:center;margin:clamp(14px,2.6vh,30px) 0 clamp(12px,2vh,22px)}
+.doe img{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;border-radius:8px}
+.doe ul{list-style:none;margin:0;padding:0;display:grid;gap:clamp(10px,2.4vh,26px)}
+.doe strong{display:block;font:800 clamp(25px,2.3vw,46px)/1 var(--zag);margin-bottom:4px}
+.doe strong a{display:inline-flex;align-items:center;min-height:44px;text-decoration-thickness:2px;text-underline-offset:.14em}
+details{border-top:2px solid var(--chern);margin-top:clamp(12px,2vh,22px)}
+summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:12px;height:12px;border-right:3px solid;border-bottom:3px solid;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+details[open] summary::before{transform:translateY(3px) rotate(225deg)}
+.kak{columns:3;column-gap:clamp(24px,3vw,56px);font-size:clamp(15px,.94vw,18px);padding-bottom:14px}
+.kak p{break-inside:avoid;margin-bottom:10px}
+footer{border-top:1px solid var(--set);padding:14px 0 22px}
+footer .w{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center}
+footer a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
+
+/* движение: неподвижный вид уже понятный кадр, анимация только добавляется */
+@media (prefers-reduced-motion:no-preference){
+  .js .p{animation:rost var(--l) linear var(--z) backwards}
+  .js .m{animation:shtamp .3s var(--ease) var(--z) backwards}
+  .js .stop{animation:upal .35s var(--ease) 2.41s backwards}
+  .js .stop b{animation:poyav .3s linear calc(2.41s + .3s) backwards}
+  @keyframes rost{from{transform:scaleX(0)}}
+  @keyframes shtamp{from{opacity:0;transform:translate(-30%,50%) scale(2.4)}}
+  @keyframes upal{from{transform:scaleY(0)}}
+  @keyframes poyav{from{opacity:0}}
+  /* сцены: цикл 9 с, понятный кадр стоит больше половины времени */
+  .igr .kn1{animation:kn1 9s infinite}.igr .kn2{animation:kn2 9s infinite}.igr .pal{animation:pal 9s infinite}
+  @keyframes kn1{0%,17%{transform:translateY(74px);opacity:1}22%,96%{transform:none;opacity:1}98%{opacity:0;transform:none}99%{opacity:0;transform:translateY(74px)}100%{transform:translateY(74px);opacity:1}}
+  @keyframes kn2{0%,18%{opacity:0}23%,96%{opacity:1}99%,100%{opacity:0}}
+  @keyframes pal{0%,8%{transform:none}11%{transform:scale(.78)}14%,30%{transform:none}33%{transform:scale(.78)}36%,100%{transform:none}}
+  .igr .sh1{animation:sh1 9s infinite}.igr .sh2{animation:sh2 9s infinite}.igr .sh3{animation:sh3 9s infinite}
+  @keyframes sh1{0%,4%{opacity:0;transform:scale(1.5)}8%,97%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+  @keyframes sh2{0%,18%{opacity:0;transform:scale(1.5)}22%,97%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+  @keyframes sh3{0%,34%{opacity:0;transform:scale(1.5)}38%,97%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+  .igr .do{animation:do 9s infinite}.igr .po{animation:po 9s infinite}
+  @keyframes do{0%,46%{opacity:1}50%,96%{opacity:0}100%{opacity:1}}
+  @keyframes po{0%,46%{opacity:0}50%,96%{opacity:1}100%{opacity:0}}
+  
+}
+.po{opacity:0}
+.kn1,.kn2,.pal,.sh1,.sh2,.sh3{transform-box:fill-box;transform-origin:50% 50%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* узко и низко */
+@media (max-width:1000px){
+  .utra{gap:18px}.mery{grid-template-columns:repeat(2,auto)}
+}
+@media (max-width:720px){
+  section{padding:30px 0}
+  .slova{grid-template-columns:1fr;gap:12px}
+  h1{font-size:min(15.4vw,11vh);line-height:.88}
+  .slova p{margin-bottom:12px}
+  .slova .kn{width:100%}
+  .os .redko{display:none}
+  .leg{gap:2px 14px;padding-top:2px}
+  .utra,.tri,.resh,.doe{grid-template-columns:1fr}
+  .tuch{--u:min(1.62vw,8px)}
+  .mery{grid-template-columns:1fr 1fr;gap:12px 10px;justify-content:stretch}
+  .mery>div{min-width:0}.mery b{font-size:26px}
+  .dr{border-left:0;border-top:1px solid #405573;padding:18px 0 0}
+  .sl .sc{height:190px}
+  .plo{grid-template-columns:1fr}.plo b{font-size:64px}
+  .kak{columns:1}
+  .verh span{font-size:15px;text-align:right;line-height:1.15}
+}
+@media (max-height:480px) and (min-width:721px){
+  body{font-size:15px;line-height:1.3}
+  section{padding:9px 0}
+  .geroy{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:auto minmax(0,1fr);gap:0 26px;padding-bottom:6px;min-height:0}
+  .verh{grid-column:1/-1;min-height:40px}
+  .slova{grid-template-columns:1fr;align-content:center;align-items:start;gap:10px;padding:0}
+  h1{font-size:46px}
+  .slova p{margin-bottom:10px}
+  .kn{min-height:44px}
+  .leg{gap:0 14px;font-size:14px}.os .redko{display:none}
+  h2{font-size:32px}
+  .tuch{--u:4.6px;gap:4px 7px}.g{gap:1px}
+  .mery{grid-template-columns:repeat(4,auto)}.mery b{font-size:26px}
+  .tri,.doe{gap:12px;margin-top:8px}.sl:nth-child(1) .sc svg{transform:scale(1.36)}.sl:nth-child(2) .sc svg{transform:scale(1.2)}.sl .sc{height:96px;min-height:0}.sl .tx{padding:8px 11px 10px}.sl h3{font-size:21px;margin-bottom:4px}.sl p+p{margin-top:4px}
+  .hod{gap:9px}.hod blockquote{font-size:24px}.hod time{font-size:24px}.dr{gap:14px}.dr blockquote{font-size:21px}.dr time{font-size:19px}.resh{margin-top:10px}
+  .plo{gap:14px;margin-top:10px}.plo b{font-size:54px}
+  .pod{max-width:none}.utra{margin:7px 0;grid-template-columns:1.15fr 1fr}.utro h3{margin-bottom:7px;padding-bottom:4px;font-size:22px}.mery{padding-top:6px}.ogov{margin-top:6px;max-width:none}
+  .doe strong{font-size:21px;margin:0}
+}
+</style>
+</head>
+<body>
+
+<header class="geroy w">
+  <div class="verh"><a href="/">← Сергей Гостов</a><span>Head of AI и геймдизайнер</span></div>
+  <div class="slova">
+    <h1>Один вопрос остановил больше половины работ</h1>
+    <div>
+      <p>Команда Сергея это ИИ-агенты, других людей в ней нет. Она делает его игры и сайт. 24 декабря он велел работать на максимум, а вечером спросил, что это дало. Через четыре минуты из 22 работ осталось 10</p>
+      <a class="kn" href="#perelom">Что изменилось</a>
+    </div>
+  </div>
+  <figure class="kartina" aria-label="Лента из 104 работ за 41 час. Слева толстые полосы по 56 и 142 агента, в 22:18 двенадцать полос обрываются, дальше полосы тонкие и почти все с ответом проверки">
+    <div class="pole" id="pole">
+      <u style="--x:47.39;--w:19.29"></u><u style="--x:0;--w:8.80"></u>
+      <i class="p" style="--x:0.03;--w:1.03;--y:0.88;--h:1.33;--z:0.00s;--l:0.12s" data-t="24 декабря, 02:21–02:47. 7 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:0.03;--w:0.28;--y:3.97;--h:1.33;--z:0.00s;--l:0.12s" data-t="24 декабря, 02:21–02:28. 7 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:0.03;--w:12.70;--y:6.54;--h:27.03;--z:0.00s;--l:0.64s" data-t="24 декабря, 02:21–07:37. 142 агента. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:0.03;--w:12.15;--y:34.95;--h:1.07;--z:0.00s;--l:0.61s" data-t="24 декабря, 02:21–22:18, с паузой. 4 агента. Остановлена"></i>
+<i class="pz" style="--x:12.18;--w:25.75;--y:35.48"></i>
+<i class="p snyat" style="--x:37.93;--w:10.20;--y:34.95;--h:1.07;--z:1.90s;--l:0.51s" data-t="24 декабря, 02:21–22:18, с паузой. 4 агента. Остановлена"></i>
+<i class="p" style="--x:0.46;--w:0.30;--y:38.04;--h:1.07;--z:0.02s;--l:0.12s" data-t="24 декабря, 02:32–02:39. 3 агента. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:0.46;--w:3.41;--y:40.72;--h:1.90;--z:0.02s;--l:0.17s" data-t="24 декабря, 02:32–22:18, с паузой. 10 агентов. Остановлена"></i>
+<i class="pz" style="--x:3.87;--w:34.05;--y:41.67"></i>
+<i class="p snyat" style="--x:37.92;--w:10.21;--y:40.72;--h:1.90;--z:1.90s;--l:0.51s" data-t="24 декабря, 02:32–22:18, с паузой. 10 агентов. Остановлена"></i>
+<i class="p nelzya" style="--x:0.58;--w:6.67;--y:44.19;--h:1.14;--z:0.03s;--l:0.33s" data-t="24 декабря, 02:35–05:21. 6 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:7.25;--y:44.76;--z:0.36s"></b>
+<i class="p" style="--x:0.59;--w:2.35;--y:47.32;--h:1.07;--z:0.03s;--l:0.12s" data-t="24 декабря, 02:35–22:18, с паузой. 4 агента. Остановлена"></i>
+<i class="pz" style="--x:2.94;--w:34.98;--y:47.86"></i>
+<i class="p snyat" style="--x:37.92;--w:10.21;--y:47.32;--h:1.07;--z:1.90s;--l:0.51s" data-t="24 декабря, 02:35–22:18, с паузой. 4 агента. Остановлена"></i>
+<i class="p" style="--x:0.74;--w:16.26;--y:50.19;--h:1.52;--z:0.04s;--l:0.81s" data-t="24 декабря, 02:39–09:23. 8 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:0.87;--w:10.06;--y:52.86;--h:10.66;--z:0.04s;--l:0.50s" data-t="24 декабря, 02:42–06:52. 56 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:0.87;--w:7.93;--y:64.23;--h:10.66;--z:0.04s;--l:0.40s" data-t="24 декабря, 02:42–06:00. 56 агентов. Прямого ответа проверки не было"></i>
+<i class="p nelzya" style="--x:0.99;--w:17.90;--y:76.23;--h:1.14;--z:0.05s;--l:0.90s" data-t="24 декабря, 02:45–10:11. 6 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:18.89;--y:76.80;--z:0.94s"></b>
+<i class="p" style="--x:1.55;--w:3.77;--y:3.88;--h:1.52;--z:0.08s;--l:0.19s" data-t="24 декабря, 02:59–04:33. 8 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:3.09;--w:12.97;--y:1.01;--h:1.07;--z:0.15s;--l:0.65s" data-t="24 декабря, 03:37–09:00. 5 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:3.09;--w:4.73;--y:37.82;--h:1.52;--z:0.15s;--l:0.24s" data-t="24 декабря, 03:37–05:35. 8 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:3.24;--w:4.03;--y:79.36;--h:1.07;--z:0.16s;--l:0.20s" data-t="24 декабря, 03:41–22:18, с паузой. 5 агентов. Остановлена"></i>
+<i class="pz" style="--x:7.27;--w:30.65;--y:79.89"></i>
+<i class="p snyat" style="--x:37.92;--w:10.21;--y:79.36;--h:1.07;--z:1.90s;--l:0.51s" data-t="24 декабря, 03:41–22:18, с паузой. 5 агентов. Остановлена"></i>
+<i class="p" style="--x:4.12;--w:1.21;--y:82.45;--h:1.07;--z:0.21s;--l:0.12s" data-t="24 декабря, 04:03–04:33. 3 агента. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:5.39;--w:0.96;--y:85.54;--h:1.07;--z:0.27s;--l:0.12s" data-t="24 декабря, 04:35–04:58. 4 агента. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:5.95;--w:1.11;--y:88.64;--h:1.07;--z:0.30s;--l:0.12s" data-t="24 декабря, 04:49–05:16. 4 агента. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:5.95;--w:7.96;--y:91.31;--h:1.90;--z:0.30s;--l:0.40s" data-t="24 декабря, 04:49–08:07. 10 агентов. Прямого ответа проверки не было"></i>
+<i class="p mozhno" style="--x:5.95;--w:7.71;--y:94.82;--h:1.07;--z:0.30s;--l:0.39s" data-t="24 декабря, 04:49–08:00. 5 агентов. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:13.66;--y:95.36;--z:0.68s"></b>
+<i class="p mozhno" style="--x:7.10;--w:1.04;--y:4.11;--h:1.07;--z:0.36s;--l:0.12s" data-t="24 декабря, 05:17–05:43. 3 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:8.14;--y:4.64;--z:0.48s"></b>
+<i class="p nelzya" style="--x:7.34;--w:4.95;--y:82.45;--h:1.07;--z:0.37s;--l:0.25s" data-t="24 декабря, 05:23–21:27, с паузой. 5 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<i class="pz" style="--x:12.29;--w:25.63;--y:82.98"></i>
+<i class="p nelzya" style="--x:37.92;--w:8.18;--y:82.45;--h:1.07;--z:1.90s;--l:0.41s" data-t="24 декабря, 05:23–21:27, с паузой. 5 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:46.10;--y:82.98;--z:2.31s"></b>
+<i class="p" style="--x:7.58;--w:4.49;--y:84.94;--h:2.28;--z:0.38s;--l:0.22s" data-t="24 декабря, 05:29–22:18, с паузой. 12 агентов. Остановлена"></i>
+<i class="pz" style="--x:12.07;--w:25.85;--y:86.08"></i>
+<i class="p snyat" style="--x:37.92;--w:10.21;--y:84.94;--h:2.28;--z:1.90s;--l:0.51s" data-t="24 декабря, 05:29–22:18, с паузой. 12 агентов. Остановлена"></i>
+<i class="p mozhno" style="--x:7.65;--w:4.38;--y:97.92;--h:1.07;--z:0.38s;--l:0.22s" data-t="24 декабря, 05:31–07:20. 5 агентов. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:12.03;--y:98.45;--z:0.60s"></b>
+<i class="p" style="--x:8.16;--w:4.08;--y:88.51;--h:1.33;--z:0.41s;--l:0.20s" data-t="24 декабря, 05:44–07:25. 7 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:9.11;--w:2.02;--y:38.04;--h:1.07;--z:0.46s;--l:0.12s" data-t="24 декабря, 06:07–22:18, с паузой. 4 агента. Остановлена"></i>
+<i class="pz" style="--x:11.14;--w:26.79;--y:38.58"></i>
+<i class="p snyat" style="--x:37.92;--w:10.21;--y:38.04;--h:1.07;--z:1.90s;--l:0.51s" data-t="24 декабря, 06:07–22:18, с паузой. 4 агента. Остановлена"></i>
+<i class="p snyat" style="--x:10.96;--w:0.12;--y:4.11;--h:1.07;--z:0.55s;--l:0.12s" data-t="24 декабря, 06:53–06:53. 1 агент. Остановлена"></i>
+<i class="p snyat" style="--x:11.52;--w:9.94;--y:44.23;--h:1.07;--z:0.58s;--l:0.50s" data-t="24 декабря, 07:07–11:14. 3 агента. Остановлена"></i>
+<i class="p" style="--x:12.79;--w:3.79;--y:4.07;--h:1.14;--z:0.64s;--l:0.19s" data-t="24 декабря, 07:39–09:13. 6 агентов. Прямого ответа проверки не было"></i>
+<i class="p mozhno" style="--x:21.46;--w:11.06;--y:1.01;--h:1.07;--z:1.07s;--l:0.55s" data-t="24 декабря, 11:14–15:50. 5 агентов. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:32.53;--y:1.55;--z:1.63s"></b>
+<i class="p nelzya" style="--x:32.64;--w:5.03;--y:4.11;--h:1.07;--z:1.63s;--l:0.25s" data-t="24 декабря, 15:53–17:58. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:37.67;--y:4.64;--z:1.88s"></b>
+<i class="p" style="--x:35.87;--w:18.58;--y:0.79;--h:1.52;--z:1.79s;--l:2.23s" data-t="24 декабря, 17:13–00:55. 8 агентов. Прямого ответа проверки не было"></i>
+<i class="p snyat" style="--x:36.59;--w:0.12;--y:7.20;--h:1.07;--z:1.83s;--l:0.12s" data-t="24 декабря, 17:31–17:32. 5 агентов. Остановлена"></i>
+<i class="p mozhno" style="--x:36.67;--w:4.97;--y:9.97;--h:1.71;--z:1.83s;--l:0.25s" data-t="24 декабря, 17:33–19:36. 9 агентов. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:41.64;--y:10.83;--z:2.08s"></b>
+<i class="p snyat" style="--x:37.18;--w:0.12;--y:13.39;--h:1.07;--z:1.86s;--l:0.12s" data-t="24 декабря, 17:45–17:46. 1 агент. Остановлена"></i>
+<i class="p" style="--x:37.22;--w:16.88;--y:16.48;--h:1.07;--z:1.86s;--l:2.14s" data-t="24 декабря, 17:47–00:47. 5 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:37.29;--w:31.08;--y:18.92;--h:2.48;--z:1.86s;--l:2.85s" data-t="24 декабря, 17:48–06:42. 13 агентов. Прямого ответа проверки не было"></i>
+<i class="p snyat" style="--x:37.34;--w:10.79;--y:22.73;--h:1.14;--z:1.87s;--l:0.54s" data-t="24 декабря, 17:50–22:18. 6 агентов. Остановлена"></i>
+<i class="p snyat" style="--x:37.38;--w:10.75;--y:25.86;--h:1.07;--z:1.87s;--l:0.54s" data-t="24 декабря, 17:51–22:18. 3 агента. Остановлена"></i>
+<i class="p" style="--x:37.45;--w:3.78;--y:28.82;--h:1.33;--z:1.87s;--l:0.19s" data-t="24 декабря, 17:52–19:26. 7 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:37.51;--w:7.49;--y:43.91;--h:1.71;--z:1.88s;--l:0.37s" data-t="24 декабря, 17:54–21:00. 9 агентов. Прямого ответа проверки не было"></i>
+<i class="p nelzya" style="--x:37.75;--w:16.18;--y:7.20;--h:1.07;--z:1.89s;--l:2.11s" data-t="24 декабря, 18:00–00:42. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:53.94;--y:7.73;--z:4.00s"></b>
+<i class="p" style="--x:37.76;--w:5.54;--y:50.29;--h:1.33;--z:1.89s;--l:0.28s" data-t="24 декабря, 18:00–20:18. 7 агентов. Прямого ответа проверки не было"></i>
+<i class="p nelzya" style="--x:37.92;--w:10.85;--y:53.09;--h:1.90;--z:1.90s;--l:1.84s" data-t="24 декабря, 18:04–22:34. 10 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:48.77;--y:54.05;--z:3.74s"></b>
+<i class="p" style="--x:37.93;--w:7.50;--y:55.95;--h:3.43;--z:1.90s;--l:0.38s" data-t="24 декабря, 18:04–21:11. 18 агентов. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:38.56;--w:6.35;--y:12.87;--h:2.09;--z:1.93s;--l:0.32s" data-t="24 декабря, 18:20–20:58. 11 агентов. Прямого ответа проверки не было"></i>
+<i class="p nelzya" style="--x:39.40;--w:9.89;--y:4.11;--h:1.07;--z:1.97s;--l:1.79s" data-t="24 декабря, 18:41–22:47. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:49.29;--y:4.64;--z:3.76s"></b>
+<i class="p snyat" style="--x:42.02;--w:6.12;--y:60.74;--h:1.07;--z:2.10s;--l:0.31s" data-t="24 декабря, 19:46–22:18. 1 агент. Остановлена"></i>
+<i class="p snyat" style="--x:42.33;--w:5.81;--y:28.95;--h:1.07;--z:2.12s;--l:0.29s" data-t="24 декабря, 19:54–22:18. 5 агентов. Остановлена"></i>
+<i class="p" style="--x:44.98;--w:5.00;--y:10.07;--h:1.52;--z:2.25s;--l:1.55s" data-t="24 декабря, 21:00–23:04. 8 агентов. Прямого ответа проверки не было"></i>
+<i class="p snyat" style="--x:45.06;--w:3.08;--y:50.42;--h:1.07;--z:2.25s;--l:0.15s" data-t="24 декабря, 21:02–22:18. 3 агента. Остановлена"></i>
+<i class="p nelzya" style="--x:46.12;--w:4.58;--y:13.39;--h:1.07;--z:2.31s;--l:1.53s" data-t="24 декабря, 21:28–23:22. 2 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:50.70;--y:13.92;--z:3.83s"></b>
+<i class="p snyat" style="--x:46.36;--w:3.62;--y:44.23;--h:1.07;--z:2.32s;--l:1.48s" data-t="24 декабря, 21:34–23:04. 2 агента. Остановлена"></i>
+<i class="p snyat" style="--x:47.51;--w:0.62;--y:56.60;--h:1.07;--z:2.38s;--l:0.12s" data-t="24 декабря, 22:03–22:18. 1 агент. Остановлена"></i>
+<i class="p" style="--x:47.98;--w:14.06;--y:63.71;--h:1.33;--z:2.40s;--l:2.00s" data-t="24 декабря, 22:14–04:04. 7 агентов. Прямого ответа проверки не было"></i>
+<i class="p nelzya" style="--x:48.82;--w:2.74;--y:66.93;--h:1.07;--z:3.74s;--l:0.14s" data-t="24 декабря, 22:35–23:43. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:51.56;--y:67.47;--z:3.88s"></b>
+<i class="p mozhno" style="--x:48.87;--w:1.93;--y:70.03;--h:1.07;--z:3.74s;--l:0.12s" data-t="24 декабря, 22:36–23:24. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:50.80;--y:70.56;--z:3.86s"></b>
+<i class="p nelzya" style="--x:49.99;--w:5.07;--y:22.76;--h:1.07;--z:3.80s;--l:0.25s" data-t="24 декабря, 23:04–01:11. 3 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:55.07;--y:23.30;--z:4.05s"></b>
+<i class="p nelzya" style="--x:50.87;--w:5.32;--y:4.11;--h:1.07;--z:3.84s;--l:0.27s" data-t="24 декабря, 23:26–01:38. 3 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:56.19;--y:4.64;--z:4.11s"></b>
+<i class="p mozhno" style="--x:51.59;--w:2.15;--y:10.29;--h:1.07;--z:3.88s;--l:0.12s" data-t="24 декабря, 23:44–00:38. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:53.75;--y:10.83;--z:4.00s"></b>
+<i class="p mozhno" style="--x:53.97;--w:5.40;--y:13.39;--h:1.07;--z:4.00s;--l:0.27s" data-t="25 декабря, 00:43–02:58. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:59.37;--y:13.92;--z:4.27s"></b>
+<i class="p mozhno" style="--x:54.15;--w:3.18;--y:25.86;--h:1.07;--z:4.01s;--l:0.16s" data-t="25 декабря, 00:48–02:07. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:57.33;--y:26.39;--z:4.17s"></b>
+<i class="p nelzya" style="--x:54.50;--w:6.04;--y:28.95;--h:1.07;--z:4.02s;--l:0.30s" data-t="25 декабря, 00:56–03:27. 3 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:60.54;--y:29.49;--z:4.33s"></b>
+<i class="p nelzya" style="--x:55.10;--w:3.42;--y:7.20;--h:1.07;--z:4.05s;--l:0.17s" data-t="25 декабря, 01:11–02:36. 2 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:58.51;--y:7.73;--z:4.23s"></b>
+<i class="p mozhno" style="--x:56.23;--w:10.51;--y:0.98;--h:1.14;--z:4.11s;--l:0.53s" data-t="25 декабря, 01:39–06:01. 6 агентов. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:66.73;--y:1.55;--z:4.64s"></b>
+<i class="p nelzya" style="--x:57.20;--w:4.45;--y:10.29;--h:1.07;--z:4.16s;--l:0.22s" data-t="25 декабря, 02:04–03:54. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:61.65;--y:10.83;--z:4.38s"></b>
+<i class="p nelzya" style="--x:57.35;--w:2.66;--y:4.11;--h:1.07;--z:4.17s;--l:0.13s" data-t="25 декабря, 02:07–03:14. 2 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:60.02;--y:4.64;--z:4.30s"></b>
+<i class="p mozhno" style="--x:58.54;--w:1.58;--y:16.48;--h:1.07;--z:4.23s;--l:0.12s" data-t="25 декабря, 02:37–03:16. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:60.11;--y:17.02;--z:4.35s"></b>
+<i class="p mozhno" style="--x:59.41;--w:5.56;--y:22.76;--h:1.07;--z:4.27s;--l:0.28s" data-t="25 декабря, 02:59–05:17. 5 агентов. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:64.97;--y:23.30;--z:4.55s"></b>
+<i class="p mozhno" style="--x:60.03;--w:5.09;--y:7.20;--h:1.07;--z:4.30s;--l:0.25s" data-t="25 декабря, 03:14–05:21. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:65.12;--y:7.73;--z:4.56s"></b>
+<i class="p nelzya" style="--x:60.59;--w:4.84;--y:13.39;--h:1.07;--z:4.33s;--l:0.24s" data-t="25 декабря, 03:28–05:28. 5 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:65.42;--y:13.92;--z:4.57s"></b>
+<i class="p nelzya" style="--x:60.59;--w:5.92;--y:25.86;--h:1.07;--z:4.33s;--l:0.30s" data-t="25 декабря, 03:28–05:55. 5 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:66.51;--y:26.39;--z:4.63s"></b>
+<i class="p mozhno" style="--x:62.08;--w:7.57;--y:4.11;--h:1.07;--z:4.40s;--l:0.38s" data-t="25 декабря, 04:05–07:13. 5 агентов. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:69.65;--y:4.64;--z:4.78s"></b>
+<i class="p nelzya" style="--x:65.00;--w:3.29;--y:10.29;--h:1.07;--z:4.55s;--l:0.16s" data-t="25 декабря, 05:18–06:40. 2 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:68.29;--y:10.83;--z:4.71s"></b>
+<i class="p nelzya" style="--x:65.44;--w:2.75;--y:16.48;--h:1.07;--z:4.57s;--l:0.14s" data-t="25 декабря, 05:29–06:37. 2 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:68.19;--y:17.02;--z:4.71s"></b>
+<i class="p mozhno" style="--x:66.53;--w:2.82;--y:7.20;--h:1.07;--z:4.63s;--l:0.14s" data-t="25 декабря, 05:56–07:06. 3 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:69.35;--y:7.73;--z:4.77s"></b>
+<i class="p nelzya" style="--x:66.77;--w:7.12;--y:13.39;--h:1.07;--z:4.64s;--l:0.36s" data-t="25 декабря, 06:02–08:59. 5 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:73.88;--y:13.92;--z:4.99s"></b>
+<i class="p nelzya" style="--x:68.22;--w:4.65;--y:0.88;--h:1.33;--z:4.71s;--l:0.23s" data-t="25 декабря, 06:38–08:34. 7 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:72.88;--y:1.55;--z:4.94s"></b>
+<i class="p nelzya" style="--x:68.32;--w:5.60;--y:22.76;--h:1.07;--z:4.72s;--l:0.28s" data-t="25 декабря, 06:40–09:00. 5 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:73.93;--y:23.30;--z:5.00s"></b>
+<i class="p nelzya" style="--x:69.68;--w:5.02;--y:10.29;--h:1.07;--z:4.78s;--l:0.25s" data-t="25 декабря, 07:14–09:19. 5 агентов. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:74.70;--y:10.83;--z:5.03s"></b>
+<i class="p mozhno" style="--x:72.48;--w:4.25;--y:4.11;--h:1.07;--z:4.92s;--l:0.21s" data-t="25 декабря, 08:24–10:09. 4 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:76.73;--y:4.64;--z:5.14s"></b>
+<i class="p mozhno" style="--x:72.92;--w:5.70;--y:7.20;--h:1.07;--z:4.95s;--l:0.29s" data-t="25 декабря, 08:35–10:57. 5 агентов. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:78.62;--y:7.73;--z:5.23s"></b>
+<i class="p" style="--x:73.95;--w:6.89;--y:1.01;--h:1.07;--z:5.00s;--l:0.34s" data-t="25 декабря, 09:00–11:52. 4 агента. Прямого ответа проверки не было"></i>
+<i class="p mozhno" style="--x:73.95;--w:6.49;--y:16.48;--h:1.07;--z:5.00s;--l:0.32s" data-t="25 декабря, 09:00–11:42. 3 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:80.44;--y:17.02;--z:5.32s"></b>
+<i class="p nelzya" style="--x:73.98;--w:4.71;--y:19.57;--h:1.07;--z:5.00s;--l:0.24s" data-t="25 декабря, 09:01–10:58. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:78.69;--y:20.11;--z:5.23s"></b>
+<i class="p nelzya" style="--x:74.56;--w:6.07;--y:25.86;--h:1.07;--z:5.03s;--l:0.30s" data-t="25 декабря, 09:16–11:47. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:80.63;--y:26.39;--z:5.33s"></b>
+<i class="p nelzya" style="--x:74.73;--w:6.11;--y:28.95;--h:1.07;--z:5.04s;--l:0.31s" data-t="25 декабря, 09:20–11:52. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:80.83;--y:29.49;--z:5.34s"></b>
+<i class="p mozhno" style="--x:76.76;--w:2.79;--y:10.29;--h:1.07;--z:5.14s;--l:0.14s" data-t="25 декабря, 10:10–11:20. 3 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:79.54;--y:10.83;--z:5.28s"></b>
+<i class="p nelzya" style="--x:78.74;--w:7.64;--y:4.11;--h:1.07;--z:5.24s;--l:0.38s" data-t="25 декабря, 11:00–14:10. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:86.39;--y:4.64;--z:5.62s"></b>
+<i class="p mozhno" style="--x:80.66;--w:3.76;--y:7.20;--h:1.07;--z:5.33s;--l:0.19s" data-t="25 декабря, 11:47–13:21. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:84.42;--y:7.73;--z:5.52s"></b>
+<i class="p nelzya" style="--x:80.87;--w:4.16;--y:10.29;--h:1.07;--z:5.34s;--l:0.21s" data-t="25 декабря, 11:52–13:36. 2 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:85.02;--y:10.83;--z:5.55s"></b>
+<i class="p" style="--x:80.90;--w:5.22;--y:13.39;--h:1.07;--z:5.35s;--l:0.26s" data-t="25 декабря, 11:53–14:03. 3 агента. Прямого ответа проверки не было"></i>
+<i class="p mozhno" style="--x:84.46;--w:2.24;--y:1.01;--h:1.07;--z:5.52s;--l:0.12s" data-t="25 декабря, 13:22–14:18. 4 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:86.70;--y:1.55;--z:5.64s"></b>
+<i class="p nelzya" style="--x:84.96;--w:8.48;--y:16.48;--h:1.07;--z:5.55s;--l:0.42s" data-t="25 декабря, 13:34–17:05. 4 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:93.44;--y:17.02;--z:5.97s"></b>
+<i class="p nelzya" style="--x:85.04;--w:3.45;--y:19.57;--h:1.07;--z:5.55s;--l:0.17s" data-t="25 декабря, 13:36–15:02. 2 агента. Проверка хоть раз сказала «нельзя»"></i>
+<b class="m nelzya" style="--x:88.49;--y:20.11;--z:5.72s"></b>
+<i class="p" style="--x:86.15;--w:5.74;--y:7.20;--h:1.07;--z:5.61s;--l:0.29s" data-t="25 декабря, 14:04–16:27. 3 агента. Прямого ответа проверки не было"></i>
+<i class="p" style="--x:86.41;--w:6.88;--y:10.29;--h:1.07;--z:5.62s;--l:0.34s" data-t="25 декабря, 14:10–17:01. 1 агент. Прямого ответа проверки не было"></i>
+<i class="p mozhno" style="--x:91.95;--w:1.40;--y:1.01;--h:1.07;--z:5.90s;--l:0.12s" data-t="25 декабря, 16:28–17:03. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:93.35;--y:1.55;--z:6.02s"></b>
+<i class="p mozhno" style="--x:91.98;--w:1.86;--y:4.11;--h:1.07;--z:5.90s;--l:0.12s" data-t="25 декабря, 16:29–17:15. 4 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:93.84;--y:4.64;--z:6.02s"></b>
+<i class="p mozhno" style="--x:93.87;--w:1.47;--y:7.20;--h:1.07;--z:5.99s;--l:0.12s" data-t="25 декабря, 17:16–17:53. 2 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:95.34;--y:7.73;--z:6.11s"></b>
+<i class="p snyat" style="--x:97.30;--w:0.20;--y:1.01;--h:1.07;--z:6.16s;--l:0.12s" data-t="25 декабря, 18:41–18:46. 1 агент. Остановлена"></i>
+<i class="p mozhno" style="--x:98.23;--w:1.57;--y:4.11;--h:1.07;--z:6.21s;--l:0.12s" data-t="25 декабря, 19:04–19:43. 3 агента. Проверка: «можно»"></i>
+<b class="m mozhno" style="--x:99.80;--y:4.64;--z:6.33s"></b>
+<i class="p snyat" style="--x:99.64;--w:0.12;--y:1.01;--h:1.07;--z:6.28s;--l:0.12s" data-t="25 декабря, 19:40–19:40. 1 агент. Остановлена"></i>
+      <div class="stop"><b>22:18 шло 22, осталось 10</b></div>
+      <div id="pods" role="status"></div>
+    </div>
+    <div class="os"><span class="n">24 декабря, 02:21</span><span class="redko" style="--x:23.27">12:00</span><span class="redko" style="--x:37.74">18:00</span><span class="" style="--x:52.21">25 декабря</span><span class="redko" style="--x:66.68">06:00</span><span class="" style="--x:81.15">12:00</span><span class="redko" style="--x:95.62">18:00</span></div>
+    <div class="leg"><span><i></i>работа, толщина по числу агентов</span><span><i class="s"></i>остановлена</span><span><i class="d"></i>«можно»</span><span><i class="x"></i>хоть раз «нельзя»</span><span><i class="z"></i>пауза</span><span><i class="n"></i>ночь</span></div>
+  </figure>
+</header>
+
+<main>
+<section id="perelom"><div class="w">
+  <h2>Агентов меньше, а ответ проверки есть почти всегда</h2>
+  <div class="utra">
+    <div class="utro"><h3>До 22:18, 20 часов <small>точка это один агент</small></h3><div class="tuch"><span class="g bez"><svg style="--k:14;--s:11" viewBox="0 0 140 110" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 75a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 85a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M91.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M101.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M111.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M121.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M131.2 95a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 105a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 105a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:9;--s:7" viewBox="0 0 90 70" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:9;--s:7" viewBox="0 0 90 70" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 45a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M51.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M61.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M71.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M81.2 55a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 65a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:5;--s:4" viewBox="0 0 50 40" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 35a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:5;--s:3" viewBox="0 0 50 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M41.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:4;--s:3" viewBox="0 0 40 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:4;--s:3" viewBox="0 0 40 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:4;--s:3" viewBox="0 0 40 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:4;--s:3" viewBox="0 0 40 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:4;--s:3" viewBox="0 0 40 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:4;--s:3" viewBox="0 0 40 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:4;--s:3" viewBox="0 0 40 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:4;--s:2" viewBox="0 0 40 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:4;--s:2" viewBox="0 0 40 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:4;--s:2" viewBox="0 0 40 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:4;--s:2" viewBox="0 0 40 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:4;--s:2" viewBox="0 0 40 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M31.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:3" viewBox="0 0 30 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:3" viewBox="0 0 30 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:3" viewBox="0 0 30 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:3" viewBox="0 0 30 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:3" viewBox="0 0 30 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:3" viewBox="0 0 30 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span></div></div>
+    <div class="utro"><h3>После, 21,5 часа <small>кучка это одна работа</small></h3><div class="tuch"><span class="g nelzya"><svg style="--k:3;--s:3" viewBox="0 0 30 30" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 25a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:3;--s:2" viewBox="0 0 30 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M21.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:2" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M1.2 15a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g mozhno"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g nelzya"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M11.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g bez"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span><span class="g snyat"><svg style="--k:2;--s:1" viewBox="0 0 20 10" aria-hidden="true"><path d="M1.2 5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0"/></svg><em></em></span></div></div>
+  </div>
+  <div class="mery">
+    <div><b><s>565</s>157</b><span>агентов, до остановки 254 из них в трёх работах</span></div>
+    <div><b><s>5</s>3</b><span>агента в обычной работе</span></div>
+    <div><b><s>6,2</s>2,5 млрд</b><span>токенов, это единица расхода ИИ</span></div>
+    <div><b><s>13 из 56</s>42 из 48</b><span>работ с ответом «можно» или «нельзя»</span></div>
+  </div>
+  <p class="ogov">Ответа стали чаще требовать в задании: у 24 работ до и у 43 после. И работы разные: сначала искали идеи, потом доводили готовое</p>
+</div></section>
+
+<section id="nelzya" style="background:var(--list-2)"><div class="w">
+  <h2>Три раза, когда проверка сказала «нельзя»</h2>
+  <p class="pod" style="margin-top:8px">Проверяет агент, который эту работу не делал. В 30 работах из 55 он хоть раз сказал «нельзя», в 25 так и осталось. После 23 из них чинили дальше, следующей работой</p>
+  <div class="tri">
+    <article class="sl">
+      <div class="sc"><svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Под пальцем вместо жёлтой кнопки оказалась кнопка «Отдать заказ, 0 ₽»">
+        <g class="kn1"><rect x="50" y="44" width="300" height="58" rx="9" fill="#ffc83d"/><text x="200" y="81" text-anchor="middle" font-size="20" font-weight="700" fill="#122033">Сделаю в 7 строк, 1800 ₽</text></g>
+        <g class="kn2"><rect x="50" y="118" width="300" height="58" rx="9" fill="#c92a14"/><text x="185" y="155" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">Отдать заказ, 0 ₽</text></g>
+        <g class="pal"><circle cx="306" cy="150" r="25" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="3"/><circle cx="306" cy="150" r="8" fill="#fff"/></g>
+      </svg></div>
+      <div class="tx"><h3>Два нажатия, и заказ ушёл даром</h3>
+      <p>В игре QueQuest кнопки сдвигались, и второе нажатие отдавало заказ сопернику за 0 ₽, 12 раз из 12</p>
+      <p>24 декабря, 17:58. Версию не выложили, отправили в починку</p></div>
+    </article>
+    <article class="sl">
+      <div class="sc"><svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="10:52 нельзя, 11:47 нельзя, 13:21 можно">
+        <g font-size="26" font-weight="700" fill="#fff"><text x="52" y="64">10:52</text><text x="52" y="126">11:47</text><text x="52" y="188">13:21</text></g>
+        <path d="M150 55h40M150 117h40M150 179h40" stroke="#5d7694" stroke-width="3"/>
+        <g font-size="25" font-weight="700" fill="#fff" text-anchor="middle">
+        <g class="sh1"><rect x="210" y="32" width="142" height="45" rx="4" fill="#c92a14"/><text x="281" y="63">нельзя</text></g>
+        <g class="sh2"><rect x="210" y="94" width="142" height="45" rx="4" fill="#c92a14"/><text x="281" y="125">нельзя</text></g>
+        <g class="sh3"><rect x="210" y="156" width="142" height="45" rx="4" fill="#0c6b50"/><text x="281" y="187">можно</text></g></g>
+      </svg></div>
+      <div class="tx"><h3>Починка сама теряла деньги игрока</h3>
+      <p>Перенос сохранений чинили дважды, и каждый раз появлялась новая потеря</p>
+      <p>25 декабря. Вместо третьей заплаты перенос переписали целиком</p></div>
+    </article>
+    <article class="sl">
+      <div class="sc"><svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Проверку сломали нарочно, а лампа всё равно зелёная">
+        <text x="200" y="38" text-anchor="middle" font-size="19" fill="#b4c4d6">Проверку сломали нарочно</text>
+        <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="62" y="68" width="100" height="100" rx="12"/><path d="M88 119l18 19 32-40"/><path d="M50 182L176 56" stroke="#ffc83d"/></g>
+        <path d="M190 118h56" stroke="#5d7694" stroke-width="3"/>
+        <g class="do"><circle cx="300" cy="112" r="42" fill="#18a57c"/><text x="300" y="196" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">Говорит «можно»</text></g>
+        <g class="po"><circle cx="300" cy="112" r="42" fill="#e2452e"/><text x="300" y="196" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">Исправили: «нельзя»</text></g>
+      </svg></div>
+      <div class="tx"><h3>Совет, который не мог сработать</h3>
+      <p>В коде о проверках, которые врут, сам пример не мог провалиться</p>
+      <p>24 декабря, 03:41. Пример переписали, код <a href="https://github.com/aka-gst/eval-negative-control">открыт на GitHub</a></p></div>
+    </article>
+  </div>
+</div></section>
+
+<section class="tem" id="resheniya"><div class="w">
+  <h2>Сергей спрашивает, ИИ считает, Сергей решает</h2>
+  <div class="resh">
+    <ol class="hod">
+      <li class="zam"><time>02:13</time><div><p>24 декабря Сергей велел работать на максимум, но над важным</p></div></li>
+      <li><time>22:14</time><div><blockquote>«я не вижу, чтобы мы <span class="nr">что-то</span> супер сильно продвинулись»</blockquote><p>Сергей спросил, оправдан ли расход</p></div></li>
+      <li class="zam"><time>22:17</time><div><p>ИИ-координатор посчитал: за четыре с лишним часа ушло 30 % недельного запаса, почти треть из них впустую. Он же предложил оставить четыре дела</p></div></li>
+      <li><time>22:18</time><div><blockquote>«Да, останавливай»</blockquote><p>Сняли 12 работ, среди них ролики для сайта, поиск по нику и залы для игры про бокс</p></div></li>
+    </ol>
+    <ul class="dr">
+      <li><time>24 декабря, 18:18</time><blockquote>«у нас такое уже вроде было - изучи сначала всё»</blockquote><p>ИИ предложил новую программу. Похожая уже работала с октября</p></li>
+      <li><time>25 декабря, 19:40</time><blockquote>«у нас же дом с гаражом и улицей вроде же»</blockquote><p>ИИ взялся за одну комнату в игре, а нужен был весь дом. Работу сняли в ту же минуту и начали заново</p></li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="ploho"><div class="w">
+  <h2>Что пошло плохо</h2>
+  <ul class="plo">
+    <li><b>80 %</b><svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="30" fill="#b9c7d5"/><rect width="240" height="30" fill="#c92a14"/></svg><p>Столько недельного запаса подписки на ИИ ушло к семи утра первого дня</p></li>
+    <li><b>2 раза</b><svg viewBox="0 0 190 30" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path fill="#b9c7d5" d="M0 0h84v24H22l-9 6v-6H0zM100 0h84v24h-62l-9 6v-6h-13z"/><g font-size="17" font-weight="700" fill="#122033"><text x="8" y="18">занят</text><text x="108" y="18">занят</text></g><path d="M63 7l10 10M73 7L63 17M163 7l10 10M173 7l-10 10" stroke="#c92a14" stroke-width="3.500"/></svg><p>Столько раз ИИ-координатор доложил, что помощник занят игрой, хотя запускать его было нельзя</p></li>
+    <li><b>122 МБ</b><svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="30" fill="#c92a14"/><rect x="297" width="3" height="30" fill="#b9c7d5"/></svg><p>Столько места осталось на компьютере: агенты забили диск копиями</p></li>
+  </ul>
+  <p class="ogov" style="margin-top:clamp(14px,3vh,32px)">Проверка тоже ошибается: однажды после «можно» следующая нашла беду</p>
+</div></section>
+
+<section id="doehalo" style="background:var(--list-2);padding-bottom:10px"><div class="w">
+  <h2>Что доехало до людей</h2>
+  <div class="doe">
+    <a href="/quequest/"><img src="/41-chas/quequest.jpg?v=75bcf3dd" width="960" height="480" alt="Кадр игры QueQuest"></a>
+    <ul>
+      <li><strong>Заявки с сайта</strong>Приходят Сергею сообщением с 24 декабря</li>
+      <li><strong><a href="/quequest/">QueQuest 21.2</a></strong>Игра, в которой учат Python с нуля</li>
+      <li><strong><a href="/vse-igry/">Все игры</a></strong>Весь список на одной странице</li>
+    </ul>
+  </div>
+  <details><summary>Как посчитано</summary><div class="kak">
+    <p>Окно с 02:21 24 декабря до 19:49 25 декабря 2026 по Москве. Взяты 104 работы, которые начались и закончились внутри него</p>
+    <p>Работа это задание для нескольких копий ИИ, агентов. Их 722, ещё 50 трудились поодиночке и не вошли</p>
+    <p>«До» и «после» это время начала работы. Семь начали утром 24 декабря и продолжили в 18:04</p>
+    <p>Прямой ответ это поле «можно» или «нельзя» у проверяющего. Однажды «нельзя» значило «не смог проверить»</p>
+    <p>Остановлено 19 работ, 12 из них около 22:18. Из 56 работ до этой минуты сняты 17, ответа у них нет</p>
+    <p>Какая работа продолжила другую, сверяли вручную по описаниям</p>
+    <p>Всего около 8,6 млрд токенов: 8,1 млрд это повторное чтение памяти, нового текста 64 млн. В рублях не считали, работали по подписке</p>
+    <p>Работы, агентов и токены считал скрипт по журналам команды. 30 %, 80 % и 122 МБ взяты из сообщений того же дня. Сторонней проверки не было</p>
+  </div></details>
+</div></section>
+</main>
+<footer><div class="w"><span>Сергей Гостов, Head of AI и геймдизайнер</span><a href="/#kontakt">Обсудить проект</a></div></footer>
+
+<script>
+(()=>{
+  const pole=document.getElementById('pole'),pods=document.getElementById('pods');
+  // полоса на телефоне тоньше пальца: берём ближайшую в 16 точках
+  const blizko=e=>{let l=null,m=16;pole.querySelectorAll('.p').forEach(p=>{const r=p.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));if(d<m){m=d;l=p}});return l};
+  const pokaz=e=>{const p=e.target.closest('.p')||(e.pointerType==='touch'&&blizko(e));if(!p){pods.classList.remove('vid');return}
+    pods.textContent=p.dataset.t;const r=pole.getBoundingClientRect(),w=pods.offsetWidth,h=pods.offsetHeight;
+    pods.style.left=Math.max(0,Math.min(r.width-w,e.clientX-r.left-w/2))+'px';
+    const y=e.clientY-r.top-h-14;pods.style.top=(y<0?e.clientY-r.top+18:y)+'px';pods.classList.add('vid')};
+  pole.addEventListener('pointermove',pokaz);pole.addEventListener('pointerdown',pokaz);pole.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')pods.classList.remove('vid')});
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('igr',e.isIntersecting)),{threshold:.2});
+  document.querySelectorAll('.sc').forEach(n=>io.observe(n));
+})();
+</script>
+</body>
+</html>

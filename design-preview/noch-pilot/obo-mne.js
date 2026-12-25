@@ -6,6 +6,7 @@
 const OBO={
   vkladka:'Сергей Гостов',
   kto:{t:'AI-инженер', tk:'Кто я', c:'#b47cff', g:'Делаю ИИ-помощников, сайты под ключ и игры. А ещё нахожу, где твой бот врёт, раньше клиентов', kn:'ОБСУДИТЬ ПРОЕКТ',
+    tiho:{s:'41 час с командой ИИ', u:'/41-chas/'},
     karty:[
       {t:'ИИ-администратор на сайт', g:'Голосовой: отвечает на сайте психологического центра «Орион-С»', s:'Открыть сайт клиента', u:'https://orion-center.ru/', c:'#ff7ad9', img:'/assets/shots/orion-center.jpg'},
       {t:'Свой шлюз к локальной модели', g:'75 автотестов, покрытие 98.75%, код открыт', s:'Смотреть на GitHub', u:'https://github.com/aka-gst/local-agent-gateway', c:'#3cebff', img:'/assets/shots/kejs-local-agent-gateway.webp'},
