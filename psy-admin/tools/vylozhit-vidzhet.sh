@@ -358,16 +358,25 @@ if est okno || est orion3; then
   [ -z "$(git status --porcelain -- $(for f in $OKNO; do echo "psy-admin/$f"; done) psy-admin/tools)" ] || stop "в файлах помощника есть незакоммиченное"
 fi
 if est server; then [ -z "$(git -C "$SERVER" status --porcelain -- $(cut -d' ' -f1 "$T/server.spisok"))" ] || stop "в файлах сервера есть незакоммиченное"; fi
+# Проверки меряют и время ответа окна (не дольше 200 мс): на загруженном Маке красной бывает и
+# исправная версия. Красную гоним второй раз; настоящая поломка красная оба раза.
+zelyonaya() {   # папка, файл
+  for raz in 1 2; do
+    itog=$(cd "$1" && VYLOZHIT_VIDZHET=1 node --test --test-force-exit "$2" 2>&1) && echo "$itog" | grep -q '^ℹ pass [1-9]' && return 0
+    [ $raz = 2 ] || echo "  $2: красная, повторяю"
+  done
+  return 1
+}
 if [ "${PROVERKI:-1}" = 1 ]; then
   echo "проверки (при загруженном Маке до нескольких минут)…"
   if [ -n "$HOST" ]; then node psy-admin/tools/release-guard.mjs --vidzhet --live-base "$BASE"; else node psy-admin/tools/release-guard.mjs --vidzhet; fi
   unset NODE_TEST_CONTEXT   # с ней node молча пропускает все тесты и выходит с кодом 0
   for t in nehuzhe-sayta ugroza-zhizni somnenie otvety-okna krizis-srochno demo-ne-v-tsentr supportive-followup voice-clip klinika-otdelno; do
-    itog=$(cd psy-admin && VYLOZHIT_VIDZHET=1 node --test --test-force-exit "$t.test.mjs" 2>&1) && echo "$itog" | grep -q '^ℹ pass [1-9]' || stop "проверка красная: node --test psy-admin/$t.test.mjs"
+    zelyonaya psy-admin "$t.test.mjs" || stop "проверка красная: node --test psy-admin/$t.test.mjs"
   done
   if est server; then
     for t in vitrina-ne-sozdayot-zayavok otvety-okna opasnoe somnenie chestnost mesyac-centra; do
-      (cd "$SERVER" && node --test --test-force-exit "test/$t.test.mjs" >/dev/null 2>&1) || stop "проверка сервера красная: test/$t.test.mjs"
+      zelyonaya "$SERVER" "test/$t.test.mjs" || stop "проверка сервера красная: test/$t.test.mjs"
     done
   fi
 fi

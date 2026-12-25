@@ -122,8 +122,12 @@ test("команда помощника: план ничего не меняет
     assert.match(run().stdout, /okno: поедет новое, файлов 1 из 8\n {4}psy-widget\.js/);
     assert.deepEqual(now(), old, "план ничего не меняет");
 
+    // Проверка один раз покраснела из-за загруженного Мака: повтор зелёный, выкладка идёт дальше.
+    const voice = join(repo, "psy-admin/voice-clip.test.mjs");
+    writeFileSync(voice, `import { existsSync as est, writeFileSync as pishi } from "node:fs";\nconst raz = ${JSON.stringify(join(box, "raz"))};\nif (!est(raz)) { pishi(raz, ""); throw new Error("Мак занят"); }\n${readFileSync(voice, "utf8")}`);
     const done = run("--go");
     assert.equal(done.status, 0, done.stderr);
+    assert.equal(done.stdout.split("красная, повторяю").length - 1, 1, done.stdout);
     for (const name of clinicFiles()) assert.deepEqual(readFileSync(join(live, name)), readFileSync(join(repo, "psy-admin", name)), name);
     assert.equal(readFileSync(join(live, "index.html"), "utf8"), "СТРАНИЦА");
     const again = run("--go");

@@ -342,7 +342,9 @@ function messageNode(role, answer, { supportActions = false } = {}) {
   // Ниже ответа о беде — ответ на сам вопрос (more).
   for (const part of [answer, ...(answer.more ? [answer.more] : [])]) {
     const { text, sources = [], action } = part;
-    article.append(textNode(text));
+    const paragraph = textNode(text);
+    if (part === answer.more) paragraph.className = "psy-widget-more";
+    article.append(paragraph);
     // Ответ сайта сам назвал 112 в тексте: кнопка сразу под ним.
     if (part.callButton) article.append(callButton());
     if (!sources.length && !action) continue;
