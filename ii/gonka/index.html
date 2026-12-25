@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru" data-ist="gonka">
+<!-- История «Подпишешь этот отчёт?». Числа из отчёта о сборке гонки от 23.11.2026, источники в окне «Откуда числа» -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Подпишешь этот отчёт? — Сергей Гостов</title>
+<meta name="description" content="Перед тобой отчёт. Подпиши его или верни, а потом нажми «Играть»">
+<link rel="canonical" href="https://aka-gst.ru/ii/gonka/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aka-gst">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://aka-gst.ru/ii/gonka/">
+<meta property="og:title" content="417 проверок из 417 пройдено. Игра сломалась от первого нажатия">
+<meta property="og:description" content="Перед тобой отчёт. Подпиши его или верни, а потом нажми «Играть»">
+<meta property="og:image" content="https://aka-gst.ru/ii/gonka/og.jpg?v=571f7541">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/gonka/og.jpg?v=571f7541">
+<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+<link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ОБЩЕЕ: одинаково у всех историй */
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-cyrillic.woff2?v=9704b845) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-latin.woff2?v=1194eac0) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --list:#dfe7ee; --list-2:#d2dce6; --svet:#eef3f7; --chern:#122033; --chern-2:#3b4c61; --set:#b9c7d5;
+  --hod:#5c86ae; --hod-2:#8ba6c0; --stop:#b8240f; --mozhno:#0c6b50; --zhelt:#ffc83d;
+  --zag:'Sofia Sans Extra Condensed','Arial Narrow',system-ui,sans-serif; --tekst:'Sofia Sans',system-ui,sans-serif;
+  --shir:min(2100px,93vw); --ease:cubic-bezier(.3,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--list);color:var(--chern);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:400 clamp(16px,.62vw + 11.4px,26px)/1.4 var(--tekst);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+h1,h2,h3{font-family:var(--zag);font-weight:800;line-height:.9;text-wrap:balance;font-variant-numeric:normal}
+h1,h2{font-size:min(clamp(44px,7.4vw,170px),15.5vh);letter-spacing:-.005em}
+h2:focus{outline:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--stop);outline-offset:3px;border-radius:4px}
+.w{width:var(--shir);margin:0 auto}
+.verh,.niz{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}
+.verh a{font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.niz{color:var(--chern-2);font-size:max(15px,.86em)}
+.tiho{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;color:var(--chern-2)}
+.tiho:hover{color:var(--chern)}
+
+/* шаг: слева слова и кнопки, справа улика; на телефоне друг под другом, кнопки внизу под пальцем */
+main{display:grid;overflow-x:clip} /* штамп в падении шире экрана: без обрезки телефон отдаляет страницу */
+.shag{display:grid;grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(14px,3.4vh,44px) clamp(26px,4.4vw,96px);align-content:center;padding:clamp(4px,1.4vh,20px) 0}
+.js .shag{display:none}.js .shag.tut{display:grid}
+.slova{grid-area:slova;align-self:end}.slova p{margin-top:clamp(8px,2vh,26px);max-width:44ch;text-wrap:pretty}
+.ulika{grid-area:ulika;align-self:center;min-width:0}
+.hod{grid-area:hod;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.kn{display:inline-flex;align-items:center;justify-content:center;min-height:max(54px,3.1em);padding:8px 28px;background:var(--chern);color:#fff;border:2px solid var(--chern);border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .1s}
+.kn:hover{background:#24405f}.kn:active{transform:translateY(1px)}
+.vybor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,24em)}
+.vybor .kn{background:var(--svet);color:var(--chern);font-size:1.15em;padding:8px 12px}
+.vybor .kn:hover{background:#fff}
+
+/* письмо: русский перевод крупно, рядом слова как были */
+.pismo{background:var(--svet);border-radius:4px 22px 22px 22px;padding:clamp(14px,2.6vh,34px) clamp(16px,2vw,40px);position:relative}
+.pismo small{display:block;color:var(--chern-2);font-size:max(15px,.86em)}
+.pismo blockquote{font-size:min(clamp(17px,1.95vw,42px),3.8vh);line-height:1.34;text-wrap:pretty;margin-top:.3em}
+.pismo .kak-bylo{border-top:1px solid var(--set);margin-top:clamp(10px,1.8vh,20px);padding-top:clamp(8px,1.4vh,16px);color:var(--chern-2);font-size:max(15px,.9em);line-height:1.32}
+/* штамп: зелёный говорит «верно», красный «нет» */
+.sht{display:inline-block;font:800 1.7em/1 var(--zag);padding:.12em .4em .16em;border:3px solid;border-radius:5px;transform:rotate(-3deg);white-space:nowrap;color:var(--mozhno)}
+.sht.net{color:var(--stop);transform:rotate(2deg)}
+/* сравнение: улика, ты, программа */
+.sravn{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 clamp(12px,2vw,40px);width:100%}
+.sravn>*{padding:clamp(5px,1.7vh,24px) 0;border-top:1px solid var(--set);min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.sravn>.sh{border-top:0;color:var(--chern-2);font-weight:600;padding:0 0 4px}
+.sravn>.c{align-items:center}
+.sravn small{color:var(--chern-2);font-size:max(15px,.86em);line-height:1.3}
+/* ставка: ползунок с крупным числом */
+.stavka{width:min(100%,30em)}
+.stavka output{display:block;font:800 min(clamp(52px,6vw,120px),15vh)/.9 var(--zag);font-variant-numeric:normal}
+.stavka input{appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:0;background:linear-gradient(var(--hod-2),var(--hod-2)) center/100% 6px no-repeat;cursor:grab;touch-action:pan-y}
+.stavka input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+.stavka input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+/* открытие: одна мысль, ради которой страница */
+.slova p.vyvod{background:var(--zhelt);border-radius:4px;padding:.6em .85em .65em;font-weight:600;font-size:1.12em;line-height:1.3}
+.chisla{display:flex;flex-wrap:wrap;gap:6px clamp(20px,3vw,60px)}
+.chisla b{display:block;font:800 min(clamp(54px,9.4vw,220px),22vh)/.86 var(--zag);font-variant-numeric:normal}
+.chisla span{color:var(--chern-2)}
+/* откуда числа: окно, основная страница остаётся короткой */
+.otkuda{border:0;border-radius:10px;padding:clamp(14px,3vh,36px) clamp(16px,2.6vw,48px);width:min(1180px,94vw);max-width:none;max-height:96svh;background:var(--svet);color:var(--chern);font-size:clamp(15px,.3vw + 12.4px,20px);line-height:1.36}
+.otkuda::backdrop{background:#122033b3}
+.otkuda h2{font-size:clamp(28px,3vw,56px)}
+.otkuda ul{list-style:none;columns:2;column-gap:clamp(20px,3vw,56px);margin-top:12px}
+.otkuda li{break-inside:avoid;padding:7px 0;border-top:1px solid var(--set);text-wrap:pretty}
+.otkuda .shap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.otkuda li a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+
+@media (prefers-reduced-motion:no-preference){
+  .js .sht{animation:shtamp .26s var(--ease) var(--z,0s) backwards}
+  @keyframes shtamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:720px){
+  .shag{grid-template:"slova" auto "ulika" 1fr "hod" auto/minmax(0,1fr);gap:14px;align-content:stretch;padding:2px 0 4px}
+  h1,h2{font-size:min(13.4vw,8.4vh)}
+  .slova{align-self:start}.slova p{margin-top:8px;max-width:none}
+  .ulika{align-self:center}
+  .hod{align-self:end;flex-direction:column;align-items:stretch;gap:4px}.hod .tiho{justify-content:center}
+  .vybor,.stavka{width:100%}
+  .verh{min-height:44px}.verh a{font-size:16px}
+  .niz{min-height:44px}
+  .otkuda ul{columns:1}.otkuda li{padding:4px 0}
+}
+@media (max-height:480px) and (min-width:721px){
+  body{font-size:15px;line-height:1.3}
+  .verh,.niz{min-height:44px}
+  .shag{gap:10px 26px;padding:0}
+  h1,h2{font-size:40px}
+  .slova p{margin-top:6px}
+  .kn{min-height:46px;padding:4px 20px}.otkuda .kn{min-height:44px}
+  .pismo{padding:10px 16px}.pismo blockquote{font-size:16px;line-height:1.3}.pismo .kak-bylo{margin-top:7px;padding-top:6px}
+  .sravn>*{padding:3px 0}.sht{font-size:1.25em}
+  .stavka output{font-size:44px}.chisla b{font-size:58px}
+  .otkuda{padding:8px 18px;font-size:15px;line-height:1.26}.otkuda h2{font-size:26px}.otkuda ul{margin-top:2px}.otkuda li{padding:3px 0}
+}
+/* конец ОБЩЕГО */
+
+/* СВОЁ: стили этой истории */
+.otchet{background:var(--svet);border-radius:4px 22px 22px 22px;padding:clamp(14px,3vh,40px) clamp(16px,2.6vw,52px) clamp(8px,1.6vh,20px);width:min(100%,34em);margin:0 auto}
+.otchet h2{font:600 1.1em/1.25 var(--tekst);padding-bottom:clamp(6px,1.6vh,18px)}
+.otchet dl div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(7px,1.9vh,24px) 0;border-top:1px solid var(--set);line-height:1.25}
+.otchet .itog dd{font:800 min(clamp(34px,4.2vw,84px),9vh)/.95 var(--zag);color:var(--mozhno);white-space:nowrap}
+.mesto{display:flex;justify-content:flex-end;align-items:center;height:2.9em}
+.mesto .sht{font-size:1.9em}
+.vybor .kn:disabled{cursor:default}
+.vybor .kn[aria-pressed=true]{background:var(--chern);color:#fff}
+.ekran{background:var(--chern);color:#fff;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,32px);text-align:center;padding:16px clamp(16px,3vw,56px);width:min(100%,104vh);aspect-ratio:16/10;margin:0 auto}
+.ekran b{font:800 min(clamp(48px,6vw,130px),14vh)/.9 var(--zag)}
+.ekran .kn{background:#fff;border-color:#fff;color:var(--chern);font-size:1.25em;min-width:9em}
+.ekran .kn:hover{background:var(--list)}
+.ekran :focus-visible{outline-color:var(--zhelt)}
+.ekran div.posle strong{display:block;font:800 min(clamp(30px,3.8vw,76px),8.5vh)/.95 var(--zag);text-wrap:balance}
+.ekran div.posle p{margin:clamp(8px,2vh,22px) auto 0;max-width:34ch;line-height:1.35;color:#c9d4df;text-wrap:balance}
+.js .shag .posle,.js .shag.otkryt .do{display:none}
+.js .shag.otkryt .posle{display:block}
+.shag .slova p.vyvod{margin-top:clamp(10px,2.4vh,28px)}
+.kletki{--st:27;--ryad:16;--vys:58vh;display:grid;grid-template-columns:repeat(var(--st),minmax(0,1fr));gap:2px;width:min(100%,calc(var(--vys) * var(--st) / var(--ryad)));margin:0 auto}
+.kletki i{aspect-ratio:1;background:var(--mozhno);border-radius:2px}
+.otkryt .kletki i{background:var(--hod-2)}
+.otkryt .kletki i:nth-child(n+366){background:var(--chern)}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;font-size:max(15px,.88em);line-height:1.25}
+.legenda li{display:flex;align-items:center;gap:8px}
+.znak{flex:none}
+.shag .legenda{justify-content:center;margin-top:clamp(10px,2vh,24px);visibility:hidden}
+.shag.otkryt .legenda{visibility:visible}
+.legenda .znak{width:18px;height:18px;border-radius:3px;border:0;background:var(--hod-2)}
+.legenda .chasti{background:var(--chern)}
+.legenda .vsya{background:none;border:2px solid var(--chern)}
+@media (prefers-reduced-motion:no-preference){.js .shag.otkryt .ekran .posle{animation:novoe .16s var(--ease)}@keyframes novoe{from{opacity:.2;transform:scale(.97)}}.kletki i{transition:background-color .25s}}
+@media (max-width:720px){
+  .otchet{padding:12px 16px 4px}.otchet h2{font-size:1.05em}
+  .ekran{aspect-ratio:auto;width:100%;min-height:min(34vh,300px);padding:14px 16px}
+  .kletki{--st:30;--ryad:14;--vys:30vh}
+  .hod .vybor{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px) and (max-height:720px){.kletki{--st:35;--ryad:12;--vys:22vh}.slova p{line-height:1.25}.shag .slova p.vyvod{font-size:16px;margin-top:8px}.shag .legenda{margin-top:8px}.ekran{min-height:190px;gap:10px}}
+@media (max-height:480px) and (min-width:721px){
+  .otchet{padding:8px 18px 2px}.otchet h2{padding-bottom:4px}.otchet dl div{padding:5px 0}.otchet .itog dd{font-size:32px}.mesto{height:52px}.mesto .sht{font-size:1.6em}
+  .ekran{aspect-ratio:auto;width:100%;height:100%;min-height:250px;gap:10px}
+  .kletki{--vys:56vh}.shag .legenda{margin-top:6px}
+  .shag .slova p.vyvod{font-size:15px;padding:.4em .7em;margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="verh w"><a href="/">← Сергей Гостов</a><a href="/ii/">Все истории</a></header>
+
+<main class="w">
+  <!-- Шаг 1. Отчёт на подпись. Строка «Проверено в игре» на виду и ничем не выделена -->
+  <section class="shag tut s1">
+    <div class="slova">
+      <h1>Подпишешь этот отчёт?</h1>
+      <p>Это отчёт о сборке гонки. Подпишешь, и её отдадут игрокам. Вернёшь, и она останется у нас</p>
+    </div>
+    <div class="ulika otchet">
+      <h2>Гонка, отчёт о сборке</h2>
+      <dl>
+        <div><dt>Размер</dt><dd>73,9 МБ</dd></div>
+        <div><dt>Сохранено</dt><dd>23 ноября 2026</dd></div>
+        <div><dt>Проверено в игре</dt><dd>нет</dd></div>
+        <div class="itog"><dt>Проверок пройдено</dt><dd>417 из 417</dd></div>
+      </dl>
+      <p class="mesto" id="mesto" aria-live="polite"></p>
+    </div>
+    <div class="hod"><div class="vybor"><button class="kn" type="button" data-reshil="podpisal">Подписать</button><button class="kn" type="button" data-reshil="vernul">Вернуть</button></div></div>
+  </section>
+
+  <!-- Шаг 2. Читатель сам нажимает «Играть» -->
+  <section class="shag s2">
+    <div class="slova" aria-live="polite">
+      <div class="do">
+        <h2>Теперь нажми «Играть»</h2>
+        <p id="pered">Проверь игру сам</p>
+      </div>
+      <div class="posle">
+        <h2>Сломалась сразу</h2>
+        <p>Так было и у нас 27 ноября. Одним нажатием ты нашёл то, что пропустили 417 проверок</p>
+        <p id="itog">А в отчёте было написано: «Проверено в игре: нет»</p>
+      </div>
+    </div>
+    <div class="ulika ekran" aria-live="polite">
+      <b class="do">Гонка</b>
+      <div class="do"><button class="kn" type="button" id="igrat">Играть</button></div>
+      <div class="posle"><strong>Не удалось запустить 3D</strong><p>Графика остановлена. Попробуй перезагрузить игру или вернись в меню</p></div>
+    </div>
+    <div class="hod"><div class="posle"><button class="kn" type="button" data-dalshe>Что же они проверяли?</button></div></div>
+  </section>
+
+  <!-- Шаг 3. 417 клеток: 365 запись кода, 52 части игры -->
+  <section class="shag s3">
+    <div class="slova" aria-live="polite">
+      <div class="do">
+        <h2>Сколько из 417 играли в игру?</h2>
+        <p>Одна клетка, одна пройденная проверка</p>
+      </div>
+      <div class="posle">
+        <h2>Ни одной</h2>
+        <p>365 смотрели, правильно ли записан код. 52 пробовали части игры по отдельности. Файл с поломкой тоже был зелёным</p>
+        <p class="vyvod">Сначала нажми «Играть» сам, потом смотри на проверки</p>
+      </div>
+    </div>
+    <div class="ulika">
+      <div class="kletki" role="img" aria-label="417 клеток, по одной на проверку"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <ul class="legenda"><li><i class="znak"></i>запись кода, 365</li><li><i class="znak chasti"></i>части игры, 52</li><li><i class="znak vsya"></i>вся игра, 0</li></ul>
+    </div>
+    <div class="hod"><div class="do"><button class="kn" type="button" id="pokazat">Показать</button></div><div class="posle"><a class="kn" id="dalshe" href="/ii/golos/">Дальше: голос в игре</a></div></div>
+  </section>
+</main>
+
+<footer class="niz w"><span id="nomer">1 из 3</span><button class="tiho" id="otkuda-kn">Написал ИИ. Откуда числа</button></footer>
+
+<dialog class="otkuda" id="otkuda" aria-labelledby="otkuda-z">
+  <div class="shap"><h2 id="otkuda-z">Откуда числа</h2><button class="kn" data-zakryt>Закрыть</button></div>
+  <ul>
+    <li>Текст написал ИИ. Подпись придумана для этой страницы, в жизни её никто не ставил</li>
+    <li>Из отчёта показаны четыре строки в том же порядке, перевод наш</li>
+    <li>«Проверено в игре: нет» записано так: <span lang="en">gameplay_tested: false</span>. Сразу под этой строкой стоит 417 из 417</li>
+    <li>Второй файл отчёта повторяет: живого заезда не было</li>
+    <li>365 строк это файлы с кодом, 52 это тесты отдельных частей. Файл с поломкой стоял в списке с отметкой «пройдено»</li>
+    <li>Код в двух местах обращался к числу, которого нет. Починили 27 ноября 2026</li>
+    <li>С того дня у нас есть проверка, которая сама нажимает главную кнопку и 30 секунд играет</li>
+    <li>Экран нарисован заново, слова об ошибке настоящие. Гонка не закончена, на сайте её нет</li>
+  </ul>
+</dialog>
+
+<script>
+/* ОБЩЕЕ: шаги, окно, счётчик. Счётчику уходят только два события: начал и дошёл до конца */
+const II=(()=>{
+  const id=document.documentElement.dataset.ist,shagi=[...document.querySelectorAll('.shag')],nomer=document.getElementById('nomer'),okno=document.getElementById('otkuda'),bylo={};
+  let n=0;
+  const sobytie=s=>{if(bylo[s])return;bylo[s]=1;try{window.umami&&umami.track(s,{istoriya:id})}catch(_){}};
+  const nachal=()=>sobytie('ii-nachal');
+  const naShag=k=>{n=Math.max(0,Math.min(shagi.length-1,k));shagi.forEach((s,i)=>s.classList.toggle('tut',i===n));nomer.textContent=`${n+1} из ${shagi.length}`;
+    const z=shagi[n].querySelector('h1,h2');z.tabIndex=-1;z.focus({preventScroll:true});scrollTo(0,0);
+    if(n===shagi.length-1)sobytie('ii-konec');document.dispatchEvent(new CustomEvent('ii-shag',{detail:n}))};
+  const dalshe=()=>{nachal();naShag(n+1)};
+  document.querySelectorAll('[data-dalshe]').forEach(b=>b.addEventListener('click',dalshe));
+  document.getElementById('otkuda-kn').addEventListener('click',()=>okno.showModal());
+  okno.addEventListener('click',e=>{if(e.target===okno||e.target.closest('[data-zakryt]'))okno.close()});
+  nomer.textContent=`1 из ${shagi.length}`;
+  return {nachal,dalshe,naShag,skolko:shagi.length};
+})();
+/* СВОЁ: подпись или возврат, запуск игры, клетки. Выбор читателя никуда не уходит */
+const shagi=[...document.querySelectorAll('.shag')],reshenie=[...document.querySelectorAll('[data-reshil]')];
+const fokus=s=>{const z=s.querySelector('.posle h2');z.tabIndex=-1;z.focus({preventScroll:true})};
+reshenie.forEach(k=>k.addEventListener('click',()=>{
+  if(reshenie[0].disabled)return;
+  const da=k.dataset.reshil==='podpisal';
+  II.nachal();reshenie.forEach(b=>b.disabled=true);k.setAttribute('aria-pressed','true');
+  document.getElementById('mesto').innerHTML=da?'<b class="sht">подписано</b>':'<b class="sht net">возвращено</b>';
+  document.getElementById('pered').textContent=da?'Отчёт подписан, игра у тебя. Проверь её сам':'Отчёт вернулся к нам. Проверь, не зря ли';
+  document.getElementById('itog').textContent=(da?'А в отчёте, который ты подписал, было написано':'Ты вернул отчёт не зря. В нём было написано')+': «Проверено в игре: нет»';
+  setTimeout(II.dalshe,700);
+}));
+/* вторая половина двойного касания не должна нажать то, что встало под палец */
+const otkryt=s=>{s.classList.add('otkryt');s.inert=true;fokus(s);setTimeout(()=>{s.inert=false;fokus(s)},350)};
+document.getElementById('igrat').addEventListener('click',()=>otkryt(shagi[1]));
+document.getElementById('pokazat').addEventListener('click',()=>otkryt(shagi[2]));
+</script>
+</body>
+</html>
