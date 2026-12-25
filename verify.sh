@@ -52,7 +52,7 @@ expect() {
 
 echo "== страницы =="
 for p in / /praktikum/ /praktikum/testirovanie/ /praktikum/llm/ /quequest/ /acid/ /ashennote/ /static/app.js \
-         /psy-admin/ /41-chas/ /photodata/ /tetcolor/ /stihii/ /lines/ /coin/ \
+         /psy-admin/ /41-chas/ /ii/ /ii/chaynik/ /ii/muha/ /ii/iyul/ /photodata/ /tetcolor/ /stihii/ /lines/ /coin/ \
          /robots.txt /sitemap.xml /sitemap-pages.xml /og.png /favicon.svg /503.html; do
   expect "$p" 200
 done
@@ -65,7 +65,7 @@ echo "== служебное наружу не отдаётся =="
 for p in /.githooks/private-words.txt /.githooks/pre-commit /.gitignore /README.md \
          /build.mjs /deploy.sh /verify.sh /Caddyfile /sync-portfolio.sh \
          /psy-admin/README.md /psy-admin/test.mjs /psy-admin/tools/build-orion-demo.mjs \
-         /stories/solyanochka--letuny.txt; do
+         /stories/solyanochka--letuny.txt /ii/shablon.html; do
   expect "$p" 404
 done
 
@@ -177,7 +177,8 @@ same() {
 for f in /technomagic/index.html /technomagic/src/main.js /technomagic/src/world.js \
          /quequest/index.html /psy-admin/index.html /photodata/index.html \
          /praktikum/index.html /praktikum/llm/index.html /praktikum/testirovanie/index.html \
-         /41-chas/index.html /rasskazy/index.html /game-menu.css /player-name.js; do
+         /41-chas/index.html /ii/index.html /ii/chaynik/index.html /ii/muha/index.html /ii/iyul/index.html \
+         /rasskazy/index.html /game-menu.css /player-name.js; do
   same "$f"
 done
 
@@ -193,7 +194,7 @@ echo "== содержимое, а не только код ответа =="
 # три вкладки, сцена вылупления Мухи, вход на «Самое крутое», плитки «Все игры» и «Все рассказы»,
 # фраза Сергея на QueQuest, счётчик.
 for needle in 'og:image' 'id="vkladki"' 'id="muhaScena"' 'href="/samoe-krutoe/"' \
-              '/vse-igry/' '/41-chas/' '/stories.html' 'Таскаешь ящики за бабки' '/pulse/script.js'; do
+              '/vse-igry/' '/41-chas/' "u:'/ii/'" '/stories.html' 'Таскаешь ящики за бабки' '/pulse/script.js'; do
   if printf '%s' "$page" | grep -q "$needle"; then say_ok "на странице есть $needle"
   else say_bad "на странице НЕТ $needle"; fi
 done

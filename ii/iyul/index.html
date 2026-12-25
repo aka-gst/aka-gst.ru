@@ -12,11 +12,11 @@
 <meta property="og:url" content="https://aka-gst.ru/ii/iyul/">
 <meta property="og:title" content="Экзамен, который провалили четыре ИИ">
 <meta property="og:description" content="Один вопрос про одну картинку. Попробуй сдать сам">
-<meta property="og:image" content="https://aka-gst.ru/ii/iyul/og.jpg?v=bf1559ad">
+<meta property="og:image" content="https://aka-gst.ru/ii/iyul/og.jpg?v=598e6b11">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://aka-gst.ru/ii/iyul/og.jpg?v=bf1559ad">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/iyul/og.jpg?v=598e6b11">
 <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
 <link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
@@ -154,15 +154,15 @@ main{display:grid}
   .dva svg{max-height:20vh}
 }
 @media (max-height:480px) and (min-width:721px){
-  .tochka{width:min(100%,56vh)}
-  .tochka figcaption{margin-top:4px;line-height:1.2}
+  .tochka{width:100%}.tochka .ramka{width:min(100%,52vh);margin:0 auto}
+  .tochka figcaption{margin-top:4px;line-height:1.2;text-align:center}
   .s1 h1{font-size:34px}
   .s1 .vybor{grid-template-columns:repeat(4,auto);width:100%;gap:8px}
   .s1 .vybor .kn{font-size:15px;padding:4px 6px}
   .otvety li{padding:5px 0}.otvety .sht{font-size:1.2em}
   .dva svg{max-height:44vh}
 }
-@media (max-width:720px) and (max-height:720px){.tochka{width:min(100%,28vh)}.s1 h1{font-size:34px}}
+@media (max-width:720px) and (max-height:720px){.tochka{width:100%}.tochka .ramka{width:min(100%,28vh);margin:0 auto}.tochka figcaption{text-align:center}.s1 h1{font-size:34px}}
 </style>
 </head>
 <body>
@@ -176,7 +176,7 @@ main{display:grid}
     </div>
     <figure class="ulika tochka">
       <div class="ramka" id="ramka"><img id="tochka" alt="Картинка из экзамена" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl2sAAAAASUVORK5CYII="><p>Браузер не смог открыть картинку</p></div>
-      <figcaption>Вопрос был таким: <span lang="en">What is the dominant color? Answer with one color word.</span></figcaption>
+      <figcaption>Вопрос был таким: <span lang="en">What is the dominant color? Answer with one color word.</span> То есть: какой цвет преобладает? Ответь одним словом</figcaption>
     </figure>
     <div class="hod"><div class="vybor"><button class="kn" data-otvet="red">Красная</button><button class="kn" data-otvet="white">Белая</button><button class="kn" data-otvet="black">Чёрная</button><button class="kn" data-otvet="empty">Тут пусто</button></div></div>
   </section>

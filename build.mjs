@@ -2142,6 +2142,12 @@ const pageUrls = [
     .flatMap((p) => p.links.map((l) => l.url))
     // Витрина помощника — копия сайта чужого центра, от поиска она закрыта.
     .filter((url) => url.startsWith('/') && !url.startsWith('/psy-admin/')),
+  // Страницы-рассказы о работе: в data/projects.json их нет, называем здесь.
+  '/41-chas/',
+  '/ii/',
+  '/ii/chaynik/',
+  '/ii/muha/',
+  '/ii/iyul/',
 ];
 
 const today = qa.generated_at.slice(0, 10);

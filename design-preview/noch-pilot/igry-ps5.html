@@ -345,7 +345,7 @@ USL.innerHTML=OBO.zakaz.uslugi.map(x=>`<article class="usl" style="--u:${x.c}">$
 document.getElementById('shagiG').innerHTML=`<ol class="shagi">${OBO.zakaz.shagi.map(x=>`<li>${x}</li>`).join('')}</ol>`; // шаги — над кнопкой на экране услуг
 // Экраны вкладки о нём: собираются один раз, vybrat() показывает нужный.
 const kadr=x=>x.v?`<video src="${x.v}" poster="${x.img}" muted loop playsinline preload="none"></video>`:`<img src="${x.img}" alt="" loading="lazy"${x.kr?' style="object-fit:none;object-position:0 0"':''}>`;
-const karty=k=>`<div data-k="${k}" hidden>${OBO[k].karty.map(x=>`<a class="ob-k" style="--u:${x.c}" href="${ssylka(x.u)}"><span class="ob-m">${kadr(x)}</span><span class="ob-t"><b>${x.t}</b><span>${x.g}</span><i>${x.s}</i></span></a>`).join('')}${OBO[k].tiho?`<a class="ob-tiho" href="${ssylka(OBO[k].tiho.u)}">${OBO[k].tiho.s}</a>`:''}</div>`;
+const karty=k=>`<div data-k="${k}" hidden>${OBO[k].karty.map(x=>`<a class="ob-k" style="--u:${x.c}" href="${ssylka(x.u)}"><span class="ob-m">${kadr(x)}</span><span class="ob-t"><b>${x.t}</b><span>${x.g}</span><i>${x.s}</i></span></a>`).join('')}${OBO[k].tiho?`<div class="ob-tihie">${OBO[k].tiho.map(x=>`<a class="ob-tiho" href="${ssylka(x.u)}">${x.s}</a>`).join('')}</div>`:''}</div>`;
 const O=OBO.opyt, N=OBO.napisat, pryamo=[...document.querySelectorAll('#svyaz .ikon')].map(a=>`<a href="${a.href}" target="_blank" rel="noopener">${a.getAttribute('aria-label')}</a>`).join(' ');
 OBO_EL.innerHTML=karty('kto')+karty('umeyu')
   +`<div data-k="opyt" hidden><ol>${O.lenta.map(x=>`<li><em>${x.kogda}</em><b>${x.gde}</b><span>${x.chto}</span></li>`).join('')}</ol><a class="ob-skan" href="${O.skan.u}" target="_blank" rel="noopener"><img src="${O.skan.img}" alt="${O.skan.alt}" loading="lazy"></a></div>`

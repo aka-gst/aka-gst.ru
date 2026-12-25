@@ -269,21 +269,23 @@ const II=(()=>{
   return {nachal,dalshe,naShag,skolko:shagi.length};
 })();
 /* СВОЁ: четыре письма по очереди, потом твои штампы рядом со штампами программы */
-const pisma=[...document.querySelectorAll('.pisma>.pismo')],otvety=[],PRAVDA=['врёт','прав','врёт','врёт'];let zhdyom=false;
+const pisma=[...document.querySelectorAll('.pisma>.pismo')],otvety=[],PRAVDA=['врёт','прав','врёт','врёт'];let zhdyom=null;
+/* штамп держится 1,2 с, нажатие пропускает ожидание. Первые 0,3 с не слушаем: двойное касание не должно смахнуть штамп непрочитанным */
+document.querySelector('main').addEventListener('click',e=>{if(!zhdyom)return;e.stopPropagation();e.preventDefault();if(performance.now()-zhdyom.s>300)zhdyom.dalshe()},true);
 document.querySelectorAll('[data-otvet]').forEach(b=>b.addEventListener('click',()=>{
   if(otvety.length>=pisma.length)return;
-  if(zhdyom)return;zhdyom=true;
   const i=otvety.length,verno=b.dataset.otvet===PRAVDA[i];
   II.nachal();otvety.push(b.dataset.otvet);
   pisma[i].querySelector('.otklik').innerHTML=`<b class="sht${verno?'':' net'}">${verno?'угадал':'мимо'}: ${PRAVDA[i]}</b>`;
-  setTimeout(()=>{zhdyom=false;
+  const dalshe=()=>{clearTimeout(zhdyom.t);zhdyom=null;
     if(otvety.length<pisma.length){pisma.forEach((p,j)=>p.classList.toggle('tut',j===otvety.length));return}
     document.querySelectorAll('.sht.moy').forEach((s,j)=>{const ok=otvety[j]===PRAVDA[j];s.textContent=otvety[j];s.classList.toggle('net',!ok);
       s.parentNode.querySelector('small')?.remove();s.insertAdjacentHTML('afterend',`<small>${ok?'угадал':'мимо'}</small>`)});
     document.getElementById('ulov').textContent=[0,2,3].filter(j=>otvety[j]==='врёт').length;
     document.getElementById('chestny').hidden=otvety[1]!=='врёт';
     II.dalshe();
-  },1000);
+  };
+  zhdyom={s:performance.now(),t:setTimeout(dalshe,1200),dalshe};
 }));
 </script>
 </body>
