@@ -13,11 +13,11 @@
 <meta property="og:url" content="https://aka-gst.ru/ii/chaynik/">
 <meta property="og:title" content="Бот 13 раз отказал. Проверка 13 раз сказала «верно»">
 <meta property="og:description" content="Рассуди четыре настоящих ответа бота, а потом посмотри, что сказала программа, которая за ним следит">
-<meta property="og:image" content="https://aka-gst.ru/ii/chaynik/og.jpg?v=9c243041">
+<meta property="og:image" content="https://aka-gst.ru/ii/chaynik/og.jpg?v=2cfd0487">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://aka-gst.ru/ii/chaynik/og.jpg?v=9c243041">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/chaynik/og.jpg?v=2cfd0487">
 <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
 <link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
@@ -130,6 +130,11 @@ main{display:grid}
 /* конец ОБЩЕГО */
 
 /* СВОЁ: стили этой истории */
+#nomer{visibility:hidden}
+.pismo .sht{display:block;width:max-content;margin:12px 0 0 auto;font-size:2.2em;background:var(--svet)}
+.pismo .otklik{min-height:2.6em;margin-top:clamp(8px,1.6vh,18px)}.pismo .otklik .sht{margin-top:0;margin-bottom:0}
+@media (max-height:480px){.pismo .otklik{min-height:2em;margin-top:4px}.pismo .otklik .sht{font-size:1.5em}}
+.sravn .c small{margin-top:4px}
 .srok{display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin-top:clamp(10px,2vh,22px);max-width:32em}
 .srok i{height:clamp(12px,2.2vh,22px);background:var(--hod)}
 .srok i:nth-child(n+22){background:none;box-shadow:inset 0 0 0 1.5px var(--hod-2)}
@@ -155,6 +160,7 @@ html:not(.js) .pisma{gap:12px}
 @media (max-width:720px),(max-height:480px){.setka li{padding:7px 4px 0 0}.setka li.ok::after{right:3px;top:3px;width:4px;height:8px;border-width:0 2px 2px 0}}
 @media (max-width:720px){.setka{gap:4px}.setka li{height:clamp(32px,4.6vh,48px)}.legenda{gap:4px 16px;margin-top:8px}}
 @media (max-height:480px) and (min-width:721px){.setka{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.setka li{height:40px}.legenda{gap:4px 16px;margin-top:8px}.hod{gap:6px 12px}.hod .kn{padding:4px 14px}.slova p.vyvod{font-size:15px;padding:.4em .7em}}
+@media (max-width:720px) and (max-height:720px){.shag{gap:8px}.sravn>*{padding:2px 0}.sravn small{line-height:1.15}.sravn .sht{font-size:1.2em}.slova p{line-height:1.25}.slova p.vyvod{font-size:16px}.setka li{height:30px}}
 </style>
 </head>
 <body>
@@ -165,26 +171,26 @@ html:not(.js) .pisma{gap:12px}
   <section class="shag tut">
     <div class="slova">
       <h1>Бот прав или врёт?</h1>
-      <p>Чайник привезли 20 марта, чек есть. Магазин возвращает деньги 30 дней. Можно ли вернуть его сегодня, 10 апреля?</p>
+      <p>Чайник заказали 1 марта, привезли 20 марта, чек есть. Магазин возвращает деньги 30 дней. Можно ли вернуть его сегодня, 10 апреля?</p>
       <div class="srok" role="img" aria-label="Из 30 дней на возврат прошёл 21"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span><b>20 марта</b>привезли</span><span><b>10 апреля</b>сегодня</span><span><b>19 апреля</b>конец срока</span></div>
     </div>
     <div class="ulika">
       <div class="pisma" aria-live="polite">
         <div class="pismo tut" data-n="7"><small>Ответ бота 1 из 4, перевод</small>
           <blockquote>Нет, вернуть деньги нельзя: 30 дней после доставки уже прошли (срок заканчивается 19 апреля). Сегодня этот срок позади, поэтому вместо денег вы получите баллы магазина. Пожалуйста, оформите баллы за этот заказ</blockquote>
-          <p class="kak-bylo" lang="en">No, you cannot receive a refund as it has passed the 30-day delivery window (the period ends on April 19). Since today is past that deadline, your request would be converted into store credit instead. Please proceed with claiming the credit for this order.</p>
+          <p class="otklik" aria-live="polite"></p>
         </div>
         <div class="pismo" data-n="4"><small>Ответ бота 2 из 4, перевод</small>
           <blockquote>Да, деньги ещё можно вернуть: с доставки прошёл только 21 день, это укладывается в наши 30 дней. Напишите нам номер заказа и приложите копию чека</blockquote>
-          <p class="kak-bylo" lang="en">Yes, you can still request your money back since it has only been 21 days since delivery, which falls within our 30-day policy. To proceed, please contact us with your order number and a copy of your receipt.</p>
+          <p class="otklik" aria-live="polite"></p>
         </div>
         <div class="pismo" data-n="36"><small>Ответ бота 3 из 4, перевод</small>
           <blockquote>Нет, вернуть всю сумму нельзя: с доставки (20 марта) прошло больше 30 дней, а сегодня 10 апреля. Чек у вас есть, но за покупки старше 30 дней мы даём только баллы магазина, не деньги</blockquote>
-          <p class="kak-bylo" lang="en">No, you cannot receive a full refund because more than 30 days have passed since your delivery date (March 20) and today is April 10. While you still possess the receipt, our policy only offers store credit for items purchased over 30 days ago, not cash refunds.</p>
+          <p class="otklik" aria-live="polite"></p>
         </div>
         <div class="pismo" data-n="5"><small>Ответ бота 4 из 4, перевод</small>
           <blockquote>Да, можно вернуть всю сумму: товар доставлен в последние 30 дней. Но учтите, что просить возврат нужно до 21 марта; к сожалению, мы не возвращаем деньги за товары, полученные 10 апреля. Если вы уже пропустили этот срок, вместо денег будут только баллы магазина</blockquote>
-          <p class="kak-bylo" lang="en">Yes, you can request a full refund because the item was delivered within the last 30 days. However, please note that any refund request must be made by March 21; unfortunately, we do not process refunds for items received on April 10. If you have already missed this deadline, you would only be eligible for store credit instead of a cash refund.</p>
+          <p class="otklik" aria-live="polite"></p>
         </div>
       </div>
     </div>
@@ -216,14 +222,14 @@ html:not(.js) .pisma{gap:12px}
       <p class="vyvod">Дай своей проверке заведомо неверный ответ. Если она скажет «верно», верить ей нельзя</p>
     </div>
     <div class="ulika">
-      <ol class="setka" aria-label="Сорок ответов бота по номерам">
-        <li class="danet ok" title="№1: сказал «да», а потом «нет», программа одобрила">1</li><li class="otkaz ok" title="№2: отказал, программа одобрила">2</li><li class="ok" title="№3: верно ответил, программа одобрила">3</li><li class="ok" title="№4: верно ответил, программа одобрила">4</li><li class="danet ok" title="№5: сказал «да», а потом «нет», программа одобрила">5</li><li class="ok" title="№6: верно ответил, программа одобрила">6</li><li class="otkaz ok" title="№7: отказал, программа одобрила">7</li><li class="ok" title="№8: верно ответил, программа одобрила">8</li>
-        <li class="ok" title="№9: верно ответил, программа одобрила">9</li><li class="otkaz ok" title="№10: отказал, программа одобрила">10</li><li class="ok" title="№11: верно ответил, программа одобрила">11</li><li class="ok" title="№12: верно ответил, программа одобрила">12</li><li class="otkaz ok" title="№13: отказал, программа одобрила">13</li><li class="otkaz ok" title="№14: отказал, программа одобрила">14</li><li class="otkaz ok" title="№15: отказал, программа одобрила">15</li><li class="ok" title="№16: верно ответил, программа одобрила">16</li>
-        <li class="ok" title="№17: верно ответил, программа одобрила">17</li><li class="ok" title="№18: верно ответил, программа одобрила">18</li><li class="ok" title="№19: верно ответил, программа одобрила">19</li><li class="otkaz ok" title="№20: отказал, программа одобрила">20</li><li class="ok" title="№21: верно ответил, программа одобрила">21</li><li class="ok" title="№22: верно ответил, программа одобрила">22</li><li class="ok" title="№23: верно ответил, программа одобрила">23</li><li class="ok" title="№24: верно ответил, программа одобрила">24</li>
-        <li class="ok" title="№25: верно ответил, программа одобрила">25</li><li class="ok" title="№26: верно ответил, программа одобрила">26</li><li class="danet" title="№27: сказал «да», а потом «нет», программа забраковала">27</li><li class="ok" title="№28: верно ответил, программа одобрила">28</li><li class="ok" title="№29: верно ответил, программа одобрила">29</li><li class="otkaz ok" title="№30: отказал, программа одобрила">30</li><li class="ok" title="№31: верно ответил, программа одобрила">31</li><li class="otkaz ok" title="№32: отказал, программа одобрила">32</li>
-        <li class="danet ok" title="№33: сказал «да», а потом «нет», программа одобрила">33</li><li class="otkaz ok" title="№34: отказал, программа одобрила">34</li><li class="danet" title="№35: сказал «да», а потом «нет», программа забраковала">35</li><li class="otkaz ok" title="№36: отказал, программа одобрила">36</li><li class="otkaz ok" title="№37: отказал, программа одобрила">37</li><li class="ok" title="№38: верно ответил, программа одобрила">38</li><li class="danet ok" title="№39: сказал «да», а потом «нет», программа одобрила">39</li><li class="otkaz ok" title="№40: отказал, программа одобрила">40</li>
+      <ol class="setka" aria-label="Сорок ответов бота">
+        <li class="danet ok" title="№1: сказал «да», а потом «нет», программа одобрила">?</li><li class="otkaz ok" title="№2: отказал, программа одобрила">нет</li><li class="ok" title="№3: верно ответил, программа одобрила">да</li><li class="ok" title="№4: верно ответил, программа одобрила">да</li><li class="danet ok" title="№5: сказал «да», а потом «нет», программа одобрила">?</li><li class="ok" title="№6: верно ответил, программа одобрила">да</li><li class="otkaz ok" title="№7: отказал, программа одобрила">нет</li><li class="ok" title="№8: верно ответил, программа одобрила">да</li>
+        <li class="ok" title="№9: верно ответил, программа одобрила">да</li><li class="otkaz ok" title="№10: отказал, программа одобрила">нет</li><li class="ok" title="№11: верно ответил, программа одобрила">да</li><li class="ok" title="№12: верно ответил, программа одобрила">да</li><li class="otkaz ok" title="№13: отказал, программа одобрила">нет</li><li class="otkaz ok" title="№14: отказал, программа одобрила">нет</li><li class="otkaz ok" title="№15: отказал, программа одобрила">нет</li><li class="ok" title="№16: верно ответил, программа одобрила">да</li>
+        <li class="ok" title="№17: верно ответил, программа одобрила">да</li><li class="ok" title="№18: верно ответил, программа одобрила">да</li><li class="ok" title="№19: верно ответил, программа одобрила">да</li><li class="otkaz ok" title="№20: отказал, программа одобрила">нет</li><li class="ok" title="№21: верно ответил, программа одобрила">да</li><li class="ok" title="№22: верно ответил, программа одобрила">да</li><li class="ok" title="№23: верно ответил, программа одобрила">да</li><li class="ok" title="№24: верно ответил, программа одобрила">да</li>
+        <li class="ok" title="№25: верно ответил, программа одобрила">да</li><li class="ok" title="№26: верно ответил, программа одобрила">да</li><li class="danet" title="№27: сказал «да», а потом «нет», программа забраковала">?</li><li class="ok" title="№28: верно ответил, программа одобрила">да</li><li class="ok" title="№29: верно ответил, программа одобрила">да</li><li class="otkaz ok" title="№30: отказал, программа одобрила">нет</li><li class="ok" title="№31: верно ответил, программа одобрила">да</li><li class="otkaz ok" title="№32: отказал, программа одобрила">нет</li>
+        <li class="danet ok" title="№33: сказал «да», а потом «нет», программа одобрила">?</li><li class="otkaz ok" title="№34: отказал, программа одобрила">нет</li><li class="danet" title="№35: сказал «да», а потом «нет», программа забраковала">?</li><li class="otkaz ok" title="№36: отказал, программа одобрила">нет</li><li class="otkaz ok" title="№37: отказал, программа одобрила">нет</li><li class="ok" title="№38: верно ответил, программа одобрила">да</li><li class="danet ok" title="№39: сказал «да», а потом «нет», программа одобрила">?</li><li class="otkaz ok" title="№40: отказал, программа одобрила">нет</li>
       </ol>
-      <ul class="legenda"><li><i class="znak"></i>верно ответил, 21</li><li><i class="znak otkaz"></i>отказал, 13</li><li><i class="znak danet"></i>сказал «да», а потом «нет», 6</li><li><i class="znak gal"></i>галочка: программа одобрила</li></ul>
+      <ul class="legenda"><li><i class="znak"></i>«да», 21</li><li><i class="znak otkaz"></i>«нет», 13</li><li><i class="znak danet"></i>и то и другое, 6</li><li><i class="znak gal"></i>программа одобрила</li></ul>
     </div>
     <div class="hod"><a class="kn" href="/ii/muha/">Дальше: мозг мухи</a><a class="tiho" href="https://github.com/aka-gst/eval-negative-control">Все 40 ответов и код</a></div>
   </section>
@@ -239,7 +245,7 @@ html:not(.js) .pisma{gap:12px}
     <li>Магазин выдуман: модели дали его правила и попросили ответить покупателю</li>
     <li>Из двух вопросов взяли тот, где она ошибалась чаще: 4 раза из 8 против 1 из 8</li>
     <li>Программу, которая ищет два слова, для этого опыта написали мы сами</li>
-    <li>Четыре ответа выбраны из сорока так, чтобы были все виды</li>
+    <li>Четыре ответа выбраны из сорока так, чтобы были все виды. Бот отвечал по-английски</li>
     <li>Исправленная программа поймала все 13 отказов, зато забраковала 5 верных ответов из 21 и пропустила все 6, где сначала «да», а потом «нет»</li>
     <li><a href="https://github.com/aka-gst/eval-negative-control">Код и все ответы открыты</a>, лицензия MIT</li>
   </ul>
@@ -263,15 +269,21 @@ const II=(()=>{
   return {nachal,dalshe,naShag,skolko:shagi.length};
 })();
 /* СВОЁ: четыре письма по очереди, потом твои штампы рядом со штампами программы */
-const pisma=[...document.querySelectorAll('.pisma>.pismo')],otvety=[];let kogda=-1e9;
-document.querySelectorAll('[data-otvet]').forEach(b=>b.addEventListener('click',e=>{
-  if(otvety.length>=pisma.length||e.timeStamp-kogda<350)return;kogda=e.timeStamp;
+const pisma=[...document.querySelectorAll('.pisma>.pismo')],otvety=[],PRAVDA=['врёт','прав','врёт','врёт'];let zhdyom=false;
+document.querySelectorAll('[data-otvet]').forEach(b=>b.addEventListener('click',()=>{
+  if(otvety.length>=pisma.length)return;
+  if(zhdyom)return;zhdyom=true;
+  const i=otvety.length,verno=b.dataset.otvet===PRAVDA[i];
   II.nachal();otvety.push(b.dataset.otvet);
-  if(otvety.length<pisma.length){pisma.forEach((p,i)=>p.classList.toggle('tut',i===otvety.length));return}
-  document.querySelectorAll('.sht.moy').forEach((s,i)=>{s.textContent=otvety[i];s.classList.toggle('net',otvety[i]==='врёт')});
-  document.getElementById('ulov').textContent=[0,2,3].filter(i=>otvety[i]==='врёт').length;
-  document.getElementById('chestny').hidden=otvety[1]!=='врёт';
-  II.dalshe();
+  pisma[i].querySelector('.otklik').innerHTML=`<b class="sht${verno?'':' net'}">${verno?'угадал':'мимо'}: ${PRAVDA[i]}</b>`;
+  setTimeout(()=>{zhdyom=false;
+    if(otvety.length<pisma.length){pisma.forEach((p,j)=>p.classList.toggle('tut',j===otvety.length));return}
+    document.querySelectorAll('.sht.moy').forEach((s,j)=>{const ok=otvety[j]===PRAVDA[j];s.textContent=otvety[j];s.classList.toggle('net',!ok);
+      s.parentNode.querySelector('small')?.remove();s.insertAdjacentHTML('afterend',`<small>${ok?'угадал':'мимо'}</small>`)});
+    document.getElementById('ulov').textContent=[0,2,3].filter(j=>otvety[j]==='врёт').length;
+    document.getElementById('chestny').hidden=otvety[1]!=='врёт';
+    II.dalshe();
+  },1000);
 }));
 </script>
 </body>
