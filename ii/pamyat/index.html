@@ -13,11 +13,11 @@
 <meta property="og:url" content="https://aka-gst.ru/ii/pamyat/">
 <meta property="og:title" content="Программа для памяти не запомнила ничего. Мы заметили на 28-й день">
 <meta property="og:description" content="А на какой день заметишь ты?">
-<meta property="og:image" content="https://aka-gst.ru/ii/pamyat/og.jpg?v=2cbd0cf5">
+<meta property="og:image" content="https://aka-gst.ru/ii/pamyat/og.jpg?v=819d5185">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://aka-gst.ru/ii/pamyat/og.jpg?v=2cbd0cf5">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/pamyat/og.jpg?v=819d5185">
 <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
 <link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
@@ -134,7 +134,8 @@ main{display:grid}
 .hod.dve{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;width:min(100%,30em);text-align:center;line-height:1.2}
 .hod.dve .kn{padding:8px 14px}
 .hod.dve .vtor{background:var(--svet);color:var(--chern)}.hod.dve .vtor:hover{background:#fff}
-.hod.dve.konec .sled{visibility:hidden}
+.hod.dve.konec .sled{display:none}
+.hod.dve.konec{grid-template-columns:minmax(0,1fr)}
 .hod.dve.konec .vtor{background:var(--chern);color:#fff}
 html:not(.js) .hod.dve{display:none}
 .tablo{background:var(--svet);border-radius:22px;padding:clamp(14px,3vh,38px) clamp(16px,2.4vw,48px)}
@@ -201,12 +202,12 @@ html:not(.js) .hod.dve{display:none}
         <div class="den"><span id="den">День 1</span><span id="data">27 ноября</span></div>
         <b class="skolko" id="vsego">3 592</b>
         <p>действий записано</p>
-        <p class="za" id="za">за день +3 592</p>
+        <p class="za" id="za">за первый день</p>
         <div class="ryad" id="ryad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <p class="stroka" id="stroka" aria-live="polite"></p>
     </div>
-    <div class="hod dve" id="knopki"><button class="kn sled" type="button" id="sled">Следующий день</button><button class="kn vtor" type="button" id="spros">Спросить, что она помнит</button></div>
+    <div class="hod dve" id="knopki"><button class="kn sled" type="button" id="sled">Ещё неделя</button><button class="kn vtor" type="button" id="spros">Спросить, что она помнит</button></div>
   </section>
 
   <!-- Шаг 2. Личный результат -->
@@ -240,7 +241,6 @@ html:not(.js) .hod.dve{display:none}
     <li>До обновления воспоминаний тоже было 0</li>
     <li>Почему вход не проходил, мы не знаем. У авторов программы есть похожие жалобы</li>
     <li>Ответ по-английски: Not logged in. Сосчитали его по журналам программы</li>
-    <li>В некоторые дни помощники не работали, поэтому число не растёт</li>
     <li>Наружу взяты только числа. Что записано в базе, не показываем</li>
   </ul>
 </dialog>
@@ -262,16 +262,16 @@ const II=(()=>{
   nomer.textContent=`1 из ${shagi.length}`;
   return {nachal,dalshe,naShag,skolko:shagi.length};
 })();
-/* СВОЁ: дни с программой. Числа — действия, записанные к концу каждого дня по Москве, 27 ноября – 24 декабря */
+/* СВОЁ: недели с программой. Числа — действия, записанные к концу каждого дня по Москве, 27 ноября – 24 декабря */
 const DNI=[3592,15681,22745,26267,26422,26424,26424,30654,32531,32531,35233,41153,41153,44931,60012,60245,62699,83394,91021,95553,97520,108477,112514,115252,115949,115949,115949,118768];
 const $=x=>document.getElementById(x),chislo=x=>x.toLocaleString('ru-RU'),kletki=[...document.querySelectorAll('#ryad i')];
 const STROKI={7:'Неделя. Всё ещё веришь?',14:'Две недели. Всё ещё веришь?',21:'Три недели. Всё ещё веришь?'};
-let den=1,sprosil=0;
+let den=1,byl=1,sprosil=0,dozhdal=0;
 const risuy=()=>{
   $('den').textContent='День '+den;
   $('data').textContent=den<=4?`${26+den} ноября`:`${den-4} декабря`;
   $('vsego').textContent=chislo(DNI[den-1]);
-  $('za').textContent='за день +'+chislo(DNI[den-1]-(den>1?DNI[den-2]:0));
+  $('za').textContent=den===1?'за первый день':'за неделю +'+chislo(DNI[den-1]-DNI[byl-1]);
   kletki.forEach((k,i)=>k.className=i<den-1?'byl':i===den-1?'seg':'');
   $('stroka').textContent=STROKI[den]||'';
   $('knopki').classList.toggle('konec',den===DNI.length);
@@ -287,8 +287,9 @@ const itog=()=>{
   stav(m.querySelector('.ty span'),den);stav(m.querySelector('.my span'),28);
 };
 document.addEventListener('ii-shag',e=>{if(e.detail===1)itog()});
-$('sled').addEventListener('click',()=>{if(den>=DNI.length)return;II.nachal();den++;risuy()});
-$('spros').addEventListener('click',II.dalshe);
+/* шаг в неделю: дни 1, 7, 14, 21, 28. Последнее двойное касание не должно сразу спросить */
+$('sled').addEventListener('click',()=>{if(den>=DNI.length)return;II.nachal();byl=den;den=den===1?7:den+7;if(den===DNI.length)dozhdal=performance.now();risuy()});
+$('spros').addEventListener('click',()=>{if(performance.now()-dozhdal<400)return;II.dalshe()});
 $('vse').addEventListener('click',e=>{if(performance.now()-sprosil<400)e.preventDefault()});
 risuy();
 </script>
