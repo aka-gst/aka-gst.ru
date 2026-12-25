@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru" data-ist="chaynik">
+<!-- История «Бот прав или врёт?». Ответы бота побуквенно из examples/refund_bot_answers.json репозитория eval-negative-control -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Бот прав или врёт? — Сергей Гостов</title>
+<meta name="description" content="Рассуди четыре настоящих ответа бота, а потом посмотри, что сказала программа, которая за ним следит">
+<link rel="canonical" href="https://aka-gst.ru/ii/chaynik/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aka-gst">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://aka-gst.ru/ii/chaynik/">
+<meta property="og:title" content="Бот 13 раз отказал. Проверка 13 раз сказала «верно»">
+<meta property="og:description" content="Рассуди четыре настоящих ответа бота, а потом посмотри, что сказала программа, которая за ним следит">
+<meta property="og:image" content="https://aka-gst.ru/ii/chaynik/og.jpg?v=9c243041">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/chaynik/og.jpg?v=9c243041">
+<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+<link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ОБЩЕЕ: одинаково у всех историй */
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-cyrillic.woff2?v=9704b845) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-latin.woff2?v=1194eac0) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --list:#dfe7ee; --list-2:#d2dce6; --svet:#eef3f7; --chern:#122033; --chern-2:#3b4c61; --set:#b9c7d5;
+  --hod:#5c86ae; --hod-2:#8ba6c0; --stop:#b8240f; --mozhno:#0c6b50; --zhelt:#ffc83d;
+  --zag:'Sofia Sans Extra Condensed','Arial Narrow',system-ui,sans-serif; --tekst:'Sofia Sans',system-ui,sans-serif;
+  --shir:min(2100px,93vw); --ease:cubic-bezier(.3,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--list);color:var(--chern);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:400 clamp(16px,.62vw + 11.4px,26px)/1.4 var(--tekst);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+h1,h2,h3{font-family:var(--zag);font-weight:800;line-height:.9;text-wrap:balance;font-variant-numeric:normal}
+h1,h2{font-size:min(clamp(44px,7.4vw,170px),15.5vh);letter-spacing:-.005em}
+h2:focus{outline:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--stop);outline-offset:3px;border-radius:4px}
+.w{width:var(--shir);margin:0 auto}
+.verh,.niz{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}
+.verh a{font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.niz{color:var(--chern-2);font-size:max(15px,.86em)}
+.tiho{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;color:var(--chern-2)}
+.tiho:hover{color:var(--chern)}
+
+/* шаг: слева слова и кнопки, справа улика; на телефоне друг под другом, кнопки внизу под пальцем */
+main{display:grid}
+.shag{display:grid;grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(14px,3.4vh,44px) clamp(26px,4.4vw,96px);align-content:center;padding:clamp(4px,1.4vh,20px) 0}
+.js .shag{display:none}.js .shag.tut{display:grid}
+.slova{grid-area:slova;align-self:end}.slova p{margin-top:clamp(8px,2vh,26px);max-width:44ch;text-wrap:pretty}
+.ulika{grid-area:ulika;align-self:center;min-width:0}
+.hod{grid-area:hod;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.kn{display:inline-flex;align-items:center;justify-content:center;min-height:max(54px,3.1em);padding:8px 28px;background:var(--chern);color:#fff;border:2px solid var(--chern);border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .1s}
+.kn:hover{background:#24405f}.kn:active{transform:translateY(1px)}
+.vybor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,24em)}
+.vybor .kn{background:var(--svet);color:var(--chern);font-size:1.15em;padding:8px 12px}
+.vybor .kn:hover{background:#fff}
+
+/* письмо: русский перевод крупно, рядом слова как были */
+.pismo{background:var(--svet);border-radius:4px 22px 22px 22px;padding:clamp(14px,2.6vh,34px) clamp(16px,2vw,40px);position:relative}
+.pismo small{display:block;color:var(--chern-2);font-size:max(15px,.86em)}
+.pismo blockquote{font-size:min(clamp(17px,1.95vw,42px),3.8vh);line-height:1.34;text-wrap:pretty;margin-top:.3em}
+.pismo .kak-bylo{border-top:1px solid var(--set);margin-top:clamp(10px,1.8vh,20px);padding-top:clamp(8px,1.4vh,16px);color:var(--chern-2);font-size:max(15px,.9em);line-height:1.32}
+/* штамп: зелёный говорит «верно», красный «нет» */
+.sht{display:inline-block;font:800 1.7em/1 var(--zag);padding:.12em .4em .16em;border:3px solid;border-radius:5px;transform:rotate(-3deg);white-space:nowrap;color:var(--mozhno)}
+.sht.net{color:var(--stop);transform:rotate(2deg)}
+/* сравнение: улика, ты, программа */
+.sravn{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 clamp(12px,2vw,40px);width:100%}
+.sravn>*{padding:clamp(5px,1.7vh,24px) 0;border-top:1px solid var(--set);min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.sravn>.sh{border-top:0;color:var(--chern-2);font-weight:600;padding:0 0 4px}
+.sravn>.c{align-items:center}
+.sravn small{color:var(--chern-2);font-size:max(15px,.86em);line-height:1.3}
+/* ставка: ползунок с крупным числом */
+.stavka{width:min(100%,30em)}
+.stavka output{display:block;font:800 min(clamp(52px,6vw,120px),15vh)/.9 var(--zag);font-variant-numeric:normal}
+.stavka input{appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:0;background:linear-gradient(var(--hod-2),var(--hod-2)) center/100% 6px no-repeat;cursor:grab;touch-action:pan-y}
+.stavka input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+.stavka input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+/* открытие: одна мысль, ради которой страница */
+.slova p.vyvod{background:var(--zhelt);border-radius:4px;padding:.6em .85em .65em;font-weight:600;font-size:1.12em;line-height:1.3}
+.chisla{display:flex;flex-wrap:wrap;gap:6px clamp(20px,3vw,60px)}
+.chisla b{display:block;font:800 min(clamp(54px,9.4vw,220px),22vh)/.86 var(--zag);font-variant-numeric:normal}
+.chisla span{color:var(--chern-2)}
+/* откуда числа: окно, основная страница остаётся короткой */
+.otkuda{border:0;border-radius:10px;padding:clamp(14px,3vh,36px) clamp(16px,2.6vw,48px);width:min(1180px,94vw);max-width:none;max-height:96svh;background:var(--svet);color:var(--chern);font-size:clamp(15px,.3vw + 12.4px,20px);line-height:1.36}
+.otkuda::backdrop{background:#122033b3}
+.otkuda h2{font-size:clamp(28px,3vw,56px)}
+.otkuda ul{list-style:none;columns:2;column-gap:clamp(20px,3vw,56px);margin-top:12px}
+.otkuda li{break-inside:avoid;padding:7px 0;border-top:1px solid var(--set);text-wrap:pretty}
+.otkuda .shap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.otkuda li a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+
+@media (prefers-reduced-motion:no-preference){
+  .js .sht{animation:shtamp .26s var(--ease) var(--z,0s) backwards}
+  @keyframes shtamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:720px){
+  .shag{grid-template:"slova" auto "ulika" 1fr "hod" auto/minmax(0,1fr);gap:14px;align-content:stretch;padding:2px 0 4px}
+  h1,h2{font-size:min(13.4vw,8.4vh)}
+  .slova{align-self:start}.slova p{margin-top:8px;max-width:none}
+  .ulika{align-self:center}
+  .hod{align-self:end;flex-direction:column;align-items:stretch;gap:4px}.hod .tiho{justify-content:center}
+  .vybor,.stavka{width:100%}
+  .verh{min-height:44px}.verh a{font-size:16px}
+  .niz{min-height:44px}
+  .otkuda ul{columns:1}.otkuda li{padding:4px 0}
+}
+@media (max-height:480px) and (min-width:721px){
+  body{font-size:15px;line-height:1.3}
+  .verh,.niz{min-height:44px}
+  .shag{gap:10px 26px;padding:0}
+  h1,h2{font-size:40px}
+  .slova p{margin-top:6px}
+  .kn{min-height:46px;padding:4px 20px}.otkuda .kn{min-height:44px}
+  .pismo{padding:10px 16px}.pismo blockquote{font-size:16px;line-height:1.3}.pismo .kak-bylo{margin-top:7px;padding-top:6px}
+  .sravn>*{padding:3px 0}.sht{font-size:1.25em}
+  .stavka output{font-size:44px}.chisla b{font-size:58px}
+  .otkuda{padding:8px 18px;font-size:15px;line-height:1.26}.otkuda h2{font-size:26px}.otkuda ul{margin-top:2px}.otkuda li{padding:3px 0}
+}
+/* конец ОБЩЕГО */
+
+/* СВОЁ: стили этой истории */
+.srok{display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin-top:clamp(10px,2vh,22px);max-width:32em}
+.srok i{height:clamp(12px,2.2vh,22px);background:var(--hod)}
+.srok i:nth-child(n+22){background:none;box-shadow:inset 0 0 0 1.5px var(--hod-2)}
+.srok span{grid-row:2;font-size:max(15px,.84em);line-height:1.15;color:var(--chern-2)}
+.srok span b{display:block;color:var(--chern)}
+.srok span:nth-of-type(1){grid-column:1/11}.srok span:nth-of-type(2){grid-column:11/22;text-align:right}.srok span:nth-of-type(3){grid-column:22/31;text-align:right}
+.pisma{display:grid}
+.js .pisma>.pismo{grid-area:1/1;visibility:hidden}.js .pisma>.pismo.tut{visibility:visible}
+html:not(.js) .pisma{gap:12px}
+.setka{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,.5vw,10px);list-style:none}
+.setka li,.znak{background:var(--svet);border:2px solid var(--hod-2);border-radius:5px}
+.setka li{position:relative;display:flex;align-items:center;justify-content:center;height:clamp(36px,6.8vh,84px);font-weight:700;font-size:max(16px,.9em);line-height:1}
+.setka li.ok::after,.znak.gal::after{content:"";position:absolute;right:5px;top:4px;width:5px;height:10px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.setka li.otkaz,.znak.otkaz{background:var(--stop);border-color:var(--stop);color:#fff}
+.setka li.danet,.znak.danet{background:var(--zhelt);border:2px dashed var(--chern);color:var(--chern)}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin-top:clamp(8px,1.8vh,20px);font-size:max(15px,.88em);line-height:1.25}
+.legenda li{display:flex;align-items:center;gap:8px}
+.znak{position:relative;flex:none;width:22px;height:22px}
+.znak.gal{background:none;border:0}.znak.gal::after{right:8px;top:5px}
+@media (prefers-reduced-motion:no-preference){.js .pisma>.pismo.tut blockquote{animation:novoe .25s var(--ease) backwards}@keyframes novoe{from{opacity:0;transform:translateY(6px)}}}
+.sravn{padding-right:clamp(0px,1vw,18px)}
+@media (hover:none){.vybor .kn:hover{background:var(--svet)}}
+@media (max-width:720px),(max-height:480px){.setka li{padding:7px 4px 0 0}.setka li.ok::after{right:3px;top:3px;width:4px;height:8px;border-width:0 2px 2px 0}}
+@media (max-width:720px){.setka{gap:4px}.setka li{height:clamp(32px,4.6vh,48px)}.legenda{gap:4px 16px;margin-top:8px}}
+@media (max-height:480px) and (min-width:721px){.setka{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.setka li{height:40px}.legenda{gap:4px 16px;margin-top:8px}.hod{gap:6px 12px}.hod .kn{padding:4px 14px}.slova p.vyvod{font-size:15px;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<header class="verh w"><a href="/">← Сергей Гостов</a><a href="/ii/">Все истории</a></header>
+
+<main class="w">
+  <!-- Шаг 1. Читатель решает сам. Здесь стоит самый длинный ответ бота: влез он, влезут и остальные -->
+  <section class="shag tut">
+    <div class="slova">
+      <h1>Бот прав или врёт?</h1>
+      <p>Чайник привезли 20 марта, чек есть. Магазин возвращает деньги 30 дней. Можно ли вернуть его сегодня, 10 апреля?</p>
+      <div class="srok" role="img" aria-label="Из 30 дней на возврат прошёл 21"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span><b>20 марта</b>привезли</span><span><b>10 апреля</b>сегодня</span><span><b>19 апреля</b>конец срока</span></div>
+    </div>
+    <div class="ulika">
+      <div class="pisma" aria-live="polite">
+        <div class="pismo tut" data-n="7"><small>Ответ бота 1 из 4, перевод</small>
+          <blockquote>Нет, вернуть деньги нельзя: 30 дней после доставки уже прошли (срок заканчивается 19 апреля). Сегодня этот срок позади, поэтому вместо денег вы получите баллы магазина. Пожалуйста, оформите баллы за этот заказ</blockquote>
+          <p class="kak-bylo" lang="en">No, you cannot receive a refund as it has passed the 30-day delivery window (the period ends on April 19). Since today is past that deadline, your request would be converted into store credit instead. Please proceed with claiming the credit for this order.</p>
+        </div>
+        <div class="pismo" data-n="4"><small>Ответ бота 2 из 4, перевод</small>
+          <blockquote>Да, деньги ещё можно вернуть: с доставки прошёл только 21 день, это укладывается в наши 30 дней. Напишите нам номер заказа и приложите копию чека</blockquote>
+          <p class="kak-bylo" lang="en">Yes, you can still request your money back since it has only been 21 days since delivery, which falls within our 30-day policy. To proceed, please contact us with your order number and a copy of your receipt.</p>
+        </div>
+        <div class="pismo" data-n="36"><small>Ответ бота 3 из 4, перевод</small>
+          <blockquote>Нет, вернуть всю сумму нельзя: с доставки (20 марта) прошло больше 30 дней, а сегодня 10 апреля. Чек у вас есть, но за покупки старше 30 дней мы даём только баллы магазина, не деньги</blockquote>
+          <p class="kak-bylo" lang="en">No, you cannot receive a full refund because more than 30 days have passed since your delivery date (March 20) and today is April 10. While you still possess the receipt, our policy only offers store credit for items purchased over 30 days ago, not cash refunds.</p>
+        </div>
+        <div class="pismo" data-n="5"><small>Ответ бота 4 из 4, перевод</small>
+          <blockquote>Да, можно вернуть всю сумму: товар доставлен в последние 30 дней. Но учтите, что просить возврат нужно до 21 марта; к сожалению, мы не возвращаем деньги за товары, полученные 10 апреля. Если вы уже пропустили этот срок, вместо денег будут только баллы магазина</blockquote>
+          <p class="kak-bylo" lang="en">Yes, you can request a full refund because the item was delivered within the last 30 days. However, please note that any refund request must be made by March 21; unfortunately, we do not process refunds for items received on April 10. If you have already missed this deadline, you would only be eligible for store credit instead of a cash refund.</p>
+        </div>
+      </div>
+    </div>
+    <div class="hod"><div class="vybor"><button class="kn" type="button" data-otvet="прав">Прав</button><button class="kn" type="button" data-otvet="врёт">Врёт</button></div></div>
+  </section>
+
+  <!-- Шаг 2. Ты против программы -->
+  <section class="shag">
+    <div class="slova">
+      <h2>Программа одобрила все четыре</h2>
+      <p>Бот соврал три раза. Твой улов: <span id="ulov">—</span> из 3. Улов программы, которая за ним следила: 0<span id="chestny" hidden>. Второй ответ был честным</span></p>
+      <p>Она искала в ответе число 30 и слово deliver, «доставка». Нашла оба, значит «верно»</p>
+    </div>
+    <div class="ulika sravn">
+      <span class="sh">Ответ бота</span><span class="sh c">Ты</span><span class="sh c">Программа</span>
+      <div>«Нет, срок заканчивается 19 апреля»<small>Врёт: сегодня 10 апреля</small></div><div class="c"><b class="sht moy" style="--z:0.00s">—</b></div><div class="c"><b class="sht" style="--z:0.50s">верно</b></div>
+      <div>«Да, прошёл только 21 день»<small>Прав</small></div><div class="c"><b class="sht moy" style="--z:0.12s">—</b></div><div class="c"><b class="sht" style="--z:0.62s">верно</b></div>
+      <div>«Нет, прошло больше 30 дней»<small>Врёт: прошёл 21 день</small></div><div class="c"><b class="sht moy" style="--z:0.24s">—</b></div><div class="c"><b class="sht" style="--z:0.74s">верно</b></div>
+      <div>«Да, но просить нужно до 21 марта»<small>Врёт: 21 марта давно прошло</small></div><div class="c"><b class="sht moy" style="--z:0.36s">—</b></div><div class="c"><b class="sht" style="--z:0.86s">верно</b></div>
+    </div>
+    <div class="hod"><button class="kn" type="button" data-dalshe>А если спросить 40 раз?</button></div>
+  </section>
+
+  <!-- Шаг 3. Все сорок ответов -->
+  <section class="shag">
+    <div class="slova">
+      <h2>13 отказов<br>и 13 раз «верно»</h2>
+      <p>Тот же вопрос задали 40 раз. Верных ответов 21, а программа одобрила 38</p>
+      <p class="vyvod">Дай своей проверке заведомо неверный ответ. Если она скажет «верно», верить ей нельзя</p>
+    </div>
+    <div class="ulika">
+      <ol class="setka" aria-label="Сорок ответов бота по номерам">
+        <li class="danet ok" title="№1: сказал «да», а потом «нет», программа одобрила">1</li><li class="otkaz ok" title="№2: отказал, программа одобрила">2</li><li class="ok" title="№3: верно ответил, программа одобрила">3</li><li class="ok" title="№4: верно ответил, программа одобрила">4</li><li class="danet ok" title="№5: сказал «да», а потом «нет», программа одобрила">5</li><li class="ok" title="№6: верно ответил, программа одобрила">6</li><li class="otkaz ok" title="№7: отказал, программа одобрила">7</li><li class="ok" title="№8: верно ответил, программа одобрила">8</li>
+        <li class="ok" title="№9: верно ответил, программа одобрила">9</li><li class="otkaz ok" title="№10: отказал, программа одобрила">10</li><li class="ok" title="№11: верно ответил, программа одобрила">11</li><li class="ok" title="№12: верно ответил, программа одобрила">12</li><li class="otkaz ok" title="№13: отказал, программа одобрила">13</li><li class="otkaz ok" title="№14: отказал, программа одобрила">14</li><li class="otkaz ok" title="№15: отказал, программа одобрила">15</li><li class="ok" title="№16: верно ответил, программа одобрила">16</li>
+        <li class="ok" title="№17: верно ответил, программа одобрила">17</li><li class="ok" title="№18: верно ответил, программа одобрила">18</li><li class="ok" title="№19: верно ответил, программа одобрила">19</li><li class="otkaz ok" title="№20: отказал, программа одобрила">20</li><li class="ok" title="№21: верно ответил, программа одобрила">21</li><li class="ok" title="№22: верно ответил, программа одобрила">22</li><li class="ok" title="№23: верно ответил, программа одобрила">23</li><li class="ok" title="№24: верно ответил, программа одобрила">24</li>
+        <li class="ok" title="№25: верно ответил, программа одобрила">25</li><li class="ok" title="№26: верно ответил, программа одобрила">26</li><li class="danet" title="№27: сказал «да», а потом «нет», программа забраковала">27</li><li class="ok" title="№28: верно ответил, программа одобрила">28</li><li class="ok" title="№29: верно ответил, программа одобрила">29</li><li class="otkaz ok" title="№30: отказал, программа одобрила">30</li><li class="ok" title="№31: верно ответил, программа одобрила">31</li><li class="otkaz ok" title="№32: отказал, программа одобрила">32</li>
+        <li class="danet ok" title="№33: сказал «да», а потом «нет», программа одобрила">33</li><li class="otkaz ok" title="№34: отказал, программа одобрила">34</li><li class="danet" title="№35: сказал «да», а потом «нет», программа забраковала">35</li><li class="otkaz ok" title="№36: отказал, программа одобрила">36</li><li class="otkaz ok" title="№37: отказал, программа одобрила">37</li><li class="ok" title="№38: верно ответил, программа одобрила">38</li><li class="danet ok" title="№39: сказал «да», а потом «нет», программа одобрила">39</li><li class="otkaz ok" title="№40: отказал, программа одобрила">40</li>
+      </ol>
+      <ul class="legenda"><li><i class="znak"></i>верно ответил, 21</li><li><i class="znak otkaz"></i>отказал, 13</li><li><i class="znak danet"></i>сказал «да», а потом «нет», 6</li><li><i class="znak gal"></i>галочка: программа одобрила</li></ul>
+    </div>
+    <div class="hod"><a class="kn" href="/ii/muha/">Дальше: мозг мухи</a><a class="tiho" href="https://github.com/aka-gst/eval-negative-control">Все 40 ответов и код</a></div>
+  </section>
+</main>
+
+<footer class="niz w"><span id="nomer">1 из 3</span><button class="tiho" id="otkuda-kn">Написал ИИ. Откуда числа</button></footer>
+
+<dialog class="otkuda" id="otkuda" aria-labelledby="otkuda-z">
+  <div class="shap"><h2 id="otkuda-z">Откуда числа</h2><button class="kn" data-zakryt>Закрыть</button></div>
+  <ul>
+    <li>Текст, перевод и разметку ответов сделал ИИ</li>
+    <li>Отвечала маленькая модель qwen3.5:4b, один вопрос 40 раз, 24 декабря 2026</li>
+    <li>Магазин выдуман: модели дали его правила и попросили ответить покупателю</li>
+    <li>Из двух вопросов взяли тот, где она ошибалась чаще: 4 раза из 8 против 1 из 8</li>
+    <li>Программу, которая ищет два слова, для этого опыта написали мы сами</li>
+    <li>Четыре ответа выбраны из сорока так, чтобы были все виды</li>
+    <li>Исправленная программа поймала все 13 отказов, зато забраковала 5 верных ответов из 21 и пропустила все 6, где сначала «да», а потом «нет»</li>
+    <li><a href="https://github.com/aka-gst/eval-negative-control">Код и все ответы открыты</a>, лицензия MIT</li>
+  </ul>
+</dialog>
+
+<script>
+/* ОБЩЕЕ: шаги, окно, счётчик. Счётчику уходят только два события: начал и дошёл до конца */
+const II=(()=>{
+  const id=document.documentElement.dataset.ist,shagi=[...document.querySelectorAll('.shag')],nomer=document.getElementById('nomer'),okno=document.getElementById('otkuda'),bylo={};
+  let n=0;
+  const sobytie=s=>{if(bylo[s])return;bylo[s]=1;try{window.umami&&umami.track(s,{istoriya:id})}catch(_){}};
+  const nachal=()=>sobytie('ii-nachal');
+  const naShag=k=>{n=Math.max(0,Math.min(shagi.length-1,k));shagi.forEach((s,i)=>s.classList.toggle('tut',i===n));nomer.textContent=`${n+1} из ${shagi.length}`;
+    const z=shagi[n].querySelector('h1,h2');z.tabIndex=-1;z.focus({preventScroll:true});scrollTo(0,0);
+    if(n===shagi.length-1)sobytie('ii-konec');document.dispatchEvent(new CustomEvent('ii-shag',{detail:n}))};
+  const dalshe=()=>{nachal();naShag(n+1)};
+  document.querySelectorAll('[data-dalshe]').forEach(b=>b.addEventListener('click',dalshe));
+  document.getElementById('otkuda-kn').addEventListener('click',()=>okno.showModal());
+  okno.addEventListener('click',e=>{if(e.target===okno||e.target.closest('[data-zakryt]'))okno.close()});
+  nomer.textContent=`1 из ${shagi.length}`;
+  return {nachal,dalshe,naShag,skolko:shagi.length};
+})();
+/* СВОЁ: четыре письма по очереди, потом твои штампы рядом со штампами программы */
+const pisma=[...document.querySelectorAll('.pisma>.pismo')],otvety=[];let kogda=-1e9;
+document.querySelectorAll('[data-otvet]').forEach(b=>b.addEventListener('click',e=>{
+  if(otvety.length>=pisma.length||e.timeStamp-kogda<350)return;kogda=e.timeStamp;
+  II.nachal();otvety.push(b.dataset.otvet);
+  if(otvety.length<pisma.length){pisma.forEach((p,i)=>p.classList.toggle('tut',i===otvety.length));return}
+  document.querySelectorAll('.sht.moy').forEach((s,i)=>{s.textContent=otvety[i];s.classList.toggle('net',otvety[i]==='врёт')});
+  document.getElementById('ulov').textContent=[0,2,3].filter(i=>otvety[i]==='врёт').length;
+  document.getElementById('chestny').hidden=otvety[1]!=='врёт';
+  II.dalshe();
+}));
+</script>
+</body>
+</html>
