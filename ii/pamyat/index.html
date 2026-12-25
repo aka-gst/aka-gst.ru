@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
 .tiho:hover{color:var(--chern)}
 
 /* шаг: слева слова и кнопки, справа улика; на телефоне друг под другом, кнопки внизу под пальцем */
-main{display:grid}
+main{display:grid;overflow-x:clip} /* штамп в падении шире экрана: без обрезки телефон отдаляет страницу */
 .shag{display:grid;grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(14px,3.4vh,44px) clamp(26px,4.4vw,96px);align-content:center;padding:clamp(4px,1.4vh,20px) 0}
 .js .shag{display:none}.js .shag.tut{display:grid}
 .slova{grid-area:slova;align-self:end}.slova p{margin-top:clamp(8px,2vh,26px);max-width:44ch;text-wrap:pretty}
