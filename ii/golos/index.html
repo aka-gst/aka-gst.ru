@@ -13,11 +13,11 @@
 <meta property="og:url" content="https://aka-gst.ru/ii/golos/">
 <meta property="og:title" content="ИИ убрал из игры чужой голос и поставил голос автора">
 <meta property="og:description" content="Выбери файл вместо чужого голоса. ИИ на этом месте ошибся">
-<meta property="og:image" content="https://aka-gst.ru/ii/golos/og.jpg?v=081ce144">
+<meta property="og:image" content="https://aka-gst.ru/ii/golos/og.jpg?v=81e80f49">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://aka-gst.ru/ii/golos/og.jpg?v=081ce144">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/golos/og.jpg?v=81e80f49">
 <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
 <link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
 .tiho:hover{color:var(--chern)}
 
 /* шаг: слева слова и кнопки, справа улика; на телефоне друг под другом, кнопки внизу под пальцем */
-main{display:grid}
+main{display:grid;overflow-x:clip} /* штамп в падении шире экрана: без обрезки телефон отдаляет страницу */
 .shag{display:grid;grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(14px,3.4vh,44px) clamp(26px,4.4vw,96px);align-content:center;padding:clamp(4px,1.4vh,20px) 0}
 .js .shag{display:none}.js .shag.tut{display:grid}
 .slova{grid-area:slova;align-self:end}.slova p{margin-top:clamp(8px,2vh,26px);max-width:44ch;text-wrap:pretty}
@@ -136,7 +136,6 @@ main{display:grid}
 .karty .kn{flex-direction:column;gap:4px;min-height:max(96px,15vh);line-height:1.2}
 .karty small{font-weight:400;font-size:max(15px,.78em);color:var(--chern-2)}
 .otklik{min-height:2.8em;margin-top:clamp(8px,1.6vh,18px);font-weight:600;line-height:1.35;text-wrap:pretty}
-.vizit{display:flex;flex-direction:column;align-items:center}
 .spisok-z{font-weight:600;line-height:1.25;margin-bottom:clamp(6px,1.4vh,16px);text-wrap:balance}
 .fayly{list-style:none;width:100%}
 .fayly li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:max(40px,8.4vh);padding:5px 0;border-top:1px solid var(--set);line-height:1.22;font-weight:600}
@@ -191,25 +190,24 @@ main{display:grid}
   <section class="shag tut s1">
     <div class="slova">
       <h1>Убери из игры чужой голос</h1>
-      <p>Вместо музыки на карте говорит посторонний. Выбери, чем его заменить</p>
+      <p>На карте вместо музыки кто-то разговаривает. Выбери, чем это заменить</p>
     </div>
     <div class="ulika">
       <div class="vybor karty">
-        <button class="kn" type="button" data-fayl="boy">Музыка боя<small>эпичный рок, 1 мин 52 с</small></button>
+        <button class="kn" type="button" data-fayl="boy">Музыка боя<small>эпичный рок, 1&nbsp;мин&nbsp;52&nbsp;с</small></button>
         <button class="kn" type="button" data-fayl="monety" data-shutka="Звякнуло и кончилось. На карту нужна музыка">Монеты<small>меньше секунды</small></button>
         <button class="kn" type="button" data-fayl="dver" data-shutka="Хлопнула и тишина. На карту нужна музыка">Дверь<small>меньше секунды</small></button>
         <button class="kn" type="button" data-fayl="shagi" data-shutka="Один шаг, четверть секунды. На карту нужна музыка">Шаги<small>меньше секунды</small></button>
       </div>
       <p class="otklik" id="otklik" aria-live="polite"></p>
-      <div class="vizit"><button class="tiho" type="button" id="poslushat">Сначала послушать музыку боя</button></div>
     </div>
   </section>
 
   <!-- Шаг 2. Два состояния: поставил или послушал. Потом удаляет и находит пятый -->
   <section class="shag s2">
     <div class="slova">
-      <h2 id="itog">Теперь в игре говорит её автор</h2>
-      <p id="pochemu">Ты поверил подписи. 3 октября ИИ сделал то же самое</p>
+      <h2>Теперь в игре говорит тот, кто её сделал</h2>
+      <p>Ты поверил подписи. 3 октября ИИ сделал то же самое</p>
       <p id="zapis" aria-live="polite">Под подписью «эпичный рок» лежала запись голоса: 1 минута 52 секунды, больше 150 слов</p>
     </div>
     <div class="ulika">
@@ -219,7 +217,7 @@ main{display:grid}
         <li><span>Музыка карты, сборка 1 октября</span><b class="sht net">удалён</b></li>
         <li><span>Музыка боя, сборка 2 октября</span><b class="sht net">удалён</b></li>
         <li><span>Музыка карты, сборка 2 октября</span><b class="sht net">удалён</b></li>
-        <li class="pyatyy"><span>Музыка боя, версия для телефона<small>тот же голос, файл пересохранён</small></span><b class="sht net">удалён</b></li>
+        <li class="pyatyy"><span>Музыка боя, версия для телефона<small>тот же голос, другой файл</small></span><b class="sht net">удалён</b></li>
       </ul>
     </div>
     <div class="hod"><button class="kn" type="button" id="udalit">Удалить все четыре</button></div>
@@ -229,7 +227,7 @@ main{display:grid}
   <section class="shag s3">
     <div class="slova">
       <h2>Теперь тихо</h2>
-      <p>5 октября автор услышал в игре самого себя. Через 11 минут все пять файлов убрали. Голос искали программой, которая переводит речь в текст</p>
+      <p>5 октября автор услышал в игре самого себя. Через 11 минут все пять файлов убрали</p>
       <p class="vyvod">ИИ верит подписи. Спроси его: «Ты сам открывал этот файл?»</p>
     </div>
     <div class="ulika nadpisi">
@@ -276,12 +274,6 @@ const II=(()=>{
 /* СВОЁ: код этой истории. Выбор файла, удаление четырёх копий и находка пятой */
 const otklik=document.getElementById('otklik'),udalit=document.getElementById('udalit'),stroki=[...document.querySelectorAll('.fayly li')];
 let naydeno=false;
-const posluhal=()=>{
-  document.getElementById('itog').textContent='Это не рок. Это говорит автор игры';
-  document.getElementById('pochemu').textContent='Ты послушал, а ИИ 3 октября поставил файл не слушая';
-  II.dalshe();
-};
-document.getElementById('poslushat').addEventListener('click',posluhal);
 document.querySelectorAll('[data-fayl]').forEach(k=>k.addEventListener('click',()=>{
   II.nachal();
   if(!k.dataset.shutka)return II.dalshe();
@@ -295,7 +287,7 @@ udalit.addEventListener('click',()=>{
     stroki.slice(0,4).forEach((s,i)=>setTimeout(()=>s.classList.add('udalen'),i*170));
     setTimeout(()=>{
       stroki[4].classList.add('tut');
-      document.getElementById('zapis').textContent='Голос всё ещё в игре. Пятый файл пересохранили, и поиск одинаковых его не видит';
+      document.getElementById('zapis').textContent='Голос всё ещё в игре: пятую копию сохранили по-другому, и она не нашлась';
       udalit.textContent='Удалить и пятый';udalit.disabled=false;naydeno=true;
     },850);
   }else{

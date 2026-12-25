@@ -52,7 +52,7 @@ expect() {
 
 echo "== страницы =="
 for p in / /praktikum/ /praktikum/testirovanie/ /praktikum/llm/ /quequest/ /acid/ /ashennote/ /static/app.js \
-         /psy-admin/ /41-chas/ /ii/ /ii/chaynik/ /ii/muha/ /ii/iyul/ /photodata/ /tetcolor/ /stihii/ /lines/ /coin/ \
+         /psy-admin/ /41-chas/ /ii/ /ii/chaynik/ /ii/muha/ /ii/iyul/ /ii/gonka/ /ii/golos/ /ii/slovo/ /ii/pamyat/ /photodata/ /tetcolor/ /stihii/ /lines/ /coin/ \
          /robots.txt /sitemap.xml /sitemap-pages.xml /og.png /favicon.svg /503.html; do
   expect "$p" 200
 done
@@ -178,6 +178,7 @@ for f in /technomagic/index.html /technomagic/src/main.js /technomagic/src/world
          /quequest/index.html /psy-admin/index.html /photodata/index.html \
          /praktikum/index.html /praktikum/llm/index.html /praktikum/testirovanie/index.html \
          /41-chas/index.html /ii/index.html /ii/chaynik/index.html /ii/muha/index.html /ii/iyul/index.html \
+         /ii/gonka/index.html /ii/golos/index.html /ii/slovo/index.html /ii/pamyat/index.html \
          /rasskazy/index.html /game-menu.css /player-name.js; do
   same "$f"
 done
