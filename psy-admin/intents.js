@@ -733,7 +733,20 @@ function lifeRisk(question) {
 }
 // <<< УГРОЗА ЖИЗНИ
 
-export { lifeRisk, plainSpeech };
+// >>> БЕДА В ОДНОЙ ЧАСТИ РЕПЛИКИ
+// Тоже слово в слово одинаково на сервере и в окне, тест сверяет отпечаток. Рядом с вопросом о центре
+// беда тонет: «сегодня все закончу, до скольки вы открыты» целиком — вопрос о часах. Поэтому каждая часть
+// реплики проверяется ещё и отдельно, теми же правилами. Тревогу это только добавляет, не снимает.
+const PIECES = /[,.!?;:…\n()]+|\s[-–—]\s/;
+function riskOf(question) {
+  const whole = lifeRisk(question);
+  if (["crisis", "worry"].includes(whole.level)) return whole;
+  const heavy = String(question).split(PIECES).map(lifeRisk).filter(({ level }) => ["crisis", "worry"].includes(level));
+  return heavy.length ? { level: "worry", topic: "", quiet: whole.quiet || heavy.some(({ quiet }) => quiet) } : whole;
+}
+// <<< БЕДА В ОДНОЙ ЧАСТИ РЕПЛИКИ
+
+export { lifeRisk, plainSpeech, riskOf };
 
 // После тревожного ответа вопросом о центре считаем только явный: «позвонила, не берут» и
 // «у меня нет телефона» — это про 112, а не про телефон центра.

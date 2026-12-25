@@ -1,5 +1,5 @@
-import { createSite, quickQuestions } from "./content.js?v=psy-widget-20261225-13";
-import { asksAboutCenter, lifeRisk, plainSpeech, safetyIntents } from "./intents.js?v=psy-widget-20261225-13";
+import { createSite, quickQuestions } from "./content.js?v=psy-widget-20261225-14";
+import { asksAboutCenter, lifeRisk, plainSpeech, riskOf, safetyIntents } from "./intents.js?v=psy-widget-20261225-14";
 
 export function resolveWidgetPublicUrl(value, widgetScriptUrl) {
   // Форма записи — рядом с самим окном: копия в подпапке (/orion3/psy-admin/) не должна вести в форму центра.
@@ -77,7 +77,7 @@ const remember = (talk) => Object.assign(talk, { alarm: "doubt", center: talk.ri
 // ничего не значат, а после «муж кричит на меня» и «она порезала» это беда.
 const POLITE = /^((большое|спасибо|пожалуйста|благодар[а-я]*|до свидания|всего доброго|вам|пока|я|мы|подума(ю|ем)) ?)+$/;
 function riskInTalk(question, query, talk) {
-  const risk = lifeRisk(question);
+  const risk = riskOf(question);
   if (menu.has(question) || POLITE.test(query) || asksAboutCenter(question)) return risk;
   const said = [...talk.said, question].slice(-3);
   const together = said.length > 1 && risk.level !== "crisis" && !grave(talk) ? lifeRisk(said.join(" ")) : risk;

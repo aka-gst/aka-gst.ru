@@ -651,6 +651,7 @@ html[data-orion-host-polish] #t-header > .orion-mobile-menu-duplicate {
 .psy-widget-message { max-width: 92%; margin: 0; padding: 10px 12px; border-radius: 14px; font-size: .9rem; line-height: 1.38; }
 .psy-widget-message b { display: block; margin-bottom: 5px; }
 .psy-widget-message p { margin: 0; }
+.psy-widget-message .psy-widget-more { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,.16); }
 .psy-widget-message.assistant { justify-self: start; width: fit-content; max-width: min(92%, 32rem); background: #f1edf9; }
 .psy-widget-message.user { justify-self: end; background: #253357; color: #fff; }
 .psy-widget-message.crisis { background: #fff0ee; color: #632d2a; }

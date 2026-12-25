@@ -1,6 +1,6 @@
-import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261225-13";
-import { createTalk, RECORDED_112, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261225-13";
-import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261225-13";
+import { appendVoiceInputResult, configureSpeechUtterance, createHandoffPayload, createVoiceInputSession, createWidgetState, finishVoiceInputSession, handoffFor, isClinicHost, markDemoLink, preparedQuestionCases, reachable, reduceWidgetState, resolveAnswer, widgetPresentation } from "./widget-contract.js?v=psy-widget-20261225-14";
+import { createTalk, RECORDED_112, resolveWidgetPublicUrl } from "./router.js?v=psy-widget-20261225-14";
+import { resolveVoiceClip } from "./voice-bank.js?v=psy-widget-20261225-14";
 
 const isClinic = isClinicHost(location.hostname);
 const PHONE = "+7 (911) 970-97-27";
@@ -29,7 +29,7 @@ const pageKey = () => {
 
 const stylesheet = document.createElement("link");
 stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("./widget.css?v=psy-widget-20261225-13&theme=orion-blue-20260908", import.meta.url).href;
+stylesheet.href = new URL("./widget.css?v=psy-widget-20261225-14&theme=orion-blue-20260908", import.meta.url).href;
 document.head.append(stylesheet);
 
 // Правка хедера и заголовка героя переехала в отдельный, не-модульный
@@ -342,7 +342,9 @@ function messageNode(role, answer, { supportActions = false } = {}) {
   // Ниже ответа о беде — ответ на сам вопрос (more).
   for (const part of [answer, ...(answer.more ? [answer.more] : [])]) {
     const { text, sources = [], action } = part;
-    article.append(textNode(text));
+    const paragraph = textNode(text);
+    if (part === answer.more) paragraph.className = "psy-widget-more";
+    article.append(paragraph);
     // Ответ сайта сам назвал 112 в тексте: кнопка сразу под ним.
     if (part.callButton) article.append(callButton());
     if (!sources.length && !action) continue;
@@ -724,7 +726,8 @@ handoffForm.addEventListener("submit", async (event) => {
     const response = await fetch(bookingApiUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
+      // Проверочный заход (?proverka) — в счёт заявок центра не идёт.
+      body: JSON.stringify({ ...payload, ...(isProverka ? { proverka: 1 } : {}) }),
     });
     const result = await response.json();
     if (!response.ok) {

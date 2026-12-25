@@ -1,6 +1,6 @@
-import { quickQuestions } from "./content.js?v=psy-widget-20261225-13";
-import { asksAboutCenter } from "./intents.js?v=psy-widget-20261225-13";
-import { answerQuestion, approved, asksHelp, createTalk, DOUBT_LINE, NOVYE_SLOVA, openDoor, SAFETY_TEXT, standardFollowUp, urgent, withAlarm } from "./router.js?v=psy-widget-20261225-13";
+import { quickQuestions } from "./content.js?v=psy-widget-20261225-14";
+import { asksAboutCenter, lifeRisk, plainSpeech } from "./intents.js?v=psy-widget-20261225-14";
+import { answerQuestion, approved, asksHelp, createTalk, DOUBT_LINE, NOVYE_SLOVA, openDoor, SAFETY_TEXT, standardFollowUp, urgent, withAlarm } from "./router.js?v=psy-widget-20261225-14";
 
 export function preparedQuestionCases() {
   return quickQuestions.map(({ category, question }, index) => ({ id: `prepared-question-${index + 1}`, category, question }));
@@ -202,6 +202,30 @@ export const aboutTrouble = (answer) => Boolean(answer.line || answer.callButton
 const TOGETHER = /вдво[её]м|с парами/i;
 // Эти ответы сами ничего не сообщают: под ответом о беде они бы только спорили с ним.
 const EMPTY_KINDS = ["unknown", "fallback", "empty"];
+// Под сомнением нужен ответ на сам вопрос: спросивший про вход иначе уйдёт ни с чем. Но не любой:
+// - общее «точного ответа нет, вот телефон» — только о самом центре и доме: на «кому я нужна?» оно
+//   звучит отказом;
+// - справку «куда нажать» (route) сервер подбирает и по случайному слову — только на вопрос о деле;
+// - кто не спрашивал, а рассказывал, увидит одно: к кому с этим идти. Слово «дети» в рассказе ещё не
+//   повод звать к детскому психологу.
+const PRACTICAL = /^(а |и |но |ну )?(где|куда|когда|кто|кому|к кому|(во |до )?скольк|почем|как(ой|ая|ое|ие|ую)|есть|можно|нужн|нужен|(что|чем)( |$)|как( [а-я]+)? [а-я]+(ть|ться|ти)( |$))|(^| )(ли|вы|вам|вас|ваш[а-я]*)( |$)|(^| )(мне|нам) (бы )?(психолог|специалист|терапевт|консультаци)/;
+const HERE = /(^| )((к|ко|до) вам|(у|от|до) вас|ваш[а-я]*|вход[а-я]*|подъезд[а-я]*|этаж[а-я]*|лифт[а-я]*|пандус[а-я]*|ступен[а-я]*|парков[а-я]*)( |$)/;
+const TO_WHOM = /^(с|со|о|об|поговорить) (?!детьми)[^]*(психолог|терапевт|конфликтолог)/i;
+const partsOf = (question) => question.split(/[,.!?;:…\n()]+/);
+const answersTo = (question, { kind, text }, topic, risk) => {
+  const practical = partsOf(question).some((part) => PRACTICAL.test(plainSpeech(part)));
+  // Рядом тяжёлые слова («запись отмените, она умерла для всех»): просьба без вопроса справки не ждёт.
+  const toCenter = asksAboutCenter(question) && (practical || risk !== "worry");
+  const asked = practical || toCenter || question.includes("?");
+  if (kind === "route") return practical || toCenter;
+  if (kind === "unknown" && (!topic || topic === "unknown")) return asked && (toCenter || HERE.test(plainSpeech(question)));
+  return asked ? ["fact", "unknown", "boundary"].includes(kind) : kind === "fact" && TO_WHOM.test(text);
+};
+// Беду увидела только новая версия, сайт сказал мягко: на сервер уходит один вопрос о центре, слова о
+// беде остаются в браузере.
+const calmPart = (question) => partsOf(question).find((part) => asksAboutCenter(part) && PRACTICAL.test(plainSpeech(part)) && !lifeRisk(part).level);
+// В ссоре звать вдвоём тоже не стоит, даже если о насилии прямо не сказано.
+const QUARREL = /(^| )(муж|жен|парен|парн|супруг|он |бывш)[^]*( |^)(крич|кричу|ор[её]т|руга|пь[её]т|пьян|угрож|бо(юсь|ится)|злой|злится|ревну|контролир|жутк|агресс|скандал)/;
 
 // ПРАВИЛО ОТВЕТА — одно и здесь, на выходе.
 // Первой на любую реплику отвечает функция нынешнего сайта (content.js, createSite) со своей
@@ -209,6 +233,8 @@ const EMPTY_KINDS = ["unknown", "fallback", "empty"];
 // версии только добавляется ниже (more, а от сервера — later), и только если он не о беде, не
 // пустой и не зовёт вдвоём при насилии. Увидела беду только новая версия — звучит утверждённый
 // ответ сайта для этого вида беды.
+// Сомнение — не беда: слова про 112 те же и первые, а под ними ответ на то, что спросили (beneath).
+// Снимать само сомнение нельзя ничем: «муж у подъезда, есть другой вход?» сложено из обычных слов.
 // send({ question, lastTopic }, signal) — ответ сервера.
 export async function resolveAnswer(question, { send, talk = createTalk(), timeoutMs = 10000 }) {
   const { quiet, grave, settle, ...site } = talk.site(question);
@@ -221,6 +247,15 @@ export async function resolveAnswer(question, { send, talk = createTalk(), timeo
   const violent = () => talk.quiet || talk.alarm === "violence";
   const below = (answer) => answer && !aboutTrouble(answer) && !EMPTY_KINDS.includes(answer.kind)
     && !(violent() && TOGETHER.test(answer.text)) ? present(answer) : undefined;
+  // Ответ сервера под словами про 112. Прямая беда и насилие — только правило below. Сомнение: сервер
+  // тоже усомнился и поставил свою строку про 112 — показываем ответ без неё, если он по делу.
+  const doubting = () => now.risk !== "crisis" && !grave && site.kind !== "crisis" && !violent() && ["", "doubt"].includes(talk.alarm);
+  const beneath = (reply) => {
+    const calm = below(reply?.body);
+    if (calm || !reply || !doubting()) return calm;
+    const { line, ...answer } = reply.seen;
+    return answersTo(question, answer, reply.topic, now.risk) && !(TOGETHER.test(answer.text) && QUARREL.test(plainSpeech(question))) ? present(answer) : undefined;
+  };
   // После беды на вопрос о центре или о записи под ответом есть и запись.
   const bookable = () => Boolean(talk.alarm || aboutTrouble(site)) && (asksAboutCenter(question) || asksHelp(question));
   const finish = (answer, extra = {}) => {
@@ -231,32 +266,41 @@ export async function resolveAnswer(question, { send, talk = createTalk(), timeo
   // Память функции сайта: реплика, ушедшая на сервер, попадает в неё, когда он ответил или
   // отказал. Молчит — в памяти её нет, как у нынешнего сайта. Не уходит на сервер — сразу.
   if (local || (grave && aboutTrouble(site))) settle?.();
-  // Сервер: seen — ответ с учётом тревоги, body — он же без своей фразы про 112. null — не ответил.
-  const ask = async () => {
+  const request = async (body) => {
     const controller = new AbortController();
     let timer;
-    let silent = false;
     const late = new Promise((_, reject) => {
-      timer = setTimeout(() => { silent = true; controller.abort(); reject(new Error("сервер не ответил в срок")); }, timeoutMs);
+      timer = setTimeout(() => { reject(Object.assign(new Error("сервер не ответил в срок"), { silent: true })); controller.abort(); }, timeoutMs);
     });
     try {
-      const result = await Promise.race([send({ question, ...(talk.topic ? { lastTopic: talk.topic } : {}) }, controller.signal), late]);
+      return await Promise.race([send(body, controller.signal), late]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  // Сервер: seen — ответ с учётом тревоги, body — он же без своей фразы про 112. null — не ответил.
+  const ask = async () => {
+    let silent = false;
+    try {
+      const result = await request({ question, ...(talk.topic ? { lastTopic: talk.topic } : {}) });
       const answer = normalizeAssistantResult(result);
       talk.topic = typeof result.topic === "string" ? result.topic : "";
       const seen = withAlarm(answer, talk, now);
-      return { seen, body: answer.kind === "crisis" ? answer : { ...answer, text: seen.line && seen.line !== DOUBT_LINE ? seen.text : answer.text } };
-    } catch {
+      return { seen, topic: result.topic, body: answer.kind === "crisis" ? answer : { ...answer, text: seen.line && seen.line !== DOUBT_LINE ? seen.text : answer.text } };
+    } catch (error) {
+      silent = Boolean(error?.silent);
       return null;
     } finally {
-      clearTimeout(timer);
       if (!silent) settle?.();
     }
   };
 
   if (aboutTrouble(site)) {
+    const part = own?.kind === "crisis" && site.kind === "doubt" ? calmPart(question) : "";
+    if (part) return finish(site, { later: request({ question: part.trim() }).then((result) => below(normalizeAssistantResult(result))).catch(() => undefined) });
     if (local) return finish(site, { more: below(local) });
     // Прямые слова о беде из браузера не уходят.
-    return finish(site, grave ? {} : { later: ask().then((reply) => below(reply?.body)) });
+    return finish(site, grave ? {} : { later: ask().then(beneath) });
   }
   if (local && aboutTrouble(local)) {
     if (own.kind !== "boundary") return finish(own);
@@ -268,7 +312,7 @@ export async function resolveAnswer(question, { send, talk = createTalk(), timeo
     // Без сервера отвечает справочник сайта.
     const seen = reply ? reply.seen : withAlarm(site, talk, now);
     const body = reply ? reply.body : site;
-    if (seen.kind === "crisis" || seen.line) return finish(seen.kind === "crisis" ? seen : approved(talk), { more: below(body) });
+    if (seen.kind === "crisis" || seen.line) return finish(seen.kind === "crisis" ? seen : approved(talk), { more: reply ? beneath(reply) : below(body) });
     answer = seen;
   }
   if (violent() && TOGETHER.test(answer.text)) return finish(urgent(SAFETY_TEXT.violenceNext));
