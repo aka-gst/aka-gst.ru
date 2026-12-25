@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru" data-ist="pamyat">
+<!-- История «Сколько дней ты поверишь этой программе?». Числа: счётчики настоящей базы по московским дням -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сколько дней ты поверишь этой программе? — Сергей Гостов</title>
+<meta name="description" content="А на какой день заметишь ты?">
+<link rel="canonical" href="https://aka-gst.ru/ii/pamyat/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aka-gst">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://aka-gst.ru/ii/pamyat/">
+<meta property="og:title" content="Программа для памяти не запомнила ничего. Мы заметили на 28-й день">
+<meta property="og:description" content="А на какой день заметишь ты?">
+<meta property="og:image" content="https://aka-gst.ru/ii/pamyat/og.jpg?v=2cbd0cf5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/pamyat/og.jpg?v=2cbd0cf5">
+<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
+<link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ОБЩЕЕ: одинаково у всех историй */
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-cyrillic.woff2?v=9704b845) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(/assets/fonts/fable/sofia-sans-extra-condensed-normal-latin.woff2?v=1194eac0) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --list:#dfe7ee; --list-2:#d2dce6; --svet:#eef3f7; --chern:#122033; --chern-2:#3b4c61; --set:#b9c7d5;
+  --hod:#5c86ae; --hod-2:#8ba6c0; --stop:#b8240f; --mozhno:#0c6b50; --zhelt:#ffc83d;
+  --zag:'Sofia Sans Extra Condensed','Arial Narrow',system-ui,sans-serif; --tekst:'Sofia Sans',system-ui,sans-serif;
+  --shir:min(2100px,93vw); --ease:cubic-bezier(.3,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--list);color:var(--chern);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:400 clamp(16px,.62vw + 11.4px,26px)/1.4 var(--tekst);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+h1,h2,h3{font-family:var(--zag);font-weight:800;line-height:.9;text-wrap:balance;font-variant-numeric:normal}
+h1,h2{font-size:min(clamp(44px,7.4vw,170px),15.5vh);letter-spacing:-.005em}
+h2:focus{outline:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--stop);outline-offset:3px;border-radius:4px}
+.w{width:var(--shir);margin:0 auto}
+.verh,.niz{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}
+.verh a{font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.niz{color:var(--chern-2);font-size:max(15px,.86em)}
+.tiho{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;color:var(--chern-2)}
+.tiho:hover{color:var(--chern)}
+
+/* шаг: слева слова и кнопки, справа улика; на телефоне друг под другом, кнопки внизу под пальцем */
+main{display:grid}
+.shag{display:grid;grid-template:"slova ulika" auto "hod ulika" auto/minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(14px,3.4vh,44px) clamp(26px,4.4vw,96px);align-content:center;padding:clamp(4px,1.4vh,20px) 0}
+.js .shag{display:none}.js .shag.tut{display:grid}
+.slova{grid-area:slova;align-self:end}.slova p{margin-top:clamp(8px,2vh,26px);max-width:44ch;text-wrap:pretty}
+.ulika{grid-area:ulika;align-self:center;min-width:0}
+.hod{grid-area:hod;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.kn{display:inline-flex;align-items:center;justify-content:center;min-height:max(54px,3.1em);padding:8px 28px;background:var(--chern);color:#fff;border:2px solid var(--chern);border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .1s}
+.kn:hover{background:#24405f}.kn:active{transform:translateY(1px)}
+.vybor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,24em)}
+.vybor .kn{background:var(--svet);color:var(--chern);font-size:1.15em;padding:8px 12px}
+.vybor .kn:hover{background:#fff}
+
+/* письмо: русский перевод крупно, рядом слова как были */
+.pismo{background:var(--svet);border-radius:4px 22px 22px 22px;padding:clamp(14px,2.6vh,34px) clamp(16px,2vw,40px);position:relative}
+.pismo small{display:block;color:var(--chern-2);font-size:max(15px,.86em)}
+.pismo blockquote{font-size:min(clamp(17px,1.95vw,42px),3.8vh);line-height:1.34;text-wrap:pretty;margin-top:.3em}
+.pismo .kak-bylo{border-top:1px solid var(--set);margin-top:clamp(10px,1.8vh,20px);padding-top:clamp(8px,1.4vh,16px);color:var(--chern-2);font-size:max(15px,.9em);line-height:1.32}
+/* штамп: зелёный говорит «верно», красный «нет» */
+.sht{display:inline-block;font:800 1.7em/1 var(--zag);padding:.12em .4em .16em;border:3px solid;border-radius:5px;transform:rotate(-3deg);white-space:nowrap;color:var(--mozhno)}
+.sht.net{color:var(--stop);transform:rotate(2deg)}
+/* сравнение: улика, ты, программа */
+.sravn{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 clamp(12px,2vw,40px);width:100%}
+.sravn>*{padding:clamp(5px,1.7vh,24px) 0;border-top:1px solid var(--set);min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.sravn>.sh{border-top:0;color:var(--chern-2);font-weight:600;padding:0 0 4px}
+.sravn>.c{align-items:center}
+.sravn small{color:var(--chern-2);font-size:max(15px,.86em);line-height:1.3}
+/* ставка: ползунок с крупным числом */
+.stavka{width:min(100%,30em)}
+.stavka output{display:block;font:800 min(clamp(52px,6vw,120px),15vh)/.9 var(--zag);font-variant-numeric:normal}
+.stavka input{appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:0;background:linear-gradient(var(--hod-2),var(--hod-2)) center/100% 6px no-repeat;cursor:grab;touch-action:pan-y}
+.stavka input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+.stavka input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--chern);border:4px solid var(--list);box-shadow:0 0 0 2px var(--chern)}
+/* открытие: одна мысль, ради которой страница */
+.slova p.vyvod{background:var(--zhelt);border-radius:4px;padding:.6em .85em .65em;font-weight:600;font-size:1.12em;line-height:1.3}
+.chisla{display:flex;flex-wrap:wrap;gap:6px clamp(20px,3vw,60px)}
+.chisla b{display:block;font:800 min(clamp(54px,9.4vw,220px),22vh)/.86 var(--zag);font-variant-numeric:normal}
+.chisla span{color:var(--chern-2)}
+/* откуда числа: окно, основная страница остаётся короткой */
+.otkuda{border:0;border-radius:10px;padding:clamp(14px,3vh,36px) clamp(16px,2.6vw,48px);width:min(1180px,94vw);max-width:none;max-height:96svh;background:var(--svet);color:var(--chern);font-size:clamp(15px,.3vw + 12.4px,20px);line-height:1.36}
+.otkuda::backdrop{background:#122033b3}
+.otkuda h2{font-size:clamp(28px,3vw,56px)}
+.otkuda ul{list-style:none;columns:2;column-gap:clamp(20px,3vw,56px);margin-top:12px}
+.otkuda li{break-inside:avoid;padding:7px 0;border-top:1px solid var(--set);text-wrap:pretty}
+.otkuda .shap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.otkuda li a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+
+@media (prefers-reduced-motion:no-preference){
+  .js .sht{animation:shtamp .26s var(--ease) var(--z,0s) backwards}
+  @keyframes shtamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:720px){
+  .shag{grid-template:"slova" auto "ulika" 1fr "hod" auto/minmax(0,1fr);gap:14px;align-content:stretch;padding:2px 0 4px}
+  h1,h2{font-size:min(13.4vw,8.4vh)}
+  .slova{align-self:start}.slova p{margin-top:8px;max-width:none}
+  .ulika{align-self:center}
+  .hod{align-self:end;flex-direction:column;align-items:stretch;gap:4px}.hod .tiho{justify-content:center}
+  .vybor,.stavka{width:100%}
+  .verh{min-height:44px}.verh a{font-size:16px}
+  .niz{min-height:44px}
+  .otkuda ul{columns:1}.otkuda li{padding:4px 0}
+}
+@media (max-height:480px) and (min-width:721px){
+  body{font-size:15px;line-height:1.3}
+  .verh,.niz{min-height:44px}
+  .shag{gap:10px 26px;padding:0}
+  h1,h2{font-size:40px}
+  .slova p{margin-top:6px}
+  .kn{min-height:46px;padding:4px 20px}.otkuda .kn{min-height:44px}
+  .pismo{padding:10px 16px}.pismo blockquote{font-size:16px;line-height:1.3}.pismo .kak-bylo{margin-top:7px;padding-top:6px}
+  .sravn>*{padding:3px 0}.sht{font-size:1.25em}
+  .stavka output{font-size:44px}.chisla b{font-size:58px}
+  .otkuda{padding:8px 18px;font-size:15px;line-height:1.26}.otkuda h2{font-size:26px}.otkuda ul{margin-top:2px}.otkuda li{padding:3px 0}
+}
+/* конец ОБЩЕГО */
+
+/* СВОЁ: стили этой истории */
+.kn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hod.dve{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;width:min(100%,30em);text-align:center;line-height:1.2}
+.hod.dve .kn{padding:8px 14px}
+.hod.dve .vtor{background:var(--svet);color:var(--chern)}.hod.dve .vtor:hover{background:#fff}
+.hod.dve.konec .sled{visibility:hidden}
+.hod.dve.konec .vtor{background:var(--chern);color:#fff}
+html:not(.js) .hod.dve{display:none}
+.tablo{background:var(--svet);border-radius:22px;padding:clamp(14px,3vh,38px) clamp(16px,2.4vw,48px)}
+.den{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700;font-size:1.2em}
+.den span:last-child{color:var(--chern-2);font-weight:600}
+.skolko{display:block;font:800 min(clamp(72px,11vw,250px),24vh)/.95 var(--zag);white-space:nowrap;margin-top:.08em}
+.tablo p{color:var(--chern-2)}.tablo p.za{color:var(--chern);font-weight:700}
+.ryad{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:2px}
+.ryad i{height:clamp(18px,3.6vh,38px);box-shadow:inset 0 0 0 1.5px var(--hod-2)}
+.ryad i.byl{background:var(--hod);box-shadow:none}
+.ryad i.seg{background:var(--chern);box-shadow:none}
+.tablo .ryad{margin-top:clamp(10px,2.4vh,28px)}
+.stroka{min-height:1.5em;margin-top:clamp(8px,1.8vh,20px);text-align:center;font-weight:700;font-size:1.2em;line-height:1.3}
+.slova p.lich{font-weight:700;font-size:1.22em;line-height:1.3}
+.itog .chisla{align-items:flex-start}.itog .chisla span{display:block;margin-top:6px}
+.itog .chisla .nol b{color:var(--stop)}
+.metki{margin-top:clamp(16px,4vh,52px);max-width:40em}
+.metki p{position:relative;height:1.5em;font-weight:700;line-height:1.5}
+.metki p span{position:absolute;top:0;white-space:nowrap}
+.metki p.ty{color:var(--stop)}
+.metki .ryad i.my{background:var(--stop);box-shadow:none}
+@media (hover:none){.hod.dve .vtor:hover{background:var(--svet)}.hod.dve.konec .vtor{background:var(--chern)}}
+@media (max-width:720px){
+  .hod.dve{grid-template-columns:minmax(0,1fr);gap:10px;width:100%}
+  .skolko{font-size:min(23vw,12vh)}
+  .tablo{border-radius:16px;padding:12px 14px}
+  .ryad{gap:1.5px}
+  .stroka{font-size:1.08em;margin-top:8px}
+  .slova p.lich{font-size:1.14em}
+  .chisla b{font-size:min(17vw,9vh)}.itog .chisla{flex-wrap:nowrap;gap:6px 26px}.itog .chisla span{line-height:1.25}
+  .metki{margin-top:14px}
+}
+@media (max-width:720px) and (max-height:720px){
+  .shag{gap:8px}h1,h2{font-size:min(11.4vw,6.4vh)}
+  .slova p{line-height:1.25}.slova p.vyvod{font-size:16px;padding:.45em .7em}
+  .tablo{padding:8px 14px}.den{font-size:1.05em}.tablo .ryad{margin-top:8px}.ryad i{height:16px}
+  .tablo p{line-height:1.25}
+  .hod.dve{gap:8px}.hod.dve .kn{min-height:48px}
+  .stroka{margin-top:4px}
+}
+@media (max-height:480px) and (min-width:721px){
+  .hod.dve{gap:10px}.hod.dve .kn{padding:4px 8px}
+  .tablo{padding:10px 16px;border-radius:16px}.den{font-size:17px}.skolko{font-size:76px}.tablo .ryad{margin-top:8px}.ryad i{height:18px}
+  .stroka{font-size:17px;margin-top:6px}
+  .shag.itog{grid-template:"slova ulika" auto "slova hod" auto/minmax(0,1.1fr) minmax(0,.9fr);gap:10px 26px}
+  .itog .slova{align-self:center}.itog .ulika{align-self:end}
+  .slova p.lich{font-size:17px}.slova p.vyvod{font-size:15px;padding:.45em .7em}
+  .chisla b{font-size:58px}.chisla{gap:4px 24px}.metki{margin-top:8px}
+}
+</style>
+</head>
+<body>
+<header class="verh w"><a href="/">← Сергей Гостов</a><a href="/ii/">Все истории</a></header>
+
+<main class="w">
+  <!-- Шаг 1. Читатель живёт с программой и сам решает, когда спросить -->
+  <section class="shag tut">
+    <div class="slova">
+      <h1>Сколько дней ты поверишь этой программе?</h1>
+      <p>Она нужна, чтобы ИИ-помощники не забывали вчерашнее. Каждый день записывает всё, что они делают</p>
+    </div>
+    <div class="ulika">
+      <div class="tablo" aria-live="polite">
+        <div class="den"><span id="den">День 1</span><span id="data">27 ноября</span></div>
+        <b class="skolko" id="vsego">3 592</b>
+        <p>действий записано</p>
+        <p class="za" id="za">за день +3 592</p>
+        <div class="ryad" id="ryad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="stroka" id="stroka" aria-live="polite"></p>
+    </div>
+    <div class="hod dve" id="knopki"><button class="kn sled" type="button" id="sled">Следующий день</button><button class="kn vtor" type="button" id="spros">Спросить, что она помнит</button></div>
+  </section>
+
+  <!-- Шаг 2. Личный результат -->
+  <section class="shag itog">
+    <div class="slova">
+      <h2>Она не помнит ничего</h2>
+      <p class="lich" id="lich">Ты спросил в первый же день. Мы заметили на 28-й</p>
+      <p>108 108 раз она просила ИИ сделать из записей воспоминание и получала ответ: «Вход не выполнен»</p>
+      <p class="vyvod">Не смотри, сколько записано. Спроси про вчера и послушай, что ответит</p>
+    </div>
+    <div class="ulika">
+      <div class="chisla"><div><b>118 768</b><span>действий записано за всё время</span></div><div class="nol"><b>0</b><span>воспоминаний</span></div></div>
+      <div class="metki" id="metki" role="img" aria-label="">
+        <p class="ty"><span>ты</span></p>
+        <div class="ryad"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="my"><span>мы</span></p>
+      </div>
+    </div>
+    <div class="hod"><a class="kn" href="/ii/" id="vse">Все истории</a></div>
+  </section>
+</main>
+
+<footer class="niz w"><span id="nomer">1 из 2</span><button class="tiho" id="otkuda-kn">Написал ИИ. Откуда числа</button></footer>
+
+<dialog class="otkuda" id="otkuda" aria-labelledby="otkuda-z">
+  <div class="shap"><h2 id="otkuda-z">Откуда числа</h2><button class="kn" data-zakryt>Закрыть</button></div>
+  <ul>
+    <li>Текст написал ИИ. Табло нарисовано для этой страницы, числа в нём из настоящей базы</li>
+    <li>Программа называется claude-mem, она не наша. Обновили её 27 ноября 2026, выключили 24 декабря</li>
+    <li>В базе 118 768 действий, 6 524 запроса и 0 воспоминаний. Весит она 1,65 ГБ</li>
+    <li>До обновления воспоминаний тоже было 0</li>
+    <li>Почему вход не проходил, мы не знаем. У авторов программы есть похожие жалобы</li>
+    <li>Ответ по-английски: Not logged in. Сосчитали его по журналам программы</li>
+    <li>В некоторые дни помощники не работали, поэтому число не растёт</li>
+    <li>Наружу взяты только числа. Что записано в базе, не показываем</li>
+  </ul>
+</dialog>
+
+<script>
+/* ОБЩЕЕ: шаги, окно, счётчик. Счётчику уходят только два события: начал и дошёл до конца */
+const II=(()=>{
+  const id=document.documentElement.dataset.ist,shagi=[...document.querySelectorAll('.shag')],nomer=document.getElementById('nomer'),okno=document.getElementById('otkuda'),bylo={};
+  let n=0;
+  const sobytie=s=>{if(bylo[s])return;bylo[s]=1;try{window.umami&&umami.track(s,{istoriya:id})}catch(_){}};
+  const nachal=()=>sobytie('ii-nachal');
+  const naShag=k=>{n=Math.max(0,Math.min(shagi.length-1,k));shagi.forEach((s,i)=>s.classList.toggle('tut',i===n));nomer.textContent=`${n+1} из ${shagi.length}`;
+    const z=shagi[n].querySelector('h1,h2');z.tabIndex=-1;z.focus({preventScroll:true});scrollTo(0,0);
+    if(n===shagi.length-1)sobytie('ii-konec');document.dispatchEvent(new CustomEvent('ii-shag',{detail:n}))};
+  const dalshe=()=>{nachal();naShag(n+1)};
+  document.querySelectorAll('[data-dalshe]').forEach(b=>b.addEventListener('click',dalshe));
+  document.getElementById('otkuda-kn').addEventListener('click',()=>okno.showModal());
+  okno.addEventListener('click',e=>{if(e.target===okno||e.target.closest('[data-zakryt]'))okno.close()});
+  nomer.textContent=`1 из ${shagi.length}`;
+  return {nachal,dalshe,naShag,skolko:shagi.length};
+})();
+/* СВОЁ: дни с программой. Числа — действия, записанные к концу каждого дня по Москве, 27 ноября – 24 декабря */
+const DNI=[3592,15681,22745,26267,26422,26424,26424,30654,32531,32531,35233,41153,41153,44931,60012,60245,62699,83394,91021,95553,97520,108477,112514,115252,115949,115949,115949,118768];
+const $=x=>document.getElementById(x),chislo=x=>x.toLocaleString('ru-RU'),kletki=[...document.querySelectorAll('#ryad i')];
+const STROKI={7:'Неделя. Всё ещё веришь?',14:'Две недели. Всё ещё веришь?',21:'Три недели. Всё ещё веришь?'};
+let den=1,sprosil=0;
+const risuy=()=>{
+  $('den').textContent='День '+den;
+  $('data').textContent=den<=4?`${26+den} ноября`:`${den-4} декабря`;
+  $('vsego').textContent=chislo(DNI[den-1]);
+  $('za').textContent='за день +'+chislo(DNI[den-1]-(den>1?DNI[den-2]:0));
+  kletki.forEach((k,i)=>k.className=i<den-1?'byl':i===den-1?'seg':'');
+  $('stroka').textContent=STROKI[den]||'';
+  $('knopki').classList.toggle('konec',den===DNI.length);
+};
+/* на телефоне второе касание подряд не должно увести со страницы по кнопке, выросшей под пальцем */
+const itog=()=>{
+  sprosil=performance.now();
+  $('lich').textContent=den===1?'Ты спросил в первый же день. Мы заметили на 28-й':den===DNI.length?'Ты ждал до 28-го дня. Мы тоже':`Ты спросил на ${den}-й день. Мы заметили на 28-й`;
+  const m=$('metki');m.setAttribute('aria-label',`Ты спросил на ${den}-й день из 28, мы заметили на 28-й`);
+  m.querySelectorAll('.ryad i').forEach((k,i)=>k.className=i===27?'my':i===den-1?'seg':i<den?'byl':'');
+  /* подпись стоит над своим днём и не выходит за края ряда */
+  const stav=(s,d)=>{const p=(d-1)/27*100;s.style.left=p+'%';s.style.transform=`translateX(-${p}%)`};
+  stav(m.querySelector('.ty span'),den);stav(m.querySelector('.my span'),28);
+};
+document.addEventListener('ii-shag',e=>{if(e.detail===1)itog()});
+$('sled').addEventListener('click',()=>{if(den>=DNI.length)return;II.nachal();den++;risuy()});
+$('spros').addEventListener('click',II.dalshe);
+$('vse').addEventListener('click',e=>{if(performance.now()-sprosil<400)e.preventDefault()});
+risuy();
+</script>
+</body>
+</html>
