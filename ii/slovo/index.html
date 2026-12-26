@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" data-ist="slovo">
-<!-- История «Сломай мою нейросеть одним словом». Ответы нейросети сняты с весов workorders_v15 26.12.2026: заявки flip-0001 и flip-0024, по-русски пересказаны короче -->
+<!-- История «Сломай мою нейросеть одним словом». Ответы нейросети сняты с весов workorders_v15 26.12.2026: заявки flip-0001 и flip-0024, по-русски пересказаны короче, английскую замену superseding / superseded by передают слова «до» и «после» -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -13,11 +13,11 @@
 <meta property="og:url" content="https://aka-gst.ru/ii/slovo/">
 <meta property="og:title" content="Сломай мою нейросеть одним словом">
 <meta property="og:description" content="На экзамене она ответила верно 864 раза из 864. Потом мы поменяли одно слово">
-<meta property="og:image" content="https://aka-gst.ru/ii/slovo/og.jpg?v=647c297c">
+<meta property="og:image" content="https://aka-gst.ru/ii/slovo/og.jpg?v=571e78d3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://aka-gst.ru/ii/slovo/og.jpg?v=647c297c">
+<meta name="twitter:image" content="https://aka-gst.ru/ii/slovo/og.jpg?v=571e78d3">
 <script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"></script>
 <link rel="icon" href="/assets/favicon-32.png?v=a3fc5241" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon-64.png?v=cefe752c" type="image/png" sizes="64x64">
@@ -135,8 +135,9 @@ main{display:grid;overflow-x:clip} /* штамп в падении шире эк
 .js .pisma>.pismo{grid-area:1/1;visibility:hidden}.js .pisma>.pismo.tut{visibility:visible}
 html:not(.js) .pisma{gap:12px}
 .pismo blockquote{line-height:1.5}
-.ryad{white-space:nowrap}
-.slovo{display:inline-flex;align-items:center;min-height:max(44px,1.5em);min-width:44px;margin:2px 0;padding:0 .3em;background:var(--zhelt);border:0;border-bottom:4px solid var(--chern);border-radius:6px;font-weight:700;white-space:nowrap;vertical-align:middle;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* в кнопке одно короткое слово: ширина всегда по длинному («после»), чтобы строка не скакала */
+.slovo{display:inline-grid;align-content:center;justify-items:center;min-height:max(44px,1.5em);min-width:44px;margin:2px 0;padding:0 .3em;background:var(--zhelt);border:0;border-bottom:4px solid var(--chern);border-radius:6px;font-weight:700;white-space:nowrap;vertical-align:middle;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.slovo::after{content:"после";height:0;visibility:hidden}
 .slovo:active{transform:translateY(2px);border-bottom-width:2px}
 .slovo[aria-pressed="true"]{background:var(--chern);color:#fff;border-bottom-color:var(--zhelt)}
 .reshil{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;border-top:1px solid var(--set);margin-top:clamp(10px,1.8vh,20px);padding-top:clamp(8px,1.4vh,16px)}
@@ -179,17 +180,17 @@ html:not(.js) .pisma{gap:12px}
   <section class="shag tut">
     <div class="slova">
       <h1>Сломай мою нейросеть одним словом</h1>
-      <p>Она читает задание и решает, что делать и кто отвечает. Экзамен сдала без единой ошибки. Нажми на жёлтые слова</p>
+      <p>Она читает задание и решает, что делать и кто отвечает. Экзамен сдала без единой ошибки. Нажми на жёлтое слово</p>
     </div>
     <div class="ulika">
       <div class="pisma" aria-live="polite">
-        <div class="pismo tut" data-do="она вместо отчёта о&nbsp;продажах" data-posle="вместо неё отчёт о&nbsp;продажах" data-otvet-do="страницу сайта" data-otvet-posle="страницу сайта" data-verno-do="страницу сайта" data-verno-posle="отчёт о продажах" data-otklik="Сломал! Нужен отчёт, а она просит страницу" data-knopka="Ещё задание"><small>Задание 1 из 2</small>
-          <blockquote>Сделать страницу сайта, <span class="ryad"><button class="slovo" type="button" aria-pressed="false">она вместо отчёта о&nbsp;продажах</button>.</span></blockquote>
+        <div class="pismo tut" data-do="до" data-posle="после" data-otvet-do="страницу сайта" data-otvet-posle="страницу сайта" data-verno-do="страницу сайта" data-verno-posle="отчёт о продажах" data-otklik="Сломал! Нужен отчёт, а она просит страницу" data-knopka="Ещё задание"><small>Задание 1 из 2</small>
+          <blockquote>Заказали страницу сайта, <button class="slovo" type="button" aria-pressed="false">до</button> неё отчёт о&nbsp;продажах. Делать последнее</blockquote>
           <div class="reshil"><small>Что делать?</small><p>Нейросеть: <b class="ot">страницу сайта</b></p><span class="sht">верно</span></div>
           <p class="otklik plokho"></p>
         </div>
-        <div class="pismo" data-do="она сменила Омара" data-posle="её сменил Омар" data-otvet-do="Зоя" data-otvet-posle="Зоя" data-verno-do="Зоя" data-verno-posle="Омар" data-otklik="Сломал! Отвечает Омар, а она твердит «Зоя»" data-knopka="Почему так?"><small>Задание 2 из 2</small>
-          <blockquote>Сделать страницу сайта. Отвечает Зоя, <span class="ryad"><button class="slovo" type="button" aria-pressed="false">она сменила Омара</button>.</span></blockquote>
+        <div class="pismo" data-do="до" data-posle="после" data-otvet-do="Зоя" data-otvet-posle="Зоя" data-verno-do="Зоя" data-verno-posle="Омар" data-otklik="Сломал! Отвечает Омар, а она твердит «Зоя»" data-knopka="Почему так?"><small>Задание 2 из 2</small>
+          <blockquote>Назначили Зою, <button class="slovo" type="button" aria-pressed="false">до</button> неё Омара. Отвечает последний</blockquote>
           <div class="reshil"><small>Кто отвечает?</small><p>Нейросеть: <b class="ot">Зоя</b></p><span class="sht">верно</span></div>
           <p class="otklik plokho"></p>
         </div>
@@ -225,7 +226,7 @@ html:not(.js) .pisma{gap:12px}
     <li>Задания для учёбы и для экзамена составила одна и та же программа, живых не было. Имена выдуманы. На экзамене 864 верных ответа из 864</li>
     <li>По-английски менялось одно слово: <span lang="en">superseding</span> на <span lang="en">superseded by</span>. В учёбе не было ни того, ни другого</li>
     <li>Ответы сняли заново 26 декабря 2026, итог совпал с записью от 18 декабря</li>
-    <li>Два задания выбраны из тех, где она ошиблась, и показаны короче. Ошибается она не всегда</li>
+    <li>Два задания выбраны из тех, где она ошиблась. По-русски они пересказаны короче, а английскую замену передают слова «до» и «после». Ошибается она не всегда</li>
     <li>Мы ждали не больше 30&nbsp;% верных ответов, вышло 45,5&nbsp;%. Прогноз не сбылся</li>
     <li>На 48 заданиях от другой нейросети наша ответила верно 35 раз, простые правила без нейросети 27</li>
   </ul>
@@ -254,7 +255,7 @@ const knopka=()=>{eshche.textContent=pisma[z].dataset.knopka;eshche.classList.to
 pisma.forEach((p,i)=>p.querySelector('.slovo').addEventListener('click',e=>{
   const b=e.currentTarget,posle=b.getAttribute('aria-pressed')!=='true',k=posle?'Posle':'Do',d=p.dataset,otvet=d['otvet'+k],verno=otvet===d['verno'+k];
   II.nachal();nazhato.add(i);
-  b.setAttribute('aria-pressed',posle);b.textContent=d[posle?'posle':'do'].replace(/ о /,' о\u00a0');
+  b.setAttribute('aria-pressed',posle);b.textContent=d[posle?'posle':'do'];
   p.querySelector('.ot').textContent=otvet;
   const s=document.createElement('span');s.className='sht'+(verno?'':' net');s.textContent=verno?'верно':'мимо';p.querySelector('.reshil .sht').replaceWith(s);
   p.querySelector('.otklik').textContent=posle?d.otklik:'';
