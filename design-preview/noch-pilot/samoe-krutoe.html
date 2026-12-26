@@ -46,7 +46,6 @@ const MOM = [
   {v:K+'fight',    c:'#ff4fa8', igra:'FIGHT BODY',  u:'/fight-body/',  f:'Груша бьёт в ответ\u00a0— прямо в лицо'},
   {v:'/assets/clips/clip-arena-muh', c:'#c46bff', igra:'МУХА',        u:'/muha/',        f:'Воздушные бои с мухами'},
   {v:K+'tehno',    c:'#5dff6a', igra:'ТЕХНОМАГИЯ',  u:'/technomagic/', f:'Молния в воду\u00a0— цепью по всем врагам'},
-  {v:K+'voidwing', c:'#7fb8ff', igra:'VOIDWING',    u:'/voidwing/',    f:'Догнал пирата\u00a0— огонь'},
 ];
 const F=[f0,f1], L=document.getElementById('lenta'), T=document.getElementById('tekst'); let tek=-1, sloy=0, avto=true, tA;
 MOM.forEach((m,i)=>{ const b=document.createElement('button'); b.className='mom'; b.style.setProperty('--c',m.c); b.style.backgroundImage=`url(${m.v}.jpg)`; b.setAttribute('aria-label',m.igra+': '+m.f.replace(/\u00a0/g,' '));

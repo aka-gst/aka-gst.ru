@@ -107,8 +107,8 @@ const ps5 = ['muha-avatar.png', 'komnata.webp'];
 // Шарики и тетрис берут кадр из vse-media и петлю из assets/clips — своих копий в ps5-media нет.
 for (const x of IGRY.filter((i) => !['neon-lines', 'tetcolor'].includes(i))) { ps5.push(`ik-${x}.jpg`); if (x !== 'muha') ps5.push(`${x}.mp4`, `${x}.jpg`); }
 const MOM = [...k.matchAll(/\{v:K\+'([a-z]+)'/g)].map((m) => m[1]);
-// Момент Мухи — ролик арены из assets/clips (прямой адрес), остальные шесть лежат в krutoe-media.
-if (MOM.length !== 6) throw new Error(`ps5-glavnaya: моментов ${MOM.length}, ждали 6`);
+// Момент Мухи — ролик арены из assets/clips (прямой адрес), остальные пять лежат в krutoe-media.
+if (MOM.length !== 5) throw new Error(`ps5-glavnaya: моментов ${MOM.length}, ждали 5`);
 const krut = MOM.flatMap((x) => [`${x}.mp4`, `${x}.jpg`]);
 for (const [dir, files] of [['ps5-media', ps5], ['krutoe-media', krut]]) {
   mkdirSync(path.join(root, dir), { recursive: true });
