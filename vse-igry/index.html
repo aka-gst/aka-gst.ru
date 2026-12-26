@@ -59,6 +59,7 @@
     .txt b, .big .txt b { font-size:min(10.5px,2.5vw); }
     .txt .o { display:none; } .txt .j { display:block; margin-top:1px; font-size:11px; line-height:1.2; color:#dcdae6; text-shadow:0 1px 4px #000; }
     .pl[data-k=muha] .txt { left:12px; right:12px; bottom:8px; } .pl[data-k=muha] .txt b { font-size:22px; }
+    .pl[data-k=muha] :is(img.kadr,video) { object-position:50% 100%; } /* значки режимов закрывают низ: мухи поднять выше */
     .pl:is([data-k=muha],[data-k=pulse]) .o { display:block; font-size:12px; color:#fff; } .pl:is([data-k=muha],[data-k=pulse]) .j { display:none; }
     .pl[data-k=pulse] .txt b { font-size:13px; }
     .vnutri, .big .vnutri { display:grid; grid-template-columns:repeat(2,max-content); gap:5px; margin-top:6px; } .vnutri a { min-height:44px; }
@@ -86,7 +87,7 @@
   /* на узком окне длинное название переносится, а не обрезается; подсказка про мух ложится поверх приписки */
   @media (max-width:999px) { .txt b { white-space:normal; } }
   @media (max-width:999px), (max-height:500px) { .muhi::after { bottom:0; } }
-  .pl[data-k=muha] :is(img.kadr,video) { object-position:72% 50%; }
+  @media (min-width:600px), (max-height:500px) { .pl[data-k=muha] :is(img.kadr,video) { object-position:72% 50%; } }
   /* планшет стоя: в узкой плитке длинная строка обрезалась бы — стоит одно-два слова */
   @media (min-width:600px) and (max-width:999px) and (min-height:501px) { .pl:not(.big,[data-k=pulse]) .o { display:none; } .pl:not(.big,[data-k=pulse]) .j { display:block; margin-top:2px; font-size:13px; line-height:1.25; color:#dcdae6; text-shadow:0 1px 4px #000; } }
   @media (prefers-reduced-motion:reduce) { .pl, .pl :is(img.kadr,video) { transition:none; } .pl.zhiv img.kadr { transform:none; } }
