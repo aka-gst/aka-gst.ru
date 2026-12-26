@@ -127,10 +127,16 @@ main{display:grid;overflow-x:clip} /* штамп в падении шире эк
   .stavka output{font-size:44px}.chisla b{font-size:58px}
   .otkuda{padding:8px 18px;font-size:15px;line-height:1.26}.otkuda h2{font-size:26px}.otkuda ul{margin-top:2px}.otkuda li{padding:3px 0}
 }
+/* без скрипта: кнопки действий не работают, поэтому их нет (кнопки со словами самой истории остаются текстом), а «Откуда числа» лежит прямо под историей */
+html:not(.js) .hod button,html:not(.js) #putat,html:not(.js) #igrat,html:not(.js) .stavka input,html:not(.js) #otkuda-kn,html:not(.js) .otkuda .shap button{display:none}
+html:not(.js) .shag button{pointer-events:none}
+html:not(.js) dialog.otkuda{display:block;position:static;margin:24px auto;max-height:none}
 /* конец ОБЩЕГО */
 
 /* СВОЁ: стили этой истории */
 #nomer{visibility:hidden}
+html:not(.js) .shag .slovo{display:inline;background:none;border:0;min-width:0;min-height:0;margin:0;padding:0;font-weight:inherit}
+html:not(.js) .slovo::after{content:none}
 .pisma{display:grid}
 .js .pisma>.pismo{grid-area:1/1;visibility:hidden}.js .pisma>.pismo.tut{visibility:visible}
 html:not(.js) .pisma{gap:12px}
@@ -264,9 +270,9 @@ pisma.forEach((p,i)=>p.querySelector('.slovo').addEventListener('click',e=>{
 /* на телефоне кнопка следующего шага встаёт под тот же палец: первые 0,4 с ссылку не слушаем, чтобы двойное касание не увело со страницы */
 let s0=0;
 document.querySelector('.shag:last-of-type .hod a').addEventListener('click',e=>{if(performance.now()-s0<400)e.preventDefault()});
-eshche.addEventListener('click',()=>{
+eshche.addEventListener('click',e=>{
   if(!nazhato.has(z))return;
-  if(z<pisma.length-1){z++;pisma.forEach((p,j)=>p.classList.toggle('tut',j===z));knopka();return}
+  if(z<pisma.length-1){z++;pisma.forEach((p,j)=>p.classList.toggle('tut',j===z));knopka();if(e.detail===0)pisma[z].querySelector('.slovo').focus();return}   // с клавиатуры: кнопка спряталась, фокус на новое слово
   s0=performance.now();II.dalshe();
 });
 </script>
