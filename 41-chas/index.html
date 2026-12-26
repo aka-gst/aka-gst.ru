@@ -178,6 +178,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 /* узко и низко */
+@media (max-width:720px) and (max-height:520px){.geroy{height:auto;max-height:none}.geroy .pole{min-height:120px}}
 @media (max-width:1000px){
   .utra{gap:18px}.mery{grid-template-columns:repeat(2,auto)}
 }
@@ -533,6 +534,13 @@ footer a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
     pods.style.left=Math.max(0,Math.min(r.width-w,e.clientX-r.left-w/2))+'px';
     const y=e.clientY-r.top-h-14;pods.style.top=(y<0?e.clientY-r.top+18:y)+'px';pods.classList.add('vid')};
   pole.addEventListener('pointermove',pokaz);pole.addEventListener('pointerdown',pokaz);pole.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')pods.classList.remove('vid')});
+  // мимо ленты и Escape закрывают подсказку; с клавиатуры полосы листаются стрелками
+  const skryt=()=>pods.classList.remove('vid'),polosy=[...pole.querySelectorAll('.p')];let k=-1;
+  document.addEventListener('pointerdown',e=>{if(!pole.contains(e.target))skryt()});
+  pole.tabIndex=0;pole.setAttribute('role','group');pole.setAttribute('aria-label',pole.closest('figure').getAttribute('aria-label'));
+  pole.addEventListener('blur',skryt);
+  pole.addEventListener('keydown',e=>{if(e.key==='Escape'){skryt();return}const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!s)return;e.preventDefault();
+    k=Math.max(0,Math.min(polosy.length-1,k+s));const p=polosy[k],r=p.getBoundingClientRect();pokaz({target:p,clientX:r.x+r.width/2,clientY:r.y+r.height/2,pointerType:'mouse'})});
   const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('igr',e.isIntersecting)),{threshold:.2});
   document.querySelectorAll('.sc').forEach(n=>io.observe(n));
 })();

@@ -126,6 +126,10 @@ main{display:grid;overflow-x:clip} /* штамп в падении шире эк
   .stavka output{font-size:44px}.chisla b{font-size:58px}
   .otkuda{padding:8px 18px;font-size:15px;line-height:1.26}.otkuda h2{font-size:26px}.otkuda ul{margin-top:2px}.otkuda li{padding:3px 0}
 }
+/* без скрипта: кнопки действий не работают, поэтому их нет (кнопки со словами самой истории остаются текстом), а «Откуда числа» лежит прямо под историей */
+html:not(.js) .hod button,html:not(.js) #putat,html:not(.js) #igrat,html:not(.js) .stavka input,html:not(.js) #otkuda-kn,html:not(.js) .otkuda .shap button{display:none}
+html:not(.js) .shag button{pointer-events:none}
+html:not(.js) dialog.otkuda{display:block;position:static;margin:24px auto;max-height:none}
 /* конец ОБЩЕГО */
 
 /* СВОЁ: стили этой истории */
