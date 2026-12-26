@@ -103,7 +103,7 @@ writeFileSync(path.join(root, 'samoe-krutoe', 'index.html'), boevaya(k, 'samoe-k
 // VOIDWING в списке нет (Сергей 24.12): игра сырая.
 const IGRY = [...(g.match(/const RYAD=\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
 if (IGRY.length !== 13) throw new Error(`ps5-glavnaya: игр ${IGRY.length}, ждали 13`);
-const ps5 = ['muha-avatar.png', 'komnata.webp'];
+const ps5 = ['muha-avatar.png', 'komnata.webp', 'muha-fon.jpg'];
 // Шарики и тетрис берут кадр из vse-media и петлю из assets/clips — своих копий в ps5-media нет.
 for (const x of IGRY.filter((i) => !['neon-lines', 'tetcolor'].includes(i))) { ps5.push(`ik-${x}.jpg`); if (x !== 'muha') ps5.push(`${x}.mp4`, `${x}.jpg`); }
 const MOM = [...k.matchAll(/\{v:K\+'([a-z]+)'/g)].map((m) => m[1]);

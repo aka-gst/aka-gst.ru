@@ -78,7 +78,7 @@
   .vnutri svg { width:18px; height:18px; fill:currentColor; flex:none; }
   .muhi { position:relative; display:inline-flex; align-items:center; gap:8px; margin:0 0 16px; padding:5px 14px 5px 5px; border-radius:24px; background:#000b; font:700 14px/1.2 system-ui; cursor:help; }
   .muhi img { width:32px; height:32px; }
-  .muhi::after { content:attr(data-pod); position:absolute; left:0; bottom:calc(100% + 8px); width:max-content; max-width:min(300px,80vw); padding:8px 12px; border-radius:10px; background:#fff; color:#000; font:600 13px/1.3 system-ui; opacity:0; visibility:hidden; pointer-events:none; }
+  .muhi::after { content:attr(data-pod); position:absolute; left:0; top:0; bottom:0; display:flex; align-items:center; box-sizing:border-box; width:max-content; min-width:100%; max-width:min(320px,86vw); padding:0 14px; border-radius:24px; background:#fff; color:#000; font:600 13px/1.3 system-ui; opacity:0; visibility:hidden; pointer-events:none; }
   .muhi:hover::after, .muhi:focus::after { opacity:1; visibility:visible; }
   #dop:empty { display:none; }
   /* «Все игры»: вместо пустоты справа от заголовка — сами игры, которых нет в ряду */
@@ -99,8 +99,6 @@
   @media (max-height:500px) { #polka { left:300px; right:28px; top:106px; bottom:calc(var(--ryad) + 10px); gap:6px; } #polka b { padding:10px 6px 4px; font-size:10px; } body[data-vse] #geroy { max-width:240px; } .vnutri { gap:4px; margin-bottom:8px; } .vnutri a { min-height:34px; padding:0 8px; gap:5px; font-size:11px; } .muhi { margin-bottom:8px; font-size:12px; } .muhi img { width:24px; height:24px; } }
   @media (max-width:700px) and (min-height:501px) { .vnutri { gap:6px; margin-bottom:12px; } .vnutri a { min-height:44px; padding:0 12px; font-size:13px; } .muhi { margin-bottom:12px; } }
   @media (prefers-reduced-motion:reduce) { #polka a, #polka img { transition:none; } #polka a:hover img { transform:none; } }
-  /* ролик арены: верхняя строка счёта игры уезжает за край */
-  .fon.bez-scheta { transform-origin:50% 100%; transform:scale(1.16); }
   /* «Работа»: кадр кейса — только тёмное размытое пятно, чтобы надписи скрина не спорили с названием */
   /* «Работа»: петля кейса — экраном справа в полную яркость (скрины интерфейсов тёмные: Y 20–50 из 255, затемнять нельзя) */
   #ekran { position:fixed; z-index:1; right:4vw; top:96px; width:min(46vw, calc((100vh - var(--ryad) - 190px) * 16 / 9)); aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#05050a; box-shadow:0 30px 80px #000c, 0 0 0 1px #fff3, 0 0 0 4px color-mix(in srgb, var(--c) 45%, transparent); }
@@ -276,7 +274,7 @@ const SERGEY=[
 ];
 const RAZ=[
   {id:'sergey', t:OBO.vkladka, bezChisla:true, sp:SERGEY},
-  {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Тут те, что не влезли в ряд. Нажми и играй',u:'vse-igry.html',kn:'ОТКРЫТЬ',tile:'',v:'',po:'',polkaIgr:true}, sp:IGRY.map(g=>({k:g.k,t:g.t,c:g.c,g:g.g,muhi:g.muhi,u:ssylka(g.u),kn:'▶ ИГРАТЬ',...(g.k==='muha'?{tile:P+'ik-muha.jpg',v:MUHA_ROLIK,po:KL+'clip-arena-muh.jpg'}:g.k==='neon-lines'||g.k==='tetcolor'?{tk:g.tk,tile:VM+g.k+'.webp',v:g.v,po:VM+g.k+'.webp'}:{tile:P+'ik-'+g.k+'.jpg',v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
+  {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Тут те, что не влезли в ряд. Нажми и играй',u:'vse-igry.html',kn:'ОТКРЫТЬ',tile:'',v:'',po:'',polkaIgr:true}, sp:IGRY.map(g=>({k:g.k,t:g.t,c:g.c,g:g.g,muhi:g.muhi,u:ssylka(g.u),kn:'▶ ИГРАТЬ',...(g.k==='muha'?{tile:P+'ik-muha.jpg',v:'',po:P+'muha-fon.jpg'}:g.k==='neon-lines'||g.k==='tetcolor'?{tk:g.tk,tile:VM+g.k+'.webp',v:g.v,po:VM+g.k+'.webp'}:{tile:P+'ik-'+g.k+'.jpg',v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
   {id:'rabota', t:'Работа', nn:RABOTA.length, sp:[...RABOTA].sort((a,b)=>POLKI.indexOf(a.gr)-POLKI.indexOf(b.gr)).map((r,i,m)=>({t:r.t,c:r.c,g:r.d,u:ssylka(r.u),kn:r.kn.toUpperCase(),napisat:r.nap?r.t:'',tile:KADR(r),v:'',po:KADR(r),fon:true,polka:i===0||m[i-1].gr!==r.gr?r.gr:'',ev:r.v?RCLIP(r.v):'',epo:KADR(r),tm:1}))},
   {id:'rasskazy', t:'Рассказы', vse:{t:'Все рассказы',c:'#ffffff',g:'Все рассказы и сборники — оглавлением',u:ssylka('/stories.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, nn:RASSKAZY.length, sp:SBORNIKI.map((s,i)=>({t:s.t,c:CV[i%CV.length],g:'Сборник рассказов · '+s.y+' · '+s.n+' рассказов',u:A+'/stories.html#'+s.k,kn:'ЧИТАТЬ',tile:OBLK(s.k),v:'',po:OBLK(s.k),obl:true}))},
 ];
@@ -300,7 +298,11 @@ function polka(g){ POLKA.hidden=!g.polkaIgr; document.body.toggleAttribute('data
 function ozhivit(e){ const a=e.target.closest('a'); if(!a) return; stopAvto(); if(RV.parentNode===a) return; const x=POLKA_IGRY.find(y=>y.k===a.dataset.k); RV.pause(); RV.remove(); if(!x.v||TIHO.matches) return; RV.src=x.v; a.querySelector('img').after(RV); RV.play().catch(()=>{}); }
 ['pointerover','pointerdown','focusin'].forEach(n=>POLKA.addEventListener(n,ozhivit));
 POLKA.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){ RV.pause(); RV.remove(); } });
-function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!(g.obl||g.fon)); v.classList.toggle('bez-scheta',g.k==='muha'); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
+const UZKO=matchMedia('(max-width:700px) and (min-height:501px)');
+UZKO.addEventListener('change',()=>{ const g=SP[tek]; if(g&&g.k==='muha') zagruzit(F[1-sloy],g); });
+function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!(g.obl||g.fon)); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
+  // Муха — неподвижный кадр боя: на телефоне стоя тот же, что на плитке «Всех игр», сдвинут мухой в свободное место
+  const uzko=g.k==='muha'&&UZKO.matches; if(uzko) v.poster=VM+'muha.webp'; v.style.objectPosition=g.k==='muha'?(uzko?'75% 50%':'50% 100%'):'';
   if(!g.v){ if(v.getAttribute('src')){ v.removeAttribute('src'); v.load(); } return; } if(!v.src.endsWith(g.v)){ v.src=g.v; v.load(); } }
 function vybrat(i, sam){
   clearTimeout(tNavel); i=(i+SP.length)%SP.length; if(i===tek) return; tek=i; const g=SP[i];

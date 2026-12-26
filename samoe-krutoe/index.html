@@ -59,18 +59,22 @@ const MOM = [
   {v:K+'pauk',     c:'#ff4a4a', igra:'ПАУК',        u:'/pauk/',        f:'На тросе над Невским'},
   {v:K+'qq',       c:'#3dff8a', igra:'QUEQUEST',    u:'/quequest/',    f:'Написал строку\u00a0— склад работает сам'},
   {v:K+'fight',    c:'#ff4fa8', igra:'FIGHT BODY',  u:'/fight-body/',  f:'Груша бьёт в ответ\u00a0— прямо в лицо'},
-  {v:'/assets/clips/clip-arena-muh', c:'#c46bff', igra:'МУХА',        u:'/muha/',        f:'Воздушные бои с мухами'},
+  {v:'/assets/clips/clip-arena-muh', c:'#c46bff', igra:'МУХА',        u:'/muha/arena/',  f:'Воздушные бои с мухами', p:'/vse-media/muha.webp', shir:'/ps5-media/muha-fon.jpg'},
   {v:K+'tehno',    c:'#5dff6a', igra:'ТЕХНОМАГИЯ',  u:'/technomagic/', f:'Молния в воду\u00a0— цепью по всем врагам'},
 ];
 const F=[f0,f1], L=document.getElementById('lenta'), T=document.getElementById('tekst'); let tek=-1, sloy=0, avto=true, tA;
-MOM.forEach((m,i)=>{ const b=document.createElement('button'); b.className='mom'; b.style.setProperty('--c',m.c); b.style.backgroundImage=`url(${m.v}.jpg)`; b.setAttribute('aria-label',m.igra+': '+m.f.replace(/\u00a0/g,' '));
+MOM.forEach((m,i)=>{ const b=document.createElement('button'); b.className='mom'; b.style.setProperty('--c',m.c); b.style.backgroundImage=`url(${m.p||m.v+'.jpg'})`; b.setAttribute('aria-label',m.igra+': '+m.f.replace(/\u00a0/g,' '));
   b.innerHTML=`<span>${m.igra}</span>`; b.onclick=()=>{ if(i===tek && matchMedia('(hover:none)').matches) location.href=A+m.u; else { stop(); vybrat(i); } };
   b.onpointerenter=e=>{ if(e.pointerType==='mouse' && i!==tek && !b.querySelector('video')){ b.insertAdjacentHTML('afterbegin',`<video muted loop playsinline autoplay src="${m.v}.mp4"></video>`); } };
   b.onpointerleave=()=>{ const v=b.querySelector('video'); if(v) v.remove(); };
   L.appendChild(b); });
 const K2=[...L.children];
 function vybrat(i){ i=(i+MOM.length)%MOM.length; if(i===tek) return; tek=i; const m=MOM[i];
-  const nov=F[1-sloy], star=F[sloy]; nov.poster=m.v+'.jpg'; nov.src=m.v+'.mp4'; nov.play().catch(()=>{}); nov.classList.add('vidim'); star.classList.remove('vidim'); sloy=1-sloy; setTimeout(()=>{ if(!star.classList.contains('vidim')) star.pause(); },450);
+  const nov=F[1-sloy], star=F[sloy]; const uzko=matchMedia('(max-width:700px) and (min-height:501px)').matches, pusk=()=>{ nov.src=m.v+'.mp4'; nov.play().catch(()=>{}); };
+  nov.poster=m.p?(uzko?m.p:m.shir):m.v+'.jpg'; nov.style.objectPosition=m.p?(uzko?'75% 50%':'50% 100%'):'';
+  // свой кадр (m.p): он виден первым, ролик вступает позже; на телефоне стоя остаётся кадр — ролик с этим сдвигом не совпадает
+  if(m.p){ nov.removeAttribute('src'); nov.load(); if(!uzko) setTimeout(()=>{ if(tek===i && nov.classList.contains('vidim')) pusk(); },2500); } else pusk();
+  nov.classList.add('vidim'); star.classList.remove('vidim'); sloy=1-sloy; setTimeout(()=>{ if(!star.classList.contains('vidim')) star.pause(); },450);
   K2[i].querySelector('video')?.remove(); K2.forEach((b,j)=>{ b.classList.toggle('akt',j===i); b.setAttribute('aria-current',j===i); }); if(L.scrollWidth>L.clientWidth) K2[i].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   document.documentElement.style.setProperty('--c',m.c); T.classList.remove('smena'); void T.offsetWidth; T.classList.add('smena');
   T.querySelector('.metka').textContent=m.igra; T.querySelector('h1').textContent=m.f; T.querySelector('.kn').href=A+m.u; }
