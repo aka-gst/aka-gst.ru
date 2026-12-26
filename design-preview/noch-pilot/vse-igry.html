@@ -26,10 +26,13 @@
   .idet:focus-visible { outline:none; }
   .txt { position:absolute; z-index:1; left:10px; right:8px; bottom:7px; pointer-events:none; }
   .txt b { display:block; font:800 clamp(13px,1.15vw,17px)/1.15 system-ui; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 6px #000; }
-  .txt > span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:2px; font-size:clamp(11.5px,.9vw,14px); line-height:1.25; color:#dcdae6; text-shadow:0 1px 4px #000; }
+  .txt .o { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:2px; font-size:clamp(11.5px,.9vw,14px); line-height:1.25; color:#dcdae6; text-shadow:0 1px 4px #000; }
   .big .txt { left:16px; right:16px; bottom:14px; }
   .big .txt b { font-size:clamp(20px,2.2vw,34px); }
-  .big .txt > span { font-size:clamp(13px,1.2vw,18px); }
+  .big .txt .o { font-size:clamp(13px,1.2vw,18px); }
+  .txt .j { display:none; }
+  /* у Мухи внизу кадра светлое небо и вода — тень гуще, чтобы строка читалась */
+  .pl[data-k=muha]::after { background:linear-gradient(#0000 30%, #000c 62%, #000e); }
   .pl:is(:hover,:focus-within) { box-shadow:0 0 0 2px #fff, 0 0 0 5px var(--c), 0 0 30px 6px color-mix(in srgb, var(--c) 55%, transparent); z-index:1; }
   .pl.zhiv img.kadr, .pl.zhiv video { transform:scale(1.07); }
   .pl.skoro { opacity:.55; }
@@ -38,35 +41,54 @@
   .metka { position:absolute; z-index:1; top:8px; right:8px; font:700 12px/1 system-ui; padding:4px 8px; border-radius:8px; background:#000b; color:#ddd; }
   /* значки режимов внутри Мухи: над строкой, поверх ссылки на саму Муху */
   .vnutri { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; pointer-events:auto; position:relative; z-index:3; }
-  .vnutri a { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 9px; border-radius:18px; background:#000c; color:#fff; box-shadow:inset 0 0 0 1px #fff5; font:700 12.5px/1 system-ui; text-decoration:none; }
+  .vnutri a { display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:0 8px; border-radius:18px; background:#000c; color:#fff; box-shadow:inset 0 0 0 1px #fff5; font:700 12px/1 system-ui; text-decoration:none; }
   .vnutri a:hover, .vnutri a:focus-visible { background:#fff; color:#000; outline:none; }
   .vnutri svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .pl .txt.s-fishkami { z-index:3; }
-  .muhi { position:relative; z-index:3; display:inline-flex; align-items:center; gap:6px; margin-top:4px; pointer-events:auto; font:700 clamp(11px,.85vw,13px)/1.2 system-ui; cursor:help; }
+  .muhi { z-index:3; display:inline-flex; align-items:center; gap:6px; margin-top:4px; pointer-events:auto; font:700 clamp(11px,.85vw,13px)/1.2 system-ui; cursor:help; }
   .txt .muhi { display:inline-flex; }
   .muhi img { width:22px; height:22px; flex:none; }
-  .muhi::after { content:attr(data-pod); position:absolute; left:0; bottom:calc(100% + 6px); width:max-content; max-width:190px; padding:7px 10px; border-radius:9px; background:#fff; color:#000; text-shadow:none; font:600 12px/1.3 system-ui; opacity:0; visibility:hidden; pointer-events:none; }
+  .muhi::after { content:attr(data-pod); position:absolute; left:0; bottom:26px; box-sizing:border-box; width:max-content; max-width:100%; padding:7px 10px; border-radius:9px; background:#fff; color:#000; text-shadow:none; font:600 12px/1.3 system-ui; opacity:0; visibility:hidden; pointer-events:none; }
   .muhi:hover::after, .muhi:focus::after { opacity:1; visibility:visible; }
-  .pl:has(.muhi) { overflow:hidden; }
   @media (min-width:1000px) and (min-height:501px) { .pl[data-k=muha] { grid-column:1 / span 2; grid-row:1 / span 2; } .pl[data-k=qq] { grid-column:5 / span 2; grid-row:3 / span 2; } }
-  @media (max-width:999px) and (min-height:501px) {
-    html, body { overflow:visible; height:auto; } body { min-height:100%; }
-    #setka { flex:none; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:none; grid-auto-rows:calc((100vw - 40px) / 3 * .66); }
-  }
+  /* телефон стоя: все 24 на одном экране — 4×8: Муха во всю ширину, Pulse Arena двойная (32 клетки без дыр) */
   @media (max-width:599px) and (min-height:501px) {
-    #setka { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:calc((100vw - 32px) / 2 * .68); }
-    .big .vnutri { gap:5px; } .vnutri a { min-height:44px; }
+    header { padding:6px 8px; } #setka { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(8,minmax(0,1fr)); gap:5px; padding:0 8px 8px; }
+    .pl[data-k=qq] { grid-column:auto; grid-row:auto; } .pl[data-k=muha] { grid-column:span 4; } .pl[data-k=pulse] { grid-column:span 2; }
+    .txt, .big .txt { left:6px; right:4px; bottom:5px; }
+    .txt b, .big .txt b { font-size:min(10.5px,2.5vw); }
+    .txt .o { display:none; } .txt .j { display:block; margin-top:1px; font-size:11px; line-height:1.2; color:#dcdae6; text-shadow:0 1px 4px #000; }
+    .pl[data-k=muha] .txt { left:12px; right:12px; bottom:8px; } .pl[data-k=muha] .txt b { font-size:22px; }
+    .pl:is([data-k=muha],[data-k=pulse]) .o { display:block; font-size:12px; color:#fff; } .pl:is([data-k=muha],[data-k=pulse]) .j { display:none; }
+    .pl[data-k=pulse] .txt b { font-size:13px; }
+    .vnutri, .big .vnutri { display:grid; grid-template-columns:repeat(2,max-content); gap:5px; margin-top:6px; } .vnutri a { min-height:44px; }
+  }
+  /* невысокий телефон (360×640): Муха ниже — значки плотнее, подсказка про мух ложится поверх приписки */
+  @media (max-width:599px) and (min-height:501px) and (max-height:700px) {
+    .pl[data-k=muha] .txt b { font-size:17px; } .vnutri, .big .vnutri { margin-top:4px; gap:4px; } .vnutri a { min-height:40px; }
   }
   @media (min-width:1000px) and (max-height:800px) and (min-height:501px) { .big .vnutri { margin-top:6px; } }
   @media (min-width:1000px) and (max-width:1300px) and (min-height:501px) { .vnutri a { padding:0 8px; gap:5px; font-size:11.5px; min-height:32px; } .vnutri svg { width:14px; height:14px; } }
-  /* телефон лёжа: все 24 на одном экране, крупных нет */
+  /* телефон лёжа: все 24 на одном экране — 7×4: Муха 2×2, Pulse Arena двойная (28 клеток без дыр) */
   @media (max-height:500px) {
     header { padding:3px 10px; } h1 { font-size:20px; } .nav { min-height:40px; }
-    #setka { grid-template-rows:repeat(4,minmax(0,1fr)); gap:5px; padding:0 8px 6px; }
-    .pl.big { grid-column:auto; grid-row:auto; }
-    .txt, .big .txt { left:7px; right:6px; bottom:4px; } .txt b, .big .txt b { font-size:11.5px; } .txt > span, .vnutri { display:none; }
-    .muhi { display:none; } .txt .muhi { display:none; }
+    #setka { grid-template-columns:repeat(7,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:5px; padding:0 8px 6px; }
+    .pl[data-k=qq] { grid-column:auto; grid-row:auto; } .pl[data-k=pulse] { grid-column:span 2; }
+    .txt, .big .txt { left:6px; right:4px; bottom:3px; } .txt b, .big .txt b { font-size:min(11px,1.35vw); }
+    .txt .o { display:none; } .txt .j { display:block; font-size:10.5px; line-height:1.2; color:#dcdae6; text-shadow:0 1px 4px #000; white-space:nowrap; overflow:hidden; }
+    .pl:is([data-k=muha],[data-k=pulse]) .o { display:block; margin:0; font-size:11px; line-height:1.2; color:#fff; } .pl:is([data-k=muha],[data-k=pulse]) .j { display:none; }
+    .pl[data-k=muha] .txt b { font-size:15px; }
+    .vnutri, .big .vnutri { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin-top:4px; }
+    .vnutri a { min-height:36px; padding:0 5px; gap:3px; font-size:10.5px; line-height:1.05; } .vnutri svg { width:13px; height:13px; }
+    .muhi { margin-top:1px; font-size:11px; } .muhi img { width:18px; height:18px; }
   }
+  @media (max-height:500px) and (max-width:700px) { .vnutri a { padding:0 3px; font-size:9.5px; } .vnutri svg { width:11px; height:11px; } .muhi { font-size:10px; } }
+  /* на узком окне длинное название переносится, а не обрезается; подсказка про мух ложится поверх приписки */
+  @media (max-width:999px) { .txt b { white-space:normal; } }
+  @media (max-width:999px), (max-height:500px) { .muhi::after { bottom:0; } }
+  .pl[data-k=muha] :is(img.kadr,video) { object-position:72% 50%; }
+  /* планшет стоя: в узкой плитке длинная строка обрезалась бы — стоит одно-два слова */
+  @media (min-width:600px) and (max-width:999px) and (min-height:501px) { .pl:not(.big,[data-k=pulse]) .o { display:none; } .pl:not(.big,[data-k=pulse]) .j { display:block; margin-top:2px; font-size:13px; line-height:1.25; color:#dcdae6; text-shadow:0 1px 4px #000; } }
   @media (prefers-reduced-motion:reduce) { .pl, .pl :is(img.kadr,video) { transition:none; } .pl.zhiv img.kadr { transform:none; } }
 </style>
 </head>
@@ -80,7 +102,7 @@ document.getElementById('n').textContent=SPISOK.length;
 setka.innerHTML=SPISOK.map(g=>`<div class="pl${BIG.includes(g.k)?' big':''}${g.u?'':' skoro'}" data-k="${g.k}" style="--c:${g.c}">`
   +`<img class="kadr" src="${VM+g.k}.webp" alt="" loading="lazy" width="960" height="600">`
   +(g.u?`<a class="idet" href="${g.u}" aria-label="${g.t}: ${g.s}"></a>`:'<span class="metka">скоро</span>')
-  +`<div class="txt${g.k==='muha'||g.muhi?' s-fishkami':''}"><b>${g.t}</b><span>${g.s}</span>${g.k==='muha'?fishki():''}${g.muhi?PRIPISKA_MUH:''}</div></div>`).join('');
+  +`<div class="txt${g.k==='muha'||g.muhi?' s-fishkami':''}"><b>${g.t}</b><span class="o">${g.s}</span><span class="j">${g.j||''}</span>${g.k==='muha'?fishki():''}${g.muhi?PRIPISKA_MUH:''}</div></div>`).join('');
 // Оживает одна плитка: под мышью, под пальцем или в фокусе. Ролик на страницу один — переезжает; нет ролика — мягкий наезд.
 const RV=Object.assign(document.createElement('video'),{muted:true,loop:true,playsInline:true});
 let zhiv=null;
@@ -88,6 +110,12 @@ function ozhivit(pl){ if(pl===zhiv) return; zhiv?.classList.remove('zhiv'); RV.p
   pl.classList.add('zhiv'); const g=SPISOK.find(x=>x.k===pl.dataset.k); if(!g.v) return; RV.src=g.v; pl.querySelector('img.kadr').after(RV); RV.play().catch(()=>{}); }
 ['pointerover','pointerdown','focusin'].forEach(n=>setka.addEventListener(n,e=>{ const pl=e.target.closest('.pl'); if(pl) ozhivit(pl); }));
 setka.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') ozhivit(null); });
+// Приписка про мух: пальцем первое касание показывает подсказку, второе открывает игру; мышью открывает сразу — подсказка уже под курсором.
+let srazu=false;
+const vIgru=el=>el.closest('.pl').querySelector('a.idet').click();
+setka.addEventListener('pointerdown',e=>{ const el=e.target.closest('.muhi'); if(el) srazu=e.pointerType==='mouse'||document.activeElement===el; });
+setka.addEventListener('click',e=>{ const el=e.target.closest('.muhi'); if(!el) return; if(srazu) vIgru(el); else el.focus(); srazu=false; });
+setka.addEventListener('keydown',e=>{ const el=e.target.closest('.muhi'); if(el&&e.key==='Enter') vIgru(el); });
 </script>
 </body>
 </html>
