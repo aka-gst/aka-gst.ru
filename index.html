@@ -71,25 +71,36 @@
   @media (max-width:700px) and (min-height:501px) { #vkladki { top:max(108px, calc(env(safe-area-inset-top) + 100px)); } #vkladki button { padding:0 13px; font-size:14px; } #oblozhka { right:auto; left:22px; top:168px; transform:none; height:30vh; } }
   @media (max-height:500px) { #vkladki { top:12px; } #vkladki button { min-height:34px; padding:0 12px; font-size:13px; } #oblozhka { height:46vh; top:44%; } }
 
-  /* Муха: первый экран сайта — яйцо растёт и лопается, вылупляется муха (спрайты и «rostPop» из самой игры) */
-  #muhaScena { position:fixed; z-index:1; right:12vw; top:44%; width:min(54vh,38vw,540px); aspect-ratio:1; transform:translateY(-50%); pointer-events:none; }
-  #muhaScena img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-  #muhaScena .mz-svet { position:absolute; inset:-35%; border-radius:50%; background:radial-gradient(closest-side, #ff6bd0aa, #8a2be244 55%, #0000 75%); animation:mzSvet 6s infinite; }
-  #muhaScena .mz-yay { width:62%; height:62%; inset:19%; filter:drop-shadow(0 0 30px #ff6b8a); animation:mzYay 6s infinite; transform-origin:50% 85%; }
-  #muhaScena .mz-muha { animation:mzMuha 6s infinite; filter:drop-shadow(0 0 26px #ff2bd6aa); -webkit-mask-image:linear-gradient(#000 62%, #0000 92%); mask-image:linear-gradient(#000 62%, #0000 92%); }
-  #muhaScena .mz-morg { animation:mzMuha 6s infinite, mzMorg 6s infinite; }
-  #muhaScena .mz-pol { position:absolute; left:14%; right:14%; bottom:-3%; height:8px; border-radius:4px; background:#ffffff22; overflow:hidden; }
-  #muhaScena .mz-pol i { position:absolute; inset:0; background:linear-gradient(90deg,#ff6b8a,#42ffb0); transform-origin:0 50%; animation:mzPol 6s infinite; }
-  #muhaScena .mz-pod { position:absolute; left:0; right:0; bottom:-12%; text-align:center; font:900 clamp(13px,2.2vh,20px)/1 system-ui; letter-spacing:.04em; }
-  #muhaScena .mz-pod span { position:absolute; left:0; right:0; }
-  #muhaScena .mz-pod .a { color:#ffb3c6; animation:mzA 6s infinite; } #muhaScena .mz-pod .b { color:#42ffb0; text-shadow:0 0 12px #42ffb0; animation:mzB 6s infinite; }
-  @keyframes mzYay { 0%{transform:scale(.9);opacity:1} 8%{transform:rotate(-5deg)} 14%{transform:rotate(6deg)} 19%{transform:rotate(-8deg) scale(.97)} 24%{transform:rotate(10deg) scale(1.02)} 28%{transform:scale(1.18);opacity:1;filter:drop-shadow(0 0 60px #fff) brightness(2)} 31%,100%{transform:scale(1.4);opacity:0} }
-  @keyframes mzMuha { 0%,28%{transform:scale(.3) rotate(-20deg);opacity:0} 29%{opacity:1} 40%{transform:scale(1.06) rotate(3deg)} 46%{transform:none} 70%{transform:translateY(-3%)} 96%{transform:none;opacity:1} 100%{transform:scale(.9);opacity:0} }
-  @keyframes mzMorg { 0%,71%{visibility:hidden} 72%,75%{visibility:visible} 76%,100%{visibility:hidden} }
-  @keyframes mzSvet { 0%{transform:scale(.6);opacity:.5} 26%{transform:scale(.8);opacity:.7} 30%{transform:scale(1.25);opacity:1} 50%,100%{transform:scale(1);opacity:.8} }
-  @keyframes mzPol { 0%{transform:scaleX(.3)} 28%,100%{transform:scaleX(1)} }
-  @keyframes mzA { 0%,28%{opacity:1} 30%,100%{opacity:0} } @keyframes mzB { 0%,29%{opacity:0} 32%,100%{opacity:1} }
-  @media (prefers-reduced-motion: reduce) { #muhaScena *{animation:none!important} #muhaScena .mz-yay,#muhaScena .mz-morg,#muhaScena .mz-pod .a{display:none} }
+  /* значки «что внутри Мухи» и приписка про ботов-мух у Pulse */
+  .vnutri { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+  .vnutri a { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border-radius:22px; background:#000b; color:#fff; box-shadow:inset 0 0 0 1px #fff5; font:700 14px/1 system-ui; text-decoration:none; }
+  .vnutri a:hover, .vnutri a:focus-visible { background:#fff; color:#000; outline:none; }
+  .vnutri svg { width:18px; height:18px; fill:currentColor; flex:none; }
+  .muhi { position:relative; display:inline-flex; align-items:center; gap:8px; margin:0 0 16px; padding:5px 14px 5px 5px; border-radius:24px; background:#000b; font:700 14px/1.2 system-ui; cursor:help; }
+  .muhi img { width:32px; height:32px; }
+  .muhi::after { content:attr(data-pod); position:absolute; left:0; bottom:calc(100% + 8px); width:max-content; max-width:min(300px,80vw); padding:8px 12px; border-radius:10px; background:#fff; color:#000; font:600 13px/1.3 system-ui; opacity:0; visibility:hidden; pointer-events:none; }
+  .muhi:hover::after, .muhi:focus::after { opacity:1; visibility:visible; }
+  #dop:empty { display:none; }
+  /* «Все игры»: вместо пустоты справа от заголовка — сами игры, которых нет в ряду */
+  #polka { position:fixed; z-index:2; grid-auto-flow:dense; left:max(510px, 34vw); right:56px; top:128px; bottom:calc(var(--ryad) + 24px); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:12px; }
+  #polka[hidden] { display:none; }
+  #polka a { position:relative; min-width:0; min-height:0; overflow:hidden; border-radius:14px; background:#111116; color:#fff; text-decoration:none; box-shadow:0 10px 26px #000a; transition:box-shadow .2s, transform .2s; }
+  #polka a:is([data-k=neon-lines],[data-k=tetcolor]) { grid-column:span 2; }
+  #polka :is(img,video) { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+  #polka b { position:absolute; left:0; right:0; bottom:0; padding:18px 10px 8px; background:linear-gradient(#0000,#000d 65%); font:800 clamp(11px,1vw,15px)/1.15 system-ui; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #polka a:hover, #polka a:focus-visible { transform:translateY(-3px); outline:none; box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c), 0 0 30px 4px color-mix(in srgb, var(--c) 60%, transparent); }
+  #polka a:is(:hover,:focus-visible) img { transform:scale(1.08); }
+  .pl .mozaika { position:absolute; inset:0; display:grid; grid-template:1fr 1fr / 1fr 1fr; gap:2px; overflow:hidden; border-radius:inherit; }
+  .pl .mozaika img { position:static; width:100%; height:100%; min-height:0; border-radius:0; }
+  body[data-vse] #geroy { max-width:380px; }
+  @media (min-width:501px) and (max-width:1100px) and (min-height:501px) { #polka { left:380px; right:24px; top:128px; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(5,minmax(0,1fr)); } body[data-vse] #geroy { max-width:300px; } }
+  @media (max-width:700px) and (min-height:501px) { #polka { left:16px; right:16px; top:212px; bottom:calc(var(--ryad) + 96px); gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(5,minmax(0,1fr)); } body[data-vse] #geroy :is(h2,p) { display:none; } body[data-vse] .frazy { display:none; } body[data-vse] #geroy::before { display:none; } body[data-vse] #geroy { max-width:none; bottom:calc(var(--ryad) + 34px); } }
+  @media (max-width:700px) and (min-height:501px) and (max-height:760px) { #polka { top:182px; } }
+  @media (max-height:500px) { #polka { left:300px; right:28px; top:106px; bottom:calc(var(--ryad) + 10px); gap:6px; } #polka b { padding:10px 6px 4px; font-size:10px; } body[data-vse] #geroy { max-width:240px; } .vnutri { gap:4px; margin-bottom:8px; } .vnutri a { min-height:34px; padding:0 8px; gap:5px; font-size:11px; } .muhi { margin-bottom:8px; font-size:12px; } .muhi img { width:24px; height:24px; } }
+  @media (max-width:700px) and (min-height:501px) { .vnutri { gap:6px; margin-bottom:12px; } .vnutri a { min-height:44px; padding:0 12px; font-size:13px; } .muhi { margin-bottom:12px; } }
+  @media (prefers-reduced-motion:reduce) { #polka a, #polka img { transition:none; } #polka a:hover img { transform:none; } }
+  /* ролик арены: верхняя строка счёта игры уезжает за край */
+  .fon.bez-scheta { transform-origin:50% 100%; transform:scale(1.16); }
   /* «Работа»: кадр кейса — только тёмное размытое пятно, чтобы надписи скрина не спорили с названием */
   /* «Работа»: петля кейса — экраном справа в полную яркость (скрины интерфейсов тёмные: Y 20–50 из 255, затемнять нельзя) */
   #ekran { position:fixed; z-index:1; right:4vw; top:96px; width:min(46vw, calc((100vh - var(--ryad) - 190px) * 16 / 9)); aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#05050a; box-shadow:0 30px 80px #000c, 0 0 0 1px #fff3, 0 0 0 4px color-mix(in srgb, var(--c) 45%, transparent); }
@@ -118,8 +129,8 @@
   #krut::after { content:""; position:absolute; inset:-5px -2px; }
   #krut[hidden] { display:none; }
   #krut:hover { background:#ffd23f; color:#000; }
-  @media (max-width:700px) and (min-height:501px) { #muhaScena { right:auto; left:50%; top:max(204px, 25vh); width:min(60vw,28vh); transform:translateX(-50%); } #krut { top:max(160px, calc(env(safe-area-inset-top) + 152px)); } }
-  @media (max-height:500px) { #muhaScena { right:9vw; top:42%; width:46vh; } .pl:not(.akt) span { opacity:0; } #krut { top:58px; min-height:30px; font-size:12px; } }
+  @media (max-width:700px) and (min-height:501px) { #krut { top:max(160px, calc(env(safe-area-inset-top) + 152px)); } }
+  @media (max-height:500px) { .pl:not(.akt) span { opacity:0; } #krut { top:58px; min-height:30px; font-size:12px; } }
   /* Кто это (24.12): слева — имя (вход во вкладку о нём), роль (слово Сергея 29.11) и одна кнопка; справа — связь и строка «ИИ: …» */
   #ya { position:fixed; z-index:3; left:56px; top:22px; width:min(470px, calc(50vw - 230px)); }
   #ya::before { content:""; position:absolute; z-index:-1; inset:-40px -90px -50px -80px; pointer-events:none; background:radial-gradient(closest-side at 42% 46%, #000c 0%, #000a 50%, #0005 78%, #0000 100%); }
@@ -192,7 +203,7 @@
     .usl .niz a { grid-column:2; grid-row:3; place-self:center; margin:-8px 0 -6px; padding:9px 8px; font-size:13px; }
     #kontakt { padding:20px; } #kontakt form { grid-template-columns:1fr; gap:10px; }
   }
-  @media (max-width:700px) and (min-height:501px) and (max-height:760px) { #ya .chto, .frazy { display:none; } #vkladki { top:78px; } #ya .kn2, #krut { top:130px; } #ekran { --ev:134px; } #uslugi { top:134px !important; } #geroy { bottom:calc(var(--ryad) + 46px); } #muhaScena { top:182px; width:25vh; }
+  @media (max-width:700px) and (min-height:501px) and (max-height:760px) { #ya .chto, .frazy { display:none; } #vkladki { top:78px; } #ya .kn2, #krut { top:130px; } #ekran { --ev:134px; } #uslugi { top:134px !important; } #geroy { bottom:calc(var(--ryad) + 46px); }
     .zakaz #geroy h2 { font-size:24px; margin-bottom:0; } .zakaz #gtekst .shagi { font-size:13px; line-height:1.25; } .shagi li::before { width:16px; height:16px; line-height:16px; font-size:11px; } }
   @media (max-width:700px) and (min-height:501px) and (max-height:690px) { .usl p { display:none; } .usl :is(img,video) { flex-basis:48px; width:48px; } .usl div { grid-template-columns:auto minmax(0,1fr) auto; column-gap:6px; padding:0 8px; } .usl h3 { grid-column:1 / 3; font-size:12.5px; } .usl .niz b { grid-row:2; font-size:11px; } .usl .niz a { grid-column:2; grid-row:2; justify-self:start; padding:9px 2px; margin:-8px 0 -9px; font-size:11px; } .usl .obs { grid-column:3; grid-row:1 / 3; padding:8px 6px; font-size:11.5px; } }
   @media (max-height:500px) {
@@ -314,9 +325,9 @@
 <div id="ekran" hidden><video muted loop playsinline preload="auto"></video></div>
 <img id="komnata" src="/ps5-media/komnata.webp" alt="" decoding="async">
 <div id="oblozhki" hidden></div>
-<div id="muhaScena" hidden><div class="mz-svet"></div><img class="mz-yay" src="/ps5-media/muha-yayco.png" alt=""><img class="mz-muha" src="/ps5-media/muha-avatar.png" alt=""><img class="mz-muha mz-morg" src="/ps5-media/muha-morgnula.png" alt=""><div class="mz-pol"><i></i></div><div class="mz-pod"><span class="a">яйцо</span><span class="b">муха</span></div></div>
+<div id="polka" hidden></div>
 <a id="krut" href="/samoe-krutoe/">★ Самое крутое</a>
-<div id="geroy"><div id="gtekst"><h2></h2><p></p><div id="shagiG"></div><span id="knopka"></span></div></div>
+<div id="geroy"><div id="gtekst"><h2></h2><p></p><div id="dop"></div><div id="shagiG"></div><span id="knopka"></span></div></div>
 <div id="ryad" role="listbox" aria-label="Игры"></div>
 <script>
 // ВСЕ тексты вкладки «Сергей Гостов» — только в этом блоке: позже Сергей заменит их на окончательные.
@@ -357,27 +368,61 @@ const OBO={
       {t:'ИИ-администратор на сайт', c:'#ff7ad9', g:'Голосом и текстом, с записью на приём', img:'/assets/shots/orion-center.jpg', u:'https://orion-center.ru/', cena:'от 200 000 ₽'},
       {t:'Сайт под ключ', c:'#8fd6b4', g:'С админкой: правишь сам, без программиста', img:'/orion-sait/kadry/glavnaya.webp', u:'/orion-sait/', cena:'Цена после разговора'},
       {t:'Проверка ИИ', c:'#b47cff', g:'Найду, где твой бот врёт, раньше клиентов', kr:1, img:'/assets/shots/kejs-eval-negative-control.webp', u:'https://github.com/aka-gst/eval-negative-control', cena:'Цена после разговора'},
-      {t:'Игра в браузере', c:'#ff9a3c', g:'Открывается по ссылке, без установки', img:'/krutoe-media/muha.jpg', v:'/krutoe-media/muha.mp4', u:'/muha/', cena:'Цена после разговора'},
+      {t:'Игра в браузере', c:'#ff9a3c', g:'Открывается по ссылке, без установки', img:'/assets/clips/clip-arena-muh.jpg', v:'/assets/clips/clip-arena-muh.mp4', u:'/muha/', cena:'Цена после разговора'},
     ]},
   napisat:{t:'Написать мне', tk:'Написать', c:'#3dffb0', g:'Пришли, что нужно, для кого и к какому сроку. Отвечу сам в течение суток', kn:'НАПИСАТЬ',
     forma:'Открыть форму', polya:'Имя · как ответить · что нужно', pryamo:'Или напрямую:'},
 };
 </script>
 <script>
-const A='', P='/ps5-media/';
-const IGRY = [
-  {k:'muha',    t:'МУХА',        c:'#c46bff', u:'/muha/',         g:'Вырасти свою муху — и сразись с ней'},
-  {k:'qq',      t:'QUEQUEST',    c:'#3dff8a', u:'/quequest/',     g:'Таскаешь ящики за бабки. Мож научишься прогать, чтоб tаskали за тебя?'},
-  {k:'fight',   t:'FIGHT BODY',  c:'#ff4fa8', u:'/fight-body/',   g:'Подойди к груше и бей: она даёт сдачи'},
-  {k:'pulse',   t:'PULSE ARENA', c:'#3fd8ff', u:'/pulse-arena/',  g:'Бой с ботами, у которых мозг мухи'},
-  {k:'grom',    t:'ГРОМОЛЕСЬЕ',  c:'#ff9a3c', u:'/gromolesye/',   g:'Школа магии, чудо, тайна'},
-  {k:'znaki',   t:'ЗНАКИ',       c:'#ffe14a',                     g:'Глазами ребёнка забор — не помеха'},
-  {k:'uno',     t:'УНО',         c:'#ff5a4a', u:'/acid/',         g:'Карты, ставки и сюжет за столом'},
-  {k:'match',   t:'МАТЧ РПГ',    c:'#9d7bff', u:'/puzzle-quest/', g:'Три в ряд — и камни бьют за тебя'},
-  {k:'kinetic', t:'KINETIC',     c:'#ff8a1f',                     g:'Мотоцикл, трамплины и соперники на хвосте'},
-  {k:'rifm',    t:'РИФМАНТИЯ',   c:'#4fe0d0',                     g:'Скажи слово — и стена станет водой'},
-  {k:'tehno',   t:'ТЕХНОМАГИЯ',  c:'#5dff6a', u:'/technomagic/',  g:'Огонь и химия против двери'},
+// Один список игр сайта: из него берут главная (ряд и полка «Все игры») и /vse-igry/.
+// k — ключ (по нему же картинка vse-media/<k>.webp), t — название, c — цвет, u — адрес (пусто = «скоро»),
+// s — короткая строка на плитке, g — длинная строка на главной, v — ролик плитки (нет — мягкий наезд).
+const VM='/vse-media/', KL='/assets/clips/';
+const MUHA_ROLIK=KL+'clip-arena-muh.mp4';
+const SPISOK=[
+  {k:'muha',    t:'МУХА',        c:'#c46bff', u:'/muha/',         s:'Воздушные бои с мухами', g:'Воздушные бои с мухами', v:MUHA_ROLIK},
+  {k:'qq',      t:'QUEQUEST',    c:'#3dff8a', u:'/quequest/',     s:'Таскай ящики и научи склад работать сам', g:'Таскаешь ящики за бабки. Мож научишься прогать, чтоб tаskали за тебя?', v:'/ps5-media/qq.mp4'},
+  {k:'fight',   t:'FIGHT BODY',  c:'#ff4fa8', u:'/fight-body/',   s:'Бей грушу, она даёт сдачи', g:'Подойди к груше и бей: она даёт сдачи', v:'/ps5-media/fight.mp4'},
+  {k:'pulse',   t:'PULSE ARENA', c:'#3fd8ff', u:'/pulse-arena/',  s:'Перестрелка с ботами', g:'Перестрелка с ботами в городе', muhi:true},
+  {k:'grom',    t:'ГРОМОЛЕСЬЕ',  c:'#ff9a3c', u:'/gromolesye/',   s:'Учись магии и разгадывай тайну', g:'Школа магии, чудо, тайна', v:'/ps5-media/grom.mp4'},
+  {k:'znaki',   t:'ЗНАКИ',       c:'#ffe14a', u:'',               s:'Смотри на мир глазами ребёнка', g:'Глазами ребёнка забор — не помеха', v:'/ps5-media/znaki.mp4'},
+  {k:'uno',     t:'УНО',         c:'#ff5a4a', u:'/acid/',         s:'Кидай карты и делай ставки', g:'Карты, ставки и сюжет за столом', v:'/ps5-media/uno.mp4'},
+  {k:'match',   t:'МАТЧ РПГ',    c:'#9d7bff', u:'/puzzle-quest/', s:'Собирай три в ряд и бей врага', g:'Три в ряд — и камни бьют за тебя', v:'/ps5-media/match.mp4'},
+  {k:'kinetic', t:'KINETIC',     c:'#ff8a1f', u:'',               s:'Гони на мотоцикле', g:'Мотоцикл, трамплины и соперники на хвосте', v:'/ps5-media/kinetic.mp4'},
+  {k:'rifm',    t:'РИФМАНТИЯ',   c:'#4fe0d0', u:'',               s:'Меняй мир словами', g:'Скажи слово — и стена станет водой', v:'/ps5-media/rifm.mp4'},
+  {k:'tehno',   t:'ТЕХНОМАГИЯ',  c:'#5dff6a', u:'/technomagic/',  s:'Жги, топи и бей током', g:'Огонь и химия против двери', v:'/ps5-media/tehno.mp4'},
+  {k:'neon-lines',      t:'Неон Линии',     c:'#ff7ad9', u:'/lines/',          s:'Шарики: собирай пять в ряд', v:KL+'petlya-neon-lines.mp4'},
+  {k:'tetcolor',        t:'Тетколор',       c:'#ffb020', u:'/tetcolor/',       s:'Тетрис с цветами, как в 90-х', v:KL+'petlya-tetcolor.mp4'},
+  {k:'beatdancer',      t:'BEATDANCER',     c:'#ff6b3d', u:'/beatdancer/',     s:'Танцуй перед камерой в такт'},
+  {k:'black-ice',       t:'Black Ice',      c:'#3cebff', u:'/black-ice/',      s:'Прыгай по рельсам и стреляй', v:KL+'petlya-black-ice.mp4'},
+  {k:'afterflow-prism', t:'Afterflow',      c:'#c6ff3d', u:'/afterflow/',      s:'Загрузи трек и лети по нему'},
+  {k:'odin-udar',       t:'HOTLINE ABAKAN', c:'#b47cff', u:'/hotline-abakan/', s:'Бей врагов в такт музыке', v:KL+'petlya-odin-udar.mp4'},
+  {k:'sdvig-21',        t:'Сдвиг 21',       c:'#3dffb0', u:'/sdvig/',          s:'Набирай в ряду ровно 21', v:KL+'petlya-sdvig-21.mp4'},
+  {k:'stealth',         t:'МГС',            c:'#ff6b3d', u:'/stealth/',        s:'Крадись и снимай часовых', v:KL+'petlya-stealth.mp4'},
+  {k:'nochnaya-smena',  t:'Ночная смена',   c:'#3cebff', u:'/nochnaya-smena/', s:'Три вызова за ночь', v:KL+'petlya-nochnaya-smena.mp4'},
+  {k:'snos',            t:'СНОС!',          c:'#c6ff3d', u:'/snos/',           s:'Взрывай опоры и смотри, как падает', v:KL+'petlya-snos.mp4'},
+  {k:'noxi',            t:'NOXI',           c:'#ff7ad9', u:'/noxi/',           s:'Дерись: потраченная жизнь не вернётся', v:KL+'petlya-noxi.mp4'},
+  {k:'pauk',            t:'Паук',           c:'#ffb020', u:'/pauk/',           s:'Летай на паутине над Петербургом', v:KL+'petlya-pauk.mp4'},
+  {k:'kick-boom',       t:'KICK//BOOM',     c:'#b47cff', u:'/kick-boom/',      s:'Отбивайся от толпы во дворе', v:KL+'petlya-kick-boom.mp4'},
 ];
+// Что внутри Мухи: значок ведёт сразу в свой режим.
+const znachok=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const MUHA_VNUTRI=[
+  {t:'воздушный бой', u:'/muha/arena/',         i:znachok('<path d="M12 2l2 7 8 4v3l-8-2-1 5 3 2v1l-4-1-4 1v-1l3-2-1-5-8 2v-3l8-4z"/>')},
+  {t:'шарики',        u:'/muha/?game=lines',    i:znachok('<circle cx="7" cy="16" r="5"/><circle cx="17" cy="16" r="5"/><circle cx="12" cy="7" r="5"/>')},
+  {t:'тетрис',        u:'/muha/?game=tetcolor', i:znachok('<path d="M3 3h6v6H3zM3 10h6v6H3zM10 10h6v6h-6zM10 17h6v5h-6zM17 17h5v5h-5z"/>')},
+  {t:'перестрелка',   u:'/pulse-arena/',        i:znachok('<path d="M11 1h2v4.1A7 7 0 0 1 18.9 11H23v2h-4.1a7 7 0 0 1-5.900 5.900V23h-2v-4.100A7 7 0 0 1 5.100 13H1v-2h4.100A7 7 0 0 1 11 5.100zm1 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/>')},
+];
+const fishki=()=>`<span class="vnutri">${MUHA_VNUTRI.map(x=>`<a href="${x.u}">${x.i}<span>${x.t}</span></a>`).join('')}</span>`;
+// Приписка у Pulse Arena: все боты там с головой мухи (проверено на живом 26.12).
+const PRIPISKA_MUH=`<span class="muhi" tabindex="0" data-pod="Тактику выбирает схема мозга мухи" aria-label="Все боты здесь мухи. Тактику выбирает схема мозга мухи"><img src="/ps5-media/muha-avatar.png" alt="" width="256" height="256">Все боты здесь мухи</span>`;
+</script>
+<script>
+const A='', P='/ps5-media/';
+// Ряд главной; остальные игры списка стоят на полке плитки «Все игры».
+const RYAD=['muha','qq','fight','pulse','grom','znaki','uno','match','kinetic','rifm','tehno'];
+const IGRY=RYAD.map(k=>SPISOK.find(g=>g.k===k)), POLKA_IGRY=SPISOK.filter(g=>!RYAD.includes(g.k));
 const RABOTA=[{"t": "Сайт «Орион-С»", "c": "#8fd6b4", "img": "/orion-sait/kadry/glavnaya.webp", "v": "", "g": "Сайт, который психологический центр ведёт сам", "u": "/orion-sait/", "kn": "Смотреть кейс", "d": "Сайт, который психологический центр ведёт сам: страницы правят без программиста, запись — без звонка, на вопросы отвечает помощник Лапка", "gr": "Заказы"}, {"t": "AshenNote", "c": "#ff6b3d", "img": "rabota/petlya-ashennote.jpg", "v": "rabota/petlya-ashennote.mp4", "g": "Она открывается один раз, потом записка сгорает", "u": "/ashennote/", "kn": "Открыть", "d": "Передать пароль или секрет так, чтобы он не остался в переписке: пишешь записку — получаешь ссылку", "gr": "Сервисы"}, {"t": "СИКРЕТИКИ", "c": "#ff2a8a", "img": "rabota/sikretiki.webp", "v": "", "g": "Тайная переписка на двоих", "u": "/sikretiki/", "kn": "Открыть", "d": "Тайная переписка на двоих", "gr": "Сервисы"}, {"t": "хочу", "c": "#c6ff3d", "img": "rabota/hochu.webp", "v": "", "g": "Напиши, что хочешь, — выбери картинку, и вишлист готов. Делишься одной ссылкой, без регистрации", "u": "/hochu/", "kn": "Открыть", "d": "Напиши, что хочешь, — выбери картинку, и вишлист готов. Делишься одной ссылкой, без регистрации", "gr": "Сервисы"}, {"t": "ФотоДата", "c": "#ffb020", "img": "rabota/petlya-photo-meta-editor.jpg", "v": "rabota/petlya-photo-meta-editor.mp4", "g": "Меняет дату съёмки сразу у пачки фотографий и видео", "u": "/photodata/", "kn": "Открыть", "d": "Меняет дату съёмки сразу у пачки фотографий и видео", "gr": "Сервисы"}, {"t": "Psy AI Admin", "c": "#ff7ad9", "img": "rabota/petlya-psy-ai-admin.jpg", "v": "rabota/petlya-psy-ai-admin.mp4", "g": "Голосовой администратор на сайте центра «Орион-С»", "u": "/psy-admin/", "kn": "Открыть демо", "d": "Голосовой администратор на сайте центра «Орион-С»", "gr": "Сервисы"}, {"t": "Local Agent Gateway", "c": "#3cebff", "img": "rabota/kejs-local-agent-gateway.webp", "v": "", "g": "Шлюз между приложением и локальной моделью — с тестами, которые ловят утечки и зависания", "u": "https://github.com/aka-gst/local-agent-gateway", "kn": "GitHub", "d": "Программа-посредник: подключает обычное приложение к нейросети, которая работает прямо на компьютере — без интернета и без отправки данных наружу", "gr": "Проверка ИИ"}, {"t": "ForgeLM Studio", "c": "#ff2a8a", "img": "rabota/petlya-forgelm.jpg", "v": "rabota/petlya-forgelm.mp4", "g": "Своя модель в 4400 раз меньше: 85% точного JSON за 0,3 с против 92% за 8 минут", "u": "", "kn": "Доступ к коду по запросу", "d": "Своя модель в 4400 раз меньше: 85% точного JSON за 0,3 с против 92% за 8 минут", "gr": "Проверка ИИ"}, {"t": "CapaTrail", "c": "#c6ff3d", "img": "rabota/petlya-capatrail.jpg", "v": "rabota/petlya-capatrail.mp4", "g": "Что умеет чужой MCP-сервер — без запуска: 9 из 21 популярных запускают команды", "u": "", "nap": true, "kn": "Обсудить", "d": "Что умеет чужой MCP-сервер — без запуска: 9 из 21 популярных запускают команды", "gr": "Проверка ИИ"}, {"t": "LLM Agent QA Demo", "c": "#ffb020", "img": "rabota/kejs-llm-agent-qa-demo.webp", "v": "", "g": "Как проверять LLM-агента до подключения настоящей модели", "u": "https://github.com/aka-gst/llm-agent-qa-demo", "kn": "GitHub", "d": "Как проверять LLM-агента до подключения настоящей модели", "gr": "Проверка ИИ"}, {"t": "Negative Control", "c": "#b47cff", "img": "rabota/petlya-negative-control.jpg", "v": "rabota/petlya-negative-control.mp4", "g": "4 из 5 популярных судейских шаблонов LLM пропускают правдоподобную ложь", "u": "", "nap": true, "kn": "Обсудить", "d": "4 из 5 популярных судейских шаблонов LLM пропускают правдоподобную ложь", "gr": "Проверка ИИ"}, {"t": "Sherlock Web", "c": "#3dffb0", "img": "rabota/petlya-sherlock-web.jpg", "v": "rabota/petlya-sherlock-web.mp4", "g": "Ник по 462 сайтам без терминала — и в 2,6 раза меньше ложных «найден»", "u": "", "kn": "Доступ к коду по запросу", "d": "Ник по 462 сайтам без терминала — и в 2,6 раза меньше ложных «найден»", "gr": "Проверка ИИ"}, {"t": "ОРИОН", "c": "#ff7ad9", "img": "rabota/orion-sait.webp", "v": "", "g": "кризис: 19 из 20 с моделью против 1 из 20 у шаблонов", "u": "/orion3/", "kn": "Демо", "d": "кризис: 19 из 20 с моделью против 1 из 20 у шаблонов", "gr": "Проверка ИИ"}, {"t": "Dharma AI", "c": "#ffb020", "img": "rabota/petlya-dharma-ai.jpg", "v": "rabota/petlya-dharma-ai.mp4", "g": "Собрал магазин, которым управляют ИИ-агенты", "u": "https://dharma-ai.io", "kn": "Открыть", "d": "Собрал магазин, которым управляют ИИ-агенты: помощник доводит покупателя от вопроса до оплаченного заказа", "gr": "Сервисы"}, {"t": "Практикум · тесты", "c": "#c6ff3d", "img": "rabota/petlya-praktikum-testing.jpg", "v": "rabota/petlya-praktikum-testing.mp4", "g": "Пошаговое руководство: как поднять нейросеть у себя на машине", "u": "/praktikum/testirovanie/", "kn": "Открыть", "d": "Пошаговое руководство: как поднять нейросеть у себя на машине", "gr": "Практикумы"}, {"t": "Практикум · LLM", "c": "#b47cff", "img": "rabota/petlya-ai-agent-service-lab.jpg", "v": "rabota/petlya-ai-agent-service-lab.mp4", "g": "Разбираю на живом примере, как устроен ИИ-агент", "u": "/praktikum/llm/", "kn": "Открыть", "d": "Разбираю на живом примере, как устроен ИИ-агент", "gr": "Практикумы"}];
 const RASSKAZY=[{"k": "myasnaya-konserva", "n": "01", "t": "Мясная консерва"}, {"k": "letuny", "n": "02", "t": "Летуны"}, {"k": "bag-v-sudbe", "n": "03", "t": "Баг в судьбе"}, {"k": "materinskaya-plata", "n": "04", "t": "Материнская плата"}, {"k": "blizorukiy-toropyga", "n": "05", "t": "Близорукий торопыга"}, {"k": "teplovaya-lovushka", "n": "06", "t": "Тепловая ловушка"}, {"k": "prosto-ya-zabyla-kakovo-eto", "n": "07", "t": "Просто я забыла, каково это"}, {"k": "vstuplenie", "n": "08", "t": "Вступление"}, {"k": "ves-v-otca", "n": "09", "t": "Весь в отца"}, {"k": "ne-poteryaysya", "n": "10", "t": "Не потеряйся"}, {"k": "strashnyy-sud", "n": "11", "t": "Страшный суд"}, {"k": "chetvertaya-stena", "n": "12", "t": "Четвёртая стена"}, {"k": "poddatsya", "n": "13", "t": "Поддаться"}, {"k": "free-exe", "n": "14", "t": "free_.exe"}, {"k": "nachinka", "n": "15", "t": "Начинка"}, {"k": "zaraza", "n": "16", "t": "Зараза"}, {"k": "pulya-v-stakane", "n": "17", "t": "Пуля в стакане"}, {"k": "purpurnye-oblaka", "n": "18", "t": "Пурпурные облака"}, {"k": "potom-vykinem", "n": "19", "t": "Потом выкинем"}, {"k": "tolko-poezdami", "n": "20", "t": "Только поездами!"}, {"k": "ne-s-kem", "n": "21", "t": "не с кем"}, {"k": "stendap-dlya-nikogo", "n": "22", "t": "Стэндап для никого"}, {"k": "s", "n": "23", "t": "С"}];
 
@@ -406,7 +451,7 @@ const SERGEY=[
 ];
 const RAZ=[
   {id:'sergey', t:OBO.vkladka, bezChisla:true, sp:SERGEY},
-  {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Все игры сайта списком — и те, что не попали в ряд',u:'/vse-igry/',kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, sp:IGRY.map(g=>({t:g.t,c:g.c,g:g.g,u:ssylka(g.u),kn:'▶ ИГРАТЬ',tile:P+'ik-'+g.k+'.jpg',...(g.k==='muha'?{v:'',po:'',scena:1}:{v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
+  {id:'igry', t:'Игры', vse:{t:'Все игры',c:'#ffffff',g:'Тут те, что не влезли в ряд. Нажми и играй',u:'/vse-igry/',kn:'ОТКРЫТЬ',tile:'',v:'',po:'',polkaIgr:true}, sp:IGRY.map(g=>({k:g.k,t:g.t,c:g.c,g:g.g,muhi:g.muhi,u:ssylka(g.u),kn:'▶ ИГРАТЬ',...(g.k==='muha'?{tile:P+'ik-muha.jpg',v:MUHA_ROLIK,po:KL+'clip-arena-muh.jpg'}:{tile:P+'ik-'+g.k+'.jpg',v:BEZ_PETLI.has(g.k)?'':P+g.k+'.mp4',po:P+g.k+'.jpg'})}))},
   {id:'rabota', t:'Работа', nn:RABOTA.length, sp:[...RABOTA].sort((a,b)=>POLKI.indexOf(a.gr)-POLKI.indexOf(b.gr)).map((r,i,m)=>({t:r.t,c:r.c,g:r.d,u:ssylka(r.u),kn:r.kn.toUpperCase(),napisat:r.nap?r.t:'',tile:KADR(r),v:'',po:KADR(r),fon:true,polka:i===0||m[i-1].gr!==r.gr?r.gr:'',ev:r.v?RCLIP(r.v):'',epo:KADR(r),tm:1}))},
   {id:'rasskazy', t:'Рассказы', vse:{t:'Все рассказы',c:'#ffffff',g:'Все рассказы и сборники — оглавлением',u:ssylka('/stories.html'),kn:'ОТКРЫТЬ',tile:'',v:'',po:''}, nn:RASSKAZY.length, sp:SBORNIKI.map((s,i)=>({t:s.t,c:CV[i%CV.length],g:'Сборник рассказов · '+s.y+' · '+s.n+' рассказов',u:A+'/stories.html#'+s.k,kn:'ЧИТАТЬ',tile:OBLK(s.k),v:'',po:OBLK(s.k),obl:true}))},
 ];
@@ -419,24 +464,32 @@ function otkrytRazdel(ri, sam){
   [...VK.children].forEach((b,j)=>b.setAttribute('aria-selected',j===R));
   ryad.setAttribute('aria-label',RAZ[R].t); ryad.innerHTML=''; ryad.scrollLeft=0;
   SP.forEach((g,i)=>{ if(g.polka){ const z=document.createElement('i'); z.className='polka'; z.textContent=g.polka; ryad.appendChild(z); } const b=document.createElement('button'); b.className='pl'; b.style.setProperty('--c',g.c); b.setAttribute('role','option'); b.dataset.i=i;
-    b.innerHTML=(g.tile?`<img src="${g.tile}" alt="" loading="lazy">`:`<em style="--dl:${Math.max(4,...(g.tk||g.t).split(/\s+/).map(w=>w.length))}">${g.tk||g.t}</em>`)+(g.u||g.napisat?'':'<b>СКОРО</b>')+`<span>${g.tk||g.t}</span>`; ryad.appendChild(b); });
+    b.innerHTML=(g.polkaIgr?`<i class="mozaika">${['neon-lines','tetcolor','pauk','snos'].map(k=>`<img src="${VM+k}.webp" alt="" loading="lazy">`).join('')}</i>`:g.tile?`<img src="${g.tile}" alt="" loading="lazy">`:`<em style="--dl:${Math.max(4,...(g.tk||g.t).split(/\s+/).map(w=>w.length))}">${g.tk||g.t}</em>`)+(g.u||g.napisat?'':'<b>СКОРО</b>')+`<span>${g.tk||g.t}</span>`; ryad.appendChild(b); });
   document.body.dataset.r=RAZ[R].id; pl=[...ryad.querySelectorAll('.pl')]; if(!sam) history.replaceState(null,'','#'+RAZ[R].id); vybrat(0,true);
 }
-function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!(g.obl||g.fon)); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
+const TIHO=matchMedia('(prefers-reduced-motion: reduce)'), POLKA=document.getElementById('polka');
+// Полка «Все игры»: картинки заводятся при первом показе, ролик — один, на плитке под мышью, пальцем или в фокусе.
+const RV=Object.assign(document.createElement('video'),{muted:true,loop:true,playsInline:true});
+function polka(g){ POLKA.hidden=!g.polkaIgr; document.body.toggleAttribute('data-vse',!!g.polkaIgr); if(!g.polkaIgr){ RV.pause(); RV.remove(); return; }
+  if(!POLKA.childElementCount) POLKA.innerHTML=POLKA_IGRY.map(x=>`<a href="${ssylka(x.u)}" data-k="${x.k}" style="--c:${x.c}" title="${x.s}"><img src="${VM+x.k}.webp" alt=""><b>${x.t}</b></a>`).join(''); }
+function ozhivit(e){ const a=e.target.closest('a'); if(!a) return; stopAvto(); if(RV.parentNode===a) return; const x=POLKA_IGRY.find(y=>y.k===a.dataset.k); RV.pause(); RV.remove(); if(!x.v||TIHO.matches) return; RV.src=x.v; a.querySelector('img').after(RV); RV.play().catch(()=>{}); }
+['pointerover','pointerdown','focusin'].forEach(n=>POLKA.addEventListener(n,ozhivit));
+POLKA.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){ RV.pause(); RV.remove(); } });
+function zagruzit(v,g){ v.poster=g.po||''; v.classList.toggle('mutno',!!(g.obl||g.fon)); v.classList.toggle('bez-scheta',g.k==='muha'); v.style.background=g.po?'':`radial-gradient(80% 80% at 70% 40%, ${g.c}55, #000)`;
   if(!g.v){ if(v.getAttribute('src')){ v.removeAttribute('src'); v.load(); } return; } if(!v.src.endsWith(g.v)){ v.src=g.v; v.load(); } }
 function vybrat(i, sam){
   clearTimeout(tNavel); i=(i+SP.length)%SP.length; if(i===tek) return; tek=i; const g=SP[i];
   pl.forEach((b,j)=>{ b.classList.toggle('akt',j===i); b.setAttribute('aria-selected',j===i); });
   if (ryad.scrollWidth>ryad.clientWidth) pl[i].scrollIntoView({inline:'center', block:'nearest', behavior: sam?'auto':'smooth'});
-  const nov=F[1-sloy], star=F[sloy]; zagruzit(nov,g); nov.currentTime=0; if(g.v) nov.play().catch(()=>{});
+  const nov=F[1-sloy], star=F[sloy]; zagruzit(nov,g); nov.currentTime=0; if(g.v && !TIHO.matches) nov.play().catch(()=>{});
   nov.classList.add('vidim'); star.classList.remove('vidim'); sloy=1-sloy;
   clearTimeout(star._t); star._t=setTimeout(()=>{ if(!star.classList.contains('vidim')){ star.pause(); zagruzit(star,SP[(tek+1)%SP.length]); } },450);
-  const MZ=document.getElementById('muhaScena'); MZ.hidden=true; if(g.scena){ void MZ.offsetWidth; MZ.hidden=false; } document.getElementById('krut').hidden=RAZ[R].id!=='igry'; EK.hidden=!g.tm; USL.hidden=!g.uslugi; document.body.classList.toggle('zakaz',!!g.uslugi); USL.querySelectorAll('video').forEach(v=>{ if(g.uslugi&&!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(()=>{}); else v.pause(); }); if(g.tm){ const ev=EK.querySelector('video'); ev.poster=g.epo; if(g.ev){ if(!ev.src.endsWith(g.ev)){ ev.src=g.ev; } ev.play().catch(()=>{}); } else { ev.removeAttribute('src'); ev.load(); } }
+  polka(g); document.getElementById('krut').hidden=RAZ[R].id!=='igry'; EK.hidden=!g.tm; USL.hidden=!g.uslugi; document.body.classList.toggle('zakaz',!!g.uslugi); USL.querySelectorAll('video').forEach(v=>{ if(g.uslugi&&!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(()=>{}); else v.pause(); }); if(g.tm){ const ev=EK.querySelector('video'); ev.poster=g.epo; if(g.ev){ if(!ev.src.endsWith(g.ev)){ ev.src=g.ev; } ev.play().catch(()=>{}); } else { ev.removeAttribute('src'); ev.load(); } }
   OBO_EL.hidden=!g.ekran; for(const d of OBO_EL.children){ d.hidden=d.dataset.k!==g.ekran; d.querySelectorAll('video').forEach(v=>{ if(!d.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(()=>{}); else v.pause(); }); }
   OBL3.hidden=!g.obl; if(g.obl){ const idx=[0,1,2]; OBL3.innerHTML=idx.map(j=>{ const x=SP[j]; return `<button data-i="${j}" class="${j===i?'akt':''}" style="--c:${x.c}"><img src="${x.tile}" alt="${x.t}"><b>${x.t}</b></button>`; }).join(''); kadrKomnaty(); }
   const t=document.getElementById('gtekst'); t.classList.remove('smena'); void t.offsetWidth; t.classList.add('smena');
   document.documentElement.style.setProperty('--c',g.c);
-  t.querySelector('h2').textContent=g.t; t.querySelector('p').textContent=g.g; t.querySelector('p').hidden=!!g.uslugi; document.getElementById('shagiG').hidden=!g.uslugi;
+  t.querySelector('h2').textContent=g.t; t.querySelector('p').textContent=g.g; t.querySelector('p').hidden=!!g.uslugi; document.getElementById('dop').innerHTML=g.k==='muha'?fishki():g.muhi?PRIPISKA_MUH:''; document.getElementById('shagiG').hidden=!g.uslugi;
   document.getElementById('knopka').innerHTML=g.napisat?`<button class="kn" type="button" data-napisat="${g.napisat.trim()}">${g.kn}</button>`:g.u?`<a class="kn" href="${g.u}">${g.kn}</a>`:'<i class="kn">СКОРО</i>';
   verhTeksta(); if(!sam) stopAvto();
 }

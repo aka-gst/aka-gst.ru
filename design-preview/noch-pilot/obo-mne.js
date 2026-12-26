@@ -36,7 +36,7 @@ const OBO={
       {t:'ИИ-администратор на сайт', c:'#ff7ad9', g:'Голосом и текстом, с записью на приём', img:'/assets/shots/orion-center.jpg', u:'https://orion-center.ru/', cena:'от 200 000 ₽'},
       {t:'Сайт под ключ', c:'#8fd6b4', g:'С админкой: правишь сам, без программиста', img:'/orion-sait/kadry/glavnaya.webp', u:'/orion-sait/', cena:'Цена после разговора'},
       {t:'Проверка ИИ', c:'#b47cff', g:'Найду, где твой бот врёт, раньше клиентов', kr:1, img:'/assets/shots/kejs-eval-negative-control.webp', u:'https://github.com/aka-gst/eval-negative-control', cena:'Цена после разговора'},
-      {t:'Игра в браузере', c:'#ff9a3c', g:'Открывается по ссылке, без установки', img:'/krutoe-media/muha.jpg', v:'/krutoe-media/muha.mp4', u:'/muha/', cena:'Цена после разговора'},
+      {t:'Игра в браузере', c:'#ff9a3c', g:'Открывается по ссылке, без установки', img:'/assets/clips/clip-arena-muh.jpg', v:'/assets/clips/clip-arena-muh.mp4', u:'/muha/', cena:'Цена после разговора'},
     ]},
   napisat:{t:'Написать мне', tk:'Написать', c:'#3dffb0', g:'Пришли, что нужно, для кого и к какому сроку. Отвечу сам в течение суток', kn:'НАПИСАТЬ',
     forma:'Открыть форму', polya:'Имя · как ответить · что нужно', pryamo:'Или напрямую:'},

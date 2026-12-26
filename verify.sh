@@ -194,7 +194,7 @@ echo "== содержимое, а не только код ответа =="
 # С 14.12.2026 главная — подача PS5 («Готово, выкладывай» Сергея). Приметы — то, что видит человек:
 # три вкладки, сцена вылупления Мухи, вход на «Самое крутое», плитки «Все игры» и «Все рассказы»,
 # фраза Сергея на QueQuest, счётчик.
-for needle in 'og:image' 'id="vkladki"' 'id="muhaScena"' 'href="/samoe-krutoe/"' \
+for needle in 'og:image' 'id="vkladki"' 'id="polka"' 'href="/samoe-krutoe/"' \
               '/vse-igry/' '/41-chas/' "u:'/ii/'" '/stories.html' 'Таскаешь ящики за бабки' '/pulse/script.js'; do
   if printf '%s' "$page" | grep -q "$needle"; then say_ok "на странице есть $needle"
   else say_bad "на странице НЕТ $needle"; fi

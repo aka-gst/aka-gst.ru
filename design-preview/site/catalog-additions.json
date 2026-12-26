@@ -68,7 +68,12 @@
   "tagline": "Бой с ботами и борьба за контрольные точки.",
   "preview": "pulse-arena.png",
   "monogram": null,
-  "pending": true
+  "links": [
+   {
+    "type": "play",
+    "url": "https://aka-gst.ru/pulse-arena/"
+   }
+  ]
  },
  {
   "id": "sdvig-21",
